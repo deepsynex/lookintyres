@@ -163,6 +163,10 @@ trait BrowsesFeed
             if ($key === 'description') {
                 $col->wrap()->weight('medium');
             }
+            // keep the table inside the screen: secondary columns only on wide screens (no sideways scroll)
+            if (in_array($key, ['origin', 'offer', 'special_price', 'special_price_1'], true)) {
+                $col->visibleFrom('2xl');
+            }
             $cols[] = $col;
         }
 

@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/AdminCreate.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$avg_ms\.$#'
 			identifier: property.notFound
 			count: 1
@@ -149,12 +155,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Filament/Resources/Companies/CompanyActions.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:generateApiKey\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Filament/Resources/Companies/Pages/CreateCompany.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
@@ -311,6 +311,78 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Api/V1/StockController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompanyUser\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$api_key_last_used_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$api_key_prefix\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip_restriction\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:allowedIpList\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Parameter \#1 \$company of static method App\\Feed\\FieldSet\:\:forCompany\(\) expects App\\Models\\Company, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Controllers/LandingController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Http/Controllers/LandingController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CompanyUser\:\:\$is_active\.$#'

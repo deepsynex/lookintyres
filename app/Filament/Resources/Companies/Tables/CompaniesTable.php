@@ -27,10 +27,10 @@ class CompaniesTable
                     ->description(fn (Company $r) => $r->company_code),
                 TextColumn::make('company_code')->label('Code')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('city')->searchable()->sortable()->toggleable(),
-                TextColumn::make('country')->sortable()->toggleable(),
+                TextColumn::make('country')->sortable()->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('fieldProfile.name')->label('Field profile')->badge()->color('gray')->toggleable(),
-                TextColumn::make('api_key_prefix')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
-                IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable(),
+                TextColumn::make('api_key_prefix')->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
+                IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')
                     ->tooltip(fn (Company $r) => $r->api_key_last_used_at?->format('Y-m-d H:i').($r->last_api_ip ? ' from '.$r->last_api_ip : '')),
                 TextColumn::make('valid_until')->label('Contract until')->date()->sortable()->toggleable()

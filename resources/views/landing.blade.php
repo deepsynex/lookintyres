@@ -51,7 +51,11 @@
         <div>
             <p data-hero-kicker class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-tint backdrop-blur">
                 <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none"></span><span class="relative inline-flex size-2 rounded-full bg-emerald-400"></span></span>
-                Live feed @if($ago)· updated {{ $ago }}@endif · API v{{ $apiVersion }}
+                @if($account)
+                    Welcome back, {{ $account['name'] }} · {{ $account['company'] }}
+                @else
+                    Live feed @if($ago)· updated {{ $ago }}@endif · API v{{ $apiVersion }}
+                @endif
             </p>
             <h1 data-hero-title class="mt-6 font-heading text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl xl:text-7xl">
                 <span class="block">Your tyre catalogue,</span>
@@ -75,45 +79,61 @@
             </dl>
         </div>
 
-        {{-- floating isometric stack (illustrative example data, not live prices) --}}
+        {{-- floating isometric stack — real data only (feed facts; the visitor's own account when logged in) --}}
+        @php
+            $p = $account['product'] ?? null;
+            $size = $feedFacts['topSize'];
+        @endphp
         <div class="scene relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[500px]" aria-hidden="true">
             <div data-iso class="iso-stack absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 sm:h-[340px] sm:w-[340px]">
 
-                {{-- layer 1: request --}}
+                {{-- layer 1: a real request (most common size in the catalogue) --}}
                 <div data-layer data-depth="0" class="glass absolute inset-0 rounded-3xl p-5">
                     <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">Request</p>
                     <p class="mt-3 font-mono text-[13px] leading-relaxed text-white"><span class="rounded bg-emerald-400/15 px-1.5 py-0.5 text-emerald-300">GET</span> /api/v1/products</p>
-                    <p class="mt-2 font-mono text-[12px] leading-relaxed text-tint">?filter[size]=205/55R16<br>&amp;filter[in_stock]=1<br>&amp;sort=price</p>
+                    <p class="mt-2 font-mono text-[12px] leading-relaxed text-tint">@if($size)?filter[size]={{ $size }}<br>&amp;@else?@endif filter[in_stock]=1<br>&amp;sort=price</p>
                     <div class="mt-5 flex gap-2">
-                        <span class="rounded-md bg-white/10 px-2 py-1 font-mono text-[10px] text-tint">X-API-Key: kl_••••</span>
+                        <span class="rounded-md bg-white/10 px-2 py-1 font-mono text-[10px] text-tint">X-API-Key: {{ $account['keyPrefix'] ?? 'kl_' }}••••</span>
                         <span class="rounded-md bg-sky-400/15 px-2 py-1 font-mono text-[10px] text-sky-300">ETag</span>
                     </div>
                 </div>
 
-                {{-- layer 2: product --}}
-                <div data-layer data-depth="70" class="glass absolute inset-0 rounded-3xl p-5" style="transform: translateZ(70px)">
-                    <div class="flex items-center justify-between">
-                        <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">200 OK · example</p>
-                        <span class="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">in stock</span>
-                    </div>
-                    <p class="mt-4 font-heading text-2xl font-bold text-white">205/55R16 91V</p>
-                    <p class="text-sm text-tint">Touring · example item</p>
-                    <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
-                        <div class="rounded-xl bg-white/5 p-3"><p class="text-[11px] text-tint/70">price</p><p class="font-semibold text-white">410.00 <span class="text-xs text-tint">AED</span></p></div>
-                        <div class="rounded-xl bg-white/5 p-3"><p class="text-[11px] text-tint/70">total_stock</p><p class="font-semibold text-white">24</p></div>
-                    </div>
+                {{-- layer 2: logged in => a real product with this account's fields; visitors => the real field list --}}
+                <div data-layer data-depth="70" class="glass absolute inset-0 overflow-hidden rounded-3xl p-5" style="transform: translateZ(70px)">
+                    @if($p)
+                        <div class="flex items-center justify-between">
+                            <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">200 OK · your fields</p>
+                            @isset($p['total_stock'])<span class="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">{{ $p['total_stock'] }} in stock</span>@endisset
+                        </div>
+                        <p class="mt-4 line-clamp-2 font-heading text-xl font-bold leading-tight text-white">{{ $p['description'] ?? $p['item_code'] ?? '' }}</p>
+                        <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                            @foreach (array_slice(array_filter($p, fn ($v, $k) => ! in_array($k, ['description', 'currency', 'total_stock'], true) && $v !== null, ARRAY_FILTER_USE_BOTH), 0, 4, true) as $k => $v)
+                                <div class="min-w-0 rounded-xl bg-white/5 p-2.5"><p class="text-[11px] text-tint/70">{{ $k }}</p><p class="truncate font-semibold text-white">{{ is_float($v) ? number_format($v, 2) : $v }}@if(in_array($k, ['price', 'fitting_price', 'special_price', 'special_price_1'], true)) <span class="text-xs text-tint">AED</span>@endif</p></div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">200 OK · standard fields</p>
+                        <div class="mt-4 flex flex-wrap gap-1.5">
+                            @foreach ($standardFields as $f)
+                                <span class="rounded-md px-1.5 py-0.5 font-mono text-[10px] {{ $f->group === 'Price' ? 'bg-orange/15 text-orange' : ($f->group === 'Stock' ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/10 text-white') }}">{{ $f->api_key }}</span>
+                            @endforeach
+                        </div>
+                        <p class="mt-3 text-[11px] text-tint/70">Your account can receive more or fewer fields.</p>
+                    @endif
                 </div>
 
-                {{-- layer 3: stock per warehouse --}}
+                {{-- layer 3: the real warehouses (share of stock rows per location) --}}
                 <div data-layer data-depth="140" class="glass absolute inset-0 rounded-3xl p-5" style="transform: translateZ(140px)">
-                    <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">stocks[] · per warehouse</p>
+                    <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">stocks[] · {{ count($feedFacts['warehouses']) }} warehouses</p>
                     <div class="mt-5 flex h-40 items-end justify-between gap-2">
-                        @foreach ([['001', 40], ['002', 85], ['003', 30], ['004', 60], ['005', 95], ['006', 20], ['007', 50]] as [$wh, $h])
-                            <div class="flex flex-1 flex-col items-center gap-2">
-                                <div data-bar class="w-full rounded-t-md bg-gradient-to-t from-blue to-sky-300" style="height: {{ $h }}%"></div>
-                                <span class="font-mono text-[10px] text-tint/80">{{ $wh }}</span>
+                        @forelse ($feedFacts['warehouses'] as $wh)
+                            <div class="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                                <div data-bar class="w-full rounded-t-md bg-gradient-to-t from-blue to-sky-300" style="height: {{ $wh['pct'] }}%"></div>
+                                <span class="font-mono text-[10px] text-tint/80">{{ $wh['code'] }}</span>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="self-center text-xs text-tint/70">Waiting for the first feed…</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -128,7 +148,8 @@
                 <p class="text-[11px] text-tint/70">nothing changed, nothing re-sent</p>
             </div>
             <div data-chip data-depth="0.4" class="glass absolute bottom-24 left-4 hidden rounded-2xl px-4 py-3 sm:block">
-                <p class="font-mono text-[11px] text-orange">filter[brand]=MIC,BR</p>
+                <p class="font-mono text-[11px] text-orange">filter[brand]={{ implode(',', $feedFacts['brands']) ?: '…' }}</p>
+                <p class="text-[11px] text-tint/70">{{ $feedFacts['brandCount'] }} brand codes in the feed</p>
             </div>
         </div>
     </div>
@@ -257,23 +278,31 @@
             </div>
             <div class="space-y-1 p-5 font-mono text-[13px] leading-relaxed sm:p-6">
                 <p data-type class="caret text-white"><span class="text-orange">$</span> curl -H "X-API-Key: $KEY" \</p>
-                <p data-type class="pl-6 text-sky-300">"{{ $baseUrl }}/products?filter[size]=205/55R16&amp;filter[in_stock]=1"</p>
+                <p data-type class="pl-6 text-sky-300">"{{ $baseUrl }}/products?@if($feedFacts['topSize'])filter[size]={{ $feedFacts['topSize'] }}&amp;@endif filter[in_stock]=1&amp;per_page=1"</p>
+                @php
+                    // logged in: a REAL product with exactly this account's fields; visitors: the real field shape (types, no values)
+                    $jsonRows = $p
+                        ? collect($p)->map(fn ($v, $k) => [$k, is_string($v) ? 's' : (is_null($v) ? 'z' : 'n'), is_string($v) ? $v : (is_null($v) ? 'null' : (is_float($v) ? number_format($v, 2, '.', '') : (string) $v))])->values()->all()
+                        : collect($standardFields)->reject(fn ($f) => $f->api_key === 'stocks')->take(7)->map(fn ($f) => [$f->api_key, 't', $f->type])->values()->all();
+                @endphp
                 <div class="pt-4">
-                    @foreach ([
-                        ['{', 'text-tint'],
-                        ['  "data": [{', 'text-tint'],
-                        ['    "item_code": "<s>EX-1001</s>",', ''],
-                        ['    "description": "<s>205/55R16 91V Touring</s>",', ''],
-                        ['    "price": <n>410.00</n>, "currency": "<s>AED</s>",', ''],
-                        ['    "total_stock": <n>24</n>', ''],
-                        ['  }],', 'text-tint'],
-                        ['  "meta": { "total": <n>35</n>, "feed_updated_at": "<s>…</s>" }', ''],
-                        ['}', 'text-tint'],
-                    ] as [$line, $cls])
-                        <p data-json class="whitespace-pre {{ $cls ?: 'text-tint' }}">{!! str_replace(['<s>', '</s>', '<n>', '</n>'], ['<span class="text-emerald-300">', '</span>', '<span class="text-orange">', '</span>'], $line) !!}</p>
+                    <p data-json class="whitespace-pre text-tint">{</p>
+                    <p data-json class="whitespace-pre text-tint">  "data": [{</p>
+                    @foreach ($jsonRows as $i => [$k, $kind, $v])
+                        <p data-json class="whitespace-pre text-tint">    "{{ $k }}": @switch($kind)
+                            @case('s')<span class="text-emerald-300">"{{ \Illuminate\Support\Str::limit($v, 34) }}"</span>@break
+                            @case('n')<span class="text-orange">{{ $v }}</span>@break
+                            @case('z')<span class="text-tint/60">null</span>@break
+                            @default<span class="text-tint/60">&lt;{{ $v }}&gt;</span>
+                        @endswitch{{ $i < count($jsonRows) - 1 ? ',' : '' }}</p>
                     @endforeach
+                    <p data-json class="whitespace-pre text-tint">  }],</p>
+                    <p data-json class="whitespace-pre text-tint">  "meta": { "feed_updated_at": "<span class="text-emerald-300">{{ $updatedAt?->toIso8601String() ?? '…' }}</span>" }</p>
+                    <p data-json class="whitespace-pre text-tint">}</p>
                 </div>
-                <p class="pt-3 text-xs text-tint/60">Example response — fields depend on your account.</p>
+                <p class="pt-3 text-xs text-tint/60">
+                    @if($p) Live response with your account's {{ $account['fieldCount'] }} fields. @else Response shape for a standard account — log in to the portal to see your own live data. @endif
+                </p>
             </div>
         </div>
     </div>
@@ -291,28 +320,56 @@
                     </div>
                     <span class="size-7 rounded-full bg-gradient-to-br from-blue to-navy"></span>
                 </div>
-                <div class="mt-5 grid grid-cols-3 gap-3" data-stagger>
-                    @foreach ([['Calls today', '1,284'], ['Errors', '0.4%'], ['Last call', '2 min']] as [$k, $v])
-                        <div data-card class="rounded-2xl bg-white/5 p-3"><p class="text-[11px] text-tint/70">{{ $k }}</p><p class="font-heading text-lg font-bold text-white">{{ $v }}</p></div>
-                    @endforeach
-                </div>
-                <div class="mt-4 rounded-2xl bg-white/5 p-4">
-                    <p class="text-[11px] text-tint/70">API key</p>
-                    <div class="mt-1 flex items-center justify-between gap-3"><code class="truncate font-mono text-sm text-white">kl_••••••••••••••••</code><span class="rounded-md bg-orange px-2 py-1 text-[11px] font-semibold text-white">Copy</span></div>
-                </div>
-                <div class="mt-4 rounded-2xl bg-white/5 p-4">
-                    <p class="text-[11px] text-tint/70">IP whitelist</p>
-                    <div class="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
-                        <span class="rounded-md bg-white/10 px-2 py-1 text-white">203.0.113.10</span>
-                        <span class="rounded-md bg-white/10 px-2 py-1 text-white">198.51.100.0/24</span>
-                        <span class="rounded-md border border-dashed border-white/25 px-2 py-1 text-tint">+ add your IP</span>
+                @if($account)
+                    {{-- the logged-in user's own live numbers --}}
+                    <div class="mt-5 grid grid-cols-3 gap-3" data-stagger>
+                        @foreach ([
+                            ['Calls today', number_format($account['callsToday'])],
+                            ['Error rate (30 d)', $account['errorRate'].'%'],
+                            ['Last call', $account['lastCall']?->diffForHumans(short: true) ?? 'Never'],
+                        ] as [$k, $v])
+                            <div data-card class="rounded-2xl bg-white/5 p-3"><p class="text-[11px] text-tint/70">{{ $k }}</p><p class="font-heading text-lg font-bold text-white">{{ $v }}</p></div>
+                        @endforeach
                     </div>
-                </div>
-                <div class="mt-4 flex h-20 items-end gap-1.5 rounded-2xl bg-white/5 p-3">
-                    @foreach ([30, 45, 38, 60, 52, 70, 64, 82, 75, 90, 68, 95] as $h)
-                        <span data-bar class="flex-1 rounded-sm bg-gradient-to-t from-blue to-sky-300" style="height: {{ $h }}%"></span>
-                    @endforeach
-                </div>
+                    <div class="mt-4 rounded-2xl bg-white/5 p-4">
+                        <p class="text-[11px] text-tint/70">API key</p>
+                        <div class="mt-1 flex items-center justify-between gap-3"><code class="truncate font-mono text-sm text-white">{{ $account['keyPrefix'] ? $account['keyPrefix'].'••••••••••••' : 'No key yet' }}</code>@if($account['isOwner'])<a href="/portal/api-key" class="rounded-md bg-orange px-2 py-1 text-[11px] font-semibold text-white hover:bg-orange/90">Manage</a>@endif</div>
+                    </div>
+                    <div class="mt-4 rounded-2xl bg-white/5 p-4">
+                        <p class="text-[11px] text-tint/70">IP whitelist · {{ $account['ipRestriction'] ? 'on' : 'off' }}</p>
+                        <div class="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
+                            @forelse ($account['ips'] as $ip)
+                                <span class="rounded-md bg-white/10 px-2 py-1 text-white">{{ $ip }}</span>
+                            @empty
+                                <span class="text-tint">{{ $account['ipRestriction'] ? 'No IPs yet' : 'Calls allowed from any IP' }}</span>
+                            @endforelse
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-2xl bg-white/5 p-3">
+                        <p class="px-1 text-[11px] text-tint/70">Your calls · last 12 days · {{ number_format($account['calls30']) }} in 30 days</p>
+                        <div class="mt-2 flex h-16 items-end gap-1.5">
+                            @foreach ($account['perDay'] as $d)
+                                <span data-bar title="{{ $d['n'] }} calls" class="flex-1 rounded-sm bg-gradient-to-t from-blue to-sky-300" style="height: {{ $d['pct'] }}%"></span>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    {{-- visitors: empty placeholders, never invented numbers --}}
+                    <div class="mt-5 grid grid-cols-3 gap-3" data-stagger>
+                        @foreach (['Calls today', 'Error rate', 'Last call'] as $k)
+                            <div data-card class="rounded-2xl bg-white/5 p-3"><p class="text-[11px] text-tint/70">{{ $k }}</p><p class="mt-2 h-4 w-12 rounded bg-white/10"></p></div>
+                        @endforeach
+                    </div>
+                    <div class="mt-4 rounded-2xl bg-white/5 p-4">
+                        <p class="text-[11px] text-tint/70">API key</p>
+                        <div class="mt-2 h-4 w-48 rounded bg-white/10"></div>
+                    </div>
+                    <div class="mt-4 rounded-2xl bg-white/5 p-4">
+                        <p class="text-[11px] text-tint/70">IP whitelist</p>
+                        <div class="mt-2 flex gap-2"><span class="h-5 w-24 rounded bg-white/10"></span><span class="h-5 w-28 rounded bg-white/10"></span></div>
+                    </div>
+                    <a href="/portal" class="mt-4 flex h-20 items-center justify-center rounded-2xl border border-dashed border-white/20 text-sm font-semibold text-white hover:bg-white/5">Log in to see your live numbers →</a>
+                @endif
             </div>
         </div>
 

@@ -38,7 +38,8 @@ npm install && npm run build
 cp .env.example .env && php artisan key:generate
 # set DB_* in .env, then:
 mysql -uroot -p -e "CREATE DATABASE api CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE api_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-php artisan migrate --seed          # prints the demo company's API key
+php artisan migrate --seed          # reference data only (roles, API fields, field profiles)
+php artisan admin:create            # your first Super Admin, with your own password
 ```
 
 Sample feed (contains cost data — **never commit it**): put the two JSON files in `database/sample-feed/`
@@ -47,15 +48,15 @@ Sample feed (contains cost data — **never commit it**): put the two JSON files
 ```bash
 php artisan db:seed --class=FeedSampleSeeder
 php artisan feed:build --force
-php artisan scribe:generate         # API docs (set SCRIBE_AUTH_KEY to the demo key first)
+php artisan docs:build              # API docs (temporary example account, deleted afterwards)
 composer run dev                    # server + queue + scheduler + vite
 ```
 
-Seeded logins (change in production): admin `admin@klever.ae` / `Klever@12345` (Super Admin) ·
-portal `owner@demo.test` / `Demo@12345` (owner of the demo company).
+There are **no default logins**: admins are created with `php artisan admin:create`, customer
+accounts and their portal users in Admin → Companies (each user gets an email to set their own password).
 
 ```bash
-curl -H "X-API-Key: <demo key>" "http://127.0.0.1:8000/api/v1/products?filter[size]=205/55R16&filter[in_stock]=1"
+curl -H "X-API-Key: <a company key from the portal>" "http://127.0.0.1:8000/api/v1/products?filter[size]=205/55R16&filter[in_stock]=1"
 ```
 
 > **Windows:** `php artisan pail` needs `pcntl`, which PHP doesn't provide on Windows, so `composer run dev` runs the scheduler instead.

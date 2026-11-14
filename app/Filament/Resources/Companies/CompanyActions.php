@@ -29,10 +29,31 @@ class CompanyActions
             ->action(function (Company $record) {
                 $plain = $record->generateApiKey();
                 CompanyEvents::keyRegenerated($record, auth('web')->user(), 'admin');
-                Notification::make()->success()->title('New key generated')
-                    ->body(Standard::isSuperAdmin() ? new HtmlString('Key: <code class="font-mono select-all">'.e($plain).'</code>') : 'Ask a Super Admin, or the company owner in the portal, to copy it.')
-                    ->persistent()->send();
+                self::keyNotification($plain, 'New key generated')->send();
             });
+    }
+
+    /**
+     * Persistent notification showing a freshly created key with a Copy button (Super Admin only —
+     * Staff cannot see API keys, decision #15). Used after "Create company" and "Regenerate key".
+     */
+    public static function keyNotification(string $plain, string $title): Notification
+    {
+        if (! Standard::isSuperAdmin()) {
+            return Notification::make()->success()->title($title)
+                ->body('A key was generated. A Super Admin, or the company owner in the customer portal, can view and copy it.');
+        }
+
+        return Notification::make()->success()->title($title)->persistent()
+            ->body(new HtmlString(
+                '<code class="block break-all rounded-md bg-gray-100 px-2 py-1.5 font-mono text-xs text-gray-950 select-all dark:bg-white/10 dark:text-white">'.e($plain).'</code>'
+                .'<span class="mt-1.5 block text-xs text-gray-500 dark:text-gray-400">Copy it now and share it securely (never by email). It can be viewed again later with “View / copy key”.</span>'
+            ))
+            ->actions([
+                Action::make('copyKey')->label('Copy key')->icon('heroicon-o-clipboard-document')->button()
+                    // keys are [A-Za-z0-9_] only (Company::isValidApiKeyFormat), so single-quoting is safe
+                    ->alpineClickHandler("window.navigator.clipboard.writeText('".preg_replace('/[^A-Za-z0-9_]/', '', $plain)."'); \$el.innerText = 'Copied ✓'"),
+            ]);
     }
 
     /** Staff cannot see API keys (decision #15). */

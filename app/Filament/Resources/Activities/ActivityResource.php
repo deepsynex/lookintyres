@@ -57,7 +57,7 @@ class ActivityResource extends Resource
         return Standard::table($table)
             ->modifyQueryUsing(fn (Builder $query) => $query->with('causer'))
             ->columns([
-                TextColumn::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('created_at')->label('Time')->dateTime('d M, H:i:s')->dateTimeTooltip('Y-m-d H:i:s')->sortable(),
                 TextColumn::make('causer.name')->label('User')->placeholder('System')
                     ->description(fn (Activity $r) => $r->causer_type ? class_basename($r->causer_type) : null)
                     // polymorphic causer (admin or portal user): sort by whichever name applies
@@ -72,7 +72,7 @@ class ActivityResource extends Resource
                     'created' => 'success', 'deleted' => 'danger', 'restored' => 'info', 'exported', 'imported' => 'warning', default => 'gray',
                 }),
                 TextColumn::make('description')->searchable()->limit(60),
-                TextColumn::make('subject_id')->label('Record')->formatStateUsing(fn ($state, Activity $r) => $r->subject_type ? class_basename($r->subject_type).' #'.$state : null)->placeholder('—'),
+                TextColumn::make('subject_id')->visibleFrom('2xl')->label('Record')->formatStateUsing(fn ($state, Activity $r) => $r->subject_type ? class_basename($r->subject_type).' #'.$state : null)->placeholder('—'),
             ])
             ->filters([
                 SelectFilter::make('causer_id')->label('User')->options(fn () => User::query()->pluck('name', 'id'))->searchable()

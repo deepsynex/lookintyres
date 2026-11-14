@@ -15,3 +15,28 @@
     --color-paper: #f1f5f9;
     --color-body: #2f344c;
 }
+
+/* Every link, button and clickable control shows a pointer (Tailwind v4 resets buttons to the default cursor). */
+@layer base {
+    a[href],
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [type="submit"]:not(:disabled),
+    [type="button"]:not(:disabled),
+    [type="reset"]:not(:disabled),
+    summary,
+    label[for],
+    select:not(:disabled),
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    input[type="file"]:not(:disabled),
+    input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [disabled],
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+}

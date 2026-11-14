@@ -76,10 +76,10 @@ class FieldProfileResource extends Resource
     {
         return Standard::table($table)
             ->columns([
-                TextColumn::make('name')->searchable()->sortable()->description(fn (FieldProfile $r) => $r->description),
-                TextColumn::make('code')->badge()->color('gray')->searchable(),
+                TextColumn::make('name')->searchable()->sortable()->wrap()->description(fn (FieldProfile $r) => $r->description),
+                TextColumn::make('code')->badge()->color('gray')->searchable()->visibleFrom('xl'),
                 TextColumn::make('api_fields_count')->label('Fields')->counts('apiFields')->sortable(),
-                TextColumn::make('sensitive')->label('Sensitive fields')->badge()->color('danger')
+                TextColumn::make('sensitive')->label('Sensitive fields')->badge()->color('danger')->limitList(2)->expandableLimitedList()->wrap()
                     ->state(fn (FieldProfile $r) => $r->apiFields->where('is_sensitive', true)->pluck('api_key')->all())->placeholder('—')
                     // computed column: sort by how many sensitive fields the profile includes
                     ->sortable(query: fn (Builder $query, string $direction) => $query

@@ -32,21 +32,21 @@ class ApiRequestLogsTable
 
         return Standard::table($table)
             ->columns(array_values(array_filter([
-                TextColumn::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('created_at')->label('Time')->dateTime('d M, H:i:s')->dateTimeTooltip('Y-m-d H:i:s')->sortable(),
                 $withCompany ? TextColumn::make('company.company_name')->label('Company')->searchable()->placeholder('— (no key)') : null,
                 TextColumn::make('method')->badge()->color('gray')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('endpoint')->searchable()->toggleable(),
                 TextColumn::make('path')->limit(40)->tooltip(fn (ApiRequestLog $r) => $r->path)->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('status_code')->label('Status')->badge()->sortable()
+                TextColumn::make('status_code')->label('Status')->badge()->sortable()->description(fn (ApiRequestLog $r) => $r->error_code)
                     ->color(fn ($state) => $state >= 500 ? 'danger' : ($state >= 400 ? 'warning' : 'success')),
-                TextColumn::make('error_code')->label('Error')->placeholder('—')->toggleable(),
+                TextColumn::make('error_code')->label('Error')->placeholder('—')->toggleable(isToggledHiddenByDefault: true), // also shown under the status
                 TextColumn::make('response_time_ms')->label('ms')->numeric()->sortable(),
-                TextColumn::make('rows_returned')->label('Rows')->numeric()->sortable(),
+                TextColumn::make('rows_returned')->label('Rows')->numeric()->sortable()->visibleFrom('2xl'),
                 TextColumn::make('ip')->label('IP')->searchable()->fontFamily('mono'),
                 IconColumn::make('ip_allowed')->label('IP ok')->boolean()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('country_code')->label('Country')->placeholder('—')->toggleable()->tooltip(fn (ApiRequestLog $r) => trim($r->country.' '.$r->city)),
+                TextColumn::make('country_code')->visibleFrom('2xl')->label('Country')->placeholder('—')->toggleable()->tooltip(fn (ApiRequestLog $r) => trim($r->country.' '.$r->city)),
                 TextColumn::make('city')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('client_tool')->label('Client')->placeholder('—')->toggleable(),
+                TextColumn::make('client_tool')->label('Client')->placeholder('—')->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('browser')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('os')->label('OS')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('device_type')->label('Device')->toggleable(isToggledHiddenByDefault: true),

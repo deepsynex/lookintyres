@@ -106,13 +106,13 @@ class CompanyUserResource extends Resource
             ])
             ->headerActions([Standard::export(CompanyUserExporter::class, 'company_users')])
             ->recordActions([
-                Action::make('invite')->label(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')
+                Action::make('invite')->label(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')->iconButton()->tooltip(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')
                     ->icon('heroicon-o-envelope')->color('gray')->requiresConfirmation()->hidden($isSelf)
                     ->action(function (CompanyUser $record) {
                         PortalInvitation::send($record);
                         Notification::make()->success()->title("Invitation sent to {$record->email}")->send();
                     }),
-                EditAction::make(),
+                EditAction::make()->iconButton()->tooltip('Edit'),
             ])
             ->toolbarActions([BulkActionGroup::make([
                 BulkAction::make('deactivate')->label('Deactivate')->color('warning')->requiresConfirmation()

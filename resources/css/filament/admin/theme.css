@@ -77,3 +77,49 @@
 .klever-footer {
     @apply text-xs text-gray-500 dark:text-gray-400;
 }
+
+/* Every link, button and clickable control shows a pointer (Tailwind v4 resets buttons to the default cursor). */
+@layer base {
+    a[href],
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [type="submit"]:not(:disabled),
+    [type="button"]:not(:disabled),
+    [type="reset"]:not(:disabled),
+    summary,
+    label[for],
+    select:not(:disabled),
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    input[type="file"]:not(:disabled),
+    input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [disabled],
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+}
+
+/* Compact tables: slightly tighter cell padding so more columns fit without sideways scroll. */
+.fi-ta-header-cell,
+.fi-ta-cell {
+    padding-inline: 0.625rem;
+}
+
+.fi-ta-header-cell:first-of-type,
+.fi-ta-cell:first-of-type {
+    padding-inline-start: 1rem;
+}
+
+.fi-ta-header-cell:last-of-type,
+.fi-ta-cell:last-of-type {
+    padding-inline-end: 1rem;
+}
+
+/* wrapped headers stay compact */
+.fi-ta-header-cell.fi-wrapped {
+    line-height: 1.2;
+}

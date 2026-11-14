@@ -46,6 +46,8 @@ function buildTestFeed(): array
 function seedApp(): void
 {
     (new DatabaseSeeder)->run();
+    // test-only Super Admin (the app itself ships no default logins)
+    User::query()->firstOrCreate(['email' => 'admin@klever.ae'], ['name' => 'Test Admin', 'password' => 'Test-Only#Pass1'])->syncRoles(['super_admin']);
 }
 
 function superAdmin(): User

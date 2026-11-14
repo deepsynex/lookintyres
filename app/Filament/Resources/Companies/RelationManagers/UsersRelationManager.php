@@ -83,7 +83,7 @@ class UsersRelationManager extends RelationManager
                 Standard::import(CompanyUserImporter::class)->options(fn () => ['company_id' => $this->getOwnerRecord()->id]),
             ])
             ->recordActions([
-                Action::make('invite')->label(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')
+                Action::make('invite')->label(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')->iconButton()->tooltip(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')
                     ->icon('heroicon-o-envelope')->color('gray')->requiresConfirmation()
                     ->visible(fn (CompanyUser $r) => ! $r->trashed())
                     ->action(function (CompanyUser $record) {

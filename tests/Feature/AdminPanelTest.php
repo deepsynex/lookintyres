@@ -3,6 +3,7 @@
 use App\Feed\FieldSet;
 use App\Feed\FieldVisibility;
 use App\Filament\Pages\FeedProducts;
+use App\Filament\Resources\Companies\CompanyActions;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
@@ -13,10 +14,15 @@ use App\Filament\Support\Standard;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiField;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Models\FeedBuild;
 use App\Models\FieldProfile;
+use App\Models\User;
 use App\Support\Settings;
+use Database\Seeders\DatabaseSeeder;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -26,6 +32,7 @@ beforeEach(function () {
     seedApp();
     useTestFeed();
     buildTestFeed();
+    companyWithKey(['company_name' => 'Acme Test Tyres']);
 });
 
 it('renders every admin page for a Super Admin', function (string $url) {
@@ -167,4 +174,80 @@ it('filters the feed browser with the API engine', function () {
         ->searchTable('POTENZA')
         ->assertCanSeeTableRecords(['A3'])
         ->assertCanNotSeeTableRecords(['A2']);
+});
+
+it('seeds reference data only: no demo company, no demo users, no known passwords', function () {
+    DB::table('companies')->delete();
+    CompanyUser::query()->forceDelete();
+    User::query()->where('email', '!=', User::SYSTEM_EMAIL)->forceDelete();
+
+    (new DatabaseSeeder)->run();
+
+    expect(Company::query()->count())->toBe(0)
+        ->and(CompanyUser::query()->count())->toBe(0)
+        ->and(User::query()->pluck('email')->all())->toBe([User::SYSTEM_EMAIL])
+        ->and(User::query()->first()->is_active)->toBeFalse()
+        ->and(FieldProfile::query()->count())->toBe(3);
+});
+
+it('creates and resets a Super Admin with admin:create (strong password required)', function () {
+    $this->artisan('admin:create', ['--email' => 'boss@klever.ae', '--name' => 'Boss', '--password' => 'weak'])->assertFailed();
+    $this->artisan('admin:create', ['--email' => 'boss@klever.ae', '--name' => 'Boss', '--password' => 'Str0ng!Passw0rd'])->assertSuccessful();
+    $u = User::query()->where('email', 'boss@klever.ae')->first();
+    expect($u->isSuperAdmin())->toBeTrue()->and(Hash::check('Str0ng!Passw0rd', $u->password))->toBeTrue();
+
+    $this->artisan('admin:create', ['--email' => 'boss@klever.ae', '--password' => 'An0ther!Passw0rd'])->assertSuccessful();
+    expect(Hash::check('An0ther!Passw0rd', $u->refresh()->password))->toBeTrue();
+});
+
+it('shows a copyable key while creating and saves exactly that key', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(CreateCompany::class);
+    $shown = $lw->get('data.new_api_key');
+    expect(Company::isValidApiKeyFormat($shown))->toBeTrue();
+
+    $lw->fillForm(['company_name' => 'Copy Co', 'company_code' => 'COPYCO'])
+        ->call('create')->assertHasNoFormErrors()
+        ->assertNotified('Company created — this is its API key');
+
+    $c = Company::query()->where('company_code', 'COPYCO')->first();
+    expect($c->plainApiKey())->toBe($shown);
+    $this->withHeaders(['X-API-Key' => $shown])->getJson('/api/v1/me')->assertOk();
+});
+
+it('replaces a tampered key from the create form with a fresh valid one', function () {
+    Livewire::actingAs(superAdmin())->test(CreateCompany::class)
+        ->fillForm(['company_name' => 'Tamper Co', 'company_code' => 'TAMPER', 'new_api_key' => 'kl_short'])
+        ->call('create')->assertHasNoFormErrors()
+        ->assertNotified('Company created — a new API key was generated');
+
+    $key = Company::query()->where('company_code', 'TAMPER')->first()->plainApiKey();
+    expect($key)->not->toBe('kl_short')->and(Company::isValidApiKeyFormat($key))->toBeTrue();
+});
+
+it('never shows the key field to Staff, but still generates a key', function () {
+    Livewire::actingAs(staffUser())->test(CreateCompany::class)
+        ->assertFormFieldIsHidden('new_api_key')
+        ->fillForm(['company_name' => 'Staff Co', 'company_code' => 'STAFFCO'])
+        ->call('create')->assertHasNoFormErrors();
+
+    expect(Company::query()->where('company_code', 'STAFFCO')->first()->api_key_hash)->not->toBeNull();
+});
+
+it('offers a Copy button after regenerating a key', function () {
+    $c = Company::query()->first();
+    Livewire::actingAs(superAdmin())->test(ViewCompany::class, ['record' => $c->id])
+        ->callAction('generateKey')
+        ->assertNotified('New key generated');
+
+    // the notification carries the key and a Copy button for Super Admins …
+    $this->actingAs(superAdmin());
+    $key = $c->refresh()->plainApiKey();
+    $n = CompanyActions::keyNotification($key, 't');
+    expect(collect($n->getActions())->map->getName()->all())->toContain('copyKey')
+        ->and((string) $n->getBody())->toContain($key);
+
+    // … and never the key for Staff
+    $this->actingAs(staffUser());
+    $n = CompanyActions::keyNotification($key, 't');
+    expect((string) $n->getBody())->not->toContain($key)->and($n->getActions())->toBeEmpty();
 });

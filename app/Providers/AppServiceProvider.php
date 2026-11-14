@@ -51,7 +51,8 @@ class AppServiceProvider extends ServiceProvider
             ->defaultPaginationPageOption(25)
             ->extremePaginationLinks());
         foreach ([TextColumn::class, IconColumn::class, ToggleColumn::class] as $column) {
-            $column::configureUsing(fn ($c) => $c->sortable());
+            // wrapHeader: long headers break onto two lines instead of widening the table
+            $column::configureUsing(fn ($c) => $c->sortable()->wrapHeader());
         }
 
         // Admin users AND portal users can run Filament exports/imports.

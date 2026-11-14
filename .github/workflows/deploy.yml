@@ -71,7 +71,7 @@ jobs:
             # stamp the product version into .env (shown in footer and /health)
             while IFS='=' read -r k v; do grep -q "^$k=" .env && sed -i "s|^$k=.*|$k=$v|" .env || echo "$k=$v" >> .env; done < .release
             php artisan migrate --force
-            php artisan scribe:generate --force || true
+            php artisan docs:build || true
             php artisan optimize
             php artisan filament:optimize
             php artisan up

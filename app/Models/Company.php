@@ -62,10 +62,32 @@ class Company extends Model
 
     // ---- API key -------------------------------------------------------
 
+    /** A new random key string (not saved). */
+    public static function newApiKey(): string
+    {
+        return self::KEY_PREFIX.Str::random(40);
+    }
+
+    public static function isValidApiKeyFormat(?string $plain): bool
+    {
+        return is_string($plain) && preg_match('/^'.preg_quote(self::KEY_PREFIX, '/').'[A-Za-z0-9]{40}$/', $plain) === 1;
+    }
+
     /** Generate (or regenerate) the key. The old key stops working immediately. Returns the plain key. */
     public function generateApiKey(): string
     {
-        $plain = self::KEY_PREFIX.Str::random(40);
+        return $this->setApiKey(self::newApiKey());
+    }
+
+    /**
+     * Store a given key (e.g. the one shown + copied in the create form). Only a well-formed, unused
+     * key is accepted; anything else is replaced by a fresh one. Returns the key actually stored.
+     */
+    public function setApiKey(string $plain): string
+    {
+        if (! self::isValidApiKeyFormat($plain) || static::withTrashed()->where('api_key_hash', hash('sha256', $plain))->whereKeyNot($this->getKey())->exists()) {
+            $plain = self::newApiKey();
+        }
         $this->forceFill([
             'api_key_prefix' => substr($plain, 0, 8),
             'api_key_hash' => hash('sha256', $plain),

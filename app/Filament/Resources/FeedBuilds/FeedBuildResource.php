@@ -46,14 +46,14 @@ class FeedBuildResource extends Resource
                 })->formatStateUsing(fn ($state) => FeedBuild::STATUSES[$state] ?? $state),
                 TextColumn::make('product_rows')->label('Products')->numeric()->placeholder('—'),
                 TextColumn::make('stock_rows')->label('Stock rows')->numeric()->placeholder('—'),
-                TextColumn::make('skipped_rows')->label('Skipped')->numeric()->placeholder('—')->toggleable(),
-                TextColumn::make('orphan_stock')->label('Orphan stock codes')->numeric()->placeholder('—')->toggleable(),
+                TextColumn::make('skipped_rows')->label('Skipped')->numeric()->placeholder('—')->toggleable()->visibleFrom('2xl'),
+                TextColumn::make('orphan_stock')->visibleFrom('2xl')->label('Orphan codes')->numeric()->placeholder('—')->toggleable(),
                 TextColumn::make('build_ms')->label('Build')->formatStateUsing(fn ($state) => $state ? number_format($state / 1000, 1).' s' : null)->placeholder('—'),
                 TextColumn::make('product_size')->label('Product file')->formatStateUsing(fn ($state) => $state ? Number::fileSize($state) : null)->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('product_mtime')->label('Product file time')->dateTime('Y-m-d H:i')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('snapshot_id')->label('Snapshot')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('message')->wrap()->limit(120)->tooltip(fn (FeedBuild $r) => $r->message),
-                TextColumn::make('triggeredBy.name')->label('By')->placeholder('Scheduler')->toggleable(),
+                TextColumn::make('message')->wrap()->limit(80)->tooltip(fn (FeedBuild $r) => $r->message),
+                TextColumn::make('triggeredBy.name')->label('By')->placeholder('Scheduler')->toggleable()->visibleFrom('2xl'),
             ])
             ->filters([
                 SelectFilter::make('status')->options(FeedBuild::STATUSES)->multiple(),

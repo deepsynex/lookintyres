@@ -50,6 +50,14 @@ class CompanyForm
                         TextInput::make('phone')->tel()->maxLength(30),
                         Toggle::make('is_active')->label('Active')->default(true)->inline(false)
                             ->helperText('Inactive companies get 403 on the API and their users cannot log in to the portal.'),
+                        // Create only: the key that WILL be saved — copy it while creating (Super Admin only, decision #15)
+                        TextInput::make('new_api_key')->label('API key (saved when you click Create)')
+                            ->default(fn () => Company::newApiKey())
+                            ->readOnly()->copyable(copyMessage: 'API key copied')
+                            ->extraInputAttributes(['class' => 'font-mono'])
+                            ->helperText('Copy it now if you need to hand it over. After saving it can be viewed again with “View / copy key”, and the company owner can copy it in the portal.')
+                            ->visible(fn (string $operation) => $operation === 'create' && Standard::isSuperAdmin())
+                            ->columnSpanFull(),
                     ]),
                 ]),
                 Tab::make('Address & contact')->icon('heroicon-o-map-pin')->schema([

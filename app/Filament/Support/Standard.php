@@ -106,12 +106,15 @@ class Standard
 
     public static function recordActions(bool $view = true, bool $edit = true): array
     {
+        // compact icon buttons (label shown as tooltip) so tables fit the screen without sideways scroll
+        $compact = fn ($action) => $action->iconButton()->tooltip(fn ($action) => $action->getLabel());
+
         return array_values(array_filter([
-            $view ? ViewAction::make() : null,
-            $edit ? EditAction::make() : null,
-            DeleteAction::make(),
-            RestoreAction::make(),
-            ForceDeleteAction::make()->visible(fn ($record) => $record?->trashed() && self::isSuperAdmin()),
+            $view ? $compact(ViewAction::make()) : null,
+            $edit ? $compact(EditAction::make()) : null,
+            $compact(DeleteAction::make()),
+            $compact(RestoreAction::make()),
+            $compact(ForceDeleteAction::make()->visible(fn ($record) => $record?->trashed() && self::isSuperAdmin())),
         ]));
     }
 

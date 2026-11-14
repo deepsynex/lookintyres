@@ -2,23 +2,45 @@
 
 namespace App\Filament\Resources\Companies\Pages;
 
+use App\Filament\Resources\Companies\CompanyActions;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
+use App\Filament\Support\Standard;
+use App\Models\Company;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateCompany extends CreateRecord
 {
     protected static string $resource = CompanyResource::class;
 
+    /** The key shown (and possibly copied) in the form; stored as-is when valid. */
+    private ?string $shownKey = null;
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        $this->shownKey = Standard::isSuperAdmin() ? ($data['new_api_key'] ?? null) : null;
+        unset($data['new_api_key']);
+
         return CompanyForm::mutateFields($data, null);
     }
 
-    /** Keys are generated automatically (PLAN §8.3). */
+    /** Keys are generated automatically (PLAN §8.3); the one shown in the form is the one saved. */
     protected function afterCreate(): void
     {
-        $this->record->generateApiKey();
+        /** @var Company $record */
+        $record = $this->record;
+        $plain = $record->setApiKey($this->shownKey ?? Company::newApiKey());
+
+        CompanyActions::keyNotification($plain, $plain === $this->shownKey
+            ? 'Company created — this is its API key'
+            : 'Company created — a new API key was generated')->send();
+    }
+
+    /** The default "Created" toast is replaced by the key notification above. */
+    protected function getCreatedNotification(): ?Notification
+    {
+        return null;
     }
 
     protected function getRedirectUrl(): string

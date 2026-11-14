@@ -101,16 +101,16 @@ class ApiFieldResource extends Resource
     {
         return Standard::table($table)
             ->columns([
-                TextColumn::make('sort_order')->label('#')->sortable(),
+                TextColumn::make('sort_order')->label('#')->sortable()->visibleFrom('2xl'),
                 TextColumn::make('json_key')->label('JSON key')->fontFamily('mono')->searchable(),
                 TextColumn::make('api_key')->label('Output key')->fontFamily('mono')->searchable()->weight('medium'),
                 TextColumn::make('label')->searchable(),
                 TextColumn::make('group')->badge()->color(fn ($state) => match ($state) {
                     'Cost' => 'danger', 'Price' => 'warning', 'Stock' => 'success', default => 'gray',
                 }),
-                TextColumn::make('type')->color('gray'),
+                TextColumn::make('type')->color('gray')->visibleFrom('2xl'),
                 IconColumn::make('is_sensitive')->label('Sensitive')->boolean()->trueColor('danger'),
-                IconColumn::make('is_default')->label('Default')->boolean(),
+                IconColumn::make('is_default')->label('Default')->boolean()->visibleFrom('2xl'),
                 Standard::activeColumn(fn ($record) => ! Standard::isSuperAdmin() || $record?->trashed()),
                 ...Standard::auditColumns(),
             ])
