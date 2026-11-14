@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Feed\FeedRepository;
 use App\Feed\SnapshotStore;
+use App\Models\CompanyUser;
+use App\Models\User;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +41,18 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(10)->letters()->mixedCase()->numbers()->symbols()->uncompromised()
             : Password::min(8));
+
+        // Record last login (admin + portal); portal logins also go to the activity log (§8.4).
+        Event::listen(Login::class, function (Login $e) {
+            $user = $e->user;
+            if ($user instanceof User || $user instanceof CompanyUser) {
+                $user->forceFill(['last_login_at' => now(), 'last_login_ip' => request()?->ip()])->saveQuietly();
+            }
+            if ($user instanceof CompanyUser && ! session('impersonated_by')) {
+                activity('Portal')->causedBy($user)->performedOn($user->company)->event('portal_login')
+                    ->withProperties(['ip' => request()?->ip(), 'company_id' => $user->company_id])->log('Portal login');
+            }
+        });
 
         // Super Admin bypasses every permission check.
         Gate::before(fn ($user) => method_exists($user, 'hasRole') && $user->hasRole('super_admin') ? true : null);

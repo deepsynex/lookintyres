@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Reports\UsageReport;
+use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
+
+class CallsChart extends ChartWidget
+{
+    use InteractsWithPageFilters;
+
+    protected static ?int $sort = 2;
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected ?string $heading = 'API calls per day';
+
+    protected ?string $maxHeight = '260px';
+
+    protected function getData(): array
+    {
+        $days = (new UsageReport($this->pageFilters ?? []))->perDay();
+
+        return [
+            'datasets' => [
+                ['label' => 'Calls', 'data' => array_column($days, 'calls'), 'borderColor' => '#0059BC', 'backgroundColor' => 'rgba(0,89,188,.12)', 'fill' => true, 'tension' => 0.3],
+                ['label' => 'Errors', 'data' => array_column($days, 'errors'), 'borderColor' => '#FF5E14', 'backgroundColor' => 'transparent', 'tension' => 0.3],
+            ],
+            'labels' => array_map(fn ($d) => substr($d, 5), array_keys($days)),
+        ];
+    }
+
+    protected function getType(): string
+    {
+        return 'line';
+    }
+}

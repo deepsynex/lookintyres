@@ -89,11 +89,11 @@ class FeedBuilder
         // 2. stability: size + mtime unchanged for N seconds (across cron runs)
         if (! $force) {
             if (($state['pending']['key'] ?? null) !== $sig['key']) {
-                $this->saveState(['pending' => ['key' => $sig['key'], 'since' => time()]] + $state);
+                $this->saveState(['pending' => ['key' => $sig['key'], 'since' => now()->timestamp]] + $state);
 
                 return ['status' => 'waiting', 'message' => 'New upload detected; waiting for it to finish.'];
             }
-            $waited = time() - (int) $state['pending']['since'];
+            $waited = now()->timestamp - (int) $state['pending']['since'];
             if ($waited < (int) config('feed.stable_seconds')) {
                 return ['status' => 'waiting', 'message' => "Upload stable for {$waited}s; waiting."];
             }

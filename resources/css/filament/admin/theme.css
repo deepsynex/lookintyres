@@ -1,0 +1,79 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* Klever theme (PLAN §15) – Tailwind CSS v4. Shared by /admin and /portal. */
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Portal/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/portal/**/*';
+
+@theme {
+    --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+
+    --color-klever-navy: #003979;
+    --color-klever-blue: #0059bc;
+    --color-klever-orange: #ff5e14;
+    --color-klever-dark: #0e294a;
+    --color-klever-tint: #c2d1e2;
+    --color-klever-bg: #f1f5f9;
+    --color-klever-text: #2f344c;
+}
+
+@layer base {
+    h1, h2, h3,
+    .fi-header-heading,
+    .fi-section-header-heading,
+    .fi-wi-stats-overview-stat-value,
+    .fi-simple-header-heading {
+        font-family: var(--font-heading);
+        letter-spacing: -0.01em;
+    }
+}
+
+/* Light mode: soft background and Klever body text */
+:root:not(.dark) .fi-body {
+    background-color: var(--color-klever-bg);
+    color: var(--color-klever-text);
+}
+
+/* Navy sidebar (both modes) */
+.fi-sidebar {
+    @apply bg-klever-dark;
+}
+
+.fi-sidebar .fi-sidebar-header {
+    @apply bg-klever-dark border-white/10;
+}
+
+.fi-sidebar .fi-sidebar-group-label,
+.fi-sidebar .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item-icon,
+.fi-sidebar .fi-sidebar-group-btn,
+.fi-sidebar .fi-sidebar-group-collapse-btn {
+    @apply text-klever-tint;
+}
+
+.fi-sidebar .fi-sidebar-item-btn:hover {
+    @apply bg-white/10;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    @apply bg-white/15;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    @apply text-white;
+}
+
+/* Login screens */
+.fi-simple-layout {
+    @apply bg-gradient-to-br from-klever-navy via-klever-blue to-klever-dark;
+}
+
+.fi-simple-main {
+    @apply shadow-2xl ring-1 ring-black/5;
+}
+
+.klever-footer {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+}

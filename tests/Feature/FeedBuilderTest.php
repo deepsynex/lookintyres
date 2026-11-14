@@ -1,0 +1,108 @@
+<?php
+
+use App\Feed\FeedBuilder;
+use App\Feed\FeedRepository;
+use App\Feed\SnapshotStore;
+use App\Models\FeedBuild;
+use App\Support\Settings;
+
+beforeEach(function () {
+    Settings::flush();
+    seedApp();
+    useTestFeed();
+});
+
+it('builds a snapshot with normalised values, totals, orphans and skipped rows', function () {
+    $r = buildTestFeed();
+    expect($r['status'])->toBe('built');
+
+    $repo = app(FeedRepository::class);
+    $meta = $repo->meta();
+    expect($meta['product_rows'])->toBe(5)
+        ->and($meta['stock_rows'])->toBe(7)          // 8 read, 1 all-null skipped
+        ->and($meta['skipped_stock_rows'])->toBe(1)
+        ->and($meta['orphan_stock_codes'])->toBe(1)  // ZZ9 has no product
+        ->and($meta['negative_stock_rows'])->toBe(1);
+
+    $a1 = $repo->productAssoc('A1');
+    $a2 = $repo->productAssoc('A2');
+    expect($a1['_total'])->toBe(10)                  // stock file is the truth (product STOCK=99 ignored)
+        ->and($a1)->not->toHaveKey('STOCK')
+        ->and($a2['WIDTH'])->toBeNull()              // "" => null
+        ->and($a2['OFFER'])->toBeNull()              // "." => null (no offer)
+        ->and($repo->productAssoc('A3')['_total'])->toBe(-2); // negative sent as-is
+});
+
+it('waits until an upload is stable before building', function () {
+    $builder = app(FeedBuilder::class);
+    expect($builder->build()['status'])->toBe('waiting')   // first sighting
+        ->and($builder->build()['status'])->toBe('waiting'); // < 60 s stable
+
+    $this->travel(61)->seconds();
+    expect($builder->build()['status'])->toBe('built')
+        ->and($builder->build()['status'])->toBe('unchanged');
+});
+
+it('ignores a half-uploaded file and keeps serving the last good snapshot', function () {
+    buildTestFeed();
+    $good = app(FeedRepository::class)->id();
+
+    $half = substr(file_get_contents(base_path('tests/Fixtures/product.json')), 0, 400);
+    file_put_contents(storage_path('app/private/feed-test/product.json'), $half);
+    $r = buildTestFeed();
+
+    expect($r['status'])->toBe('skipped')
+        ->and($r['message'])->toContain('incomplete')
+        ->and(app(FeedRepository::class)->id())->toBe($good);
+});
+
+it('ignores broken JSON', function () {
+    buildTestFeed();
+    file_put_contents(storage_path('app/private/feed-test/stock.json'), '[{"ITCODE": "A1", oops}]');
+    expect(buildTestFeed()['status'])->toBe('skipped');
+});
+
+it('rejects a file whose row count drops more than the threshold and alerts', function () {
+    buildTestFeed();
+    $good = app(FeedRepository::class)->id();
+    $one = json_encode([json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true)[0]]);
+    file_put_contents(storage_path('app/private/feed-test/product.json'), $one);
+
+    $r = buildTestFeed();
+    expect($r['status'])->toBe('rejected')
+        ->and(app(FeedRepository::class)->id())->toBe($good)
+        ->and(FeedBuild::query()->where('status', 'rejected')->count())->toBe(1);
+
+    // admin override
+    $r = app(FeedBuilder::class)->build(force: true, acceptDrop: true);
+    expect($r['status'])->toBe('built');
+});
+
+it('switches atomically, keeps two snapshots and can roll back', function () {
+    buildTestFeed();
+    $first = app(FeedRepository::class)->id();
+    $this->travel(2)->seconds();
+    $p = json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true);
+    $p[0]['WEBPRICE'] = 999;
+    file_put_contents(storage_path('app/private/feed-test/product.json'), json_encode($p));
+    buildTestFeed();
+    $second = app(FeedRepository::class)->id();
+    expect($second)->not->toBe($first);
+
+    $this->travel(2)->seconds();
+    file_put_contents(storage_path('app/private/feed-test/product.json'), json_encode(array_reverse($p)));
+    buildTestFeed();
+    expect(app(SnapshotStore::class)->list())->toHaveCount(2);
+
+    $r = app(FeedBuilder::class)->rollback();
+    expect($r['status'])->toBe('rolled_back')
+        ->and(app(FeedRepository::class)->id())->toBe($second);
+});
+
+it('pre-builds a gzip full download per field profile', function () {
+    buildTestFeed();
+    $files = glob(app(FeedRepository::class)->snapshotDir().'/full-*.json.gz');
+    expect($files)->toHaveCount(3);
+    $json = json_decode(gzdecode(file_get_contents($files[0])), true);
+    expect($json['meta']['total'])->toBe(5);
+});

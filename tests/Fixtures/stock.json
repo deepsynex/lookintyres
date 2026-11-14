@@ -1,0 +1,10 @@
+[
+{"ITCODE":"A1","STKLOC":"001","STOCK":4},
+{"ITCODE":"A1","STKLOC":"002","STOCK":6},
+{"ITCODE":"A2","STKLOC":"002","STOCK":0},
+{"ITCODE":"A3","STKLOC":"003","STOCK":-2},
+{"ITCODE":"A5","STKLOC":"001","STOCK":1},
+{"ITCODE":"A5","STKLOC":"003","STOCK":2},
+{"ITCODE":"ZZ9","STKLOC":"004","STOCK":7},
+{"ITCODE":null,"STKLOC":null,"STOCK":null}
+]

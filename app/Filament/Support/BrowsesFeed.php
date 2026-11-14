@@ -1,0 +1,305 @@
+<?php
+
+namespace App\Filament\Support;
+
+use App\Exceptions\ApiException;
+use App\Feed\FeedExport;
+use App\Feed\FeedRepository;
+use App\Feed\FieldSet;
+use App\Feed\ProductQuery;
+use App\Feed\Transformer;
+use App\Jobs\ExportFeedJob;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Support\ArrayRecord;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * Product Browser over the live feed snapshot (PLAN §8.3 Feed Browser, §8.4 portal Product Browser).
+ * Uses the SAME filter engine + field whitelist as the API; the export follows the filters (§8.1).
+ */
+trait BrowsesFeed
+{
+    /** The fields this viewer may see. */
+    abstract protected function feedFields(): FieldSet;
+
+    abstract protected function exportModule(): string;
+
+    protected function feed(): FeedRepository
+    {
+        return app(FeedRepository::class);
+    }
+
+    public function table(Table $table): Table
+    {
+        $fields = $this->feedFields();
+        $feed = $this->feed();
+
+        return $table
+            ->records(fn (?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage) => $this->feedRecords($filters ?? [], $search, $sortColumn, $sortDirection, (int) $page, (int) $recordsPerPage))
+            ->columns($this->feedColumns($fields))
+            ->filters($feed->available() ? $this->feedFilters($fields) : [])
+            ->filtersFormColumns(3)
+            ->searchable()
+            ->searchPlaceholder('Search description, code, brand…')
+            ->paginated([25, 50, 100, 250])
+            ->defaultPaginationPageOption(25)
+            ->striped()
+            ->deferFilters(false)
+            ->emptyStateHeading($feed->available() ? 'No items match these filters' : 'The feed has not been built yet')
+            ->headerActions([$this->feedExportAction()])
+            ->recordActions([$this->viewItemAction()]);
+    }
+
+    /** Translate table state into the API's filter array. */
+    public function feedQueryInput(?array $filters = null, ?string $search = null): array
+    {
+        $filters ??= $this->tableFilters ?? [];
+        $f = [];
+        $pick = fn (string $name, string $key = 'values') => $filters[$name][$key] ?? ($filters[$name]['value'] ?? null);
+
+        foreach (['brand', 'origin', 'origin_code', 'rim_size', 'width', 'ratio', 'diameter', 'offer', 'category', 'group'] as $name) {
+            $v = $pick($name);
+            if (filled($v)) {
+                $f[$name] = is_array($v) ? implode(',', $v) : $v;
+            }
+        }
+        if (filled($wh = $pick('warehouse'))) {
+            $f['warehouse'] = is_array($wh) ? implode(',', $wh) : $wh;
+        }
+        foreach (['price', 'fitting_price', 'special_price', 'cost'] as $num) {
+            $min = $filters[$num.'_range']['min'] ?? null;
+            $max = $filters[$num.'_range']['max'] ?? null;
+            if (filled($min)) {
+                $f[$num]['gte'] = $min;
+            }
+            if (filled($max)) {
+                $f[$num]['lte'] = $max;
+            }
+        }
+        $smin = $filters['stock_range']['min'] ?? null;
+        $smax = $filters['stock_range']['max'] ?? null;
+        if (filled($smin)) {
+            $f['stock']['gte'] = $smin;
+        }
+        if (filled($smax)) {
+            $f['stock']['lte'] = $smax;
+        }
+        $inStock = $filters['in_stock']['value'] ?? null;
+        if ($inStock !== null && $inStock !== '') {
+            $f['in_stock'] = $inStock ? '1' : '0';
+        }
+        $hasOffer = $filters['has_offer']['value'] ?? null;
+        if ($hasOffer !== null && $hasOffer !== '') {
+            $f['offer'] = ['empty' => $hasOffer ? 'false' : 'true'];
+        }
+        if (filled($size = $filters['size']['size'] ?? null)) {
+            $f['size'] = $size;
+        }
+
+        return ['filters' => $f, 'search' => $search ?? $this->getTableSearch()];
+    }
+
+    protected function feedRecords(array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int $page, int $perPage): LengthAwarePaginator
+    {
+        $feed = $this->feed();
+        if (! $feed->available()) {
+            return new LengthAwarePaginator([], 0, $perPage, $page);
+        }
+        $fields = $this->feedFields();
+        $input = $this->feedQueryInput($filters, $search);
+        try {
+            $query = (new ProductQuery($fields, $feed->columns()))
+                ->filter($input['filters'])
+                ->search($input['search'])
+                ->sort($sortColumn ? ($sortDirection === 'desc' ? '-' : '').$sortColumn : null);
+            $rows = $query->run($feed->products());
+        } catch (ApiException $e) {
+            Notification::make()->warning()->title($e->getMessage())->send();
+
+            return new LengthAwarePaginator([], 0, $perPage, $page);
+        }
+
+        $total = count($rows);
+        $slice = array_slice($rows, ($page - 1) * $perPage, $perPage, true);
+        $t = new Transformer($fields->without('stocks'), $feed->columns(), false, $query->warehouses());
+        $items = [];
+        foreach ($slice as $code => $row) {
+            $items[(string) $code] = [ArrayRecord::getKeyName() => (string) $code] + $t->product($row);
+        }
+
+        return new LengthAwarePaginator($items, $total, $perPage, $page);
+    }
+
+    protected function feedColumns(FieldSet $fields): array
+    {
+        $cols = [];
+        foreach ($fields->fields as $key => $f) {
+            if ($key === 'stocks') {
+                continue;
+            }
+            $col = TextColumn::make($key)->label($f['label'])->sortable($f['sortable'])->placeholder('—');
+            if ($f['type'] === 'number') {
+                $col->numeric(decimalPlaces: in_array($f['group'], ['Price', 'Cost'], true) ? 2 : null)->alignEnd();
+            }
+            if ($f['sensitive']) {
+                $col->color('danger');
+            }
+            if ($key === 'total_stock') {
+                $col->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray'));
+            }
+            if (in_array($key, ['category', 'group', 'origin_code', 'width', 'ratio', 'diameter', 'fitting_price'], true) || $f['group'] === 'Cost') {
+                $col->toggleable(isToggledHiddenByDefault: true);
+            } else {
+                $col->toggleable();
+            }
+            if ($key === 'description') {
+                $col->wrap()->weight('medium');
+            }
+            $cols[] = $col;
+        }
+
+        return $cols;
+    }
+
+    protected function feedFilters(FieldSet $fields): array
+    {
+        $facets = $this->feed()->facets();
+        $opts = function (string $apiKey) use ($fields, $facets): array {
+            $json = $fields->get($apiKey)['json_key'] ?? null;
+            $values = $json ? ($facets[$json] ?? []) : [];
+            $out = [];
+            foreach ($values as $v => $n) {
+                $out[(string) $v] = "$v ($n)";
+            }
+
+            return $out;
+        };
+
+        $filters = [];
+        foreach (['brand' => 'Brand', 'origin' => 'Origin', 'rim_size' => 'Rim size', 'width' => 'Width', 'ratio' => 'Ratio', 'diameter' => 'Diameter', 'offer' => 'Offer value'] as $key => $label) {
+            if ($fields->has($key)) {
+                $filters[] = SelectFilter::make($key)->label($label)->options($opts($key))->multiple()->searchable()->query(fn ($query) => $query);
+            }
+        }
+        foreach (['price' => 'Price (AED)', 'fitting_price' => 'Fitting price', 'special_price' => 'Special price', 'cost' => 'Cost'] as $key => $label) {
+            if ($fields->has($key)) {
+                $filters[] = $this->rangeFilter($key.'_range', $label);
+            }
+        }
+        if ($fields->has('total_stock') || $fields->has('stocks')) {
+            $filters[] = $this->rangeFilter('stock_range', 'Stock');
+            $filters[] = TernaryFilter::make('in_stock')->label('In stock')->query(fn ($query) => $query);
+            $filters[] = SelectFilter::make('warehouse')->label('Warehouse')->multiple()
+                ->options(collect($facets['_warehouse'] ?? [])->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query);
+        }
+        if ($fields->has('offer')) {
+            $filters[] = TernaryFilter::make('has_offer')->label('Has offer')->query(fn ($query) => $query);
+        }
+        if ($fields->has('description') || $fields->has('width')) {
+            $filters[] = Filter::make('size')->schema([TextInput::make('size')->label('Size')->placeholder('205/55R16')])
+                ->query(fn ($query) => $query)->indicateUsing(fn (array $data) => ($data['size'] ?? null) ? 'Size '.$data['size'] : null);
+        }
+
+        return $filters;
+    }
+
+    protected function rangeFilter(string $name, string $label): Filter
+    {
+        return Filter::make($name)->label($label)
+            ->schema([TextInput::make('min')->numeric()->label("$label from"), TextInput::make('max')->numeric()->label("$label to")])
+            ->columns(2)
+            ->query(fn ($query) => $query)
+            ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? "$label ".($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null);
+    }
+
+    protected function viewItemAction(): Action
+    {
+        return Action::make('viewItem')->label('View')->icon('heroicon-o-eye')->color('gray')
+            ->modalHeading(fn (array $record) => 'Item '.$record[ArrayRecord::getKeyName()])
+            ->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('Close')
+            ->modalContent(function (array $record) {
+                $feed = $this->feed();
+                $row = $feed->product($record[ArrayRecord::getKeyName()]);
+                $fields = $this->feedFields();
+                $item = $row ? (new Transformer($fields, $feed->columns(), includeStocks: $fields->has('stocks')))->product($row) : [];
+
+                return view('filament.components.feed-item', ['item' => $item, 'fields' => $fields]);
+            });
+    }
+
+    protected function feedFilterLabels(): array
+    {
+        return Standard::indicators($this);
+    }
+
+    protected function feedExportAction(): Action
+    {
+        return Action::make('exportFeed')->label('Export')->icon('heroicon-o-arrow-down-tray')->color('gray')
+            ->modalHeading('Export products')
+            ->modalDescription(function () {
+                $in = $this->feedQueryInput();
+                $n = number_format(FeedExport::count($this->feedFields(), $in['filters'], $in['search']));
+                $labels = $this->feedFilterLabels();
+
+                return $labels ? "Exporting $n records with filters: ".implode(', ', $labels).'.' : "No filter applied: exporting ALL $n records.";
+            })
+            ->schema(fn () => [
+                Radio::make('format')->options(['xlsx' => 'Excel (XLSX)', 'csv' => 'CSV (UTF-8)'])->default('xlsx')->inline()->required(),
+                CheckboxList::make('columns')->label('Columns')->columns(3)->bulkToggleable()
+                    ->options(collect($this->feedFields()->without('stocks')->fields)->mapWithKeys(fn ($f, $k) => [$k => $f['label']])->all())
+                    ->default(fn () => array_values(array_diff(
+                        $this->feedFields()->without('stocks')->keys(),
+                        array_keys(array_filter($this->toggledTableColumns ?? [], fn ($on) => $on === false)),
+                    )))
+                    ->required(),
+            ])
+            ->action(function (array $data) {
+                $in = $this->feedQueryInput();
+                $spec = [
+                    'filters' => $in['filters'], 'search' => $in['search'],
+                    'sort' => $this->getTableSortColumn() ? ($this->getTableSortDirection() === 'desc' ? '-' : '').$this->getTableSortColumn() : null,
+                    'columns' => $data['columns'], 'format' => $data['format'], 'module' => $this->exportModule(),
+                    'user' => $this->exportUser()?->email ?? '', 'filter_labels' => $this->feedFilterLabels(),
+                ];
+                $fields = $this->feedFields();
+                $n = FeedExport::count($fields, $in['filters'], $in['search']);
+                $this->logFeedExport($spec, $n);
+
+                if ($n > FeedExport::SYNC_LIMIT) {
+                    ExportFeedJob::dispatch($fields->fields, $spec, $this->exportUser(), $this->exportGuard());
+                    Notification::make()->info()->title('Export started')->body(number_format($n).' rows: you will get a notification with the download link when it is ready.')->send();
+
+                    return null;
+                }
+
+                return response()->download(FeedExport::write($fields, $spec))->deleteFileAfterSend();
+            });
+    }
+
+    protected function exportUser(): ?\Illuminate\Database\Eloquent\Model
+    {
+        return auth($this->exportGuard())->user();
+    }
+
+    protected function exportGuard(): string
+    {
+        return 'web';
+    }
+
+    protected function logFeedExport(array $spec, int $rows): void
+    {
+        activity('export')->causedBy($this->exportUser())->event('exported')
+            ->withProperties(['module' => $spec['module'], 'filters' => $spec['filter_labels'], 'rows' => $rows, 'format' => $spec['format']])
+            ->log('Exported '.$spec['module']);
+    }
+}

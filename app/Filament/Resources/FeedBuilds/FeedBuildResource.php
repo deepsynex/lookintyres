@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Filament\Resources\FeedBuilds;
+
+use App\Feed\FeedBuilder;
+use App\Filament\Exports\FeedBuildExporter;
+use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
+use App\Filament\Support\Standard;
+use App\Models\FeedBuild;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\ExportBulkAction;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\Number;
+use UnitEnum;
+
+/** Feed build history + "Rebuild now" / "Roll back to previous snapshot" (PLAN §8.3). Append-only. */
+class FeedBuildResource extends Resource
+{
+    protected static ?string $model = FeedBuild::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPathRoundedSquare;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Feed';
+
+    protected static ?int $navigationSort = 3;
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function table(Table $table): Table
+    {
+        return Standard::table($table)
+            ->columns([
+                TextColumn::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('status')->badge()->color(fn ($state) => match ($state) {
+                    'built' => 'success', 'rolled_back' => 'info', 'skipped' => 'gray', 'rejected' => 'warning', default => 'danger',
+                })->formatStateUsing(fn ($state) => FeedBuild::STATUSES[$state] ?? $state),
+                TextColumn::make('product_rows')->label('Products')->numeric()->placeholder('—'),
+                TextColumn::make('stock_rows')->label('Stock rows')->numeric()->placeholder('—'),
+                TextColumn::make('skipped_rows')->label('Skipped')->numeric()->placeholder('—')->toggleable(),
+                TextColumn::make('orphan_stock')->label('Orphan stock codes')->numeric()->placeholder('—')->toggleable(),
+                TextColumn::make('build_ms')->label('Build')->formatStateUsing(fn ($state) => $state ? number_format($state / 1000, 1).' s' : null)->placeholder('—'),
+                TextColumn::make('product_size')->label('Product file')->formatStateUsing(fn ($state) => $state ? Number::fileSize($state) : null)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('product_mtime')->label('Product file time')->dateTime('Y-m-d H:i')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('snapshot_id')->label('Snapshot')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('message')->wrap()->limit(120)->tooltip(fn (FeedBuild $r) => $r->message),
+                TextColumn::make('triggeredBy.name')->label('By')->placeholder('Scheduler')->toggleable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')->options(FeedBuild::STATUSES)->multiple(),
+                SelectFilter::make('product_file')->label('File')->options(fn () => FeedBuild::query()->whereNotNull('product_file')->distinct()->pluck('product_file', 'product_file')),
+                Standard::dateRange('created_at', 'Date'),
+            ])
+            ->headerActions([
+                Standard::export(FeedBuildExporter::class, 'feed_builds'),
+                self::rebuildAction(),
+                self::rollbackAction(),
+            ])
+            ->toolbarActions([ExportBulkAction::make()->exporter(FeedBuildExporter::class)->label('Export selected')])
+            ->defaultSort('created_at', 'desc')
+            ->poll('30s');
+    }
+
+    public static function rebuildAction(): Action
+    {
+        return Action::make('rebuild')->label('Rebuild now')->icon('heroicon-o-arrow-path')->color('primary')
+            ->schema([
+                Toggle::make('accept_drop')->label('Accept a large row-count drop (override the safety threshold)')
+                    ->visible(fn () => Standard::isSuperAdmin()),
+            ])
+            ->modalDescription('Builds a new snapshot from the files in the FTP folder right away, skipping the 60-second upload-stability wait.')
+            ->action(function (array $data) {
+                $r = app(FeedBuilder::class)->build(force: true, acceptDrop: (bool) ($data['accept_drop'] ?? false), userId: auth('web')->id());
+                Notification::make()->title(ucfirst($r['status']))->body($r['message'])
+                    ->{in_array($r['status'], ['built'], true) ? 'success' : 'warning'}()->send();
+            });
+    }
+
+    public static function rollbackAction(): Action
+    {
+        return Action::make('rollback')->label('Roll back')->icon('heroicon-o-arrow-uturn-left')->color('gray')
+            ->requiresConfirmation()
+            ->modalDescription('Switch back to the previous snapshot. Customers are served the older data until the next successful build.')
+            ->action(function () {
+                $r = app(FeedBuilder::class)->rollback(auth('web')->id());
+                Notification::make()->title($r['status'] === 'rolled_back' ? 'Rolled back' : 'Not possible')->body($r['message'])
+                    ->{$r['status'] === 'rolled_back' ? 'success' : 'danger'}()->send();
+            });
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ListFeedBuilds::route('/')];
+    }
+}

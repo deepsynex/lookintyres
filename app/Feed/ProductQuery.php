@@ -281,7 +281,8 @@ final class ProductQuery
     /** Build one predicate from `value` (scalar = eq/in, array = operator map). */
     private function compile(string $name, string $type, mixed $value, \Closure $get): \Closure
     {
-        $ops = is_array($value) ? $value : ['in' => $value];
+        // scalar or plain list (filter[brand][]=A&filter[brand][]=B) = any-of; otherwise an operator map
+        $ops = is_array($value) && ! array_is_list($value) ? $value : ['in' => $value];
         $allowed = $type === 'number' ? self::NUMBER_OPS : self::STRING_OPS;
         $tests = [];
 
