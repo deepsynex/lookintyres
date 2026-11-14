@@ -2,6 +2,7 @@
 <div class="space-y-6">
     <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         @foreach ($fields->without('stocks')->fields as $key => $f)
+            @continue(! isset($item[$key]) || $item[$key] === "")
             <div class="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-2 dark:border-white/10">
                 <dt class="text-xs font-medium uppercase tracking-wide {{ $f['sensitive'] ? 'text-danger-600 dark:text-danger-400' : 'text-gray-500 dark:text-gray-400' }}">
                     {{ $f['label'] }}
