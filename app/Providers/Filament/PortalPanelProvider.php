@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Filament\Auth\ThrottledLogin;
+use App\Portal\Pages\Dashboard;
+use App\Portal\Portal;
+use Filament\FontProviders\GoogleFontProvider;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Company portal at /portal (PLAN §8.4): separate login (guard "company", table company_users),
+ * Klever branding with a "Customer Portal" label. Every query is scoped to the user's company.
+ */
+class PortalPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->id('portal')
+            ->path('portal')
+            ->authGuard('company')
+            ->authPasswordBroker('company_users')
+            ->login(ThrottledLogin::class)
+            ->passwordReset()
+            ->profile(isSimple: false)
+            ->brandName('Klever Customer Portal')
+            ->brandLogo(fn () => view('portal.brand'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('images/favicon.svg'))
+            ->colors([
+                'primary' => Color::hex('#FF5E14'),
+                'info' => Color::hex('#0059BC'),
+                'gray' => Color::Slate,
+            ])
+            ->font('Work Sans', provider: GoogleFontProvider::class)
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('60s')
+            ->discoverResources(in: app_path('Portal/Resources'), for: 'App\Portal\Resources')
+            ->discoverPages(in: app_path('Portal/Pages'), for: 'App\Portal\Pages')
+            ->discoverWidgets(in: app_path('Portal/Widgets'), for: 'App\Portal\Widgets')
+            ->pages([Dashboard::class])
+            ->navigationItems([
+                NavigationItem::make('Documentation')->url(fn () => url('/docs'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-book-open')->group('Help')->sort(1),
+            ])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
+            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="klever-footer px-4 py-3 text-center">Klever · v{{ config("api.product_version") }} · Support: {{ \App\Support\Settings::get("support_email") }}</div>'))
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}

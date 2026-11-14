@@ -1,0 +1,165 @@
+<?php
+
+use App\Mail\CompanyNoticeMail;
+use App\Models\ApiRequestLog;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Notifications\PortalResetPassword;
+use App\Portal\Pages\ApiKey;
+use App\Portal\Pages\IpWhitelist;
+use App\Portal\Pages\ProductBrowser;
+use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
+use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
+use App\Support\PortalInvitation;
+use App\Support\Settings;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    Settings::flush();
+    seedApp();
+    useTestFeed();
+    buildTestFeed();
+    \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('portal'));
+
+    [$this->a, $this->keyA] = companyWithKey(['company_name' => 'Alpha']);
+    [$this->b, $this->keyB] = companyWithKey(['company_name' => 'Bravo']);
+    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
+    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+});
+
+function portalAs(CompanyUser $u)
+{
+    return test()->actingAs($u, 'company');
+}
+
+it('renders every portal page for an owner', function (string $url) {
+    portalAs($this->ownerA)->get($url)->assertOk();
+})->with(['/portal', '/portal/api-key', '/portal/ip-whitelist', '/portal/my-fields', '/portal/product-browser', '/portal/usage', '/portal/users', '/portal/api-changelog', '/portal/profile']);
+
+it('limits members to read-only pages', function () {
+    portalAs($this->memberA)->get('/portal')->assertOk();
+    portalAs($this->memberA)->get('/portal/product-browser')->assertOk();
+    portalAs($this->memberA)->get('/portal/usage')->assertOk();
+    portalAs($this->memberA)->get('/portal/api-key')->assertForbidden();
+    portalAs($this->memberA)->get('/portal/ip-whitelist')->assertForbidden();
+    portalAs($this->memberA)->get('/portal/users')->assertForbidden();
+});
+
+it('does not let an admin login open the portal', function () {
+    $this->actingAs(superAdmin())->get('/portal')->assertRedirect('/portal/login');
+});
+
+it('does not let a portal login open the admin', function () {
+    portalAs($this->ownerA)->get('/admin')->assertRedirect('/admin/login');
+});
+
+it('blocks all users of an inactive or deleted company', function () {
+    $this->a->update(['is_active' => false]);
+    portalAs($this->ownerA)->get('/portal')->assertForbidden();
+    $this->a->update(['is_active' => true]);
+    $this->a->delete();
+    portalAs($this->ownerA->refresh())->get('/portal')->assertForbidden();
+});
+
+it('never shows another company\'s logs or users (isolation)', function () {
+    $this->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me');
+    $this->withHeaders(['X-API-Key' => $this->keyB])->getJson('/api/v1/me');
+    $logA = ApiRequestLog::query()->where('company_id', $this->a->id)->first();
+    $logB = ApiRequestLog::query()->where('company_id', $this->b->id)->first();
+
+    Livewire::actingAs($this->ownerA, 'company')->test(ListUsageLogs::class)
+        ->assertCanSeeTableRecords([$logA])
+        ->assertCanNotSeeTableRecords([$logB]);
+
+    Livewire::actingAs($this->ownerA, 'company')->test(ManageCompanyUsers::class)
+        ->assertCanSeeTableRecords([$this->ownerA, $this->memberA])
+        ->assertCanNotSeeTableRecords([$this->ownerB]);
+});
+
+it('shows and regenerates only the own key, with notices', function () {
+    Mail::fake();
+    Livewire::actingAs($this->ownerA, 'company')->test(ApiKey::class)
+        ->callAction('reveal')->assertSet('revealed', $this->keyA)
+        ->callAction('regenerate');
+
+    $this->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertStatus(401);
+    expect($this->b->refresh()->plainApiKey())->toBe($this->keyB);
+    Mail::assertQueued(CompanyNoticeMail::class, fn ($m) => $m->hasTo('owner@a.test'));
+    Mail::assertQueued(CompanyNoticeMail::class, fn ($m) => $m->hasTo('alice@klever.ae'));
+});
+
+it('hides regeneration when the admin turned self-service off', function () {
+    $this->a->update(['allow_self_regenerate_key' => false]);
+    Livewire::actingAs($this->ownerA, 'company')->test(ApiKey::class)->assertActionHidden('regenerate');
+});
+
+it('saves a valid IP whitelist and applies it to the API', function () {
+    Mail::fake();
+    Livewire::actingAs($this->ownerA, 'company')->test(IpWhitelist::class)
+        ->fillForm(['ip_restriction' => true, 'ips' => [['ip' => '203.0.113.9'], ['ip' => '198.51.100.0/24']]])
+        ->call('save')->assertHasNoErrors();
+
+    expect($this->a->refresh()->allowed_ips)->toBe('203.0.113.9, 198.51.100.0/24');
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.20'])->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertOk();
+    $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertStatus(403);
+    Mail::assertQueued(CompanyNoticeMail::class);
+    expect(\Spatie\Activitylog\Models\Activity::query()->where('event', 'ip_whitelist_changed')->first()->properties['source'])->toBe('portal');
+});
+
+it('blocks unsafe IP lists', function (array $ips, bool $on) {
+    Livewire::actingAs($this->ownerA, 'company')->test(IpWhitelist::class)
+        ->fillForm(['ip_restriction' => $on, 'ips' => array_map(fn ($ip) => ['ip' => $ip], $ips)])
+        ->call('save')->assertHasErrors();
+    expect($this->a->refresh()->ip_restriction)->toBeFalse();
+})->with([
+    'empty list with restriction on' => [[], true],
+    'catch-all' => [['0.0.0.0/0'], true],
+    'private range' => [['192.168.1.0/24'], true],
+    'duplicate' => [['203.0.113.9', '203.0.113.9'], true],
+    'garbage' => [['hello'], false],
+]);
+
+it('shows only the company fields in the product browser', function () {
+    Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertCanSeeTableRecords(['A1', 'A2'])
+        ->assertTableColumnExists('price')
+        ->assertTableColumnDoesNotExist('cost')
+        ->assertTableColumnDoesNotExist('special_price');
+});
+
+it('exports the product browser with only allowed fields', function () {
+    $fields = \App\Feed\FieldSet::forCompany($this->a);
+    $path = \App\Feed\FeedExport::write($fields, ['filters' => ['brand' => 'BR'], 'columns' => [], 'format' => 'csv', 'module' => 't', 'filter_labels' => ['Brand = BR']]);
+    $csv = file_get_contents($path);
+    @unlink($path);
+    expect($csv)->toContain('item_code')->toContain('A2')->toContain('A3')
+        ->not->toContain('A1,')->not->toContain('cost')->not->toContain('special_price')
+        ->and(str_starts_with($csv, "\xEF\xBB\xBF"))->toBeTrue();
+});
+
+it('sends a signed invitation link valid for 48 hours', function () {
+    Notification::fake();
+    PortalInvitation::send($this->memberA);
+    Notification::assertSentTo($this->memberA, PortalResetPassword::class, function ($n) {
+        $url = $n->toMail($this->memberA)->actionUrl;
+
+        return $n->invitation && str_contains($url, '/portal/password-reset/reset') && str_contains($url, 'signature=');
+    });
+    expect(config('auth.passwords.company_users.expire'))->toBe(2880);
+});
+
+it('lets an admin log in as a portal user once, with a banner', function () {
+    $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('portal.impersonate', now()->addMinute(), ['user' => $this->ownerA->id, 'admin' => superAdmin()->id]);
+    $this->actingAs(superAdmin())->get($url)->assertRedirect('/portal');
+    $this->get('/portal')->assertOk()->assertSee('Viewing as Owner A');
+    $this->actingAs(superAdmin())->get($url)->assertForbidden(); // single use
+});
+
+it('adds the current IP and loads the saved list back', function () {
+    $this->a->update(['allowed_ips' => '203.0.113.9']);
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(IpWhitelist::class);
+    expect(collect($lw->get('data.ips'))->pluck('ip')->all())->toBe(['203.0.113.9']);
+});

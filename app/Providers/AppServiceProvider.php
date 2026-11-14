@@ -37,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
             $this->softDeletes();
         });
 
+        // Admin users AND portal users can run Filament exports/imports.
+        \Filament\Actions\Exports\Models\Export::polymorphicUserRelationship();
+        \Filament\Actions\Imports\Models\Import::polymorphicUserRelationship();
+
         // Strong password policy (no 2FA in Phase 1, §11).
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(10)->letters()->mixedCase()->numbers()->symbols()->uncompromised()

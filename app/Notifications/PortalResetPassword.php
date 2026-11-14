@@ -24,10 +24,8 @@ class PortalResetPassword extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $url = url(route('filament.portal.auth.password-reset.reset', [
-            'token' => $this->token,
-            'email' => $notifiable->getEmailForPasswordReset(),
-        ], false));
+        // Filament's reset route is signed; let the portal panel build the URL.
+        $url = \Filament\Facades\Filament::getPanel('portal')->getResetPasswordUrl($this->token, $notifiable);
 
         $support = Settings::get('support_email');
 

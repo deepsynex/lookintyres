@@ -24,9 +24,10 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ApiRequestLogsTable
 {
-    public static function configure(Table $table, bool $withCompany = true, bool $admin = true): Table
+    /** @param int|null $companyId portal: scope filter option lists to this company so no other customer data leaks */
+    public static function configure(Table $table, bool $withCompany = true, bool $admin = true, ?int $companyId = null): Table
     {
-        $distinct = fn (string $col) => fn () => ApiRequestLog::query()->whereNotNull($col)->distinct()->orderBy($col)->limit(200)->pluck($col, $col)->all();
+        $distinct = fn (string $col) => fn () => ApiRequestLog::query()->when($companyId, fn ($qq) => $qq->where('company_id', $companyId))->whereNotNull($col)->distinct()->orderBy($col)->limit(200)->pluck($col, $col)->all();
 
         return Standard::table($table)
             ->columns(array_values(array_filter([
@@ -80,9 +81,9 @@ class ApiRequestLogsTable
                 self::range('rows_returned', 'Rows returned'),
             ])))
             ->filtersFormColumns(3)
-            ->headerActions($admin ? [Standard::export(ApiRequestLogExporter::class, 'api_logs')] : [])
+            ->headerActions([Standard::export(ApiRequestLogExporter::class, $admin ? 'api_logs' : 'my_api_logs')])
             ->recordActions([ViewAction::make()->schema(fn () => \App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource::detail())])
-            ->toolbarActions($admin ? [ExportBulkAction::make()->exporter(ApiRequestLogExporter::class)->label('Export selected')] : [])
+            ->toolbarActions([ExportBulkAction::make()->exporter(ApiRequestLogExporter::class)->label('Export selected')])
             ->defaultSort('created_at', 'desc');
     }
 
