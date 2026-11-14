@@ -145,6 +145,18 @@ parameters:
 			path: app/Filament/Pages/Settings.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bucket\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Resources/ApiRequestLogs/Widgets/CompanyCallsChart.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$n\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Resources/ApiRequestLogs/Widgets/CompanyCallsChart.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -269,6 +281,12 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$avg_ms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Widgets/ApiCallsChart.php
 
 		-
 			message: '#^Parameter \#1 \$chart of method Filament\\Widgets\\StatsOverviewWidget\\Stat\:\:chart\(\) expects array\<float\>\|Illuminate\\Contracts\\Support\\Arrayable\|null, list\<int\> given\.$#'
