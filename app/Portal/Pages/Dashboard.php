@@ -16,7 +16,7 @@ class Dashboard extends BaseDashboard
     public function filtersForm(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->columns(2)->schema([
+            Section::make()->columnSpanFull()->columns(['default' => 1, 'sm' => 2])->schema([
                 DatePicker::make('from')->default(now()->subDays(29)->toDateString())->maxDate(now()),
                 DatePicker::make('to')->default(now()->toDateString())->maxDate(now()),
             ]),
