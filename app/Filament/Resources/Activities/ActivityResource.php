@@ -52,7 +52,7 @@ class ActivityResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $json = fn ($s) => is_array($s) ? json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : $s;
+        $json = fn ($state) => is_array($state) ? json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : $state;
 
         return Standard::table($table)
             ->modifyQueryUsing(fn (Builder $query) => $query->with('causer'))

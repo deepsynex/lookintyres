@@ -1,8 +1,10 @@
 <?php
 
+use App\Filament\Resources\ApiRequestLogs\Pages\ListApiRequestLogs;
 use App\Filament\Resources\ApiRequestLogs\Widgets\ApiLogCallsChart;
 use App\Filament\Resources\ApiRequestLogs\Widgets\CompanyCallsChart;
 use App\Filament\Resources\Companies\Widgets\CompanyUsageChart;
+use App\Models\ApiRequestLog;
 use App\Models\CompanyUser;
 use App\Portal\Resources\UsageLogs\Widgets\UsageCallsChart;
 use App\Support\Settings;
@@ -60,4 +62,14 @@ it('shows a customer only their own calls in the portal chart', function () {
     $d = chartData($lw);
     expect(array_sum($d['datasets'][0]['data']) + array_sum($d['datasets'][1]['data']))->toBe(1);
     $this->actingAs($owner, 'company')->get('/portal/usage')->assertOk();
+});
+
+it('shows browser, OS and response size in the log detail view', function () {
+    $log = ApiRequestLog::query()->latest('id')->first();
+    ApiRequestLog::query()->whereKey($log->id)->update(['browser' => 'Chrome', 'browser_version' => '157.0', 'os' => 'Windows', 'os_version' => '10', 'response_bytes' => 3967]);
+    Livewire::actingAs(superAdmin())->test(ListApiRequestLogs::class)
+        ->mountTableAction('view', $log->id)
+        ->assertMountedActionModalSee('Chrome 157.0')
+        ->assertMountedActionModalSee('Windows 10')
+        ->assertMountedActionModalSee('4 KB');
 });

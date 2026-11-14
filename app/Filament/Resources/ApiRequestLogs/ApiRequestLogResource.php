@@ -53,7 +53,7 @@ class ApiRequestLogResource extends Resource
     /** Full-request detail view. */
     public static function detail(): array
     {
-        $json = fn ($s) => is_array($s) ? json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : $s;
+        $json = fn ($state) => is_array($state) ? json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : $state;
 
         return [
             Section::make('Request')->columns(3)->schema([
@@ -72,7 +72,7 @@ class ApiRequestLogResource extends Resource
                 TextEntry::make('error_code')->placeholder('—'),
                 TextEntry::make('response_time_ms')->suffix(' ms'),
                 TextEntry::make('rows_returned'),
-                TextEntry::make('response_bytes')->formatStateUsing(fn ($s) => Number::fileSize((int) $s)),
+                TextEntry::make('response_bytes')->formatStateUsing(fn ($state) => Number::fileSize((int) $state)),
                 TextEntry::make('snapshot_hash')->label('Snapshot')->fontFamily('mono')->placeholder('—'),
                 TextEntry::make('api_key_prefix')->label('Key prefix')->fontFamily('mono')->placeholder('—'),
             ]),
@@ -81,15 +81,15 @@ class ApiRequestLogResource extends Resource
                 IconEntry::make('ip_allowed')->boolean(),
                 TextEntry::make('x_forwarded_for')->placeholder('—'),
                 TextEntry::make('host'),
-                TextEntry::make('country')->placeholder('—')->formatStateUsing(fn ($s, $record) => trim($record->country_code.' '.$s)),
+                TextEntry::make('country')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->country_code.' '.$record->country) ?: null),
                 TextEntry::make('region')->placeholder('—'),
                 TextEntry::make('city')->placeholder('—'),
-                TextEntry::make('isp')->label('ISP / ASN')->placeholder('—')->formatStateUsing(fn ($s, $record) => trim($s.($record->asn ? ' (AS'.$record->asn.')' : ''))),
+                TextEntry::make('isp')->label('ISP / ASN')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->isp.($record->asn ? ' (AS'.$record->asn.')' : '')) ?: null),
             ]),
             Section::make('Client')->columns(4)->schema([
                 TextEntry::make('client_tool')->placeholder('—'),
-                TextEntry::make('browser')->placeholder('—')->formatStateUsing(fn ($s, $record) => trim($s.' '.$record->browser_version)),
-                TextEntry::make('os')->label('OS')->placeholder('—')->formatStateUsing(fn ($s, $record) => trim($s.' '.$record->os_version)),
+                TextEntry::make('browser')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->browser.' '.$record->browser_version) ?: null),
+                TextEntry::make('os')->label('OS')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->os.' '.$record->os_version) ?: null),
                 TextEntry::make('device_type')->placeholder('—'),
                 IconEntry::make('is_bot')->boolean(),
                 TextEntry::make('accept_language')->placeholder('—'),
