@@ -288,7 +288,7 @@ final class ProductQuery
 
         foreach ($ops as $op => $arg) {
             $op = strtolower((string) $op);
-            if (is_int($op) || ctype_digit($op)) {   // filter[brand][]=MIC&filter[brand][]=BR
+            if (ctype_digit($op)) {   // mixed list + operators, e.g. filter[x][0]=A&filter[x][not]=B
                 $op = 'in';
             }
             if (! in_array($op, $allowed, true)) {

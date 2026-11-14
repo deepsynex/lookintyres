@@ -28,3 +28,6 @@ Thumbs.db
 
 # Sample feed contains cost data - never commit
 /database/sample-feed/*.json
+
+# Scribe working cache contains the auth key used for example calls
+/.scribe/

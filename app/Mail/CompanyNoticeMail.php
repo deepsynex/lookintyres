@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Support\Settings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -27,7 +28,7 @@ class CompanyNoticeMail extends Mailable implements ShouldQueue
         return new Content(markdown: 'mail.company-notice', with: [
             'subject' => $this->noticeSubject,
             'lines' => $this->lines,
-            'support' => \App\Support\Settings::get('support_email'),
+            'support' => Settings::get('support_email'),
         ]);
     }
 }

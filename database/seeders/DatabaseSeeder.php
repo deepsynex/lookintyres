@@ -36,9 +36,9 @@ class DatabaseSeeder extends Seeder
         ]);
         Cache::forget('user.system_id');
 
-        $admin = User::query()->firstOrCreate(['email' => env('SEED_ADMIN_EMAIL', 'admin@klever.ae')], [
+        $admin = User::query()->firstOrCreate(['email' => env('SEED_ADMIN_EMAIL') ?: 'admin@klever.ae'], [
             'name' => 'Klever Admin',
-            'password' => env('SEED_ADMIN_PASSWORD', 'Klever@12345'),
+            'password' => env('SEED_ADMIN_PASSWORD') ?: 'Klever@12345',
             'is_active' => true,
         ]);
         $admin->syncRoles(['super_admin']);

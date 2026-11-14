@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Feed\FeedRepository as R;
+use App\Filament\Support\Standard;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
@@ -123,14 +124,14 @@ class FeedStock extends Page implements HasTable
         return Action::make('export')->label('Export')->icon('heroicon-o-arrow-down-tray')->color('gray')
             ->modalDescription(function () {
                 $n = number_format(count($this->rows($this->tableFilters ?? [], $this->getTableSearch(), null, null)));
-                $labels = \App\Filament\Support\Standard::indicators($this);
+                $labels = Standard::indicators($this);
 
                 return $labels ? "Exporting $n records with filters: ".implode(', ', $labels).'.' : "No filter applied: exporting ALL $n records.";
             })
             ->schema([Radio::make('format')->options(['xlsx' => 'Excel (XLSX)', 'csv' => 'CSV (UTF-8)'])->default('xlsx')->inline()])
             ->action(function (array $data) {
                 $rows = $this->rows($this->tableFilters ?? [], $this->getTableSearch(), $this->getTableSortColumn(), $this->getTableSortDirection());
-                $labels = \App\Filament\Support\Standard::indicators($this);
+                $labels = Standard::indicators($this);
                 $dir = storage_path('app/private/exports');
                 File::ensureDirectoryExists($dir);
                 $path = $dir.'/feed_stock_'.now()->format('Y-m-d_Hi').($labels ? '_filtered' : '').'.'.$data['format'];

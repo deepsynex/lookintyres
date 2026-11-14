@@ -9,8 +9,10 @@ use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Support\CompanyEvents;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 
 /** Header actions on the Company page (PLAN §8.3 "Extras"). */
@@ -94,14 +96,14 @@ class CompanyActions
         return Action::make('loginAs')->label('Login as…')->icon('heroicon-o-user-circle')->color('gray')
             ->visible(fn (Company $record) => $record->users()->where('is_active', true)->exists())
             ->schema(fn (Company $record) => [
-                \Filament\Forms\Components\Select::make('user_id')->label('Portal user')->required()
+                Select::make('user_id')->label('Portal user')->required()
                     ->options($record->users()->where('is_active', true)->pluck('name', 'id')),
             ])
             ->action(function (Company $record, array $data) {
                 $user = $record->users()->findOrFail($data['user_id']);
                 CompanyEvents::log($record, auth('web')->user(), 'impersonated', "Admin logged in to the portal as {$user->email}");
 
-                return redirect()->away(\Illuminate\Support\Facades\URL::temporarySignedRoute(
+                return redirect()->away(URL::temporarySignedRoute(
                     'portal.impersonate', now()->addMinute(), ['user' => $user->id, 'admin' => auth('web')->id()]
                 ));
             });

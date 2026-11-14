@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Number;
 use UnitEnum;
 
 /** Read-only API log viewer with full-request detail (PLAN §7, §8.3). Logs are kept forever. */
@@ -71,7 +72,7 @@ class ApiRequestLogResource extends Resource
                 TextEntry::make('error_code')->placeholder('—'),
                 TextEntry::make('response_time_ms')->suffix(' ms'),
                 TextEntry::make('rows_returned'),
-                TextEntry::make('response_bytes')->formatStateUsing(fn ($s) => \Illuminate\Support\Number::fileSize((int) $s)),
+                TextEntry::make('response_bytes')->formatStateUsing(fn ($s) => Number::fileSize((int) $s)),
                 TextEntry::make('snapshot_hash')->label('Snapshot')->fontFamily('mono')->placeholder('—'),
                 TextEntry::make('api_key_prefix')->label('Key prefix')->fontFamily('mono')->placeholder('—'),
             ]),

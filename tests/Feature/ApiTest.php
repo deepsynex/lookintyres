@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\ApiField;
 use App\Models\ApiRequestLog;
+use App\Models\Company;
 use App\Support\Settings;
 
 beforeEach(function () {
@@ -65,13 +67,13 @@ it('enforces the IP whitelist with single IPs, CIDR and IPv6', function (string 
 ]);
 
 it('validates IP entries', function () {
-    expect(\App\Models\Company::ipError('0.0.0.0/0'))->toContain('too broad')
-        ->and(\App\Models\Company::ipError('192.168.1.10'))->toContain('private')
-        ->and(\App\Models\Company::ipError('192.168.1.10', allowPrivate: true))->toBeNull()
-        ->and(\App\Models\Company::ipError('::1'))->toContain('reserved')
-        ->and(\App\Models\Company::ipError('2a00:1450::/32'))->toBeNull()
-        ->and(\App\Models\Company::ipError('not-an-ip'))->toContain('not a valid')
-        ->and(\App\Models\Company::ipListErrors('203.0.113.5, 203.0.113.5'))->toContain("'203.0.113.5' is listed more than once.");
+    expect(Company::ipError('0.0.0.0/0'))->toContain('too broad')
+        ->and(Company::ipError('192.168.1.10'))->toContain('private')
+        ->and(Company::ipError('192.168.1.10', allowPrivate: true))->toBeNull()
+        ->and(Company::ipError('::1'))->toContain('reserved')
+        ->and(Company::ipError('2a00:1450::/32'))->toBeNull()
+        ->and(Company::ipError('not-an-ip'))->toContain('not a valid')
+        ->and(Company::ipListErrors('203.0.113.5, 203.0.113.5'))->toContain("'203.0.113.5' is listed more than once.");
 });
 
 // ---- field visibility ------------------------------------------------------------
@@ -98,7 +100,7 @@ it('silently drops hidden names from fields=', function () {
 });
 
 it('serves sensitive fields when the company override enables them', function () {
-    $cost = \App\Models\ApiField::query()->where('api_key', 'cost')->value('id');
+    $cost = ApiField::query()->where('api_key', 'cost')->value('id');
     $this->company->update(['allowed_fields' => [$cost => true]]);
     expect(api('products/A1', $this->key)->json('data.cost'))->toBe(300.5);
     api('products?sort=-cost&fields=item_code,cost', $this->key)->assertOk()->assertJsonPath('data.0.item_code', 'A3');
@@ -208,4 +210,13 @@ it('logs every call, including rejected ones', function () {
 
 it('reports health publicly', function () {
     $this->getJson('/api/v1/health')->assertOk()->assertJsonPath('status', 'ok')->assertJsonPath('api_version', '1.0.0');
+});
+
+it('sends deprecation headers for deprecated endpoints', function () {
+    config(['api.deprecations' => ['me' => ['sunset' => '2027-06-01', 'link' => 'https://example.test/migrate']]]);
+    api('me', $this->key)->assertOk()
+        ->assertHeader('Deprecation', 'true')
+        ->assertHeader('Sunset', 'Mon, 31 May 2027 20:00:00 GMT') // midnight Asia/Dubai
+        ->assertHeader('Link', '<https://example.test/migrate>; rel="deprecation"');
+    api('products', $this->key)->assertHeaderMissing('Deprecation');
 });

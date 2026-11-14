@@ -6,9 +6,11 @@ use App\Feed\FeedRepository;
 use App\Feed\SnapshotStore;
 use App\Models\CompanyUser;
 use App\Models\User;
+use Filament\Actions\Exports\Models\Export;
+use Filament\Actions\Imports\Models\Import;
 use Illuminate\Auth\Events\Login;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -38,8 +40,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Admin users AND portal users can run Filament exports/imports.
-        \Filament\Actions\Exports\Models\Export::polymorphicUserRelationship();
-        \Filament\Actions\Imports\Models\Import::polymorphicUserRelationship();
+        Export::polymorphicUserRelationship();
+        Import::polymorphicUserRelationship();
 
         // Strong password policy (no 2FA in Phase 1, §11).
         Password::defaults(fn () => app()->isProduction()

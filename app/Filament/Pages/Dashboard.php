@@ -12,6 +12,7 @@ use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -40,7 +41,7 @@ class Dashboard extends BaseDashboard
                 ->action(function () {
                     $r = new UsageReport($this->filters ?? []);
                     $dir = storage_path('app/private/exports');
-                    \Illuminate\Support\Facades\File::ensureDirectoryExists($dir);
+                    File::ensureDirectoryExists($dir);
                     $path = $dir.'/usage_report_'.now()->format('Y-m-d_Hi').'.xlsx';
                     $w = new Writer;
                     $w->openToFile($path);

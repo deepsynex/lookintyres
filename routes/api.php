@@ -1,11 +1,13 @@
 <?php
 
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\FilterController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Middleware\Api\AuthenticateApiKey;
+use App\Http\Middleware\Api\DeprecationHeaders;
 use App\Http\Middleware\Api\LogApiRequest;
 use App\Http\Middleware\Api\PrepareApiRequest;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 |   log (outermost, after response) → prepare (HTTPS/JSON/request id) → key + IP + abuse guard
 */
 
-Route::prefix('v1')->name('api.v1.')->middleware([LogApiRequest::class, PrepareApiRequest::class])->group(function () {
+Route::prefix('v1')->name('api.v1.')->middleware([LogApiRequest::class, PrepareApiRequest::class, DeprecationHeaders::class])->group(function () {
     Route::get('health', HealthController::class)->name('health');
 
     Route::middleware(AuthenticateApiKey::class)->group(function () {
@@ -33,5 +35,5 @@ Route::prefix('v1')->name('api.v1.')->middleware([LogApiRequest::class, PrepareA
         Route::get('changelog', [AccountController::class, 'changelog'])->name('changelog');
     });
 
-    Route::fallback(fn () => throw new App\Exceptions\ApiException('NOT_FOUND', 'Unknown endpoint. See /docs.', 404));
+    Route::fallback(fn () => throw new ApiException('NOT_FOUND', 'Unknown endpoint. See /docs.', 404));
 });

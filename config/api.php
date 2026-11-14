@@ -32,4 +32,8 @@ return [
     'geoip_asn_database' => storage_path('app/private/geoip/GeoLite2-ASN.mmdb'),
 
     'currency' => 'AED',
+
+    // Deprecated endpoints (PLAN §10.1): route name (without "api.v1.") => sunset date + migration guide.
+    // Example: 'stock.index' => ['sunset' => '2027-06-01', 'link' => 'https://api.klever.ae/docs#migrate-v2'],
+    'deprecations' => [],
 ];

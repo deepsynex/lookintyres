@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CompanyUser;
 use App\Models\User;
 
 return [
@@ -75,7 +76,7 @@ return [
 
         'company_users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\CompanyUser::class,
+            'model' => CompanyUser::class,
         ],
 
         // 'users' => [

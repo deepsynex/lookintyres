@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ApiFields;
 
+use App\Feed\FieldSet;
 use App\Filament\Exports\ApiFieldExporter;
 use App\Filament\Imports\ApiFieldImporter;
 use App\Filament\Resources\ApiFields\Pages\ManageApiFields;
@@ -65,7 +66,7 @@ class ApiFieldResource extends Resource
     public static function affectedCompanies(ApiField $field): array
     {
         return Company::query()->get()
-            ->filter(fn (Company $c) => \App\Feed\FieldSet::forCompany($c)->has($field->api_key))
+            ->filter(fn (Company $c) => FieldSet::forCompany($c)->has($field->api_key))
             ->pluck('company_name')->all();
     }
 

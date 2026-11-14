@@ -15,8 +15,8 @@ class GeoIpUpdate extends Command
 {
     public function handle(): int
     {
-        $account = env('MAXMIND_ACCOUNT_ID');
-        $key = env('MAXMIND_LICENSE_KEY');
+        $account = config('services.maxmind.account_id');
+        $key = config('services.maxmind.license_key');
         if (! $account || ! $key) {
             $this->warn('MAXMIND_ACCOUNT_ID / MAXMIND_LICENSE_KEY not set; GeoIP columns stay empty. Create a free account at maxmind.com.');
 

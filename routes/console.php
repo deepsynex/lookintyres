@@ -29,4 +29,4 @@ Schedule::call(fn () => collect(glob(storage_path('app/private/exports/*')) ?: [
 
 // Backups (database + .env), kept 14 days (§11).
 Schedule::command('backup:clean')->dailyAt('01:00');
-Schedule::command('backup:run --only-db')->dailyAt('01:30');
+Schedule::command('backup:run')->dailyAt('01:30'); // database + .env (config/backup.php)

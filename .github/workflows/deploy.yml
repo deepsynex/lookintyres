@@ -1,0 +1,77 @@
+# Deploy to shared hosting over SSH (PLAN §14). develop -> staging, main -> production.
+# Manual run can redeploy any tag (rollback).
+#
+# Secrets per GitHub environment (staging / production):
+#   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, SSH_PORT (optional), DEPLOY_PATH (e.g. /home/acct/item-api)
+# The server keeps its own .env (never committed).
+name: Deploy
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to deploy (rollback)
+        required: true
+      environment:
+        description: staging or production
+        required: true
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.ref }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'intl, sodium, zip, gd', coverage: none }
+
+      - name: Build release
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          npm ci && npm run build
+          echo "APP_RELEASE=$(git describe --tags --always)" > .release
+          echo "APP_COMMIT=$(git rev-parse --short HEAD)" >> .release
+          echo "APP_BUILD_DATE=$(date -u +%F)" >> .release
+
+      - name: Upload over SSH (rsync)
+        uses: burnett01/rsync-deployments@7.0.2
+        with:
+          switches: >-
+            -az --delete
+            --exclude=.git --exclude=.github --exclude=node_modules --exclude=tests
+            --exclude=.env --exclude=storage --exclude=database/sample-feed --exclude=.scribe
+          path: ./
+          remote_path: ${{ secrets.DEPLOY_PATH }}
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_port: ${{ secrets.SSH_PORT || 22 }}
+          remote_user: ${{ secrets.SSH_USER }}
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Migrate and optimise
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
+            php artisan down --retry=30 || true
+            # stamp the product version into .env (shown in footer and /health)
+            while IFS='=' read -r k v; do grep -q "^$k=" .env && sed -i "s|^$k=.*|$k=$v|" .env || echo "$k=$v" >> .env; done < .release
+            php artisan migrate --force
+            php artisan scribe:generate --force || true
+            php artisan optimize
+            php artisan filament:optimize
+            php artisan up

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Tables;
 
 use App\Feed\FieldVisibility;
 use App\Filament\Exports\CompanyExporter;
+use App\Filament\Imports\CompanyImporter;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
@@ -66,7 +67,7 @@ class CompaniesTable
             ->filtersFormColumns(3)
             ->headerActions([
                 Standard::export(CompanyExporter::class, 'companies'),
-                Standard::import(\App\Filament\Imports\CompanyImporter::class),
+                Standard::import(CompanyImporter::class),
             ])
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions(CompanyExporter::class))

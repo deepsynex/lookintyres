@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Validation\Rule;
 
 /** Company page → Users tab: customer portal logins (PLAN §8.4 "How accounts are created"). */
@@ -92,6 +93,6 @@ class UsersRelationManager extends RelationManager
                 ...Standard::recordActions(view: false),
             ])
             ->toolbarActions(Standard::bulkActions(CompanyUserExporter::class))
-            ->modifyQueryUsing(fn ($query) => $query->withoutGlobalScopes([\Illuminate\Database\Eloquent\SoftDeletingScope::class]));
+            ->modifyQueryUsing(fn ($query) => $query->withoutGlobalScopes([SoftDeletingScope::class]));
     }
 }

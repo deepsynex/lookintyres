@@ -42,7 +42,7 @@ class FeedBuilder
     }
 
     /**
-     * @param  bool  $force       skip change detection + stability wait ("Rebuild now")
+     * @param  bool  $force  skip change detection + stability wait ("Rebuild now")
      * @param  bool  $acceptDrop  bypass the row-drop safety threshold (admin override)
      * @return array{status: string, message: string, build?: FeedBuild}
      */

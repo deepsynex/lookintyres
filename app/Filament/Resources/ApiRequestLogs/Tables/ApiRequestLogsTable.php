@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ApiRequestLogs\Tables;
 
 use App\Filament\Exports\ApiRequestLogExporter;
+use App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource;
 use App\Filament\Support\Standard;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
@@ -82,7 +83,7 @@ class ApiRequestLogsTable
             ])))
             ->filtersFormColumns(3)
             ->headerActions([Standard::export(ApiRequestLogExporter::class, $admin ? 'api_logs' : 'my_api_logs')])
-            ->recordActions([ViewAction::make()->schema(fn () => \App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource::detail())])
+            ->recordActions([ViewAction::make()->schema(fn () => ApiRequestLogResource::detail())])
             ->toolbarActions([ExportBulkAction::make()->exporter(ApiRequestLogExporter::class)->label('Export selected')])
             ->defaultSort('created_at', 'desc');
     }

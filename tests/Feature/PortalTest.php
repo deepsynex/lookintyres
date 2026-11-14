@@ -1,8 +1,9 @@
 <?php
 
+use App\Feed\FeedExport;
+use App\Feed\FieldSet;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
-use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Notifications\PortalResetPassword;
 use App\Portal\Pages\ApiKey;
@@ -12,16 +13,19 @@ use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
 use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
 use App\Support\PortalInvitation;
 use App\Support\Settings;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     Settings::flush();
     seedApp();
     useTestFeed();
     buildTestFeed();
-    \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('portal'));
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
 
     [$this->a, $this->keyA] = companyWithKey(['company_name' => 'Alpha']);
     [$this->b, $this->keyB] = companyWithKey(['company_name' => 'Bravo']);
@@ -106,7 +110,7 @@ it('saves a valid IP whitelist and applies it to the API', function () {
     $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.20'])->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertOk();
     $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertStatus(403);
     Mail::assertQueued(CompanyNoticeMail::class);
-    expect(\Spatie\Activitylog\Models\Activity::query()->where('event', 'ip_whitelist_changed')->first()->properties['source'])->toBe('portal');
+    expect(Activity::query()->where('event', 'ip_whitelist_changed')->first()->properties['source'])->toBe('portal');
 });
 
 it('blocks unsafe IP lists', function (array $ips, bool $on) {
@@ -131,8 +135,8 @@ it('shows only the company fields in the product browser', function () {
 });
 
 it('exports the product browser with only allowed fields', function () {
-    $fields = \App\Feed\FieldSet::forCompany($this->a);
-    $path = \App\Feed\FeedExport::write($fields, ['filters' => ['brand' => 'BR'], 'columns' => [], 'format' => 'csv', 'module' => 't', 'filter_labels' => ['Brand = BR']]);
+    $fields = FieldSet::forCompany($this->a);
+    $path = FeedExport::write($fields, ['filters' => ['brand' => 'BR'], 'columns' => [], 'format' => 'csv', 'module' => 't', 'filter_labels' => ['Brand = BR']]);
     $csv = file_get_contents($path);
     @unlink($path);
     expect($csv)->toContain('item_code')->toContain('A2')->toContain('A3')
@@ -152,7 +156,7 @@ it('sends a signed invitation link valid for 48 hours', function () {
 });
 
 it('lets an admin log in as a portal user once, with a banner', function () {
-    $url = \Illuminate\Support\Facades\URL::temporarySignedRoute('portal.impersonate', now()->addMinute(), ['user' => $this->ownerA->id, 'admin' => superAdmin()->id]);
+    $url = URL::temporarySignedRoute('portal.impersonate', now()->addMinute(), ['user' => $this->ownerA->id, 'admin' => superAdmin()->id]);
     $this->actingAs(superAdmin())->get($url)->assertRedirect('/portal');
     $this->get('/portal')->assertOk()->assertSee('Viewing as Owner A');
     $this->actingAs(superAdmin())->get($url)->assertForbidden(); // single use
@@ -162,4 +166,11 @@ it('adds the current IP and loads the saved list back', function () {
     $this->a->update(['allowed_ips' => '203.0.113.9']);
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(IpWhitelist::class);
     expect(collect($lw->get('data.ips'))->pluck('ip')->all())->toBe(['203.0.113.9']);
+});
+
+it('serves branded docs and pre-fills the key only for owners', function () {
+    $this->get('/docs')->assertOk()->assertSee('Klever Item API')->assertSee('/docs/prefill.js', false);
+    $this->get('/docs/prefill.js')->assertOk()->assertDontSee('kl_');
+    portalAs($this->memberA)->get('/docs/prefill.js')->assertDontSee($this->keyA);
+    portalAs($this->ownerA)->get('/docs/prefill.js')->assertSee($this->keyA)->assertHeader('Cache-Control', 'no-store, private');
 });

@@ -7,6 +7,7 @@ use App\Models\FeedBuild;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /** Feed health: last build, age, item counts, rejected uploads (PLAN §7, §8.3). */
 class FeedHealth extends StatsOverviewWidget
@@ -38,8 +39,10 @@ class FeedHealth extends StatsOverviewWidget
             Stat::make('Stock rows', number_format($meta['stock_rows'] ?? 0))
                 ->description(number_format($meta['orphan_stock_codes'] ?? 0).' orphan codes · '.($meta['skipped_stock_rows'] ?? 0).' skipped · '.($meta['negative_stock_rows'] ?? 0).' negative'),
             Stat::make('Last build', $last ? ucfirst(str_replace('_', ' ', $last->status)) : '—')
-                ->description($rejected ? "$rejected rejected/failed in 7 days" : ($last?->message ? \Illuminate\Support\Str::limit($last->message, 60) : ''))
-                ->color(match ($last?->status) { 'built', 'rolled_back' => 'success', 'skipped' => 'gray', null => 'gray', default => 'danger' }),
+                ->description($rejected ? "$rejected rejected/failed in 7 days" : ($last?->message ? Str::limit($last->message, 60) : ''))
+                ->color(match ($last?->status) {
+                    'built', 'rolled_back' => 'success', 'skipped' => 'gray', null => 'gray', default => 'danger'
+                }),
         ];
     }
 }

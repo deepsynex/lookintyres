@@ -14,6 +14,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -62,7 +63,7 @@ class MyFields extends Page implements HasTable
                 Action::make('export')->label('Export')->icon('heroicon-o-arrow-down-tray')->color('gray')
                     ->action(function () {
                         $path = storage_path('app/private/exports/my_fields_'.Portal::company()->company_code.'_'.now()->format('Y-m-d_Hi').'.xlsx');
-                        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname($path));
+                        File::ensureDirectoryExists(dirname($path));
                         $w = new Writer;
                         $w->openToFile($path);
                         $w->addRow(Row::fromValues(['field', 'label', 'group', 'type', 'description']));

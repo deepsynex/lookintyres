@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Pages;
 
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
+use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Support\CompanyEvents;
 use Filament\Actions\DeleteAction;
@@ -26,7 +27,7 @@ class EditCompany extends EditRecord
             ViewAction::make(),
             DeleteAction::make(),
             RestoreAction::make(),
-            ForceDeleteAction::make()->visible(fn () => \App\Filament\Support\Standard::isSuperAdmin()),
+            ForceDeleteAction::make()->visible(fn () => Standard::isSuperAdmin()),
         ];
     }
 

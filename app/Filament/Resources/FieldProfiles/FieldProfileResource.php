@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FieldProfiles;
 
+use App\Feed\FieldSet;
 use App\Feed\FieldVisibility;
 use App\Filament\Exports\FieldProfileExporter;
 use App\Filament\Imports\FieldProfileImporter;
@@ -103,7 +104,7 @@ class FieldProfileResource extends Resource
             ->headerActions([Standard::export(FieldProfileExporter::class, 'field_profiles'), Standard::import(FieldProfileImporter::class)])
             ->recordActions(array_map(fn ($a) => $a instanceof EditAction
                 ? $a->after(function (FieldProfile $record, array $data) {
-                    \App\Feed\FieldSet::bumpCatalogue();
+                    FieldSet::bumpCatalogue();
                 })
                 : $a, Standard::recordActions(view: false)))
             ->toolbarActions(Standard::bulkActions(FieldProfileExporter::class))

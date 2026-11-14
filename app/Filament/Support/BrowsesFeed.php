@@ -12,7 +12,6 @@ use App\Jobs\ExportFeedJob;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\ArrayRecord;
@@ -21,6 +20,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -286,7 +286,7 @@ trait BrowsesFeed
             });
     }
 
-    protected function exportUser(): ?\Illuminate\Database\Eloquent\Model
+    protected function exportUser(): ?Model
     {
         return auth($this->exportGuard())->user();
     }

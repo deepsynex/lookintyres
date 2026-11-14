@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Support\Settings;
+use Filament\Facades\Filament;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -25,7 +26,7 @@ class PortalResetPassword extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         // Filament's reset route is signed; let the portal panel build the URL.
-        $url = \Filament\Facades\Filament::getPanel('portal')->getResetPasswordUrl($this->token, $notifiable);
+        $url = Filament::getPanel('portal')->getResetPasswordUrl($this->token, $notifiable);
 
         $support = Settings::get('support_email');
 

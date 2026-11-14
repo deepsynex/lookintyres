@@ -4,6 +4,8 @@ namespace App\Portal;
 
 use App\Models\Company;
 use App\Models\CompanyUser;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Logged-in portal context. Every portal query is forced to this company (PLAN §8.4 rules).
@@ -41,10 +43,10 @@ class Portal
     }
 
     /** Actor for logs: the impersonating admin when "Login as" is active. */
-    public static function actor(): ?\Illuminate\Database\Eloquent\Model
+    public static function actor(): ?Model
     {
         if (self::impersonating()) {
-            return \App\Models\User::query()->find(session('impersonated_by'));
+            return User::query()->find(session('impersonated_by'));
         }
 
         return self::user();

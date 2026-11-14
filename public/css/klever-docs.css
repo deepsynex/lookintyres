@@ -1,0 +1,30 @@
+/* Klever branding for the API docs (PLAN §15) */
+:root {
+    --klever-navy: #003979;
+    --klever-blue: #0059bc;
+    --klever-orange: #ff5e14;
+    --klever-dark: #0e294a;
+    --klever-tint: #c2d1e2;
+    --klever-text: #2f344c;
+}
+
+body, .content, .tocify-wrapper { font-family: 'Work Sans', system-ui, sans-serif; color: var(--klever-text); }
+.content h1, .content h2, .content h3, .content h4 { font-family: 'League Spartan', system-ui, sans-serif; color: var(--klever-navy); }
+.content h1 { border-bottom: 2px solid var(--klever-orange); }
+
+.tocify-wrapper { background: var(--klever-dark); }
+.tocify-wrapper .logo { padding: 18px 16px 6px; }
+.tocify-wrapper .logo img, .tocify-wrapper > img { filter: brightness(0) invert(1); max-height: 34px; }
+.tocify-wrapper .tocify-item > a, .tocify-wrapper li a { color: var(--klever-tint); }
+.tocify-wrapper .tocify-focus > a, .tocify-wrapper .tocify-item > a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.tocify-wrapper .search { background: rgba(255, 255, 255, .08); }
+
+.content a { color: var(--klever-blue); }
+.content code { color: var(--klever-navy); }
+.content aside.notice { background: #e8f0fa; border-left: 4px solid var(--klever-blue); color: var(--klever-text); }
+.content aside.warning { border-left: 4px solid var(--klever-orange); }
+
+.badge.badge-darkgreen { background: var(--klever-blue); }
+button.try-it-out, .content button[type="submit"] { background: var(--klever-orange); border-color: var(--klever-orange); }
+
+.klever-docs-footer { margin: 48px 0 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b; }

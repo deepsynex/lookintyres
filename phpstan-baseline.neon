@@ -1,0 +1,493 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$avg_ms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/UsageSummarize.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$calls\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/UsageSummarize.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$errors\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/UsageSummarize.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Feed/FieldSet.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:apiFields\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Feed/FieldSet.php
+
+		-
+			message: '#^Method App\\Filament\\Auth\\ThrottledLogin\:\:rateLimit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Filament/Auth/ThrottledLogin.php
+
+		-
+			message: '#^Method App\\Filament\\Auth\\ThrottledLogin\:\:rateLimit\(\) has parameter \$component with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Auth/ThrottledLogin.php
+
+		-
+			message: '#^Method App\\Filament\\Auth\\ThrottledLogin\:\:rateLimit\(\) has parameter \$decaySeconds with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Auth/ThrottledLogin.php
+
+		-
+			message: '#^Method App\\Filament\\Auth\\ThrottledLogin\:\:rateLimit\(\) has parameter \$maxAttempts with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Auth/ThrottledLogin.php
+
+		-
+			message: '#^Method App\\Filament\\Auth\\ThrottledLogin\:\:rateLimit\(\) has parameter \$method with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Auth/ThrottledLogin.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$field_profile_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Imports/CompanyImporter.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Imports/CompanyImporter.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:generateApiKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Imports/CompanyImporter.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\PortalInvitation\:\:send\(\) expects App\\Models\\CompanyUser, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Imports/CompanyUserImporter.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:apiFields\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Imports/FieldProfileImporter.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Imports/UserImporter.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:syncRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Imports/UserImporter.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Pages/FeedProducts.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Filament/Pages/FeedProducts.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Filament/Pages/FeedProducts.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Filament/Pages/FeedStock.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Filament/Pages/FeedStock.php
+
+		-
+			message: '#^Access to an undefined property App\\Filament\\Pages\\Settings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Filament/Pages/Settings.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Companies/CompanyActions.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Companies/CompanyActions.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:generateApiKey\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Companies/Pages/CreateCompany.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Companies/RelationManagers/UsersRelationManager.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Resources/Companies/Schemas/CompanyForm.php
+
+		-
+			message: '#^Parameter \#2 \$overrides of static method App\\Feed\\FieldVisibility\:\:effectiveIds\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Filament/Resources/Companies/Schemas/CompanyForm.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Filament/Resources/Companies/Schemas/CompanyInfolist.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:contractExpiringWithin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Company\>\:\:filter\(\) expects \(callable\(App\\Models\\Company, int\)\: bool\)\|null, Closure\(App\\Models\\Company\)\: array\<int\<0, max\>, int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Parameter \#2 \$overrides of static method App\\Feed\\FieldVisibility\:\:effectiveIds\(\) expects array\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Resources/Companies/Tables/CompaniesTable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Resources/Users/UserResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:role\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Resources/Users/UserResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Resources/Users/UserResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Support/BrowsesFeed.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Method App\\Filament\\Support\\Standard\:\:count\(\) has parameter \$livewire with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Method App\\Filament\\Support\\Standard\:\:exportSummary\(\) has parameter \$livewire with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Method App\\Filament\\Support\\Standard\:\:fileName\(\) has parameter \$livewire with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Method App\\Filament\\Support\\Standard\:\:indicators\(\) has parameter \$livewire with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Filament/Support/Standard.php
+
+		-
+			message: '#^Parameter \#1 \$chart of method Filament\\Widgets\\StatsOverviewWidget\\Stat\:\:chart\(\) expects array\<float\>\|Illuminate\\Contracts\\Support\\Arrayable\|null, list\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Widgets/ApiStats.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$avg_ms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AccountController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$calls\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AccountController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AccountController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiRequestLog\:\:\$errors\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/V1/AccountController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/V1/AccountController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/V1/StockController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompanyUser\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PortalImpersonationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PortalImpersonationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/Api/AuthenticateApiKey.php
+
+		-
+			message: '#^Cannot call method gte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Company.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompanyUser\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/CompanyUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/CompanyUser.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/CompanyUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Portal\\Pages\\IpWhitelist\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Portal/Pages/IpWhitelist.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Portal/Pages/IpWhitelist.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Portal/Pages/IpWhitelist.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Portal/Pages/ProductBrowser.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Portal/Pages/ProductBrowser.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Portal/Pages/ProductBrowser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Portal/Portal.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Portal/Portal.php
+
+		-
+			message: '#^Method App\\Portal\\Portal\:\:company\(\) should return App\\Models\\Company but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Portal/Portal.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Portal/Resources/CompanyUsers/CompanyUserResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Portal/Resources/UsageLogs/UsageLogResource.php
+
+		-
+			message: '#^Cannot call method diffForHumans\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Portal/Widgets/UsageStats.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$calls\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$d\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$errors\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$n\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>company_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Reports/UsageReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/CompanyEvents.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/CompanyEvents.php

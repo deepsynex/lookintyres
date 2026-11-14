@@ -100,7 +100,8 @@ class ProductController extends ApiController
      * `{"data":[…],"meta":{…}}`). Same data as `/products` without paging. **Recommended way to sync everything**
      * (the feed updates about every 30 minutes). Send `If-None-Match` with the previous ETag to get `304` when unchanged.
      *
-     * @response 200 scenario="gzip file" binary
+     * @response 200 scenario="application/gzip (shown decompressed)" {"data":[{"item_code":"00001","description":"BR  275/40R20 106Y D-SPORT XL NO P -2016","brand":"BR","price":354.38,"currency":"AED","total_stock":0,"stocks":[]}],"meta":{"total":39765,"feed_updated_at":"2026-11-14T10:17:30+04:00","fields":["item_code","description","brand","price","total_stock","stocks"]}}
+     * @response 304 scenario="unchanged since your last download (If-None-Match)" ""
      */
     public function download(Request $request, SnapshotStore $store): Response
     {

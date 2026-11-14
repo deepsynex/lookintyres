@@ -5,8 +5,8 @@ namespace App\Filament\Imports;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Support\PortalInvitation;
-use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Exceptions\RowImportFailedException;
+use Filament\Actions\Imports\ImportColumn;
 
 /** Portal users import (Company → Users tab). New users get an invitation email. */
 class CompanyUserImporter extends BaseImporter

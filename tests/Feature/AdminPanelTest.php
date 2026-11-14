@@ -1,16 +1,25 @@
 <?php
 
+use App\Feed\FieldSet;
+use App\Feed\FieldVisibility;
 use App\Filament\Pages\FeedProducts;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
+use App\Filament\Resources\Companies\Schemas\CompanyForm;
+use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
 use App\Filament\Support\Standard;
+use App\Mail\CompanyNoticeMail;
 use App\Models\ApiField;
 use App\Models\Company;
+use App\Models\FeedBuild;
+use App\Models\FieldProfile;
 use App\Support\Settings;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     Settings::flush();
@@ -53,9 +62,9 @@ it('blocks inactive admins from logging in', function () {
 
 it('creates a company with an auto-generated key and field overrides', function () {
     $cost = ApiField::query()->where('api_key', 'cost')->value('id');
-    $retail = \App\Models\FieldProfile::query()->where('code', 'retail')->value('id');
+    $retail = FieldProfile::query()->where('code', 'retail')->value('id');
     $offer = ApiField::query()->where('api_key', 'offer')->value('id');
-    $retailIds = \App\Feed\FieldVisibility::profileIds($retail);
+    $retailIds = FieldVisibility::profileIds($retail);
 
     Livewire::actingAs(superAdmin())->test(CreateCompany::class)
         ->fillForm([
@@ -67,17 +76,17 @@ it('creates a company with an auto-generated key and field overrides', function 
     $c = Company::query()->where('company_code', 'ACME')->first();
     expect($c->api_key_hash)->not->toBeNull()
         ->and($c->allowed_fields)->toEqual([$offer => false, $cost => true])
-        ->and(\App\Feed\FieldSet::forCompany($c)->has('cost'))->toBeTrue()
-        ->and(\App\Feed\FieldSet::forCompany($c)->has('offer'))->toBeFalse();
+        ->and(FieldSet::forCompany($c)->has('cost'))->toBeTrue()
+        ->and(FieldSet::forCompany($c)->has('offer'))->toBeFalse();
 });
 
 it('does not let Staff add sensitive fields', function () {
     $c = Company::query()->first();
     $cost = ApiField::query()->where('api_key', 'cost')->value('id');
-    $ids = \App\Feed\FieldVisibility::effectiveIds($c->field_profile_id, $c->allowed_fields);
+    $ids = FieldVisibility::effectiveIds($c->field_profile_id, $c->allowed_fields);
 
     $this->actingAs(staffUser());
-    $data = \App\Filament\Resources\Companies\Schemas\CompanyForm::mutateFields(
+    $data = CompanyForm::mutateFields(
         ['field_profile_id' => $c->field_profile_id, 'effective_fields' => [...$ids, $cost]], $c,
     );
     expect($data['allowed_fields'])->toBeNull();
@@ -102,7 +111,7 @@ it('soft deletes, restores and records who did it', function () {
     expect($c->refresh()->trashed())->toBeTrue()->and($c->deleted_by)->toBe(superAdmin()->id);
     $c->restore();
     expect($c->refresh()->trashed())->toBeFalse()->and($c->deleted_by)->toBeNull();
-    expect(\Spatie\Activitylog\Models\Activity::query()->where('subject_id', $c->id)->where('event', 'deleted')->exists())->toBeTrue();
+    expect(Activity::query()->where('subject_id', $c->id)->where('event', 'deleted')->exists())->toBeTrue();
 });
 
 it('regenerates a key from the company page and logs it', function () {
@@ -111,17 +120,17 @@ it('regenerates a key from the company page and logs it', function () {
     Livewire::actingAs(superAdmin())->test(ViewCompany::class, ['record' => $c->id])
         ->callAction('generateKey');
     expect($c->refresh()->api_key_hash)->not->toBe($old)
-        ->and(\Spatie\Activitylog\Models\Activity::query()->where('event', 'api_key_regenerated')->exists())->toBeTrue();
+        ->and(Activity::query()->where('event', 'api_key_regenerated')->exists())->toBeTrue();
 });
 
 it('emails owners and admin when IPs change', function () {
-    \Illuminate\Support\Facades\Mail::fake();
+    Mail::fake();
     $c = Company::query()->first();
     Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $c->id])
         ->fillForm(['ip_restriction' => true, 'allowed_ips' => "203.0.113.5\n198.51.100.0/24"])
         ->call('save')->assertHasNoFormErrors();
     expect($c->refresh()->allowed_ips)->toBe('203.0.113.5, 198.51.100.0/24');
-    \Illuminate\Support\Facades\Mail::assertQueued(\App\Mail\CompanyNoticeMail::class);
+    Mail::assertQueued(CompanyNoticeMail::class);
 });
 
 it('requires IPs when restriction is turned on', function () {
@@ -144,10 +153,10 @@ it('exports exactly the filtered list (what you see is what you export)', functi
 });
 
 it('builds the feed from the Feed Builds page', function () {
-    Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds::class)
+    Livewire::actingAs(superAdmin())->test(ListFeedBuilds::class)
         ->callAction(TestAction::make('rebuild')->table())
         ->assertNotified();
-    expect(\App\Models\FeedBuild::query()->where('status', 'built')->whereNotNull('triggered_by')->exists())->toBeTrue();
+    expect(FeedBuild::query()->where('status', 'built')->whereNotNull('triggered_by')->exists())->toBeTrue();
 });
 
 it('filters the feed browser with the API engine', function () {

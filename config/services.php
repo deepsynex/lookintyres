@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Free GeoLite2 databases for API log geolocation (PLAN §2). `php artisan geoip:update` monthly.
+    'maxmind' => [
+        'account_id' => env('MAXMIND_ACCOUNT_ID'),
+        'license_key' => env('MAXMIND_LICENSE_KEY'),
+    ],
+
 ];

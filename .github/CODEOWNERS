@@ -1,0 +1,9 @@
+# API and feed code need a senior reviewer (PLAN §10.4).
+# Replace the placeholder team with your GitHub team, e.g. @klever/senior.
+/app/Feed/                      @klever/senior
+/app/Http/                      @klever/senior
+/routes/api.php                 @klever/senior
+/config/api.php                 @klever/senior
+/config/feed.php                @klever/senior
+/database/migrations/           @klever/senior
+/docs/api-changelog.md          @klever/senior

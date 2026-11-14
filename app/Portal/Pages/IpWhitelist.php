@@ -14,10 +14,9 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -88,7 +87,7 @@ class IpWhitelist extends Page
 
                     return;
                 }
-                $this->data['ips'][(string) \Illuminate\Support\Str::uuid()] = ['ip' => $ip];
+                $this->data['ips'][(string) Str::uuid()] = ['ip' => $ip];
                 Notification::make()->success()->title("$ip added — click Save to apply")->send();
             });
     }
