@@ -35,6 +35,15 @@ class DocsBuild extends Command
             $this->error($e->getMessage());
             $code = self::FAILURE;
         } finally {
+            // Windows can refuse Scribe's final folder rename (file locks); finish the move by copying.
+            $left = public_path('docs');
+            if (is_dir($left)) {
+                \Illuminate\Support\Facades\File::ensureDirectoryExists(public_path('vendor/scribe'));
+                \Illuminate\Support\Facades\File::copyDirectory($left, public_path('vendor/scribe'));
+                \Illuminate\Support\Facades\File::deleteDirectory($left);
+                $code = self::SUCCESS;
+                $this->warn('Scribe could not move its assets (file lock); copied them to public/vendor/scribe instead.');
+            }
             ApiRequestLog::query()->where('company_id', $company->id)->delete();
             $company->forceDelete();
             $this->info('Temporary example account removed.');

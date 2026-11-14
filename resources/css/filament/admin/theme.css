@@ -1,8 +1,13 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
-/* Klever theme (PLAN §15) – Tailwind CSS v4. Shared by /admin and /portal. */
+/*
+ * Klever theme (PLAN §15) — Tailwind CSS v4 only, shared by /admin and /portal.
+ * Our own views use Tailwind classes directly. Elements rendered by Filament itself can't take
+ * classes, so they are styled here with Tailwind utilities via @apply (no hand-written CSS values).
+ */
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Portal/**/*';
+@source '../../../../app/Providers/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/portal/**/*';
 
@@ -19,29 +24,47 @@
 }
 
 @layer base {
+    /* Klever heading font */
     h1, h2, h3,
     .fi-header-heading,
     .fi-section-header-heading,
     .fi-wi-stats-overview-stat-value,
     .fi-simple-header-heading {
-        font-family: var(--font-heading);
-        letter-spacing: -0.01em;
+        @apply font-heading tracking-tight;
+    }
+
+    /* every link, button and clickable control shows a pointer (Tailwind v4 resets buttons) */
+    a[href],
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    summary,
+    label[for],
+    select:not(:disabled),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled) {
+        @apply cursor-pointer;
+    }
+
+    button:disabled,
+    [disabled],
+    [aria-disabled='true'] {
+        @apply cursor-not-allowed;
     }
 }
 
-/* Light mode: soft background and Klever body text */
-:root:not(.dark) .fi-body {
-    background-color: var(--color-klever-bg);
-    color: var(--color-klever-text);
+/* light mode: soft background, Klever body text */
+.fi-body {
+    @apply bg-klever-bg text-klever-text dark:bg-gray-950 dark:text-gray-200;
 }
 
-/* Navy sidebar (both modes) */
+/* navy sidebar (both modes) */
 .fi-sidebar {
     @apply bg-klever-dark;
 }
 
 .fi-sidebar .fi-sidebar-header {
-    @apply bg-klever-dark border-white/10;
+    @apply border-white/10 bg-klever-dark;
 }
 
 .fi-sidebar .fi-sidebar-group-label,
@@ -52,8 +75,8 @@
     @apply text-klever-tint;
 }
 
-.fi-sidebar .fi-sidebar-item-btn:hover {
-    @apply bg-white/10;
+.fi-sidebar .fi-sidebar-item-btn {
+    @apply hover:bg-white/10;
 }
 
 .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
@@ -65,61 +88,21 @@
     @apply text-white;
 }
 
-/* Login screens */
+/* login screens */
 .fi-simple-layout {
-    @apply bg-gradient-to-br from-klever-navy via-klever-blue to-klever-dark;
+    @apply bg-linear-to-br from-klever-navy via-klever-blue to-klever-dark;
 }
 
 .fi-simple-main {
     @apply shadow-2xl ring-1 ring-black/5;
 }
 
-.klever-footer {
-    @apply text-xs text-gray-500 dark:text-gray-400;
-}
-
-/* Every link, button and clickable control shows a pointer (Tailwind v4 resets buttons to the default cursor). */
-@layer base {
-    a[href],
-    button:not(:disabled),
-    [role="button"]:not([aria-disabled="true"]),
-    [type="submit"]:not(:disabled),
-    [type="button"]:not(:disabled),
-    [type="reset"]:not(:disabled),
-    summary,
-    label[for],
-    select:not(:disabled),
-    input[type="checkbox"]:not(:disabled),
-    input[type="radio"]:not(:disabled),
-    input[type="file"]:not(:disabled),
-    input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator {
-        cursor: pointer;
-    }
-
-    button:disabled,
-    [disabled],
-    [aria-disabled="true"] {
-        cursor: not-allowed;
-    }
-}
-
-/* Compact tables: slightly tighter cell padding so more columns fit without sideways scroll. */
+/* compact tables: tighter cell padding so more columns fit without sideways scroll */
 .fi-ta-header-cell,
 .fi-ta-cell {
-    padding-inline: 0.625rem;
+    @apply px-2.5 first-of-type:ps-4 last-of-type:pe-4;
 }
 
-.fi-ta-header-cell:first-of-type,
-.fi-ta-cell:first-of-type {
-    padding-inline-start: 1rem;
-}
-
-.fi-ta-header-cell:last-of-type,
-.fi-ta-cell:last-of-type {
-    padding-inline-end: 1rem;
-}
-
-/* wrapped headers stay compact */
 .fi-ta-header-cell.fi-wrapped {
-    line-height: 1.2;
+    @apply leading-tight;
 }

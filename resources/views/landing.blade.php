@@ -3,7 +3,7 @@
     $ago = $updatedAt?->diffForHumans();
 @endphp
 <!doctype html>
-<html lang="en" class="bg-abyss">
+<html lang="en" class="scroll-smooth bg-abyss motion-reduce:scroll-auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     @vite(['resources/css/landing.css', 'resources/js/landing.js'])
 </head>
-<body class="overflow-x-hidden bg-abyss font-sans text-tint antialiased">
+<body class="overflow-x-hidden bg-abyss font-sans text-tint antialiased selection:bg-orange/35">
 
 {{-- ===================================================================== NAV --}}
 <header data-nav class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300">
@@ -41,10 +41,10 @@
     {{-- depth: background layers move slower than the foreground (parallax) --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
         <div class="absolute inset-0 bg-gradient-to-b from-ink via-abyss to-abyss"></div>
-        <div data-parallax="0.15" class="grid-floor absolute inset-x-0 top-24 h-[720px]"></div>
-        <div data-parallax="0.35" class="glow absolute -top-24 left-[8%] size-[420px] bg-blue/45"></div>
-        <div data-parallax="0.55" class="glow absolute top-40 right-[4%] size-[360px] bg-orange/25"></div>
-        <div data-parallax="0.25" class="glow absolute bottom-0 left-1/3 size-[300px] bg-navy/60"></div>
+        <div data-parallax="0.15" class="bg-[linear-gradient(rgb(194_209_226/0.09)_1px,transparent_1px),linear-gradient(90deg,rgb(194_209_226/0.09)_1px,transparent_1px)] bg-size-[56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_30%,transparent_75%)] absolute inset-x-0 top-24 h-[720px]"></div>
+        <div data-parallax="0.35" class="rounded-full blur-[80px] absolute -top-24 left-[8%] size-[420px] bg-blue/45"></div>
+        <div data-parallax="0.55" class="rounded-full blur-[80px] absolute top-40 right-[4%] size-[360px] bg-orange/25"></div>
+        <div data-parallax="0.25" class="rounded-full blur-[80px] absolute bottom-0 left-1/3 size-[300px] bg-navy/60"></div>
     </div>
 
     <div class="mx-auto grid max-w-7xl items-center gap-16 px-5 lg:grid-cols-[1.05fr_1fr] lg:px-8">
@@ -84,11 +84,11 @@
             $p = $account['product'] ?? null;
             $size = $feedFacts['topSize'];
         @endphp
-        <div class="scene relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[500px]" aria-hidden="true">
-            <div data-iso class="iso-stack absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 sm:h-[340px] sm:w-[340px]">
+        <div class="perspective-[1600px] perspective-origin-[50%_30%] relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[500px]" aria-hidden="true">
+            <div data-iso class="transform-3d rotate-x-[54deg] rotate-z-[-38deg] *:transform-3d absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 sm:h-[340px] sm:w-[340px]">
 
                 {{-- layer 1: a real request (most common size in the catalogue) --}}
-                <div data-layer data-depth="0" class="glass absolute inset-0 rounded-3xl p-5">
+                <div data-layer data-depth="0" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute inset-0 rounded-3xl p-5">
                     <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">Request</p>
                     <p class="mt-3 font-mono text-[13px] leading-relaxed text-white"><span class="rounded bg-emerald-400/15 px-1.5 py-0.5 text-emerald-300">GET</span> /api/v1/products</p>
                     <p class="mt-2 font-mono text-[12px] leading-relaxed text-tint">@if($size)?filter[size]={{ $size }}<br>&amp;@else?@endif filter[in_stock]=1<br>&amp;sort=price</p>
@@ -99,7 +99,7 @@
                 </div>
 
                 {{-- layer 2: logged in => a real product with this account's fields; visitors => the real field list --}}
-                <div data-layer data-depth="70" class="glass absolute inset-0 overflow-hidden rounded-3xl p-5" style="transform: translateZ(70px)">
+                <div data-layer data-depth="70" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute inset-0 overflow-hidden rounded-3xl p-5 translate-z-[70px]">
                     @if($p)
                         <div class="flex items-center justify-between">
                             <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">200 OK · your fields</p>
@@ -123,7 +123,7 @@
                 </div>
 
                 {{-- layer 3: the real warehouses (share of stock rows per location) --}}
-                <div data-layer data-depth="140" class="glass absolute inset-0 rounded-3xl p-5" style="transform: translateZ(140px)">
+                <div data-layer data-depth="140" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute inset-0 rounded-3xl p-5 translate-z-[140px]">
                     <p class="font-mono text-[11px] uppercase tracking-widest text-tint/70">stocks[] · {{ count($feedFacts['warehouses']) }} warehouses</p>
                     <div class="mt-5 flex h-40 items-end justify-between gap-2">
                         @forelse ($feedFacts['warehouses'] as $wh)
@@ -139,15 +139,15 @@
             </div>
 
             {{-- floating chips (counter-rotated so they face the viewer) --}}
-            <div data-chip data-depth="0.6" class="glass absolute left-0 top-8 rounded-2xl px-4 py-3 sm:left-2">
+            <div data-chip data-depth="0.6" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute left-0 top-8 rounded-2xl px-4 py-3 sm:left-2">
                 <p class="text-[11px] text-tint/70">Feed refresh</p>
                 <p class="font-heading text-lg font-bold text-white">~30 min</p>
             </div>
-            <div data-chip data-depth="0.9" class="glass absolute bottom-10 right-0 rounded-2xl px-4 py-3">
+            <div data-chip data-depth="0.9" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute bottom-10 right-0 rounded-2xl px-4 py-3">
                 <p class="font-mono text-[11px] text-sky-300">304 Not Modified</p>
                 <p class="text-[11px] text-tint/70">nothing changed, nothing re-sent</p>
             </div>
-            <div data-chip data-depth="0.4" class="glass absolute bottom-24 left-4 hidden rounded-2xl px-4 py-3 sm:block">
+            <div data-chip data-depth="0.4" class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] absolute bottom-24 left-4 hidden rounded-2xl px-4 py-3 sm:block">
                 <p class="font-mono text-[11px] text-orange">filter[brand]={{ implode(',', $feedFacts['brands']) ?: '…' }}</p>
                 <p class="text-[11px] text-tint/70">{{ $feedFacts['brandCount'] }} brand codes in the feed</p>
             </div>
@@ -196,14 +196,14 @@
 
             <ol class="relative space-y-6 pl-10" data-steps>
                 <span aria-hidden="true" class="absolute left-[15px] top-3 bottom-3 w-px bg-white/10"></span>
-                <span aria-hidden="true" data-flow-line class="flow-line absolute left-[15px] top-3 bottom-3 w-px bg-gradient-to-b from-orange via-orange to-blue"></span>
+                <span aria-hidden="true" data-flow-line class="origin-top absolute left-[15px] top-3 bottom-3 w-px bg-gradient-to-b from-orange via-orange to-blue"></span>
 
                 @foreach ([
                     ['01', 'The feed arrives', 'The catalogue and stock files land by FTP about every 30 minutes. We wait until an upload has been stable for a full minute before touching it.', 'M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3'],
                     ['02', 'Checked, then switched', 'Each file is validated. If the row count suddenly drops, it is rejected and an alert goes out. Good data is published in one atomic switch, and the previous version is kept for rollback.', 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z'],
                     ['03', 'Your systems read it', 'Filter, sort and page through a ready-made snapshot in milliseconds, or download the entire catalogue as one gzip file and skip it when nothing changed.', 'M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5'],
                 ] as [$n, $title, $text, $icon])
-                    <li data-step class="glass relative rounded-2xl p-6">
+                    <li data-step class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] relative rounded-2xl p-6">
                         <span class="absolute -left-10 top-6 flex size-8 items-center justify-center rounded-full border border-white/15 bg-ink font-mono text-xs font-semibold text-white" data-step-dot>{{ $n }}</span>
                         <div class="flex items-start gap-4">
                             <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue to-navy text-white shadow-lg shadow-blue/30">
@@ -240,7 +240,7 @@
                 ['Versioned & stable', 'The version is in the URL. Breaking changes only ship as a new version, and the old one keeps running for at least six months.', 'M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z', 'from-violet-500 to-indigo-700'],
             ] as [$title, $text, $icon, $grad])
                 <div data-card>
-                <article class="glass-light group relative h-full rounded-3xl p-7 transition duration-300 hover:-translate-y-1.5">
+                <article class="border border-white bg-linear-140 from-white/90 to-white/70 backdrop-blur-md shadow-[0_20px_40px_-16px_rgb(14_41_74/0.18),0_2px_6px_rgb(14_41_74/0.06)] group relative h-full rounded-3xl p-7 transition duration-300 hover:-translate-y-1.5">
                     <span class="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br {{ $grad }} text-white shadow-lg">
                         <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
                     </span>
@@ -256,7 +256,7 @@
 {{-- ============================================================ CODE / DEVS --}}
 <section id="code" class="relative overflow-hidden py-24 sm:py-32">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-        <div data-parallax="0.3" class="glow absolute top-10 right-[10%] size-[380px] bg-blue/30"></div>
+        <div data-parallax="0.3" class="rounded-full blur-[80px] absolute top-10 right-[10%] size-[380px] bg-blue/30"></div>
     </div>
     <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
         <div data-reveal>
@@ -271,13 +271,13 @@
             <a href="/docs" class="mt-9 inline-flex items-center gap-2 font-semibold text-orange hover:text-white">Open the full API reference →</a>
         </div>
 
-        <div data-terminal class="glass overflow-hidden rounded-3xl">
+        <div data-terminal class="border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] overflow-hidden rounded-3xl">
             <div class="flex items-center gap-2 border-b border-white/10 px-5 py-3">
                 <span class="size-3 rounded-full bg-rose-400/80"></span><span class="size-3 rounded-full bg-amber-400/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span>
                 <span class="ml-3 font-mono text-xs text-tint/70">terminal</span>
             </div>
             <div class="space-y-1 p-5 font-mono text-[13px] leading-relaxed sm:p-6">
-                <p data-type class="caret text-white"><span class="text-orange">$</span> curl -H "X-API-Key: $KEY" \</p>
+                <p data-type class="after:ml-0.5 after:inline-block after:h-[1.1em] after:w-[0.55ch] after:bg-orange after:align-[-0.15em] after:content-[''] after:animate-pulse motion-reduce:after:animate-none text-white"><span class="text-orange">$</span> curl -H "X-API-Key: $KEY" \</p>
                 <p data-type class="pl-6 text-sky-300">"{{ $baseUrl }}/products?@if($feedFacts['topSize'])filter[size]={{ $feedFacts['topSize'] }}&amp;@endif filter[in_stock]=1&amp;per_page=1"</p>
                 @php
                     // logged in: a REAL product with exactly this account's fields; visitors: the real field shape (types, no values)
@@ -311,8 +311,8 @@
 {{-- ================================================================== PORTAL --}}
 <section id="portal" class="relative overflow-hidden bg-gradient-to-b from-abyss via-ink to-abyss py-24 sm:py-32">
     <div class="mx-auto grid max-w-7xl items-center gap-16 px-5 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <div class="scene order-2 lg:order-1" aria-hidden="true">
-            <div data-tilt class="tilt glass mx-auto max-w-xl rounded-3xl p-5 sm:p-6">
+        <div class="perspective-[1600px] perspective-origin-[50%_30%] order-2 lg:order-1" aria-hidden="true">
+            <div data-tilt class="transform-3d rotate-x-[18deg] rotate-y-[-14deg] rotate-z-[2deg] border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] mx-auto max-w-xl rounded-3xl p-5 sm:p-6">
                 <div class="flex items-center justify-between border-b border-white/10 pb-4">
                     <div class="flex items-center gap-2">
                         <img src="/images/klever-logo-white.svg" alt="" class="h-6">
@@ -397,7 +397,7 @@
 {{-- ===================================================================== CTA --}}
 <section class="relative px-5 pb-24 lg:px-8">
     <div data-reveal class="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange via-[#ff7a36] to-[#e14a07] px-8 py-14 text-center shadow-2xl shadow-orange/20 sm:px-16">
-        <div aria-hidden="true" class="grid-floor absolute inset-0 opacity-60"></div>
+        <div aria-hidden="true" class="bg-[linear-gradient(rgb(194_209_226/0.09)_1px,transparent_1px),linear-gradient(90deg,rgb(194_209_226/0.09)_1px,transparent_1px)] bg-size-[56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_30%,transparent_75%)] absolute inset-0 opacity-60"></div>
         <h2 class="relative font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">Ready to connect your systems?</h2>
         <p class="relative mx-auto mt-4 max-w-xl text-lg text-white/90">Existing customers: log in to the portal to get your key. New to Klever? Talk to us and we’ll set up your account.</p>
         <div class="relative mt-9 flex flex-wrap justify-center gap-3 font-semibold">

@@ -22,7 +22,8 @@ const fmt = new Intl.NumberFormat('en-US');
 function initNav() {
     const nav = $('[data-nav]');
     if (!nav) return;
-    const update = () => nav.classList.toggle('nav-scrolled', window.scrollY > 24);
+    const scrolled = ['border-white/10', 'bg-abyss/80', 'backdrop-blur-md']; // Tailwind classes, no custom CSS
+    const update = () => scrolled.forEach((c) => nav.classList.toggle(c, window.scrollY > 24));
     update();
     window.addEventListener('scroll', update, { passive: true });
 }

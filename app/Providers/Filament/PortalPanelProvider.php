@@ -64,7 +64,7 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
-            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="klever-footer px-4 py-3 text-center">Klever · v{{ config("api.product_version") }} · Support: {{ \App\Support\Settings::get("support_email") }}</div>'))
+            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="px-4 py-3 text-center text-xs text-gray-500 dark:text-gray-400">Klever · v{{ config("api.product_version") }} · Support: {{ \App\Support\Settings::get("support_email") }}</div>'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

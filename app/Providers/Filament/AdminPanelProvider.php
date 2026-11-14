@@ -70,7 +70,7 @@ class AdminPanelProvider extends PanelProvider
             ->pages([Dashboard::class])
             ->widgets([FeedHealth::class, ApiStats::class, CallsChart::class, BreakdownChart::class, DatabaseSize::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
-            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="klever-footer px-4 py-3 text-center">Klever Item API · v{{ config("api.product_version") }} · API {{ config("api.contract_version") }}{{ config("api.commit") ? " · ".config("api.commit") : "" }}</div>'))
+            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="px-4 py-3 text-center text-xs text-gray-500 dark:text-gray-400">Klever Item API · v{{ config("api.product_version") }} · API {{ config("api.contract_version") }}{{ config("api.commit") ? " · ".config("api.commit") : "" }}</div>'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

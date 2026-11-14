@@ -8,7 +8,7 @@
     are emitted as Blade into resources/views/scribe/index.blade.php and run on every request.
 --}}
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
