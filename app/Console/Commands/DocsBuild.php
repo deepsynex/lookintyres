@@ -9,6 +9,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\URL;
 use Throwable;
 
 /**
@@ -31,6 +32,11 @@ class DocsBuild extends Command
 
         try {
             config(['scribe.auth.use_value' => $company->generateApiKey()]);
+            // example responses (pagination links etc.) show the live address, not the local one
+            $base = rtrim((string) config('scribe.base_url'), '/');
+            config(['app.url' => $base]);
+            URL::forceRootUrl($base);
+            URL::forceScheme((string) parse_url($base, PHP_URL_SCHEME) ?: 'https');
             $code = $this->call('scribe:generate', ['--force' => true, '--no-interaction' => true]);
         } catch (Throwable $e) {
             $this->error($e->getMessage());

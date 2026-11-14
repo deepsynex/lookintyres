@@ -13,7 +13,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
     <script>
-        var tryItOutBaseUrl = "http://127.0.0.1:8000";
+        var tryItOutBaseUrl = "https://api.hditsolutions.com";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -192,7 +192,7 @@
             <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">Klever Item API</h1>
             <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>
             <div class="mt-6 flex flex-wrap gap-3 text-sm">
-                <code class="rounded-lg bg-black/25 px-3 py-2 font-mono text-white ring-1 ring-white/15">http://127.0.0.1:8000/api/v1</code>
+                <code class="rounded-lg bg-black/25 px-3 py-2 font-mono text-white ring-1 ring-white/15">https://api.hditsolutions.com/api/v1</code>
                 <a href="#products" class="rounded-lg bg-orange px-4 py-2 font-semibold text-white hover:bg-orange/90">Browse endpoints →</a>
             </div>
         </div>
@@ -201,11 +201,11 @@
             <h1 id="introduction">Introduction</h1>
 <p>Read-only tyre catalogue, prices and stock, refreshed about every 30 minutes.</p>
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://api.hditsolutions.com</code>
 </aside>
 <p>The <strong>Klever Item API</strong> gives you read-only access to the tyre catalogue, prices and stock.
 The feed is refreshed about <strong>every 30 minutes</strong>; every response carries <code>feed_updated_at</code>.</p>
-<aside class="notice">Base URL: <code>http://127.0.0.1:8000/api/v1</code> · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
+<aside class="notice">Base URL: <code>https://api.hditsolutions.com/api/v1</code> · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
 <h2 id="authentication">Authentication</h2>
 <p>Send your API key in the <code>X-API-Key</code> header (or <code>Authorization: Bearer &lt;key&gt;</code>). <strong>Keys are never accepted in the URL</strong> — a request with <code>?api_key=</code> is rejected with <code>400 KEY_IN_URL</code>.
 Owners can view, copy and regenerate the key in the <strong>Klever Customer Portal</strong> (<code>/portal</code>). Regenerating stops the old key immediately.</p>
@@ -308,7 +308,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 <code>GET /api/v1/products?filter[brand]=BR,MIC&amp;filter[price][between]=500,1000&amp;filter[offer][empty]=false</code></p>
 <p><strong>Half-hourly sync</strong></p>
 <pre><code class="language-bash">curl -s -H "X-API-Key: $KEY" -H "If-None-Match: $LAST_ETAG" -D headers.txt \
-     -o catalogue.json.gz "http://127.0.0.1:8000/api/v1/products/download"
+     -o catalogue.json.gz "https://api.hditsolutions.com/api/v1/products/download"
 # 304 = unchanged; 200 = gunzip catalogue.json.gz and replace your copy; save the new ETag</code></pre>
 <h2 id="errors">Errors</h2>
 <p>Every error has the same shape, and every response has an <code>X-Request-Id</code> header — quote it when contacting support.</p>
@@ -352,7 +352,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 </tbody>
 </table>
 <h2 id="versioning">Versioning</h2>
-<p>The major version is in the URL (<code>/api/v1</code>); the full version is in the <code>X-API-Version</code> header and <code>/me</code>. Additive changes (new fields, filters, endpoints) bump the minor version; breaking changes only ship as a new <code>/v2</code>, and <code>/v1</code> keeps running for at least 6 months. Deprecated endpoints send <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers. See the <a href="http://127.0.0.1:8000/api/v1/changelog">API changelog</a>.</p>
+<p>The major version is in the URL (<code>/api/v1</code>); the full version is in the <code>X-API-Version</code> header and <code>/me</code>. Additive changes (new fields, filters, endpoints) bump the minor version; breaking changes only ship as a new <code>/v2</code>, and <code>/v1</code> keeps running for at least 6 months. Deprecated endpoints send <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers. See the <a href="https://api.hditsolutions.com/api/v1/changelog">API changelog</a>.</p>
 <p>Support: <strong>alice@klever.ae</strong></p>
             <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-Key</code></strong> header with the value <strong><code>"{YOUR_API_KEY}"</code></strong>.</p>
@@ -622,13 +622,13 @@ Filtering or sorting on a field your account can't see returns <code>422 FIELD_N
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100" \
+    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/products"
+    "https://api.hditsolutions.com/api/v1/products"
 );
 
 const params = {
@@ -661,7 +661,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/products';
+$url = 'https://api.hditsolutions.com/api/v1/products';
 $response = $client-&gt;get(
     $url,
     [
@@ -692,7 +692,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/products'
+url = 'https://api.hditsolutions.com/api/v1/products'
 params = {
   'filter[brand]': 'BR',
   'filter[price][gte]': '300',
@@ -727,12 +727,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 92645f3b-1fde-4633-9e78-89251de64caf
+x-request-id: 782fd817-96e1-43a5-9c06-220673de1725
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -884,11 +885,11 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 20,
         &quot;last_page&quot;: 1,
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;
     },
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;http://127.0.0.1:8000/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;http://127.0.0.1:8000/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
         &quot;next&quot;: null
     }
@@ -1012,13 +1013,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/products/download" \
+    --get "https://api.hditsolutions.com/api/v1/products/download" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/products/download"
+    "https://api.hditsolutions.com/api/v1/products/download"
 );
 
 const headers = {
@@ -1034,7 +1035,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/products/download';
+$url = 'https://api.hditsolutions.com/api/v1/products/download';
 $response = $client-&gt;get(
     $url,
     [
@@ -1051,7 +1052,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/products/download'
+url = 'https://api.hditsolutions.com/api/v1/products/download'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -1243,13 +1244,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/products//^^" \
+    --get "https://api.hditsolutions.com/api/v1/products//^^" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/products//^^"
+    "https://api.hditsolutions.com/api/v1/products//^^"
 );
 
 const headers = {
@@ -1265,7 +1266,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/products//^^';
+$url = 'https://api.hditsolutions.com/api/v1/products//^^';
 $response = $client-&gt;get(
     $url,
     [
@@ -1282,7 +1283,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/products//^^'
+url = 'https://api.hditsolutions.com/api/v1/products//^^'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -1303,12 +1304,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4a365698-5e2a-4d9c-adfa-856705e168b6
+x-request-id: 2e8d5769-07f3-4cac-aaf6-a399160618aa
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -1316,7 +1318,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;4a365698-5e2a-4d9c-adfa-856705e168b6&quot;
+        &quot;request_id&quot;: &quot;2e8d5769-07f3-4cac-aaf6-a399160618aa&quot;
     }
 }</code></pre>
                         </div>
@@ -1518,13 +1520,13 @@ Negative quantities are sent as they are.</p></div>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100" \
+    --get "https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/stock"
+    "https://api.hditsolutions.com/api/v1/stock"
 );
 
 const params = {
@@ -1551,7 +1553,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/stock';
+$url = 'https://api.hditsolutions.com/api/v1/stock';
 $response = $client-&gt;get(
     $url,
     [
@@ -1576,7 +1578,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/stock'
+url = 'https://api.hditsolutions.com/api/v1/stock'
 params = {
   'filter[item_code]': '00001,00002',
   'filter[warehouse]': '002',
@@ -1605,12 +1607,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: d5d2ada1-66f5-47e7-94a9-e45771cb7bb9
+x-request-id: 90d5bd58-95fc-4d63-ab49-40d61bcc7322
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -2222,13 +2225,13 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 31561,
         &quot;last_page&quot;: 316,
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;
     },
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=316&amp;per_page=100&quot;,
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=316&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
-        &quot;next&quot;: &quot;http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=2&amp;per_page=100&quot;
+        &quot;next&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=2&amp;per_page=100&quot;
     }
 }</code></pre>
                         </div>
@@ -2373,13 +2376,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/stock//^^" \
+    --get "https://api.hditsolutions.com/api/v1/stock//^^" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/stock//^^"
+    "https://api.hditsolutions.com/api/v1/stock//^^"
 );
 
 const headers = {
@@ -2395,7 +2398,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/stock//^^';
+$url = 'https://api.hditsolutions.com/api/v1/stock//^^';
 $response = $client-&gt;get(
     $url,
     [
@@ -2412,7 +2415,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/stock//^^'
+url = 'https://api.hditsolutions.com/api/v1/stock//^^'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -2433,12 +2436,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 5b18ffb4-f02c-4b6f-b95e-c241b679871e
+x-request-id: c04777d6-0291-4a06-8087-875cfa28fcef
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -2446,7 +2450,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;5b18ffb4-f02c-4b6f-b95e-c241b679871e&quot;
+        &quot;request_id&quot;: &quot;c04777d6-0291-4a06-8087-875cfa28fcef&quot;
     }
 }</code></pre>
                         </div>
@@ -2574,13 +2578,13 @@ Only covers fields your account can see. Do the actual filtering on <code>GET /p
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/filters" \
+    --get "https://api.hditsolutions.com/api/v1/filters" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/filters"
+    "https://api.hditsolutions.com/api/v1/filters"
 );
 
 const headers = {
@@ -2596,7 +2600,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/filters';
+$url = 'https://api.hditsolutions.com/api/v1/filters';
 $response = $client-&gt;get(
     $url,
     [
@@ -2613,7 +2617,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/filters'
+url = 'https://api.hditsolutions.com/api/v1/filters'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -2634,12 +2638,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 443eae45-612d-478c-bc2b-f535964040bc
+x-request-id: 529fd669-56ba-4314-9d16-62b45ad842ce
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -7969,7 +7974,7 @@ access-control-allow-origin: *
         }
     },
     &quot;meta&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
 }</code></pre>
@@ -8096,13 +8101,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/me" \
+    --get "https://api.hditsolutions.com/api/v1/me" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/me"
+    "https://api.hditsolutions.com/api/v1/me"
 );
 
 const headers = {
@@ -8118,7 +8123,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/me';
+$url = 'https://api.hditsolutions.com/api/v1/me';
 $response = $client-&gt;get(
     $url,
     [
@@ -8135,7 +8140,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/me'
+url = 'https://api.hditsolutions.com/api/v1/me'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -8156,22 +8161,23 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 94409b72-eb56-4a42-99e9-deba1121d55f
+x-request-id: a9067d5b-2a1e-476d-b2a4-1c091788182d
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-C7D201&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-0AB526&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_BKNmG&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_VKdaN&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -8435,13 +8441,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/me/usage?from=2026-11-01&amp;to=2026-11-13" \
+    --get "https://api.hditsolutions.com/api/v1/me/usage?from=2026-11-01&amp;to=2026-11-13" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/me/usage"
+    "https://api.hditsolutions.com/api/v1/me/usage"
 );
 
 const params = {
@@ -8464,7 +8470,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/me/usage';
+$url = 'https://api.hditsolutions.com/api/v1/me/usage';
 $response = $client-&gt;get(
     $url,
     [
@@ -8485,7 +8491,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/me/usage'
+url = 'https://api.hditsolutions.com/api/v1/me/usage'
 params = {
   'from': '2026-11-01',
   'to': '2026-11-13',
@@ -8510,12 +8516,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 10734497-787a-4257-9492-b93e26aac2a2
+x-request-id: c2451479-bcf5-46be-844d-61715783672a
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -8645,13 +8652,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/feed/status" \
+    --get "https://api.hditsolutions.com/api/v1/feed/status" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/feed/status"
+    "https://api.hditsolutions.com/api/v1/feed/status"
 );
 
 const headers = {
@@ -8667,7 +8674,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/feed/status';
+$url = 'https://api.hditsolutions.com/api/v1/feed/status';
 $response = $client-&gt;get(
     $url,
     [
@@ -8684,7 +8691,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/feed/status'
+url = 'https://api.hditsolutions.com/api/v1/feed/status'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -8705,18 +8712,19 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 8fc083b5-6861-4483-bec3-14b636e945cd
+x-request-id: baa51295-ba6a-4a5a-92bf-9f0fbf5f452b
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
         &quot;products&quot;: 39765,
         &quot;products_in_stock&quot;: 2998,
         &quot;stock_rows&quot;: 31561,
@@ -8849,13 +8857,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/changelog" \
+    --get "https://api.hditsolutions.com/api/v1/changelog" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/changelog"
+    "https://api.hditsolutions.com/api/v1/changelog"
 );
 
 const headers = {
@@ -8871,7 +8879,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/changelog';
+$url = 'https://api.hditsolutions.com/api/v1/changelog';
 $response = $client-&gt;get(
     $url,
     [
@@ -8888,7 +8896,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/changelog'
+url = 'https://api.hditsolutions.com/api/v1/changelog'
 headers = {
   'X-API-Key': '{YOUR_API_KEY}',
   'Content-Type': 'application/json',
@@ -8909,12 +8917,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 710478b3-1e3c-4987-ba0b-3f13ccc774b2
+x-request-id: ab26df49-d314-4290-8aae-e17c6df32606
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -9052,12 +9061,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/health" \
+    --get "https://api.hditsolutions.com/api/v1/health" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
                                     <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/health"
+    "https://api.hditsolutions.com/api/v1/health"
 );
 
 const headers = {
@@ -9072,7 +9081,7 @@ fetch(url, {
 }).then(response =&gt; response.json());</code></pre>                    </div>
                                     <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-php">$client = new \GuzzleHttp\Client();
-$url = 'http://127.0.0.1:8000/api/v1/health';
+$url = 'https://api.hditsolutions.com/api/v1/health';
 $response = $client-&gt;get(
     $url,
     [
@@ -9088,7 +9097,7 @@ print_r(json_decode((string) $body));</code></pre>                    </div>
                         <pre><code class="language-python">import requests
 import json
 
-url = 'http://127.0.0.1:8000/api/v1/health'
+url = 'https://api.hditsolutions.com/api/v1/health'
 headers = {
   'Content-Type': 'application/json',
   'Accept': 'application/json'
@@ -9108,12 +9117,13 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 48f5ef2d-8297-42d0-a9ed-8598145c94dc
+x-request-id: 8577f503-bc93-4d3a-b9c3-a9f691807ebb
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
 access-control-allow-origin: *
 </code></pre>
                                 </details>
@@ -9121,14 +9131,14 @@ access-control-allow-origin: *
     &quot;status&quot;: &quot;degraded&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
-        &quot;updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
-        &quot;age_minutes&quot;: 181,
+        &quot;updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
+        &quot;age_minutes&quot;: 223,
         &quot;fresh&quot;: false
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-14T13:19:05+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-14T17:32:08+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>

@@ -17,11 +17,11 @@ return [
     'description' => 'Read-only tyre catalogue, prices and stock, refreshed about every 30 minutes.',
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
-    'intro_text' => str_replace(['{BASE_URL}', '{SUPPORT_EMAIL}'], [rtrim((string) config('app.url'), '/'), 'alice@klever.ae'], (string) @file_get_contents(resource_path('docs/intro.md'))),
+    'intro_text' => str_replace(['{BASE_URL}', '{SUPPORT_EMAIL}'], [rtrim((string) env('DOCS_BASE_URL', config('app.url')), '/'), 'alice@klever.ae'], (string) @file_get_contents(resource_path('docs/intro.md'))),
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
-    'base_url' => config('app.url'),
+    'base_url' => env('DOCS_BASE_URL', config('app.url')), // the live API address shown in the docs
 
     // Routes to include in the docs
     'routes' => [
