@@ -54,7 +54,9 @@ class FeedStock extends Page implements HasTable
                 TextColumn::make('warehouse')->sortable()->badge()->color('gray'),
                 TextColumn::make('quantity')->numeric()->sortable()->alignEnd()
                     ->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')),
-                IconColumn::make('orphan')->label('Orphan')->boolean()->trueColor('warning')->falseIcon(null)
+                IconColumn::make('orphan')->label('Orphan')->boolean()
+                    ->trueIcon('heroicon-o-exclamation-triangle')->trueColor('warning')
+                    ->falseIcon('heroicon-o-check-circle')->falseColor('gray')
                     ->tooltip('Stock row with no matching product (not shown under /products)'),
                 TextColumn::make('description')->placeholder('—')->wrap(),
             ])
@@ -66,7 +68,7 @@ class FeedStock extends Page implements HasTable
                 TernaryFilter::make('orphan')->label('Orphan (no product)')->query(fn ($query) => $query),
             ] : [])
             ->searchable()->searchPlaceholder('Item code…')
-            ->paginated([25, 50, 100, 250])->striped()->deferFilters(false)
+            ->striped()->deferFilters(false)
             ->headerActions([$this->exportAction()]);
     }
 
@@ -95,8 +97,23 @@ class FeedStock extends Page implements HasTable
         });
 
         if ($sortColumn) {
-            $idx = ['item_code' => R::S_CODE, 'warehouse' => R::S_WAREHOUSE, 'quantity' => R::S_QTY][$sortColumn] ?? R::S_CODE;
-            usort($rows, fn ($a, $b) => ($sortDirection === 'desc' ? -1 : 1) * ($a[$idx] <=> $b[$idx]));
+            $dir = $sortDirection === 'desc' ? -1 : 1;
+            if ($sortColumn === 'description') {
+                // description lives in the product snapshot; orphans (no product) sort last
+                $descIdx = $feed->columns()['ITDESC'] ?? null;
+                $desc = fn ($r) => $descIdx !== null ? ($feed->product($r[R::S_CODE])[$descIdx] ?? null) : null;
+                usort($rows, function ($a, $b) use ($desc, $dir) {
+                    [$x, $y] = [$desc($a), $desc($b)];
+                    if ($x === null || $y === null) {
+                        return ($x === null) <=> ($y === null);
+                    }
+
+                    return $dir * strnatcasecmp($x, $y);
+                });
+            } else {
+                $idx = ['item_code' => R::S_CODE, 'warehouse' => R::S_WAREHOUSE, 'quantity' => R::S_QTY, 'orphan' => R::S_ORPHAN][$sortColumn] ?? R::S_CODE;
+                usort($rows, fn ($a, $b) => $dir * ($a[$idx] <=> $b[$idx]));
+            }
         }
 
         return array_values($rows);

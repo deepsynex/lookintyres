@@ -8,6 +8,10 @@ use App\Models\CompanyUser;
 use App\Models\User;
 use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Event;
@@ -38,6 +42,17 @@ class AppServiceProvider extends ServiceProvider
             $this->timestamps();
             $this->softDeletes();
         });
+
+        // Every table, in both panels: sortable columns + pagination (PLAN §8 "a list with search,
+        // filters, sorting"). Columns that aren't plain DB columns get a custom ->sortable(query: …);
+        // custom-data tables (feed browser, my fields) sort and paginate inside their records() closure.
+        Table::configureUsing(fn (Table $table) => $table
+            ->paginated([10, 25, 50, 100, 250])
+            ->defaultPaginationPageOption(25)
+            ->extremePaginationLinks());
+        foreach ([TextColumn::class, IconColumn::class, ToggleColumn::class] as $column) {
+            $column::configureUsing(fn ($c) => $c->sortable());
+        }
 
         // Admin users AND portal users can run Filament exports/imports.
         Export::polymorphicUserRelationship();

@@ -51,8 +51,6 @@ trait BrowsesFeed
             ->filtersFormColumns(3)
             ->searchable()
             ->searchPlaceholder('Search description, code, brand…')
-            ->paginated([25, 50, 100, 250])
-            ->defaultPaginationPageOption(25)
             ->striped()
             ->deferFilters(false)
             ->emptyStateHeading($feed->available() ? 'No items match these filters' : 'The feed has not been built yet')

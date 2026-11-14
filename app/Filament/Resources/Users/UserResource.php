@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Spatie\Permission\Models\Role;
 use UnitEnum;
 
 /** Admin Users (PLAN §8.3). Super Admin only. Can't deactivate or delete yourself. */
@@ -92,7 +93,16 @@ class UserResource extends Resource
                 TextColumn::make('email')->searchable()->sortable(),
                 TextColumn::make('roles.name')->label('Role')->badge()
                     ->formatStateUsing(fn ($state) => $state === 'super_admin' ? 'Super Admin' : 'Staff')
-                    ->color(fn ($state) => $state === 'super_admin' ? 'primary' : 'gray'),
+                    ->color(fn ($state) => $state === 'super_admin' ? 'primary' : 'gray')
+                    // BelongsToMany can't be sorted by Filament directly: order by the role name subquery
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(
+                        Role::query()->select('roles.name')
+                            ->join('model_has_roles', 'roles.id', '=', 'model_has_roles.role_id')
+                            ->whereColumn('model_has_roles.model_id', 'users.id')
+                            ->where('model_has_roles.model_type', User::class)
+                            ->orderBy('roles.name')->limit(1),
+                        $direction,
+                    )),
                 TextColumn::make('phone')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('last_login_at')->label('Last login')->since()->sortable()->placeholder('Never')
                     ->tooltip(fn (User $r) => $r->last_login_ip),

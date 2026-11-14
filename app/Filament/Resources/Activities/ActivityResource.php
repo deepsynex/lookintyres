@@ -6,6 +6,7 @@ use App\Filament\Exports\ActivityExporter;
 use App\Filament\Resources\Activities\Pages\ListActivities;
 use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\ExportBulkAction;
@@ -58,7 +59,14 @@ class ActivityResource extends Resource
             ->columns([
                 TextColumn::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s')->sortable(),
                 TextColumn::make('causer.name')->label('User')->placeholder('System')
-                    ->description(fn (Activity $r) => $r->causer_type ? class_basename($r->causer_type) : null),
+                    ->description(fn (Activity $r) => $r->causer_type ? class_basename($r->causer_type) : null)
+                    // polymorphic causer (admin or portal user): sort by whichever name applies
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw(
+                        '(CASE WHEN activity_log.causer_type = ? THEN (SELECT name FROM users WHERE users.id = activity_log.causer_id)'
+                        .' WHEN activity_log.causer_type = ? THEN (SELECT name FROM company_users WHERE company_users.id = activity_log.causer_id) END) '
+                        .($direction === 'desc' ? 'desc' : 'asc'),
+                        [User::class, CompanyUser::class],
+                    )),
                 TextColumn::make('log_name')->label('Module')->badge()->color('gray'),
                 TextColumn::make('event')->label('Action')->badge()->color(fn ($state) => match ($state) {
                     'created' => 'success', 'deleted' => 'danger', 'restored' => 'info', 'exported', 'imported' => 'warning', default => 'gray',

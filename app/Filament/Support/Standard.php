@@ -222,9 +222,7 @@ class Standard
         return $table
             ->striped()
             ->deferFilters(false)
-            ->persistSortInSession()
-            ->paginated([25, 50, 100, 250])
-            ->defaultPaginationPageOption(25);
+            ->persistSortInSession();
     }
 
     public static function viewOnly(): array
