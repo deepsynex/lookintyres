@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Feed\FeedRepository;
 use App\Models\FeedBuild;
+use App\Support\UserTime;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Carbon;
@@ -31,7 +32,7 @@ class FeedHealth extends StatsOverviewWidget
 
         return [
             Stat::make('Feed updated', $built ? $built->diffForHumans() : 'never')
-                ->description($built ? $built->format('Y-m-d H:i') : 'Run php artisan feed:build')
+                ->description($built ? UserTime::format($built) : 'Run php artisan feed:build')
                 ->color($stale ? 'danger' : 'success')
                 ->icon($stale ? 'heroicon-o-exclamation-triangle' : 'heroicon-o-check-circle'),
             Stat::make('Products', number_format($meta['product_rows'] ?? 0))

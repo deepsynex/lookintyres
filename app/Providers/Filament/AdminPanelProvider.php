@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\ThrottledLogin;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Widgets\ApiStats;
@@ -9,6 +10,7 @@ use App\Filament\Widgets\BreakdownChart;
 use App\Filament\Widgets\CallsChart;
 use App\Filament\Widgets\DatabaseSize;
 use App\Filament\Widgets\FeedHealth;
+use App\Http\Middleware\ApplyUserTimezone;
 use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -40,7 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->login(ThrottledLogin::class)
             ->passwordReset()
-            ->profile(isSimple: false)
+            ->profile(EditProfile::class, isSimple: false)
             ->brandName('Klever')
             ->brandLogo(asset('images/klever-logo.svg'))
             ->darkModeBrandLogo(asset('images/klever-logo-white.svg'))
@@ -84,6 +86,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                ApplyUserTimezone::class,
+            ], isPersistent: true);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Feed\FeedRepository as R;
 use App\Filament\Support\Standard;
+use App\Support\UserTime;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
@@ -158,10 +159,10 @@ class FeedStock extends Page implements HasTable
                     $w->getCurrentSheet()->setName('Filters applied');
                     $w->addRow(Row::fromValues(['Filters applied', implode('; ', $labels) ?: 'none']));
                     $w->addRow(Row::fromValues(['Exported by', auth()->user()?->email]));
-                    $w->addRow(Row::fromValues(['Exported at', now()->format('Y-m-d H:i')]));
+                    $w->addRow(Row::fromValues(['Exported at', UserTime::format(now()).' '.UserTime::zone()]));
                     $w->addNewSheetAndMakeItCurrent()->setName('Data');
                 } else {
-                    $w->addRow(Row::fromValues(['# Filters applied: '.(implode('; ', $labels) ?: 'none').' | by '.auth()->user()?->email.' | '.now()->format('Y-m-d H:i')]));
+                    $w->addRow(Row::fromValues(['# Filters applied: '.(implode('; ', $labels) ?: 'none').' | by '.auth()->user()?->email.' | '.UserTime::format(now()).' '.UserTime::zone()]));
                 }
                 $w->addRow(Row::fromValues(['item_code', 'warehouse', 'quantity', 'orphan']));
                 foreach ($rows as $r) {

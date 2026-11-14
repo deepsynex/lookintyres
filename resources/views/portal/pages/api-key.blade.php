@@ -20,11 +20,11 @@
                 </div>
                 <div>
                     <dt class="text-gray-500 dark:text-gray-400">Created</dt>
-                    <dd class="font-medium text-gray-950 dark:text-white">{{ $company->api_key_generated_at?->format('Y-m-d H:i') ?? '—' }}</dd>
+                    <dd class="font-medium text-gray-950 dark:text-white">{{ \App\Support\UserTime::format($company->api_key_generated_at) ?? '—' }}</dd>
                 </div>
                 <div>
                     <dt class="text-gray-500 dark:text-gray-400">Last used</dt>
-                    <dd class="font-medium text-gray-950 dark:text-white">{{ $company->api_key_last_used_at?->format('Y-m-d H:i') ?? 'Never' }}</dd>
+                    <dd class="font-medium text-gray-950 dark:text-white">{{ \App\Support\UserTime::format($company->api_key_last_used_at) ?? 'Never' }}</dd>
                 </div>
             </dl>
         </div>

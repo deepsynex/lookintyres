@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\ThrottledLogin;
+use App\Http\Middleware\ApplyUserTimezone;
 use App\Portal\Pages\Dashboard;
 use App\Portal\Portal;
 use Filament\FontProviders\GoogleFontProvider;
@@ -39,7 +41,7 @@ class PortalPanelProvider extends PanelProvider
             ->authPasswordBroker('company_users')
             ->login(ThrottledLogin::class)
             ->passwordReset()
-            ->profile(isSimple: false)
+            ->profile(EditProfile::class, isSimple: false)
             ->brandName('Klever Customer Portal')
             ->brandLogo(fn () => view('portal.brand'))
             ->brandLogoHeight('2rem')
@@ -78,6 +80,7 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                ApplyUserTimezone::class,
+            ], isPersistent: true);
     }
 }

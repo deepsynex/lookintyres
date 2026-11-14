@@ -6,6 +6,7 @@ use App\Feed\FieldVisibility;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Models\FieldProfile;
+use App\Support\UserTime;
 use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
@@ -82,7 +83,7 @@ class CompanyForm
                         Toggle::make('ip_restriction')->label('Restrict API calls to whitelisted IPs')->live()->inline(false),
                         Placeholder::make('key_info')->label('API key')
                             ->content(fn (?Company $record) => $record?->api_key_prefix
-                                ? $record->maskedKey().' · generated '.$record->api_key_generated_at?->format('Y-m-d H:i')
+                                ? $record->maskedKey().' · generated '.UserTime::format($record->api_key_generated_at)
                                 : 'A key is generated automatically when the company is saved.'),
                         Textarea::make('allowed_ips')->label('Allowed IPs')->rows(3)->columnSpanFull()
                             ->helperText('Comma or new-line separated. Single IPs, CIDR ranges (10.0.0.0/24) and IPv6 are supported.')

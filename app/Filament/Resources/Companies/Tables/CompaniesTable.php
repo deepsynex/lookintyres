@@ -9,6 +9,7 @@ use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Models\FieldProfile;
+use App\Support\UserTime;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -32,7 +33,7 @@ class CompaniesTable
                 TextColumn::make('api_key_prefix')->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
                 IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')
-                    ->tooltip(fn (Company $r) => $r->api_key_last_used_at?->format('Y-m-d H:i').($r->last_api_ip ? ' from '.$r->last_api_ip : '')),
+                    ->tooltip(fn (Company $r) => UserTime::format($r->api_key_last_used_at).($r->last_api_ip ? ' from '.$r->last_api_ip : '')),
                 TextColumn::make('valid_until')->label('Contract until')->date()->sortable()->toggleable()
                     ->color(fn (Company $r) => $r->valid_until?->isPast() ? 'danger' : ($r->valid_until?->lte(now()->addDays(30)) ? 'warning' : null)),
                 TextColumn::make('users_count')->label('Users')->counts('users')->toggleable(isToggledHiddenByDefault: true),
