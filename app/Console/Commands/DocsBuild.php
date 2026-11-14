@@ -8,6 +8,7 @@ use App\Models\FieldProfile;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Throwable;
 
 /**
@@ -38,9 +39,9 @@ class DocsBuild extends Command
             // Windows can refuse Scribe's final folder rename (file locks); finish the move by copying.
             $left = public_path('docs');
             if (is_dir($left)) {
-                \Illuminate\Support\Facades\File::ensureDirectoryExists(public_path('vendor/scribe'));
-                \Illuminate\Support\Facades\File::copyDirectory($left, public_path('vendor/scribe'));
-                \Illuminate\Support\Facades\File::deleteDirectory($left);
+                File::ensureDirectoryExists(public_path('vendor/scribe'));
+                File::copyDirectory($left, public_path('vendor/scribe'));
+                File::deleteDirectory($left);
                 $code = self::SUCCESS;
                 $this->warn('Scribe could not move its assets (file lock); copied them to public/vendor/scribe instead.');
             }
