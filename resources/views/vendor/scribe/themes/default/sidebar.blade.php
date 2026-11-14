@@ -1,69 +1,46 @@
-@php
-    use Knuckles\Scribe\Tools\Utils as u;
-@endphp
-<a href="#" id="nav-button">
-    <span>
-        MENU
-        <img src="{!! $assetPathPrefix !!}images/navbar.png" alt="navbar-image"/>
-    </span>
-</a>
-<div class="tocify-wrapper">
-    @if($metadata['logo'] != false)
-        <img src="{{ $metadata['logo'] }}" alt="logo" class="logo" style="padding-top: 10px;" width="100%"/>
-    @endif
+{{-- Left navigation (Tailwind). Off-canvas on mobile, fixed on lg+. --}}
+<div id="docs-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" hidden></div>
 
-    @isset($metadata['example_languages'])
-        <div class="lang-selector">
-            @foreach($metadata['example_languages'] as $name => $lang)
-                @php if (is_numeric($name)) $name = $lang; @endphp
-                <button type="button" class="lang-button" data-language-name="{{ $lang }}">{{ $name }}</button>
-            @endforeach
-        </div>
-    @endisset
-
-    <div class="search">
-        <input type="text" class="search" id="input-search" placeholder="{{ u::trans("scribe::labels.search") }}">
+<aside id="docs-sidebar"
+       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-ink text-tint transition-transform duration-200 lg:translate-x-0">
+    <div class="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-5">
+        <img src="/images/klever-logo-white.svg" alt="Klever" class="h-7">
+        <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange">API docs</span>
     </div>
 
-    <div id="toc">
+    <nav class="flex-1 overflow-y-auto px-3 py-5 text-sm" aria-label="Documentation">
         @foreach($headings as $h1)
-            <ul id="tocify-header-{{ $h1['slug'] }}" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="{!! $h1['slug'] !!}">
-                    <a href="#{!! $h1['slug'] !!}">{!! $h1['name'] !!}</a>
-                </li>
+            <div class="mb-5" data-nav-group>
+                <a href="#{!! $h1['slug'] !!}" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">{!! $h1['name'] !!}</a>
                 @if(count($h1['subheadings']) > 0)
-                    <ul id="tocify-subheader-{!! $h1['slug'] !!}" class="tocify-subheader">
+                    <ul class="mt-1 space-y-0.5">
                         @foreach($h1['subheadings'] as $h2)
-                            <li class="tocify-item level-2" data-unique="{!! $h2['slug'] !!}">
-                                <a href="#{!! $h2['slug'] !!}">{!! $h2['name'] !!}</a>
+                            <li data-nav-item>
+                                <a href="#{!! $h2['slug'] !!}"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">{!! $h2['name'] !!}</a>
+                                @if(count($h2['subheadings']) > 0)
+                                    <ul class="ml-3 border-l border-white/10 pl-2">
+                                        @foreach($h2['subheadings'] as $h3)
+                                            <li><a href="#{!! $h3['slug'] !!}" class="block rounded-md px-2 py-1 text-xs text-slate-400 hover:text-white aria-[current=true]:text-white">{!! $h3['name'] !!}</a></li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </li>
-                            @if(count($h2['subheadings']) > 0)
-                                <ul id="tocify-subheader-{!! $h2['slug'] !!}" class="tocify-subheader">
-                                    @foreach($h2['subheadings'] as $h3)
-                                        <li class="tocify-item level-3" data-unique="{!! $h3['slug'] !!}">
-                                            <a href="#{!! $h3['slug'] !!}">{!! $h3['name'] !!}</a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
                         @endforeach
                     </ul>
                 @endif
-            </ul>
+            </div>
         @endforeach
-    </div>
+    </nav>
 
-    <ul class="toc-footer" id="toc-footer">
+    <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
         @if($metadata['postman_collection_url'])
-            <li style="padding-bottom: 5px;"><a href="{!! $metadata['postman_collection_url'] !!}">{!! u::trans("scribe::links.postman") !!}</a></li>
+            <a href="{!! $metadata['postman_collection_url'] !!}" class="block hover:text-white">↓ Postman collection</a>
         @endif
         @if($metadata['openapi_spec_url'])
-            <li style="padding-bottom: 5px;"><a href="{!! $metadata['openapi_spec_url'] !!}">{!! u::trans("scribe::links.openapi") !!}</a></li>
+            <a href="{!! $metadata['openapi_spec_url'] !!}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
         @endif
-        <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
-    </ul>
-
-    <ul class="toc-footer" id="last-updated">
-        <li>{{ $metadata['last_updated'] }}</li>
-    </ul>
-</div>
+        <p class="pt-1 text-slate-500">{{ $metadata['last_updated'] }}</p>
+    </div>
+</aside>

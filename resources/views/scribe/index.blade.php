@@ -1,190 +1,204 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
     <meta charset="utf-8">
-    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <title>Klever Item API</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Klever Item API · Documentation</title>
+    <meta name="description" content="Klever Item API: tyre catalogue, prices and stock.">
     <link rel="icon" href="/images/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset("/vendor/scribe/css/theme-default.style.css") }}" media="screen">
-    <link rel="stylesheet" href="{{ asset("/vendor/scribe/css/theme-default.print.css") }}" media="print">
-    
-    <link rel="stylesheet" href="/css/klever-docs.css">
+    @vite(['resources/css/docs.css', 'resources/js/docs.js'])
 
-    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.10/lodash.min.js"></script>
-
-    <link rel="stylesheet"
-          href="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/styles/obsidian.min.css">
-    <script src="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/highlight.min.js"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jets/0.14.1/jets.min.js"></script>
-
-    <style id="language-style">
-        /* starts out as display none and is replaced with js later  */
-                    body .content .bash-example code { display: none; }
-                    body .content .javascript-example code { display: none; }
-                    body .content .php-example code { display: none; }
-                    body .content .python-example code { display: none; }
-            </style>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
     <script>
         var tryItOutBaseUrl = "http://127.0.0.1:8000";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
-    <script src="{{ asset("/vendor/scribe/js/tryitout-5.11.0.js") }}"></script>
-
-    <script src="{{ asset("/vendor/scribe/js/theme-default-5.11.0.js") }}"></script>
-
+    <script src="{{ asset("/vendor/scribe/js/tryitout-5.11.0.js") }}" defer></script>
 </head>
 
-<body data-languages="[&quot;bash&quot;,&quot;javascript&quot;,&quot;php&quot;,&quot;python&quot;]">
+<body class="h-full bg-paper font-sans text-body antialiased dark:bg-slate-950 dark:text-slate-300"
+      data-languages="[&quot;bash&quot;,&quot;javascript&quot;,&quot;php&quot;,&quot;python&quot;]">
 
-<a href="#" id="nav-button">
-    <span>
-        MENU
-        <img src="{{ asset("/vendor/scribe/images/navbar.png") }}" alt="navbar-image"/>
-    </span>
-</a>
-<div class="tocify-wrapper">
-            <img src="images/klever-logo.svg" alt="logo" class="logo" style="padding-top: 10px;" width="100%"/>
-    
-            <div class="lang-selector">
-                                            <button type="button" class="lang-button" data-language-name="bash">bash</button>
-                                            <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
-                                            <button type="button" class="lang-button" data-language-name="php">php</button>
-                                            <button type="button" class="lang-button" data-language-name="python">python</button>
-                    </div>
-    
-    <div class="search">
-        <input type="text" class="search" id="input-search" placeholder="Search">
+
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-slate-900/90">
+    <div class="flex h-16 items-center gap-4 px-4 lg:pl-80 lg:pr-8">
+        <button id="docs-menu" type="button" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-white/10" aria-label="Open menu">
+            <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <a href="#" class="flex items-center gap-2 lg:hidden">
+            <img src="/images/klever-logo.svg" alt="Klever" class="h-7 dark:hidden">
+            <img src="/images/klever-logo-white.svg" alt="Klever" class="hidden h-7 dark:block">
+        </a>
+
+        <div class="relative hidden max-w-md flex-1 sm:block">
+            <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+            <input id="docs-search" type="search" placeholder="Search endpoints…  ( / )"
+                   class="w-full rounded-lg border-0 bg-slate-100 py-2 pl-9 pr-3 text-sm text-slate-900 ring-1 ring-transparent placeholder:text-slate-400 focus:bg-white focus:ring-blue dark:bg-white/10 dark:text-white dark:focus:bg-white/15">
+        </div>
+
+        <nav class="ml-auto flex items-center gap-1 text-sm font-medium">
+            <span class="hidden rounded-full bg-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-navy md:inline dark:bg-white/10 dark:text-sky-200">v{{ config('api.contract_version') }}</span>
+                            <a href="{{ route("scribe.postman") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
+                                        <a href="{{ route("scribe.openapi") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
+                        <a href="/portal" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
+        </nav>
+    </div>
+</header>
+
+<div id="docs-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" hidden></div>
+
+<aside id="docs-sidebar"
+       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-ink text-tint transition-transform duration-200 lg:translate-x-0">
+    <div class="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-5">
+        <img src="/images/klever-logo-white.svg" alt="Klever" class="h-7">
+        <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange">API docs</span>
     </div>
 
-    <div id="toc">
-                    <ul id="tocify-header-introduction" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="introduction">
-                    <a href="#introduction">Introduction</a>
-                </li>
-                                    <ul id="tocify-subheader-introduction" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="authentication">
-                                <a href="#authentication">Authentication</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="ip-whitelisting">
-                                <a href="#ip-whitelisting">IP whitelisting</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="recommended-sync-full-catalogue-download">
-                                <a href="#recommended-sync-full-catalogue-download">Recommended sync: full catalogue download</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="fields">
-                                <a href="#fields">Fields</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="filtering">
-                                <a href="#filtering">Filtering</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="recipes">
-                                <a href="#recipes">Recipes</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="errors">
-                                <a href="#errors">Errors</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="versioning">
-                                <a href="#versioning">Versioning</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-authenticating-requests" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="authenticating-requests">
-                    <a href="#authenticating-requests">Authenticating requests</a>
-                </li>
-                            </ul>
-                    <ul id="tocify-header-products" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="products">
-                    <a href="#products">Products</a>
-                </li>
-                                    <ul id="tocify-subheader-products" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="products-GETapi-v1-products">
-                                <a href="#products-GETapi-v1-products">List products</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="products-GETapi-v1-products-download">
-                                <a href="#products-GETapi-v1-products-download">Download full catalogue</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="products-GETapi-v1-products--itemCode-">
-                                <a href="#products-GETapi-v1-products--itemCode-">Get one product</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-stock" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="stock">
-                    <a href="#stock">Stock</a>
-                </li>
-                                    <ul id="tocify-subheader-stock" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="stock-GETapi-v1-stock">
-                                <a href="#stock-GETapi-v1-stock">List stock rows</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="stock-GETapi-v1-stock--itemCode-">
-                                <a href="#stock-GETapi-v1-stock--itemCode-">Stock for one item</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-filters" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="filters">
-                    <a href="#filters">Filters</a>
-                </li>
-                                    <ul id="tocify-subheader-filters" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="filters-GETapi-v1-filters">
-                                <a href="#filters-GETapi-v1-filters">List filter options</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-account" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="account">
-                    <a href="#account">Account</a>
-                </li>
-                                    <ul id="tocify-subheader-account" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="account-GETapi-v1-me">
-                                <a href="#account-GETapi-v1-me">Account info</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="account-GETapi-v1-me-usage">
-                                <a href="#account-GETapi-v1-me-usage">Your usage</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="account-GETapi-v1-feed-status">
-                                <a href="#account-GETapi-v1-feed-status">Feed status</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="account-GETapi-v1-changelog">
-                                <a href="#account-GETapi-v1-changelog">API changelog</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
-                    <ul id="tocify-header-health" class="tocify-header">
-                <li class="tocify-item level-1" data-unique="health">
-                    <a href="#health">Health</a>
-                </li>
-                                    <ul id="tocify-subheader-health" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="health-GETapi-v1-health">
-                                <a href="#health-GETapi-v1-health">Health check</a>
-                            </li>
-                                                                        </ul>
-                            </ul>
+    <nav class="flex-1 overflow-y-auto px-3 py-5 text-sm" aria-label="Documentation">
+                    <div class="mb-5" data-nav-group>
+                <a href="#introduction" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Introduction</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#authentication"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Authentication</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#ip-whitelisting"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">IP whitelisting</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#recommended-sync-full-catalogue-download"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Recommended sync: full catalogue download</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#fields"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Fields</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#filtering"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Filtering</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#recipes"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Recipes</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#errors"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Errors</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#versioning"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Versioning</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#authenticating-requests" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Authenticating requests</a>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#products" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Products</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#products-GETapi-v1-products"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">List products</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#products-GETapi-v1-products-download"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Download full catalogue</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#products-GETapi-v1-products--itemCode-"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Get one product</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#stock" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Stock</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#stock-GETapi-v1-stock"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">List stock rows</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#stock-GETapi-v1-stock--itemCode-"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Stock for one item</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#filters" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Filters</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#filters-GETapi-v1-filters"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">List filter options</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#account" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Account</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#account-GETapi-v1-me"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Account info</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#account-GETapi-v1-me-usage"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Your usage</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#account-GETapi-v1-feed-status"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Feed status</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#account-GETapi-v1-changelog"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">API changelog</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#health" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Health</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#health-GETapi-v1-health"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Health check</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+            </nav>
+
+    <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
+                    <a href="{{ route("scribe.postman") }}" class="block hover:text-white">↓ Postman collection</a>
+                            <a href="{{ route("scribe.openapi") }}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
+                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 14, 2026</p>
+    </div>
+</aside>
+
+<main class="px-4 pb-24 pt-8 lg:pl-80 lg:pr-8">
+    <div class="mx-auto max-w-6xl">
+        
+        <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-blue to-ink px-6 py-10 text-white shadow-lg sm:px-10">
+            <p class="text-sm font-semibold uppercase tracking-widest text-tint">Klever · API reference</p>
+            <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">Klever Item API</h1>
+            <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>
+            <div class="mt-6 flex flex-wrap gap-3 text-sm">
+                <code class="rounded-lg bg-black/25 px-3 py-2 font-mono text-white ring-1 ring-white/15">http://127.0.0.1:8000/api/v1</code>
+                <a href="#products" class="rounded-lg bg-orange px-4 py-2 font-semibold text-white hover:bg-orange/90">Browse endpoints →</a>
             </div>
+        </div>
 
-    <ul class="toc-footer" id="toc-footer">
-                    <li style="padding-bottom: 5px;"><a href="{{ route("scribe.postman") }}">View Postman collection</a></li>
-                            <li style="padding-bottom: 5px;"><a href="{{ route("scribe.openapi") }}">View OpenAPI spec</a></li>
-                <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
-    </ul>
-
-    <ul class="toc-footer" id="last-updated">
-        <li>API v1.0.0 · Last updated: November 14, 2026</li>
-    </ul>
-</div>
-
-<div class="page-wrapper">
-    <div class="dark-box"></div>
-    <div class="content">
-        <h1 id="introduction">Introduction</h1>
+        <article class="prose-klever rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">
+            <h1 id="introduction">Introduction</h1>
 <p>Read-only tyre catalogue, prices and stock, refreshed about every 30 minutes.</p>
 <aside>
     <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
@@ -340,42 +354,280 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 <h2 id="versioning">Versioning</h2>
 <p>The major version is in the URL (<code>/api/v1</code>); the full version is in the <code>X-API-Version</code> header and <code>/me</code>. Additive changes (new fields, filters, endpoints) bump the minor version; breaking changes only ship as a new <code>/v2</code>, and <code>/v1</code> keeps running for at least 6 months. Deprecated endpoints send <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers. See the <a href="http://127.0.0.1:8000/api/v1/changelog">API changelog</a>.</p>
 <p>Support: <strong>alice@klever.ae</strong></p>
-
-        <h1 id="authenticating-requests">Authenticating requests</h1>
+            <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-Key</code></strong> header with the value <strong><code>"{YOUR_API_KEY}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
 <p>Company owners view, copy and regenerate the key in the Klever Customer Portal (/portal). Never send it in the URL.</p>
+        </article>
 
-        <h1 id="products">Products</h1>
+        <section class="mt-16">
+        <h1 id="products" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products</h1>
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Which fields you receive depends on your account (see <code>GET /me</code>).</p></div>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="products-GETapi-v1-products"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
 
-    <p>Tyre catalogue from the item feed. Which fields you receive depends on your account (see <code>GET /me</code>).</p>
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List products</h2>
 
-                                <h2 id="products-GETapi-v1-products">List products</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Filtered, sorted, paginated products with <code>total_stock</code>. Filters work on every field your account can see,
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products with <code>total_stock</code>. Filters work on every field your account can see,
 in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
 Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
 Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.
-Filtering or sorting on a field your account can't see returns <code>422 FIELD_NOT_ALLOWED</code>.</p>
+Filtering or sorting on a field your account can't see returns <code>422 FIELD_NOT_ALLOWED</code>.</p></div>
+            
+            <form id="form-GETapi-v1-products" data-method="GET"
+                  data-path="api/v1/products"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products', this);"
+                  class="mt-6">
 
-<span id="example-requests-GETapi-v1-products">
-<blockquote>Example request:</blockquote>
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-products" onclick="tryItOut('GETapi-v1-products');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-products" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-products" onclick="cancelTryOut('GETapi-v1-products');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Query Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">BR</code></p>
+        
+                                <input type="text"                    name="filter[brand]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="BR"
+                   data-component="query" placeholder="filter[brand]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">300</code></p>
+        
+                                <input type="number" step="any"                   name="filter[price][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="300"
+                   data-component="query" placeholder="filter[price][gte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1000</code></p>
+        
+                                <input type="number" step="any"                   name="filter[price][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="1000"
+                   data-component="query" placeholder="filter[price][lte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">true</code></p>
+        
+                                <div class="mt-2 flex gap-4 text-sm">
+                <label data-endpoint="GETapi-v1-products" class="hidden items-center gap-1.5">
+                    <input type="radio" name="filter[in_stock]" value="1"
+                           data-endpoint="GETapi-v1-products" data-component="query" class="accent-orange"> <code>true</code>
+                </label>
+                <label data-endpoint="GETapi-v1-products" class="hidden items-center gap-1.5">
+                    <input type="radio" name="filter[in_stock]" value="0"
+                           data-endpoint="GETapi-v1-products" data-component="query" class="accent-orange"> <code>false</code>
+                </label>
+            </div>
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">205/55R16</code></p>
+        
+                                <input type="text"                    name="filter[size]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="205/55R16"
+                   data-component="query" placeholder="filter[size]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002,003</code></p>
+        
+                                <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="002,003"
+                   data-component="query" placeholder="filter[warehouse]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">turanza 205</code></p>
+        
+                                <input type="text"                    name="search" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="turanza 205"
+                   data-component="query" placeholder="search">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">-price,brand</code></p>
+        
+                                <input type="text"                    name="sort" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="-price,brand"
+                   data-component="query" placeholder="sort">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these fields.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">item_code,description,price,total_stock</code></p>
+        
+                                <input type="text"                    name="fields" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="item_code,description,price,total_stock"
+                   data-component="query" placeholder="fields">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">include</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p><code>stocks</code> adds per-warehouse stock.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">stocks</code></p>
+        
+                                <input type="text"                    name="include" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="stocks"
+                   data-component="query" placeholder="include">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="1"
+                   data-component="query" placeholder="page">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="100"
+                   data-component="query" placeholder="per_page">
+            </div>
+                                            </div>
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v1-products" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-products">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-products" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/products"
 );
 
@@ -406,11 +658,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/products';
 $response = $client-&gt;get(
     $url,
@@ -437,11 +687,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/products'
@@ -466,30 +714,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers, params=params)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-products">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: must-revalidate, private
+            <div id="example-responses-GETapi-v1-products" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 0e30c760-a07d-4f6a-87fc-83e9d17585bd
+x-request-id: e30efecc-cd03-416a-829c-8a1323ec2a0b
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
             &quot;item_code&quot;: &quot;39313&quot;,
@@ -645,273 +892,132 @@ access-control-allow-origin: *
         &quot;prev&quot;: null,
         &quot;next&quot;: null
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-products" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-products"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-products"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-products" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-products">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-products" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-products"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-products" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-products" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-products">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-products" data-method="GET"
-      data-path="api/v1/products"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-products"
-                    onclick="tryItOut('GETapi-v1-products');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-products"
-                    onclick="cancelTryOut('GETapi-v1-products');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-products"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/products</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-products"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-products"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-products"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[brand]</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="filter[brand]"                data-endpoint="GETapi-v1-products"
-               value="BR"
-               data-component="query">
-    <br>
-<p>Brand code(s), exactly as in the feed. Example: <code>BR</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[price][gte]</code></b>&nbsp;&nbsp;
-<small>number</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="filter[price][gte]"                data-endpoint="GETapi-v1-products"
-               value="300"
-               data-component="query">
-    <br>
-<p>Minimum price (AED). Example: <code>300</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[price][lte]</code></b>&nbsp;&nbsp;
-<small>number</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="filter[price][lte]"                data-endpoint="GETapi-v1-products"
-               value="1000"
-               data-component="query">
-    <br>
-<p>Maximum price (AED). Example: <code>1000</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[in_stock]</code></b>&nbsp;&nbsp;
-<small>boolean</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <label data-endpoint="GETapi-v1-products" style="display: none">
-            <input type="radio" name="filter[in_stock]"
-                   value="1"
-                   data-endpoint="GETapi-v1-products"
-                   data-component="query"             >
-            <code>true</code>
-        </label>
-        <label data-endpoint="GETapi-v1-products" style="display: none">
-            <input type="radio" name="filter[in_stock]"
-                   value="0"
-                   data-endpoint="GETapi-v1-products"
-                   data-component="query"             >
-            <code>false</code>
-        </label>
-    <br>
-<p>Only items with total_stock &gt; 0. Example: <code>true</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[size]</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="filter[size]"                data-endpoint="GETapi-v1-products"
-               value="205/55R16"
-               data-component="query">
-    <br>
-<p>Size shortcut: matches width/ratio/diameter or the description. Example: <code>205/55R16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[warehouse]</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="filter[warehouse]"                data-endpoint="GETapi-v1-products"
-               value="002,003"
-               data-component="query">
-    <br>
-<p>Only stock in these warehouses (total_stock recalculated). Example: <code>002,003</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="search"                data-endpoint="GETapi-v1-products"
-               value="turanza 205"
-               data-component="query">
-    <br>
-<p>All words must match description, code, brand or category. Example: <code>turanza 205</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="sort"                data-endpoint="GETapi-v1-products"
-               value="-price,brand"
-               data-component="query">
-    <br>
-<p>Comma separated, <code>-</code> = descending. Example: <code>-price,brand</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>fields</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="fields"                data-endpoint="GETapi-v1-products"
-               value="item_code,description,price,total_stock"
-               data-component="query">
-    <br>
-<p>Return only these fields. Example: <code>item_code,description,price,total_stock</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>include</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="include"                data-endpoint="GETapi-v1-products"
-               value="stocks"
-               data-component="query">
-    <br>
-<p><code>stocks</code> adds per-warehouse stock. Example: <code>stocks</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-products"
-               value="1"
-               data-component="query">
-    <br>
-<p>Page number. Example: <code>1</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="per_page"                data-endpoint="GETapi-v1-products"
-               value="100"
-               data-component="query">
-    <br>
-<p>Items per page, max 500. Example: <code>100</code></p>
-            </div>
-                </form>
+        </div>
+    </div>
+</section>
+                                    <section id="products-GETapi-v1-products-download"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
 
-                    <h2 id="products-GETapi-v1-products-download">Download full catalogue</h2>
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Download full catalogue</h2>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>The whole catalogue for your account's fields as one pre-built gzip file (<code>application/gzip</code>, JSON inside:
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/download</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>The whole catalogue for your account's fields as one pre-built gzip file (<code>application/gzip</code>, JSON inside:
 <code>{"data":[…],"meta":{…}}</code>). Same data as <code>/products</code> without paging. <strong>Recommended way to sync everything</strong>
-(the feed updates about every 30 minutes). Send <code>If-None-Match</code> with the previous ETag to get <code>304</code> when unchanged.</p>
+(the feed updates about every 30 minutes). Send <code>If-None-Match</code> with the previous ETag to get <code>304</code> when unchanged.</p></div>
+            
+            <form id="form-GETapi-v1-products-download" data-method="GET"
+                  data-path="api/v1/products/download"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products-download', this);"
+                  class="mt-6">
 
-<span id="example-requests-GETapi-v1-products-download">
-<blockquote>Example request:</blockquote>
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-products-download" onclick="tryItOut('GETapi-v1-products-download');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-products-download" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-products-download" onclick="cancelTryOut('GETapi-v1-products-download');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products-download"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products-download"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products-download"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v1-products-download" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-products-download">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-products-download" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/products/download" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/products/download"
 );
 
@@ -925,11 +1031,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/products/download';
 $response = $client-&gt;get(
     $url,
@@ -942,11 +1046,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/products/download'
@@ -957,17 +1059,16 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-products-download">
-            <blockquote>
-            <p>Example response (200, application/gzip (shown decompressed)):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+            <div id="example-responses-GETapi-v1-products-download" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response · application/gzip (shown decompressed)
+                            </p>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
             &quot;item_code&quot;: &quot;00001&quot;,
@@ -991,123 +1092,163 @@ response.json()</code></pre></div>
             &quot;stocks&quot;
         ]
     }
-}</code>
- </pre>
-            <blockquote>
-            <p>Example response (304, unchanged since your last download (If-None-Match)):</p>
-        </blockquote>
-                <pre>
+}</code></pre>
+                        </div>
+                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-sky-400/15 text-sky-300">304</span>
+                                Example response · unchanged since your last download (If-None-Match)
+                            </p>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"><code class="text-slate-400">Empty response</code></pre>
+                        </div>
+                                                </div>
 
-<code class="language-json" style="max-height: 300px;">&quot;&quot;</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-products-download" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-products-download"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-products-download"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-products-download" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-products-download">
+            <div id="execution-results-GETapi-v1-products-download" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-products-download"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-products-download" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-products-download" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-products-download">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-products-download" data-method="GET"
-      data-path="api/v1/products/download"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products-download', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-products-download"
-                    onclick="tryItOut('GETapi-v1-products-download');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-products-download"
-                    onclick="cancelTryOut('GETapi-v1-products-download');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-products-download"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/products/download</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-products-download"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-products-download"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    <section id="products-GETapi-v1-products--itemCode-"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Get one product</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/{itemCode}</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>One product with stock per warehouse.</p></div>
+            
+            <form id="form-GETapi-v1-products--itemCode-" data-method="GET"
+                  data-path="api/v1/products/{itemCode}"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products--itemCode-', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-products--itemCode-" onclick="tryItOut('GETapi-v1-products--itemCode-');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-products--itemCode-" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-products--itemCode-" onclick="cancelTryOut('GETapi-v1-products--itemCode-');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products--itemCode-"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-products-download"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                        </form>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-                    <h2 id="products-GETapi-v1-products--itemCode-">Get one product</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">URL Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
+        
+                                <input type="text"                    name="itemCode" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products--itemCode-"
+                   value="/^^"
+                   data-component="url" placeholder="itemCode">
+            </div>
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<p>One product with stock per warehouse.</p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
+        
+                                <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products--itemCode-"
+                   value="00001"
+                   data-component="url" placeholder="item_code">
+            </div>
+                                            </div>
+                
+                
+                            </form>
 
-<span id="example-requests-GETapi-v1-products--itemCode-">
-<blockquote>Example request:</blockquote>
+                    </div>
 
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-products--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-products--itemCode-">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-products--itemCode-" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/products//^^" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/products//^^"
 );
 
@@ -1121,11 +1262,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/products//^^';
 $response = $client-&gt;get(
     $url,
@@ -1138,11 +1277,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/products//^^'
@@ -1153,175 +1290,240 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-products--itemCode-">
-            <blockquote>
-            <p>Example response (404):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-products--itemCode-" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-amber-400/15 text-amber-300">404</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 575dca8b-acb6-438e-8e04-e842bf25d9d6
+x-request-id: 14c03be4-1156-4f32-939c-0963eaea69e5
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;575dca8b-acb6-438e-8e04-e842bf25d9d6&quot;
+        &quot;request_id&quot;: &quot;14c03be4-1156-4f32-939c-0963eaea69e5&quot;
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-products--itemCode-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-products--itemCode-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-products--itemCode-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-products--itemCode-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-products--itemCode-">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-products--itemCode-" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-products--itemCode-"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-products--itemCode-" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-products--itemCode-" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-products--itemCode-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-products--itemCode-" data-method="GET"
-      data-path="api/v1/products/{itemCode}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-products--itemCode-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-products--itemCode-"
-                    onclick="tryItOut('GETapi-v1-products--itemCode-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-products--itemCode-"
-                    onclick="cancelTryOut('GETapi-v1-products--itemCode-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-products--itemCode-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/products/{itemCode}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-products--itemCode-"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-products--itemCode-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="stock" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock</h1>
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Raw stock rows from the stock file. Includes items that have no product (we send what is in the feed).
+Negative quantities are sent as they are.</p></div>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="stock-GETapi-v1-stock"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List stock rows</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/stock</code>
+                </div>
+            
+            
+            <form id="form-GETapi-v1-stock" data-method="GET"
+                  data-path="api/v1/stock"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-stock', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-stock" onclick="tryItOut('GETapi-v1-stock');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-stock" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-stock" onclick="cancelTryOut('GETapi-v1-stock');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-stock"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-products--itemCode-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>itemCode</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="itemCode"                data-endpoint="GETapi-v1-products--itemCode-"
-               value="/^^"
-               data-component="url">
-    <br>
-<p>Example: <code>/^^</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
             </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>item_code</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="item_code"                data-endpoint="GETapi-v1-products--itemCode-"
-               value="00001"
-               data-component="url">
-    <br>
-<p>The item code. Example: <code>00001</code></p>
+                                            </div>
+                
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Query Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001,00002</code></p>
+        
+                                <input type="text"                    name="filter[item_code]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="00001,00002"
+                   data-component="query" placeholder="filter[item_code]">
             </div>
-                    </form>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-                <h1 id="stock">Stock</h1>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002</code></p>
+        
+                                <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="002"
+                   data-component="query" placeholder="filter[warehouse]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-    <p>Raw stock rows from the stock file. Includes items that have no product (we send what is in the feed).
-Negative quantities are sent as they are.</p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="filter[quantity][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="1"
+                   data-component="query" placeholder="filter[quantity][gte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-                                <h2 id="stock-GETapi-v1-stock">List stock rows</h2>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="filter[quantity][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="100"
+                   data-component="query" placeholder="filter[quantity][lte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="1"
+                   data-component="query" placeholder="page">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
+                   value="100"
+                   data-component="query" placeholder="per_page">
+            </div>
+                                            </div>
+                
+                            </form>
 
+                    </div>
 
-<span id="example-requests-GETapi-v1-stock">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-stock" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-stock">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-stock" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/stock"
 );
 
@@ -1346,11 +1548,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/stock';
 $response = $client-&gt;get(
     $url,
@@ -1371,11 +1571,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/stock'
@@ -1394,30 +1592,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers, params=params)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-stock">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: must-revalidate, private
+            <div id="example-responses-GETapi-v1-stock" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 2504a392-f5b6-4ef2-afac-220d3ab73c17
+x-request-id: 3cec3918-5bfb-4ac8-aaca-9994941cc2a9
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
             &quot;item_code&quot;: &quot;55372&quot;,
@@ -2033,189 +2230,155 @@ access-control-allow-origin: *
         &quot;prev&quot;: null,
         &quot;next&quot;: &quot;http://127.0.0.1:8000/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=2&amp;per_page=100&quot;
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-stock" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-stock"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-stock"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-stock" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-stock">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-stock" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-stock"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-stock" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-stock" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-stock">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-stock" data-method="GET"
-      data-path="api/v1/stock"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-stock', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-stock"
-                    onclick="tryItOut('GETapi-v1-stock');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-stock"
-                    onclick="cancelTryOut('GETapi-v1-stock');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-stock"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/stock</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-stock"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-stock"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-stock"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[item_code]</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="filter[item_code]"                data-endpoint="GETapi-v1-stock"
-               value="00001,00002"
-               data-component="query">
-    <br>
-<p>One or more item codes. Example: <code>00001,00002</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[warehouse]</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="filter[warehouse]"                data-endpoint="GETapi-v1-stock"
-               value="002"
-               data-component="query">
-    <br>
-<p>One or more warehouses (001–007). Example: <code>002</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[quantity][gte]</code></b>&nbsp;&nbsp;
-<small>number</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="filter[quantity][gte]"                data-endpoint="GETapi-v1-stock"
-               value="1"
-               data-component="query">
-    <br>
-<p>Minimum quantity. Example: <code>1</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>filter[quantity][lte]</code></b>&nbsp;&nbsp;
-<small>number</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="filter[quantity][lte]"                data-endpoint="GETapi-v1-stock"
-               value="100"
-               data-component="query">
-    <br>
-<p>Maximum quantity. Example: <code>100</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-stock"
-               value="1"
-               data-component="query">
-    <br>
-<p>Page number. Example: <code>1</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="per_page"                data-endpoint="GETapi-v1-stock"
-               value="100"
-               data-component="query">
-    <br>
-<p>Rows per page, max 500. Example: <code>100</code></p>
-            </div>
-                </form>
+        </div>
+    </div>
+</section>
+                                    <section id="stock-GETapi-v1-stock--itemCode-"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
 
-                    <h2 id="stock-GETapi-v1-stock--itemCode-">Stock for one item</h2>
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Stock for one item</h2>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/stock/{itemCode}</code>
+                </div>
+            
+            
+            <form id="form-GETapi-v1-stock--itemCode-" data-method="GET"
+                  data-path="api/v1/stock/{itemCode}"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-stock--itemCode-', this);"
+                  class="mt-6">
 
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-stock--itemCode-" onclick="tryItOut('GETapi-v1-stock--itemCode-');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-stock--itemCode-" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-stock--itemCode-" onclick="cancelTryOut('GETapi-v1-stock--itemCode-');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-stock--itemCode-"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<span id="example-requests-GETapi-v1-stock--itemCode-">
-<blockquote>Example request:</blockquote>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">URL Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
+        
+                                <input type="text"                    name="itemCode" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock--itemCode-"
+                   value="/^^"
+                   data-component="url" placeholder="itemCode">
+            </div>
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
+        
+                                <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock--itemCode-"
+                   value="00001"
+                   data-component="url" placeholder="item_code">
+            </div>
+                                            </div>
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v1-stock--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-stock--itemCode-">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-stock--itemCode-" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/stock//^^" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/stock//^^"
 );
 
@@ -2229,11 +2392,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/stock//^^';
 $response = $client-&gt;get(
     $url,
@@ -2246,11 +2407,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/stock//^^'
@@ -2261,176 +2420,166 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-stock--itemCode-">
-            <blockquote>
-            <p>Example response (404):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-stock--itemCode-" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-amber-400/15 text-amber-300">404</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3a56b69c-3c02-4f50-925c-360c57fb9c71
+x-request-id: 8c296f44-24e7-4753-bb72-d5a35b63104b
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;3a56b69c-3c02-4f50-925c-360c57fb9c71&quot;
+        &quot;request_id&quot;: &quot;8c296f44-24e7-4753-bb72-d5a35b63104b&quot;
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-stock--itemCode-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-stock--itemCode-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-stock--itemCode-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-stock--itemCode-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-stock--itemCode-">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-stock--itemCode-" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-stock--itemCode-"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-stock--itemCode-" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-stock--itemCode-" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-stock--itemCode-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-stock--itemCode-" data-method="GET"
-      data-path="api/v1/stock/{itemCode}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-stock--itemCode-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-stock--itemCode-"
-                    onclick="tryItOut('GETapi-v1-stock--itemCode-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-stock--itemCode-"
-                    onclick="cancelTryOut('GETapi-v1-stock--itemCode-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-stock--itemCode-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/stock/{itemCode}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-stock--itemCode-"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-stock--itemCode-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-stock--itemCode-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>itemCode</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="itemCode"                data-endpoint="GETapi-v1-stock--itemCode-"
-               value="/^^"
-               data-component="url">
-    <br>
-<p>Example: <code>/^^</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>item_code</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="item_code"                data-endpoint="GETapi-v1-stock--itemCode-"
-               value="00001"
-               data-component="url">
-    <br>
-<p>The item code. Example: <code>00001</code></p>
-            </div>
-                    </form>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="filters" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Filters</h1>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="filters-GETapi-v1-filters"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
 
-                <h1 id="filters">Filters</h1>
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List filter options</h2>
 
-    
-
-                                <h2 id="filters-GETapi-v1-filters">List filter options</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p><strong>Lists the available options; it does not filter products.</strong> Distinct values with counts for brand codes,
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/filters</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p><strong>Lists the available options; it does not filter products.</strong> Distinct values with counts for brand codes,
 origin, sizes, offer and warehouse, plus min/max for number fields, for your dropdowns or a tyre finder.
-Only covers fields your account can see. Do the actual filtering on <code>GET /products</code>.</p>
+Only covers fields your account can see. Do the actual filtering on <code>GET /products</code>.</p></div>
+            
+            <form id="form-GETapi-v1-filters" data-method="GET"
+                  data-path="api/v1/filters"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-filters', this);"
+                  class="mt-6">
 
-<span id="example-requests-GETapi-v1-filters">
-<blockquote>Example request:</blockquote>
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-filters" onclick="tryItOut('GETapi-v1-filters');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-filters" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-filters" onclick="cancelTryOut('GETapi-v1-filters');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-filters"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-filters"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-filters"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v1-filters" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-filters">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-filters" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/filters" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/filters"
 );
 
@@ -2444,11 +2593,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/filters';
 $response = $client-&gt;get(
     $url,
@@ -2461,11 +2608,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/filters'
@@ -2476,30 +2621,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-filters">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: must-revalidate, private
+            <div id="example-responses-GETapi-v1-filters" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 97238efd-6cb4-4f21-b0f6-8c992fbec84f
+x-request-id: f25e791b-82fb-48c3-9cc4-cf5f10e35317
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;options&quot;: {
             &quot;category&quot;: [
@@ -7828,120 +7972,136 @@ access-control-allow-origin: *
         &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-filters" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-filters"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-filters"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-filters" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-filters">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-filters" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-filters"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-filters" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-filters" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-filters">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-filters" data-method="GET"
-      data-path="api/v1/filters"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-filters', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-filters"
-                    onclick="tryItOut('GETapi-v1-filters');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-filters"
-                    onclick="cancelTryOut('GETapi-v1-filters');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-filters"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/filters</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-filters"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-filters"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="account" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Account</h1>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="account-GETapi-v1-me"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Account info</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/me</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Your company, the fields your account receives, and the API version.</p></div>
+            
+            <form id="form-GETapi-v1-me" data-method="GET"
+                  data-path="api/v1/me"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-me" onclick="tryItOut('GETapi-v1-me');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-me" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-me" onclick="cancelTryOut('GETapi-v1-me');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-me"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-filters"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                        </form>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-                <h1 id="account">Account</h1>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                
+                            </form>
 
-    
+                    </div>
 
-                                <h2 id="account-GETapi-v1-me">Account info</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Your company, the fields your account receives, and the API version.</p>
-
-<span id="example-requests-GETapi-v1-me">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-me" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-me">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-me" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/me" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/me"
 );
 
@@ -7955,11 +8115,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/me';
 $response = $client-&gt;get(
     $url,
@@ -7972,11 +8130,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/me'
@@ -7987,30 +8143,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-me">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-me" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c98d7c3c-710a-4541-b354-1c633a0551ff
+x-request-id: cad37453-7d2e-43a8-8a3c-563b88749761
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
             &quot;code&quot;: &quot;DEMO&quot;,
@@ -8135,116 +8290,157 @@ access-control-allow-origin: *
             }
         ]
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-me" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-me"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-me"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-me" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-me">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-me" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-me"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-me" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-me" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-me">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-me" data-method="GET"
-      data-path="api/v1/me"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-me"
-                    onclick="tryItOut('GETapi-v1-me');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-me"
-                    onclick="cancelTryOut('GETapi-v1-me');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-me"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/me</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-me"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-me"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    <section id="account-GETapi-v1-me-usage"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Your usage</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/me/usage</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Your own call statistics per day and endpoint.</p></div>
+            
+            <form id="form-GETapi-v1-me-usage" data-method="GET"
+                  data-path="api/v1/me/usage"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me-usage', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-me-usage" onclick="tryItOut('GETapi-v1-me-usage');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-me-usage" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-me-usage" onclick="cancelTryOut('GETapi-v1-me-usage');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-me-usage"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-me"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                        </form>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-                    <h2 id="account-GETapi-v1-me-usage">Your usage</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Query Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">from</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date Start date (YYYY-MM-DD). Defaults to 30 days ago.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2026-11-01</code></p>
+        
+                                <input type="text"                    name="from" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
+                   value="2026-11-01"
+                   data-component="query" placeholder="from">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">to</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-<p>Your own call statistics per day and endpoint.</p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date End date (YYYY-MM-DD). Defaults to today.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2026-11-13</code></p>
+        
+                                <input type="text"                    name="to" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
+                   value="2026-11-13"
+                   data-component="query" placeholder="to">
+            </div>
+                                            </div>
+                
+                            </form>
 
-<span id="example-requests-GETapi-v1-me-usage">
-<blockquote>Example request:</blockquote>
+                    </div>
 
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-me-usage" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-me-usage">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-me-usage" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/me/usage?from=2026-11-01&amp;to=2026-11-13" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/me/usage"
 );
 
@@ -8265,11 +8461,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/me/usage';
 $response = $client-&gt;get(
     $url,
@@ -8286,11 +8480,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/me/usage'
@@ -8305,30 +8497,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers, params=params)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-me-usage">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-me-usage" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2d582008-97a6-4c7e-84c6-b574476092e6
+x-request-id: 0702e39a-3bfc-4bc4-8c4c-bb0ddc0f0324
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [],
     &quot;meta&quot;: {
         &quot;from&quot;: &quot;2026-11-01&quot;,
@@ -8336,141 +8527,130 @@ access-control-allow-origin: *
         &quot;total_calls&quot;: 0,
         &quot;total_errors&quot;: 0
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-me-usage" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-me-usage"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-me-usage"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-me-usage" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-me-usage">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-me-usage" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-me-usage"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-me-usage" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-me-usage" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-me-usage">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-me-usage" data-method="GET"
-      data-path="api/v1/me/usage"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me-usage', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-me-usage"
-                    onclick="tryItOut('GETapi-v1-me-usage');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-me-usage"
-                    onclick="cancelTryOut('GETapi-v1-me-usage');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-me-usage"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/me/usage</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-me-usage"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-me-usage"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    <section id="account-GETapi-v1-feed-status"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Feed status</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/feed/status</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>When the feed was last updated and how many items it holds. The feed updates about every 30 minutes.</p></div>
+            
+            <form id="form-GETapi-v1-feed-status" data-method="GET"
+                  data-path="api/v1/feed/status"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-feed-status', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-feed-status" onclick="tryItOut('GETapi-v1-feed-status');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-feed-status" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-feed-status" onclick="cancelTryOut('GETapi-v1-feed-status');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-feed-status"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-me-usage"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-feed-status"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="from"                data-endpoint="GETapi-v1-me-usage"
-               value="2026-11-01"
-               data-component="query">
-    <br>
-<p>date Start date (YYYY-MM-DD). Defaults to 30 days ago. Example: <code>2026-11-01</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-feed-status"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
             </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>to</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="to"                data-endpoint="GETapi-v1-me-usage"
-               value="2026-11-13"
-               data-component="query">
-    <br>
-<p>date End date (YYYY-MM-DD). Defaults to today. Example: <code>2026-11-13</code></p>
-            </div>
-                </form>
+                                            </div>
+                
+                
+                
+                            </form>
 
-                    <h2 id="account-GETapi-v1-feed-status">Feed status</h2>
+                    </div>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>When the feed was last updated and how many items it holds. The feed updates about every 30 minutes.</p>
-
-<span id="example-requests-GETapi-v1-feed-status">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-feed-status" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-feed-status">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-feed-status" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/feed/status" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/feed/status"
 );
 
@@ -8484,11 +8664,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/feed/status';
 $response = $client-&gt;get(
     $url,
@@ -8501,11 +8679,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/feed/status'
@@ -8516,30 +8692,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-feed-status">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: must-revalidate, private
+            <div id="example-responses-GETapi-v1-feed-status" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: a3ebc325-0fa8-4ee9-b862-a339ae2548c9
+x-request-id: 623d0dd5-7c9c-4493-af04-87f5828794c5
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
         &quot;products&quot;: 39765,
@@ -8556,116 +8731,130 @@ access-control-allow-origin: *
         ],
         &quot;update_frequency_minutes&quot;: 30
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-feed-status" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-feed-status"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-feed-status"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-feed-status" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-feed-status">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-feed-status" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-feed-status"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-feed-status" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-feed-status" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-feed-status">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-feed-status" data-method="GET"
-      data-path="api/v1/feed/status"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-feed-status', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-feed-status"
-                    onclick="tryItOut('GETapi-v1-feed-status');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-feed-status"
-                    onclick="cancelTryOut('GETapi-v1-feed-status');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-feed-status"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/feed/status</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-feed-status"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-feed-status"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    <section id="account-GETapi-v1-changelog"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">API changelog</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/changelog</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Customer-facing API changes (Keep a Changelog format), newest first.</p></div>
+            
+            <form id="form-GETapi-v1-changelog" data-method="GET"
+                  data-path="api/v1/changelog"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-changelog', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-changelog" onclick="tryItOut('GETapi-v1-changelog');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-changelog" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-changelog" onclick="cancelTryOut('GETapi-v1-changelog');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-changelog"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-feed-status"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-changelog"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                        </form>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-                    <h2 id="account-GETapi-v1-changelog">API changelog</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-changelog"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                
+                            </form>
 
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
+                    </div>
 
-<p>Customer-facing API changes (Keep a Changelog format), newest first.</p>
-
-<span id="example-requests-GETapi-v1-changelog">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-changelog" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-changelog">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-changelog" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/changelog" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/changelog"
 );
 
@@ -8679,11 +8868,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/changelog';
 $response = $client-&gt;get(
     $url,
@@ -8696,11 +8883,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/changelog'
@@ -8711,30 +8896,29 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-changelog">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-changelog" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 0bb05270-35a4-4bca-8bf7-14e46ff08abd
+x-request-id: 3b22fc43-a54f-4c85-846c-0e1a759f1f47
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
             &quot;version&quot;: &quot;1.0.0&quot;,
@@ -8755,118 +8939,124 @@ access-control-allow-origin: *
     &quot;meta&quot;: {
         &quot;api_version&quot;: &quot;1.0.0&quot;
     }
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-changelog" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-changelog"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-changelog"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-changelog" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-changelog">
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-changelog" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-changelog"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-changelog" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-changelog" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-changelog">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-changelog" data-method="GET"
-      data-path="api/v1/changelog"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-changelog', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-changelog"
-                    onclick="tryItOut('GETapi-v1-changelog');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-changelog"
-                    onclick="cancelTryOut('GETapi-v1-changelog');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-changelog"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/changelog</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>X-API-Key</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="X-API-Key" class="auth-value"               data-endpoint="GETapi-v1-changelog"
-               value="{YOUR_API_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>{YOUR_API_KEY}</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-changelog"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="health" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Health</h1>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="health-GETapi-v1-health"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">public</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Health check</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/health</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Public. <code>status</code> is <code>ok</code>, or <code>degraded</code> when the database is unreachable or the feed is older than 90 minutes.</p></div>
+            
+            <form id="form-GETapi-v1-health" data-method="GET"
+                  data-path="api/v1/health"
+                  data-authed="0"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-health', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v1-health" onclick="tryItOut('GETapi-v1-health');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v1-health" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v1-health" onclick="cancelTryOut('GETapi-v1-health');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-health"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-changelog"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-health"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
             </div>
-                        </form>
+                                            </div>
+                
+                
+                
+                            </form>
 
-                <h1 id="health">Health</h1>
+                    </div>
 
-    
-
-                                <h2 id="health-GETapi-v1-health">Health check</h2>
-
-<p>
-</p>
-
-<p>Public. <code>status</code> is <code>ok</code>, or <code>degraded</code> when the database is unreachable or the feed is older than 90 minutes.</p>
-
-<span id="example-requests-GETapi-v1-health">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
+        
+        <div id="code-GETapi-v1-health" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v1-health">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v1-health" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
     --get "http://127.0.0.1:8000/api/v1/health" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/health"
 );
 
@@ -8879,11 +9069,9 @@ const headers = {
 fetch(url, {
     method: "GET",
     headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-
-<div class="php-example">
-    <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
 $url = 'http://127.0.0.1:8000/api/v1/health';
 $response = $client-&gt;get(
     $url,
@@ -8895,11 +9083,9 @@ $response = $client-&gt;get(
     ]
 );
 $body = $response-&gt;getBody();
-print_r(json_decode((string) $body));</code></pre></div>
-
-
-<div class="python-example">
-    <pre><code class="language-python">import requests
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
 import json
 
 url = 'http://127.0.0.1:8000/api/v1/health'
@@ -8909,136 +9095,70 @@ headers = {
 }
 
 response = requests.request('GET', url, headers=headers)
-response.json()</code></pre></div>
+response.json()</code></pre>                    </div>
+                            </div>
 
-</span>
-
-<span id="example-responses-GETapi-v1-health">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
+            <div id="example-responses-GETapi-v1-health" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 82e7de5b-6792-4824-9bd6-b36a07adb70c
+x-request-id: 71490ffa-f862-4939-841f-603ac4017867
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
 permissions-policy: camera=(), microphone=(), geolocation=()
 access-control-allow-origin: *
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;status&quot;: &quot;ok&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
         &quot;updated_at&quot;: &quot;2026-11-14T10:17:31+04:00&quot;,
-        &quot;age_minutes&quot;: 9,
+        &quot;age_minutes&quot;: 36,
         &quot;fresh&quot;: true
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-14T10:27:12+04:00&quot;
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-health" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-health"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-health"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-health" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-health">
+    &quot;time&quot;: &quot;2026-11-14T10:53:56+04:00&quot;
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v1-health" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-health"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v1-health" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v1-health" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-health">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-health" data-method="GET"
-      data-path="api/v1/health"
-      data-authed="0"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-health', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-health"
-                    onclick="tryItOut('GETapi-v1-health');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-health"
-                    onclick="cancelTryOut('GETapi-v1-health');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-health"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/health</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-health"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
             </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-health"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        </form>
-
-            
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
 
         
-
-        <footer class="klever-docs-footer">
-            Powered by <a href="https://www.klever.ae" target="_blank" rel="noopener">Klever</a> ·
-            Support <a href="mailto:alice@klever.ae">alice@klever.ae</a> ·
-            API v1.0.0
+        <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+            <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v{{ config('api.contract_version') }}</p>
+            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 14, 2026</p>
         </footer>
     </div>
-    <div class="dark-box">
-                    <div class="lang-selector">
-                                                        <button type="button" class="lang-button" data-language-name="bash">bash</button>
-                                                        <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
-                                                        <button type="button" class="lang-button" data-language-name="php">php</button>
-                                                        <button type="button" class="lang-button" data-language-name="python">python</button>
-                            </div>
-            </div>
-</div>
+</main>
+
 
 <script src="/docs/prefill.js" defer></script>
 </body>

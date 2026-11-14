@@ -174,3 +174,22 @@ it('serves branded docs and pre-fills the key only for owners', function () {
     portalAs($this->memberA)->get('/docs/prefill.js')->assertDontSee($this->keyA);
     portalAs($this->ownerA)->get('/docs/prefill.js')->assertSee($this->keyA)->assertHeader('Cache-Control', 'no-store, private');
 });
+
+it('renders the docs with the Tailwind theme and keeps try-it-out hooks', function () {
+    $html = $this->get('/docs')->assertOk()->getContent();
+    expect($html)
+        ->not->toContain('theme-default.style.css')      // Scribe's own stylesheet is gone
+        ->not->toContain('lodash')
+        ->toContain('data-lang-tab="bash"')
+        ->toContain('id="docs-sidebar"')
+        ->toContain('class="hidden mt-2')                // param inputs start hidden via Tailwind
+        ->toContain('auth-value')                        // key prefill + tryitout.js
+        ->toContain('id="form-')
+        ->toContain('tryitout-');
+    expect(substr_count($html, 'style="display: none"'))->toBe(0);
+});
+
+it('shows Klever error pages on web routes but JSON errors on the API', function () {
+    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('Page not found')->assertSee('Klever');
+    $this->getJson('/api/v1/nope')->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
+});

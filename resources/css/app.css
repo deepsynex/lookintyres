@@ -1,11 +1,17 @@
+/* Tailwind CSS v4 for the app's own (non-Filament) pages: error / maintenance pages (PLAN §15). */
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views/errors/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+
+    --color-navy: #003979;
+    --color-blue: #0059bc;
+    --color-orange: #ff5e14;
+    --color-ink: #0e294a;
+    --color-tint: #c2d1e2;
+    --color-paper: #f1f5f9;
+    --color-body: #2f344c;
 }
