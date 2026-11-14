@@ -19,6 +19,7 @@ return [
     // Private working folders (never web-accessible).
     'work_dir' => 'feed-work',
     'cache_dir' => 'feed-cache',
+    'archive_dir' => 'feed-archive', // previous files kept on every admin upload / restore
 
     // A file is only used once its size + mtime stayed unchanged this long (§3.1 step 2).
     'stable_seconds' => (int) env('FEED_STABLE_SECONDS', 60),

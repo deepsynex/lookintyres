@@ -344,6 +344,21 @@ class FeedBuilder
         return [$cols, $rows];
     }
 
+    /**
+     * Validate an uploaded/archived feed file with the same rules as the FTP feed.
+     * Returns the row count; throws InvalidFeedException with a readable message.
+     *
+     * @param  'product'|'stock'  $what
+     */
+    public function validateFile(string $path, string $what): int
+    {
+        FeedRepository::ensureMemory('512M');
+        $rows = $this->decode($path, $what);
+        $this->requireKeys($rows, config($what === 'product' ? 'feed.required_product_keys' : 'feed.required_stock_keys'), $what);
+
+        return count($rows);
+    }
+
     /** Roll back to the previous snapshot (Admin → Feed Builds). */
     public function rollback(?int $userId = null): array
     {

@@ -25,8 +25,9 @@ function useTestFeed(?string $product = null, ?string $stock = null): void
         'feed.stock_path' => 'feed-test/stock.json',
         'feed.work_dir' => 'feed-work-test',
         'feed.cache_dir' => 'feed-cache-test',
+        'feed.archive_dir' => 'feed-archive-test',
     ]);
-    foreach (['feed-test', 'feed-work-test', 'feed-cache-test'] as $d) {
+    foreach (['feed-test', 'feed-work-test', 'feed-cache-test', 'feed-archive-test'] as $d) {
         File::deleteDirectory(storage_path("app/private/$d"));
     }
     File::ensureDirectoryExists(storage_path('app/private/feed-test'));
