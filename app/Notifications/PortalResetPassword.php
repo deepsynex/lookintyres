@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Support\Settings;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+/**
+ * Portal password link. Used both for the first-time invitation (set your own
+ * password, valid 48 h) and for "forgot password". No password is ever emailed (PLAN §8.4).
+ */
+class PortalResetPassword extends Notification
+{
+    use Queueable;
+
+    public function __construct(public string $token, public bool $invitation = false) {}
+
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $url = url(route('filament.portal.auth.password-reset.reset', [
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ], false));
+
+        $support = Settings::get('support_email');
+
+        if ($this->invitation) {
+            return (new MailMessage)
+                ->subject('Your Klever Item API portal account')
+                ->greeting('Welcome, '.$notifiable->name)
+                ->line('An account has been created for you on the Klever Customer Portal for **'.$notifiable->company?->company_name.'**.')
+                ->line('Set your own password to log in. In the portal you can view and copy your API key, manage your IP whitelist and check your usage.')
+                ->action('Set your password', $url)
+                ->line('This link is valid for 48 hours.')
+                ->line('API base URL: '.url('/api/v1'))
+                ->line('Documentation: '.url('/docs'))
+                ->salutation("Need help? Contact $support");
+        }
+
+        return (new MailMessage)
+            ->subject('Reset your Klever portal password')
+            ->line('We received a request to reset your password.')
+            ->action('Reset password', $url)
+            ->line('If you did not request this, you can ignore this email.')
+            ->salutation("Klever · $support");
+    }
+}

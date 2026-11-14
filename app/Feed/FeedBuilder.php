@@ -1,0 +1,465 @@
+<?php
+
+namespace App\Feed;
+
+use App\Models\FeedBuild;
+use App\Models\FieldProfile;
+use App\Support\AdminAlert;
+use App\Support\Settings;
+use Illuminate\Support\Facades\File;
+use Throwable;
+
+/**
+ * Builds a checked, complete snapshot from the FTP files (PLAN §3.1).
+ *
+ *  1. change detection (size + mtime)        – almost every run stops here
+ *  2. wait for the upload to finish           – unchanged for `stable_seconds`, then copy, then verify the copy
+ *  3. validate                                – JSON array, required keys, row-drop safety threshold
+ *  4. build                                   – normalise, group stock, facets, search text, full downloads
+ *  5. write snapshot                          – new directory
+ *  6. switch atomically                       – pointer file rename; prune old snapshots (keep 2)
+ *  7. record                                  – feed_builds row
+ */
+class FeedBuilder
+{
+    /** Product file keys that are never exposed (decision #1: the stock file is the truth). */
+    private const IGNORED_PRODUCT_KEYS = ['STOCK'];
+
+    private const FACET_KEYS = ['ITBRND', 'ITORGN', 'ITORIGIN', 'ITSIZE', 'WIDTH', 'RATIO', 'DIAMETER', 'OFFER', 'ITCATE', 'ITGRP'];
+
+    private const RANGE_KEYS = ['WEBPRICE', 'FITTPRICE', 'SPRICE', 'SPRICE1', 'RATE', 'WAVRG', 'PERC'];
+
+    public function __construct(private readonly SnapshotStore $store, private readonly FeedRepository $repo) {}
+
+    public function productPath(): string
+    {
+        return storage_path('app/private/'.(Settings::get('feed_product_path') ?: config('feed.product_path')));
+    }
+
+    public function stockPath(): string
+    {
+        return storage_path('app/private/'.(Settings::get('feed_stock_path') ?: config('feed.stock_path')));
+    }
+
+    /**
+     * @param  bool  $force       skip change detection + stability wait ("Rebuild now")
+     * @param  bool  $acceptDrop  bypass the row-drop safety threshold (admin override)
+     * @return array{status: string, message: string, build?: FeedBuild}
+     */
+    public function build(bool $force = false, bool $acceptDrop = false, ?int $userId = null): array
+    {
+        $lock = cache()->lock('feed:build', 600);
+        if (! $lock->get()) {
+            return ['status' => 'locked', 'message' => 'Another build is running.'];
+        }
+
+        try {
+            return $this->run($force, $acceptDrop, $userId);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function run(bool $force, bool $acceptDrop, ?int $userId): array
+    {
+        $started = hrtime(true);
+        FeedRepository::ensureMemory('512M'); // measured peak ≈ 230 MB on the 12.5 MB sample
+        @set_time_limit(300);
+        $pFile = $this->productPath();
+        $sFile = $this->stockPath();
+        clearstatcache();
+
+        if (! is_file($pFile) || ! is_file($sFile)) {
+            $missing = implode(', ', array_filter([is_file($pFile) ? null : basename($pFile), is_file($sFile) ? null : basename($sFile)]));
+
+            return $this->once('missing:'.$missing, 'failed', "Feed file(s) not found: $missing", [], $userId);
+        }
+
+        $sig = $this->signature($pFile, $sFile);
+        $state = $this->state();
+
+        // 1. change detection
+        if (! $force && ($state['built'] ?? null) === $sig['key']) {
+            return ['status' => 'unchanged', 'message' => 'No change since the last build.'];
+        }
+        if (! $force && ($state['rejected'] ?? null) === $sig['key']) {
+            return ['status' => 'unchanged', 'message' => 'This upload was already rejected; waiting for a new one.'];
+        }
+
+        // 2. stability: size + mtime unchanged for N seconds (across cron runs)
+        if (! $force) {
+            if (($state['pending']['key'] ?? null) !== $sig['key']) {
+                $this->saveState(['pending' => ['key' => $sig['key'], 'since' => time()]] + $state);
+
+                return ['status' => 'waiting', 'message' => 'New upload detected; waiting for it to finish.'];
+            }
+            $waited = time() - (int) $state['pending']['since'];
+            if ($waited < (int) config('feed.stable_seconds')) {
+                return ['status' => 'waiting', 'message' => "Upload stable for {$waited}s; waiting."];
+            }
+        }
+
+        // ... then copy to a private work folder and build only from the copy
+        $work = storage_path('app/private/'.config('feed.work_dir'));
+        File::ensureDirectoryExists($work);
+        $pCopy = "$work/product.json";
+        $sCopy = "$work/stock.json";
+        if (! @copy($pFile, $pCopy) || ! @copy($sFile, $sCopy)) {
+            return $this->record('failed', $sig, 'Could not copy the feed files to the work folder.', [], $userId);
+        }
+        clearstatcache();
+        if ($this->signature($pFile, $sFile)['key'] !== $sig['key'] || filesize($pCopy) !== $sig['p_size'] || filesize($sCopy) !== $sig['s_size']) {
+            return ['status' => 'waiting', 'message' => 'File changed during copy; will retry.'];
+        }
+
+        try {
+            // 3. validate
+            $products = $this->decode($pCopy, 'product');
+            $stock = $this->decode($sCopy, 'stock');
+            $this->requireKeys($products, config('feed.required_product_keys'), 'product');
+            $this->requireKeys($stock, config('feed.required_stock_keys'), 'stock');
+
+            $prev = $this->repo->meta();
+            $maxDrop = (float) (Settings::get('max_row_drop') ?? config('feed.max_row_drop'));
+            if (! $acceptDrop && $prev) {
+                foreach (['product' => [count($products), $prev['product_rows'] ?? 0], 'stock' => [count($stock), $prev['stock_rows_read'] ?? 0]] as $what => [$now, $before]) {
+                    if ($before > 0 && $now < $before * (1 - $maxDrop)) {
+                        $this->saveState(['rejected' => $sig['key']] + $this->state());
+                        $msg = sprintf('Rejected %s file: %d rows vs %d in the current snapshot (drop > %d%%). Still serving the last good snapshot.', $what, $now, $before, $maxDrop * 100);
+                        AdminAlert::send('Feed upload rejected', $msg);
+
+                        return $this->record('rejected', $sig, $msg, ['product_rows' => count($products), 'stock_rows' => count($stock)], $userId);
+                    }
+                }
+            }
+
+            // 4. build
+            $built = $this->transform($products, $stock);
+            unset($products, $stock);
+
+            // 5. write snapshot (new directory)
+            $hash = substr(hash_file('sha1', $pCopy).hash_file('sha1', $sCopy), 0, 8).substr(sha1($sig['key']), 0, 8);
+            $id = now()->format('Ymd_His').'_'.substr($hash, 0, 8);
+            [$cols, $rows] = self::pack($built['products']);
+            unset($built['products']);
+            $this->store->writeArray($id, 'products', ['c' => $cols, 'r' => $rows]);
+            $this->store->writeArray($id, 'stock', array_map(
+                fn ($s) => [$s['ITCODE'], $s['STKLOC'], $s['STOCK'], $s['_orphan']],
+                $built['stock'],
+            ));
+            $this->store->writeJson($id, 'facets', $built['facets']);
+            $meta = $built['counts'] + [
+                'id' => $id,
+                'hash' => $hash,
+                'built_at' => now()->toIso8601String(),
+                'product_file' => basename($pFile),
+                'product_size' => $sig['p_size'],
+                'product_mtime' => date(DATE_ATOM, $sig['p_mtime']),
+                'stock_file' => basename($sFile),
+                'stock_size' => $sig['s_size'],
+                'stock_mtime' => date(DATE_ATOM, $sig['s_mtime']),
+                'format' => $this->store->format(),
+            ];
+            $this->store->writeJson($id, 'meta', $meta);
+
+            // pre-build the full catalogue download per field profile (§3.1)
+            $downloads = new FullDownload($this->store);
+            foreach (FieldProfile::query()->where('is_active', true)->get() as $profile) {
+                $downloads->build($id, $rows, $cols, FieldSet::forProfile($profile), $meta['built_at']);
+            }
+
+            // 6. switch atomically, keep the last N
+            $this->store->switchTo($id, $hash);
+            $this->store->prune((int) config('feed.keep_snapshots', 2));
+            $this->repo->refresh();
+            $this->saveState(['built' => $sig['key']]);
+            @unlink($pCopy);
+            @unlink($sCopy);
+
+            $ms = (int) ((hrtime(true) - $started) / 1e6);
+
+            // 7. record
+            return $this->record('built', $sig, sprintf('Built %s: %d products, %d stock rows.', $id, $built['counts']['product_rows'], $built['counts']['stock_rows']), [
+                'snapshot_id' => $id,
+                'snapshot_hash' => $hash,
+                'product_rows' => $built['counts']['product_rows'],
+                'stock_rows' => $built['counts']['stock_rows'],
+                'skipped_rows' => $built['counts']['skipped_stock_rows'] + $built['counts']['skipped_product_rows'],
+                'orphan_stock' => $built['counts']['orphan_stock_codes'],
+                'build_ms' => $ms,
+            ], $userId);
+        } catch (InvalidFeedException $e) {
+            // Incomplete / broken upload: ignore, retry on the next run (§3.1 step 2).
+            return $this->once('invalid:'.$sig['key'], 'skipped', $e->getMessage(), $sig, $userId);
+        } catch (Throwable $e) {
+            report($e);
+            AdminAlert::send('Feed build failed', $e->getMessage());
+
+            return $this->record('failed', $sig, $e->getMessage(), [], $userId);
+        }
+    }
+
+    /**
+     * Normalise and index (§3.1 step 4). Public for tests.
+     *
+     * @return array{products: array, stock: array, facets: array, counts: array}
+     */
+    public function transform(array $products, array $stock): array
+    {
+        $emptyAll = [''];
+        $emptyOffer = ['', '.'];
+
+        // group stock by ITCODE
+        $byCode = [];
+        $stockOut = [];
+        $skippedStock = 0;
+        $warehouses = [];
+        foreach ($stock as $row) {
+            if (! is_array($row) || ($row['ITCODE'] ?? null) === null || ($row['STKLOC'] ?? null) === null) {
+                $skippedStock++; // e.g. the 12 all-null rows
+
+                continue;
+            }
+            $code = (string) $row['ITCODE'];
+            $wh = (string) $row['STKLOC'];
+            $qty = $row['STOCK'] ?? null;
+            $qty = is_numeric($qty) ? $qty + 0 : null;
+            $byCode[$code][] = ['warehouse' => $wh, 'quantity' => $qty];
+            $stockOut[] = ['ITCODE' => $code, 'STKLOC' => $wh, 'STOCK' => $qty];
+            $warehouses[$wh] = ($warehouses[$wh] ?? 0) + 1;
+        }
+
+        $out = [];
+        $skippedProducts = 0;
+        $facets = array_fill_keys(self::FACET_KEYS, []);
+        $ranges = [];
+        foreach ($products as $row) {
+            if (! is_array($row) || ! isset($row['ITCODE']) || $row['ITCODE'] === '') {
+                $skippedProducts++;
+
+                continue;
+            }
+            $code = (string) $row['ITCODE'];
+            $p = [];
+            foreach ($row as $k => $v) {
+                if (in_array($k, self::IGNORED_PRODUCT_KEYS, true)) {
+                    continue;
+                }
+                // "" (any field) and "." (OFFER) mean empty => null (decisions #9, #25)
+                if (is_string($v) && in_array($v, $k === 'OFFER' ? $emptyOffer : $emptyAll, true)) {
+                    $v = null;
+                }
+                $p[$k] = $v;
+            }
+            $stocks = $byCode[$code] ?? [];
+            usort($stocks, fn ($a, $b) => strcmp($a['warehouse'], $b['warehouse']));
+            $total = 0;
+            foreach ($stocks as $s) {
+                $total += $s['quantity'] ?? 0;
+            }
+            $p['_total'] = $total;
+            $p['_stocks'] = $stocks;
+            $p['_search'] = mb_strtolower(implode(' ', array_filter([
+                $p['ITDESC'] ?? null, $code, $p['ITBRND'] ?? null, $p['ITCATE'] ?? null, $p['ITORIGIN'] ?? null, $p['ITGRP'] ?? null,
+            ], fn ($x) => $x !== null && $x !== '')));
+            $out[$code] = $p;
+
+            foreach (self::FACET_KEYS as $fk) {
+                if (($p[$fk] ?? null) !== null) {
+                    $facets[$fk][(string) $p[$fk]] = ($facets[$fk][(string) $p[$fk]] ?? 0) + 1;
+                }
+            }
+            foreach (self::RANGE_KEYS as $rk) {
+                $v = $p[$rk] ?? null;
+                if (is_int($v) || is_float($v)) {
+                    $ranges[$rk]['min'] = isset($ranges[$rk]) ? min($ranges[$rk]['min'], $v) : $v;
+                    $ranges[$rk]['max'] = isset($ranges[$rk]['max']) ? max($ranges[$rk]['max'], $v) : $v;
+                }
+            }
+        }
+
+        $orphanCodes = 0;
+        foreach ($byCode as $code => $_) {
+            if (! isset($out[(string) $code])) {
+                $orphanCodes++;
+            }
+        }
+        foreach ($stockOut as &$s) {
+            $s['_orphan'] = ! isset($out[$s['ITCODE']]);
+        }
+        unset($s);
+
+        foreach ($facets as &$values) {
+            uksort($values, 'strnatcasecmp');
+        }
+        unset($values);
+        ksort($warehouses);
+        $facets['_warehouse'] = $warehouses;
+        $facets['_ranges'] = $ranges;
+
+        return [
+            'products' => $out,
+            'stock' => $stockOut,
+            'facets' => $facets,
+            'counts' => [
+                'product_rows' => count($out),
+                'product_rows_read' => count($products),
+                'skipped_product_rows' => $skippedProducts,
+                'stock_rows' => count($stockOut),
+                'stock_rows_read' => count($stock),
+                'skipped_stock_rows' => $skippedStock,
+                'orphan_stock_codes' => $orphanCodes,
+                'orphan_stock_rows' => count(array_filter($stockOut, fn ($s) => $s['_orphan'])),
+                'in_stock_products' => count(array_filter($out, fn ($p) => $p['_total'] > 0)),
+                'negative_stock_rows' => count(array_filter($stockOut, fn ($s) => ($s['STOCK'] ?? 0) < 0)),
+                'warehouses' => array_keys($warehouses),
+            ],
+        ];
+    }
+
+    /**
+     * Convert keyed rows to packed lists + one column map (≈4x less memory when served).
+     *
+     * @param  array<string, array<string, mixed>>  $products
+     * @return array{0: array<string, int>, 1: array<string, list<mixed>>}
+     */
+    public static function pack(array $products): array
+    {
+        $cols = [];
+        foreach ($products as $p) {
+            foreach ($p as $k => $_) {
+                $cols[$k] ??= count($cols);
+            }
+        }
+        $names = array_keys($cols);
+        $rows = [];
+        foreach ($products as $code => $p) {
+            $r = [];
+            foreach ($names as $k) {
+                $r[] = $p[$k] ?? null;
+            }
+            $rows[$code] = $r;
+        }
+
+        return [$cols, $rows];
+    }
+
+    /** Roll back to the previous snapshot (Admin → Feed Builds). */
+    public function rollback(?int $userId = null): array
+    {
+        $current = $this->store->currentPointer()['id'] ?? null;
+        $previous = collect($this->store->list())->first(fn ($id) => $id !== $current && $id < (string) $current);
+        if (! $previous) {
+            return ['status' => 'failed', 'message' => 'No previous snapshot available.'];
+        }
+        $meta = $this->store->readJson($previous, 'meta');
+        $this->store->switchTo($previous, $meta['hash'] ?? substr(sha1($previous), 0, 16));
+        $this->repo->refresh();
+
+        $build = FeedBuild::query()->create([
+            'status' => 'rolled_back',
+            'snapshot_id' => $previous,
+            'snapshot_hash' => $meta['hash'] ?? null,
+            'product_rows' => $meta['product_rows'] ?? null,
+            'stock_rows' => $meta['stock_rows'] ?? null,
+            'message' => "Rolled back from $current to $previous.",
+            'triggered_by' => $userId,
+        ]);
+
+        return ['status' => 'rolled_back', 'message' => $build->message, 'build' => $build];
+    }
+
+    // ---------------------------------------------------------------------
+
+    private function decode(string $file, string $what): array
+    {
+        $raw = file_get_contents($file);
+        $trim = rtrim($raw);
+        if ($trim === '' || ! str_ends_with($trim, ']')) {
+            throw new InvalidFeedException("The $what file is incomplete (no closing ']'); the upload is probably still running.");
+        }
+        try {
+            $data = json_decode($raw, true, 64, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
+        } catch (\JsonException $e) {
+            throw new InvalidFeedException("The $what file is not valid JSON: ".$e->getMessage());
+        }
+        if (! is_array($data) || ! array_is_list($data)) {
+            throw new InvalidFeedException("The $what file root must be a JSON array.");
+        }
+        if ($data === []) {
+            throw new InvalidFeedException("The $what file is empty.");
+        }
+
+        return $data;
+    }
+
+    private function requireKeys(array $rows, array $keys, string $what): void
+    {
+        foreach (array_slice($rows, 0, 50) as $row) {
+            if (is_array($row) && array_diff($keys, array_keys($row)) === []) {
+                return;
+            }
+        }
+        throw new InvalidFeedException("The $what file is missing required keys: ".implode(', ', $keys).'.');
+    }
+
+    private function signature(string $p, string $s): array
+    {
+        $ps = (int) @filesize($p);
+        $pm = (int) @filemtime($p);
+        $ss = (int) @filesize($s);
+        $sm = (int) @filemtime($s);
+
+        return ['key' => "$ps:$pm|$ss:$sm", 'p_size' => $ps, 'p_mtime' => $pm, 's_size' => $ss, 's_mtime' => $sm];
+    }
+
+    private function statePath(): string
+    {
+        return storage_path('app/private/'.config('feed.work_dir').'/state.json');
+    }
+
+    private function state(): array
+    {
+        $f = $this->statePath();
+
+        return is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+    }
+
+    private function saveState(array $state): void
+    {
+        File::ensureDirectoryExists(dirname($this->statePath()));
+        file_put_contents($this->statePath(), json_encode($state), LOCK_EX);
+    }
+
+    /** Record a non-build outcome only once per distinct cause (avoid a row every minute). */
+    private function once(string $cause, string $status, string $message, array $sig, ?int $userId): array
+    {
+        $state = $this->state();
+        if (($state['last_issue'] ?? null) === $cause && $userId === null) {
+            return ['status' => $status, 'message' => $message];
+        }
+        $this->saveState(['last_issue' => $cause] + $state);
+        if ($status === 'failed') {
+            AdminAlert::send('Feed build failed', $message);
+        }
+
+        return $this->record($status, $sig, $message, [], $userId);
+    }
+
+    private function record(string $status, array $sig, string $message, array $extra, ?int $userId): array
+    {
+        $build = FeedBuild::query()->create(array_merge([
+            'status' => $status,
+            'product_file' => basename($this->productPath()),
+            'product_size' => $sig['p_size'] ?? null,
+            'product_mtime' => isset($sig['p_mtime']) ? date('Y-m-d H:i:s', $sig['p_mtime']) : null,
+            'stock_file' => basename($this->stockPath()),
+            'stock_size' => $sig['s_size'] ?? null,
+            'stock_mtime' => isset($sig['s_mtime']) ? date('Y-m-d H:i:s', $sig['s_mtime']) : null,
+            'message' => mb_substr($message, 0, 2000),
+            'triggered_by' => $userId,
+        ], $extra));
+
+        return ['status' => $status, 'message' => $message, 'build' => $build];
+    }
+}

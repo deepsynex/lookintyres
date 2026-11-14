@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Feed\FeedBuilder;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+
+#[Signature('feed:build {--force : Skip change detection and the upload-stability wait} {--accept-drop : Accept the file even if its row count dropped more than the safety threshold}')]
+#[Description('Build the item feed snapshot from the FTP JSON files (runs every minute; cheap when nothing changed)')]
+class FeedBuild extends Command
+{
+    public function handle(FeedBuilder $builder): int
+    {
+        $result = $builder->build((bool) $this->option('force'), (bool) $this->option('accept-drop'));
+
+        $line = sprintf('[%s] %s', $result['status'], $result['message']);
+        in_array($result['status'], ['failed', 'rejected'], true) ? $this->error($line) : $this->info($line);
+
+        return in_array($result['status'], ['failed'], true) ? self::FAILURE : self::SUCCESS;
+    }
+}

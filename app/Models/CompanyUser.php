@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\HasAudit;
+use App\Notifications\PortalResetPassword;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+/**
+ * Customer portal login (/portal, guard "company"). Roles: owner | member (PLAN §8.4).
+ */
+class CompanyUser extends Authenticatable implements FilamentUser, HasName
+{
+    use HasAudit, Notifiable;
+
+    protected $fillable = ['company_id', 'name', 'email', 'phone', 'password', 'role', 'is_active', 'invited_at', 'last_login_at', 'last_login_ip', 'email_verified_at'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'email_verified_at' => 'datetime',
+            'invited_at' => 'datetime',
+            'last_login_at' => 'datetime',
+        ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
+    /** Login only works when BOTH the user and its company are active and not deleted. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        $company = $this->company;
+
+        return $panel->getId() === 'portal'
+            && $this->is_active && ! $this->trashed() && filled($this->password)
+            && $company && $company->is_active && ! $company->trashed();
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PortalResetPassword($token));
+    }
+
+    public function scopeForCompany(Builder $q, int $companyId): Builder
+    {
+        return $q->where('company_id', $companyId);
+    }
+}

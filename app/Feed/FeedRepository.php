@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Feed;
+
+use App\Exceptions\ApiException;
+
+/**
+ * Read side of the feed: every request reads the current snapshot (PLAN §3).
+ *
+ * Rows are stored PACKED (lists of values + one shared column map) instead of
+ * 40k keyed arrays: about 4x less memory per request, which matters on shared hosting.
+ * Files are loaded lazily and memoised for the lifetime of the request/process.
+ */
+class FeedRepository
+{
+    /** Stock row columns. */
+    public const S_CODE = 0;
+
+    public const S_WAREHOUSE = 1;
+
+    public const S_QTY = 2;
+
+    public const S_ORPHAN = 3;
+
+    private ?array $pointer = null;
+
+    private ?array $meta = null;
+
+    private ?array $products = null;
+
+    private ?array $columns = null;
+
+    private ?array $stock = null;
+
+    private ?array $facets = null;
+
+    public function __construct(private readonly SnapshotStore $store) {}
+
+    public function available(): bool
+    {
+        return $this->pointer() !== null;
+    }
+
+    /** @throws ApiException 503 when no snapshot was ever built */
+    public function ensureAvailable(): void
+    {
+        if (! $this->available()) {
+            throw new ApiException('FEED_UNAVAILABLE', 'The item feed is not available yet. Please try again shortly.', 503);
+        }
+    }
+
+    public function pointer(): ?array
+    {
+        return $this->pointer ??= $this->store->currentPointer();
+    }
+
+    public function id(): ?string
+    {
+        return $this->pointer()['id'] ?? null;
+    }
+
+    public function hash(): ?string
+    {
+        return $this->pointer()['hash'] ?? null;
+    }
+
+    public function meta(): array
+    {
+        if ($this->meta === null) {
+            $this->meta = $this->available() ? $this->store->readJson($this->id(), 'meta') : [];
+        }
+
+        return $this->meta;
+    }
+
+    /** @return array<string, list<mixed>> packed product rows keyed by ITCODE */
+    public function products(): array
+    {
+        $this->loadProducts();
+
+        return $this->products;
+    }
+
+    /** @return array<string, int> json_key => column index */
+    public function columns(): array
+    {
+        $this->loadProducts();
+
+        return $this->columns;
+    }
+
+    /** Packed row for one item (for Transformer), or null. */
+    public function product(string $code): ?array
+    {
+        return $this->products()[$code] ?? null;
+    }
+
+    /** Associative row (json_key => value) for admin detail views. */
+    public function productAssoc(string $code): ?array
+    {
+        $row = $this->product($code);
+
+        return $row === null ? null : self::assoc($row, $this->columns());
+    }
+
+    public static function assoc(array $row, array $columns): array
+    {
+        $out = [];
+        foreach ($columns as $key => $i) {
+            $out[$key] = $row[$i] ?? null;
+        }
+
+        return $out;
+    }
+
+    /** @return list<array{0: string, 1: string, 2: int|float|null, 3: bool}> [ITCODE, STKLOC, STOCK, orphan] */
+    public function stock(): array
+    {
+        $this->ensureAvailable();
+
+        self::ensureMemory();
+
+        return $this->stock ??= $this->store->readArray($this->id(), 'stock');
+    }
+
+    public function facets(): array
+    {
+        $this->ensureAvailable();
+
+        return $this->facets ??= $this->store->readJson($this->id(), 'facets');
+    }
+
+    public function updatedAt(): ?string
+    {
+        return $this->meta()['built_at'] ?? null;
+    }
+
+    public function snapshotDir(): string
+    {
+        return $this->store->dir($this->id());
+    }
+
+    /** Forget memoised data (long-running processes, after a build/rollback). */
+    public function refresh(): void
+    {
+        $this->pointer = $this->meta = $this->products = $this->columns = $this->stock = $this->facets = null;
+    }
+
+    /**
+     * The snapshot needs ~85 MB (option B). Shared hosts often default to 128 MB but allow
+     * raising it per script; PLAN §14 requires memory_limit >= 256 MB.
+     */
+    public static function ensureMemory(string $min = '256M'): void
+    {
+        $toBytes = function (string $v): int {
+            $v = trim($v);
+            $n = (int) $v;
+
+            return match (strtolower(substr($v, -1))) {
+                'g' => $n * 1073741824, 'm' => $n * 1048576, 'k' => $n * 1024, default => $n,
+            };
+        };
+        $current = (string) ini_get('memory_limit');
+        if ($current !== '-1' && $toBytes($current) < $toBytes($min)) {
+            @ini_set('memory_limit', $min);
+        }
+    }
+
+    private function loadProducts(): void
+    {
+        if ($this->products !== null) {
+            return;
+        }
+        $this->ensureAvailable();
+        self::ensureMemory();
+        $data = $this->store->readArray($this->id(), 'products');
+        $this->columns = $data['c'];
+        $this->products = $data['r'];
+    }
+}
