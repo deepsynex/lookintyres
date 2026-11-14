@@ -1,0 +1,134 @@
+/* Klever landing page — Tailwind CSS v4 + custom CSS for 3D / glass ("antigravity" style).
+   All content is visible without JS; GSAP sets the start states of animations. */
+@import 'tailwindcss';
+
+@source '../views/landing.blade.php';
+@source '../views/landing/**/*.blade.php';
+@source '../js/landing.js';
+
+@theme {
+    --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-navy: #003979;
+    --color-blue: #0059bc;
+    --color-orange: #ff5e14;
+    --color-ink: #0e294a;
+    --color-abyss: #071526;
+    --color-tint: #c2d1e2;
+    --color-paper: #f1f5f9;
+    --color-body: #2f344c;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--color-orange) 35%, transparent);
+    }
+}
+
+/* ---- glass surfaces --------------------------------------------------------------------- */
+@utility glass {
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.12) inset,
+        0 24px 48px -12px rgb(2 8 23 / 0.55),
+        0 8px 16px -8px rgb(2 8 23 / 0.4);
+}
+
+@utility glass-light {
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.7));
+    border: 1px solid rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px -16px rgb(14 41 74 / 0.18), 0 2px 6px rgb(14 41 74 / 0.06);
+}
+
+/* ---- 3D scene ----------------------------------------------------------------------------- */
+.scene {
+    perspective: 1600px;
+    perspective-origin: 50% 30%;
+}
+
+.iso-stack {
+    transform-style: preserve-3d;
+    transform: rotateX(54deg) rotateZ(-38deg);
+}
+
+.iso-stack > * {
+    transform-style: preserve-3d;
+}
+
+/* floor grid behind the hero */
+.grid-floor {
+    background-image:
+        linear-gradient(rgb(194 209 226 / 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(194 209 226 / 0.09) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+
+.glow {
+    filter: blur(80px);
+    border-radius: 9999px;
+}
+
+/* the scroll-drawn line in "How it works" */
+.flow-line {
+    transform-origin: top center;
+}
+
+/* 3D tilt card for the portal preview */
+.tilt {
+    transform: rotateX(18deg) rotateY(-14deg) rotateZ(2deg);
+    transform-style: preserve-3d;
+}
+
+/* typing caret */
+.caret::after {
+    content: '';
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--color-orange);
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* nav gets solid once you scroll (class toggled by JS) */
+.nav-scrolled {
+    background: rgb(7 21 38 / 0.78);
+    border-color: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---- reduced motion: static, fully readable page ----------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .caret::after {
+        animation: none;
+    }
+
+    .iso-stack {
+        transform: rotateX(54deg) rotateZ(-38deg) !important;
+    }
+}

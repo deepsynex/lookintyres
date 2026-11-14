@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\ExportDownloadController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PortalImpersonationController;
 use App\Models\CompanyUser;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/docs');
+// Public landing page (scroll-animated, Tailwind + GSAP).
+Route::get('/', LandingController::class)->name('home');
 
 // Background feed exports: signed link from the panel notification, kept 7 days (PLAN §8.1).
 Route::get('exports/{file}', ExportDownloadController::class)

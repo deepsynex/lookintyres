@@ -193,3 +193,14 @@ it('shows Klever error pages on web routes but JSON errors on the API', function
     $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('Page not found')->assertSee('Klever');
     $this->getJson('/api/v1/nope')->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
 });
+
+it('serves the landing page with live (rounded) stats and working links', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('Your tyre catalogue,')
+        ->assertSee('data-count="5"', false)          // 5 fixture products (rounded only from 1,000 up)
+        ->assertSee('href="/docs"', false)
+        ->assertSee('href="/portal"', false)
+        ->assertSee('alice@klever.ae')
+        ->assertDontSee('kl_'.str_repeat('x', 3))     // never a real key on a public page
+        ->assertSee('data-cta-item', false);           // animated wrapper, not the transitioned link
+});
