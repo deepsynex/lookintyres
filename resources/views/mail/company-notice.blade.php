@@ -6,7 +6,7 @@
 
 @endforeach
 
-<x-mail::button :url="url('/portal')" color="primary">
+<x-mail::button :url="url('/')" color="primary">
 Open the Customer Portal
 </x-mail::button>
 

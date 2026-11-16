@@ -75,7 +75,7 @@ return [
         'assets_directory' => null,
 
         // Middleware to attach to the docs endpoint (if `add_routes` is true).
-        'middleware' => ['web'],
+        'middleware' => ['web', \App\Http\Middleware\RequireDocsLogin::class], // signed-in clients/admins only
     ],
 
     'external' => [
@@ -121,7 +121,7 @@ return [
         'placeholder' => '{YOUR_API_KEY}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'Company owners view, copy and regenerate the key in the Klever Customer Portal (/portal). Never send it in the URL.',
+        'extra_info' => 'Company owners view, copy and regenerate the key in the Klever Customer Portal (/login). Never send it in the URL.',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.

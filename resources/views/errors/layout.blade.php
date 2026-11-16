@@ -27,7 +27,7 @@
                     @yield('actions')
                 @else
                     <a href="javascript:history.back()" class="rounded-lg px-4 py-2.5 text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-200 dark:ring-white/20 dark:hover:bg-white/5">Go back</a>
-                    <a href="{{ url('/portal') }}" class="rounded-lg bg-orange px-4 py-2.5 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
+                    <a href="{{ url('/') }}" class="rounded-lg bg-orange px-4 py-2.5 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
                 @endif
             </div>
         </div>

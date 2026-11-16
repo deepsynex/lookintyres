@@ -44,7 +44,7 @@ return [
             'provider' => 'users',
         ],
 
-        // Customer portal (/portal) users
+        // Customer portal (site root, /login) users
         'company' => [
             'driver' => 'session',
             'provider' => 'company_users',

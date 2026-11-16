@@ -7,7 +7,7 @@ use Filament\Auth\Pages\Login;
 
 /**
  * Login throttling (PLAN §11, §8.4): 5 tries, then a 15-minute lockout.
- * Successful logins reset the counter. Used by both /admin and /portal.
+ * Successful logins reset the counter. Used by both /admin and the portal (/login).
  */
 class ThrottledLogin extends Login
 {

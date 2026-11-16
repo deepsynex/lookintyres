@@ -49,6 +49,41 @@ class Changelog
         return array_values(array_filter($out, fn ($v) => strtolower($v['version']) !== 'unreleased'));
     }
 
+    /**
+     * The customer changelog as Markdown for the API docs page (Scribe "append.md"):
+     * one heading per version so each release gets its own entry in the docs sidebar.
+     */
+    public static function apiDocsMarkdown(): string
+    {
+        $md = "# API changelog
+
+"
+            .'Current API version **'.config('api.contract_version').'**, also sent in every response as `X-API-Version`. '
+            ."Breaking changes only ship in a new major version (a new `/v2` URL); `/v1` keeps running for at least 6 months after that.
+";
+
+        $entries = self::api();
+        if ($entries === []) {
+            return $md."
+No entries yet.
+";
+        }
+        foreach ($entries as $entry) {
+            $md .= "
+## {$entry['version']}".($entry['date'] ? " ({$entry['date']})" : '')."
+";
+            foreach ($entry['sections'] as $section => $items) {
+                $md .= "
+**{$section}**
+
+".implode('', array_map(fn ($item) => "- {$item}
+", $items));
+            }
+        }
+
+        return $md;
+    }
+
     public static function latestVersion(string $scope = 'api'): ?string
     {
         return ($scope === 'api' ? self::api() : self::internal())[0]['version'] ?? null;

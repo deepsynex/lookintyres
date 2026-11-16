@@ -59,7 +59,8 @@
             @if($metadata['openapi_spec_url'])
                 <a href="{!! $metadata['openapi_spec_url'] !!}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
             @endif
-            <a href="/portal" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
+            <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
+            <a href="/" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
         </nav>
     </div>
 </header>

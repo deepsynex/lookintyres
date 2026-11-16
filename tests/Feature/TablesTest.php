@@ -23,7 +23,7 @@ use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 /*
-| Every table in /admin and /portal must paginate, and every column must be sortable in both
+| Every table in /admin and the portal must paginate, and every column must be sortable in both
 | directions without errors (incl. relationship, computed and custom-data columns).
 */
 

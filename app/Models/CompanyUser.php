@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * Customer portal login (/portal, guard "company"). Roles: owner | member (PLAN §8.4).
+ * Customer portal login (site root /login, guard "company"). Roles: owner | member (PLAN §8.4).
  */
 class CompanyUser extends Authenticatable implements FilamentUser, HasName
 {

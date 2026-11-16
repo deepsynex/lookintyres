@@ -25,7 +25,7 @@ class PortalImpersonationController extends Controller
         $request->session()->put('impersonated_by', (int) $request->query('admin'));
         $request->session()->put('impersonated_return', url('/admin/companies/'.$user->company_id));
 
-        return redirect('/portal');
+        return redirect('/');
     }
 
     public function stop(Request $request): RedirectResponse

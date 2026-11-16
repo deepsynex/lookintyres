@@ -1,7 +1,7 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
 /*
- * Klever theme (PLAN §15) — Tailwind CSS v4 only, shared by /admin and /portal.
+ * Klever theme (PLAN §15) — Tailwind CSS v4 only, shared by /admin and the portal.
  * Our own views use Tailwind classes directly. Elements rendered by Filament itself can't take
  * classes, so they are styled here with Tailwind utilities via @apply (no hand-written CSS values).
  */

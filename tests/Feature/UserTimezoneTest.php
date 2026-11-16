@@ -46,6 +46,6 @@ it('opens the profile page in both panels', function () {
 
     [$company] = companyWithKey();
     $owner = CompanyUser::query()->create(['company_id' => $company->id, 'name' => 'O', 'email' => 'o@o.test', 'role' => 'owner', 'password' => 'Secret123!', 'timezone' => 'Europe/London'])->refresh();
-    $this->actingAs($owner, 'company')->get('/portal/profile')->assertOk()->assertSee('Time zone');
+    $this->actingAs($owner, 'company')->get('/profile')->assertOk()->assertSee('Time zone');
     expect(FilamentTimezone::get())->toBe('Europe/London');
 });

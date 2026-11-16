@@ -1,13 +1,9 @@
 <?php
 
 use App\Http\Controllers\ExportDownloadController;
-use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PortalImpersonationController;
 use App\Models\CompanyUser;
 use Illuminate\Support\Facades\Route;
-
-// Public landing page (scroll-animated, Tailwind + GSAP).
-Route::get('/', LandingController::class)->name('home');
 
 // Background feed exports: signed link from the panel notification, kept 7 days (PLAN §8.1).
 Route::get('exports/{file}', ExportDownloadController::class)
@@ -20,6 +16,13 @@ Route::middleware(['web', 'signed'])->group(function () {
     Route::get('portal/impersonate/{user}', [PortalImpersonationController::class, 'start'])->name('portal.impersonate');
 });
 Route::middleware('web')->post('portal/impersonate/stop', [PortalImpersonationController::class, 'stop'])->name('portal.impersonate.stop');
+
+// The portal's API changelog page was removed: the changelog is part of the API docs.
+Route::redirect('api-changelog', '/docs#api-changelog', 301);
+
+// The Customer Portal now lives at the site root ("/", "/login", ...): old /portal links still work.
+Route::get('portal/{path?}', fn (\Illuminate\Http\Request $request, string $path = '') => redirect('/'.$path.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))
+    ->where('path', '(?!impersonate(/|$)).*');
 
 // API docs: pre-fill "Try it out" for logged-in portal owners (key never baked into the static docs).
 Route::middleware('web')->get('docs/prefill.js', function () {

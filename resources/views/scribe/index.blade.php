@@ -44,7 +44,8 @@
             <span class="hidden rounded-full bg-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-navy md:inline dark:bg-white/10 dark:text-sky-200">v{{ config('api.contract_version') }}</span>
                             <a href="{{ route("scribe.postman") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
                                         <a href="{{ route("scribe.openapi") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
-                        <a href="/portal" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
+                        <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
+            <a href="/" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
         </nav>
     </div>
 </header>
@@ -175,12 +176,22 @@
                                                             </li>
                                             </ul>
                             </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#api-changelog" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">API changelog</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#100-2026-11-14"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">1.0.0 (2026-11-14)</a>
+                                                            </li>
+                                            </ul>
+                            </div>
             </nav>
 
     <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
                     <a href="{{ route("scribe.postman") }}" class="block hover:text-white">↓ Postman collection</a>
                             <a href="{{ route("scribe.openapi") }}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
-                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 14, 2026</p>
+                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 16, 2026</p>
     </div>
 </aside>
 
@@ -208,7 +219,7 @@ The feed is refreshed about <strong>every 30 minutes</strong>; every response ca
 <aside class="notice">Base URL: <code>https://api.hditsolutions.com/api/v1</code> · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
 <h2 id="authentication">Authentication</h2>
 <p>Send your API key in the <code>X-API-Key</code> header (or <code>Authorization: Bearer &lt;key&gt;</code>). <strong>Keys are never accepted in the URL</strong> — a request with <code>?api_key=</code> is rejected with <code>400 KEY_IN_URL</code>.
-Owners can view, copy and regenerate the key in the <strong>Klever Customer Portal</strong> (<code>/portal</code>). Regenerating stops the old key immediately.</p>
+Owners can view, copy and regenerate the key in the <strong>Klever Customer Portal</strong> (<code>/login</code>). Regenerating stops the old key immediately.</p>
 <h2 id="ip-whitelisting">IP whitelisting</h2>
 <p>If IP restriction is on for your account, calls from other IPs get <code>403 IP_NOT_ALLOWED</code>. Single IPs, CIDR ranges (<code>203.0.113.0/24</code>) and IPv6 are supported. Owners manage the list themselves in the portal (portal login itself is never IP-restricted).</p>
 <h2 id="recommended-sync-full-catalogue-download">Recommended sync: full catalogue download</h2>
@@ -357,7 +368,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
             <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-Key</code></strong> header with the value <strong><code>"{YOUR_API_KEY}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
-<p>Company owners view, copy and regenerate the key in the Klever Customer Portal (/portal). Never send it in the URL.</p>
+<p>Company owners view, copy and regenerate the key in the Klever Customer Portal (/login). Never send it in the URL.</p>
         </article>
 
         <section class="mt-16">
@@ -727,7 +738,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 782fd817-96e1-43a5-9c06-220673de1725
+x-request-id: c70fde5e-7b9b-492c-b2b3-05c1dd1d7116
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1304,7 +1315,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2e8d5769-07f3-4cac-aaf6-a399160618aa
+x-request-id: d27e9a49-54b8-4d2e-be7f-318fd7bc8b7f
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1318,7 +1329,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;2e8d5769-07f3-4cac-aaf6-a399160618aa&quot;
+        &quot;request_id&quot;: &quot;d27e9a49-54b8-4d2e-be7f-318fd7bc8b7f&quot;
     }
 }</code></pre>
                         </div>
@@ -1607,7 +1618,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 90d5bd58-95fc-4d63-ab49-40d61bcc7322
+x-request-id: 66caa9c7-670c-4531-b809-ce5c754e21d5
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -2436,7 +2447,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c04777d6-0291-4a06-8087-875cfa28fcef
+x-request-id: c3735da1-6ded-4d46-afe9-b0604ec32ee5
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -2450,7 +2461,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;c04777d6-0291-4a06-8087-875cfa28fcef&quot;
+        &quot;request_id&quot;: &quot;c3735da1-6ded-4d46-afe9-b0604ec32ee5&quot;
     }
 }</code></pre>
                         </div>
@@ -2638,7 +2649,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 529fd669-56ba-4314-9d16-62b45ad842ce
+x-request-id: fb587f7e-009d-4c0c-89fe-bad716651f68
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8161,7 +8172,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a9067d5b-2a1e-476d-b2a4-1c091788182d
+x-request-id: bf296d7e-5e43-484f-8ebd-89fd9bc4ebee
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8174,10 +8185,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-0AB526&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-7A7417&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_VKdaN&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_fakAq&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -8516,7 +8527,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c2451479-bcf5-46be-844d-61715783672a
+x-request-id: 67586da6-9641-4c18-8ff1-79775ddf12b3
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8712,7 +8723,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: baa51295-ba6a-4a5a-92bf-9f0fbf5f452b
+x-request-id: 42c4b3fd-14e6-4fcf-b72c-ccf085019f01
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8917,7 +8928,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ab26df49-d314-4290-8aae-e17c6df32606
+x-request-id: 74f8b5e5-6d42-4ab8-96d7-4304984f3726
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -9117,7 +9128,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 8577f503-bc93-4d3a-b9c3-a9f691807ebb
+x-request-id: df5691fc-fc8f-43a2-bfc3-36396eb67ef1
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -9132,13 +9143,13 @@ access-control-allow-origin: *
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
         &quot;updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
-        &quot;age_minutes&quot;: 223,
+        &quot;age_minutes&quot;: 3100,
         &quot;fresh&quot;: false
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-14T17:32:08+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-16T17:28:42+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>
@@ -9161,10 +9172,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
 
+                    <article class="prose-klever mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10"><h1 id="api-changelog">API changelog</h1>
+<p>Current API version <strong>1.0.0</strong>, also sent in every response as <code>X-API-Version</code>. Breaking changes only ship in a new major version (a new <code>/v2</code> URL); <code>/v1</code> keeps running for at least 6 months after that.</p>
+<h2 id="100-2026-11-14">1.0.0 (2026-11-14)</h2>
+<p><strong>Added</strong></p>
+<ul>
+<li><code>GET /api/v1/products</code> with filtering on every visible field, search, multi-field sort, <code>fields=</code>, <code>include=stocks</code> and pagination (max 500 per page).</li>
+<li><code>GET /api/v1/products/{item_code}</code> with stock per warehouse.</li>
+<li><code>GET /api/v1/products/download</code>: full catalogue as one pre-built gzip file (recommended sync method).</li>
+<li><code>GET /api/v1/stock</code> and <code>GET /api/v1/stock/{item_code}</code>: raw stock rows, including items without a product.</li>
+<li><code>GET /api/v1/filters</code>: available filter values with counts, and min/max for number fields.</li>
+<li><code>GET /api/v1/me</code>, <code>GET /api/v1/me/usage</code>, <code>GET /api/v1/feed/status</code>, <code>GET /api/v1/changelog</code>, <code>GET /api/v1/health</code>.</li>
+<li><code>ETag</code> / <code>304 Not Modified</code> on every data endpoint; <code>X-Request-Id</code> on every response.</li>
+</ul></article>
         
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
             <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v{{ config('api.contract_version') }}</p>
-            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 14, 2026</p>
+            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 16, 2026</p>
         </footer>
     </div>
 </main>

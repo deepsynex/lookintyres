@@ -6,7 +6,7 @@ The feed is refreshed about **every 30 minutes**; every response carries `feed_u
 ## Authentication
 
 Send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). **Keys are never accepted in the URL** — a request with `?api_key=` is rejected with `400 KEY_IN_URL`.
-Owners can view, copy and regenerate the key in the **Klever Customer Portal** (`/portal`). Regenerating stops the old key immediately.
+Owners can view, copy and regenerate the key in the **Klever Customer Portal** (`/login`). Regenerating stops the old key immediately.
 
 ## IP whitelisting
 
