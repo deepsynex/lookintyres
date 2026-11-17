@@ -34,7 +34,7 @@ it('charts successful vs error calls on the API logs page', function () {
     $d = chartData($lw);
     expect(array_sum($d['datasets'][0]['data']))->toBe(4)   // successful
         ->and(array_sum($d['datasets'][1]['data']))->toBe(1); // rejected key
-    $this->actingAs(superAdmin())->get('/admin/api-request-logs')->assertOk(); // widgets load lazily
+    $this->actingAs(superAdmin())->get('/api-request-logs')->assertOk(); // widgets load lazily
 });
 
 it('follows the table filters', function () {
@@ -52,10 +52,11 @@ it('charts calls per company', function () {
 it('charts one company on its own page', function () {
     $lw = Livewire::actingAs(superAdmin())->test(CompanyUsageChart::class, ['record' => $this->a]);
     expect(array_sum(chartData($lw)['datasets'][0]['data']))->toBe(3);
-    $this->actingAs(superAdmin())->get('/admin/companies/'.$this->a->id)->assertOk();
+    $this->actingAs(superAdmin())->get('/companies/'.$this->a->id)->assertOk();
 });
 
 it('shows a customer only their own calls in the portal chart', function () {
+    skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     $owner = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'B', 'email' => 'b@b.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
     $lw = Livewire::actingAs($owner, 'company')->test(UsageCallsChart::class, ['tableFilters' => null, 'tableColumnSearches' => [], 'tableSearch' => '']);

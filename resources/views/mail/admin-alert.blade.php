@@ -3,7 +3,7 @@
 
 {{ $body }}
 
-<x-mail::button :url="url('/admin')" color="primary">
+<x-mail::button :url="url('/dashboard')" color="primary">
 Open admin
 </x-mail::button>
 

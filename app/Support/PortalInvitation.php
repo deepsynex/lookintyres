@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\CompanyUser;
 use App\Notifications\PortalResetPassword;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Password;
 
 /**
@@ -14,6 +15,9 @@ class PortalInvitation
 {
     public static function send(CompanyUser $user): void
     {
+        if (! array_key_exists('portal', Filament::getPanels())) {
+            return; // client portal switched off: nothing to invite to
+        }
         $token = Password::broker('company_users')->createToken($user);
         $user->notify(new PortalResetPassword($token, invitation: true));
         $user->forceFill(['invited_at' => now()])->saveQuietly();

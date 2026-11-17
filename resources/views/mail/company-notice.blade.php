@@ -6,9 +6,11 @@
 
 @endforeach
 
+@if (array_key_exists('portal', \Filament\Facades\Filament::getPanels()))
 <x-mail::button :url="url('/')" color="primary">
 Open the Customer Portal
 </x-mail::button>
+@endif
 
 If you did not expect this change, contact {{ $support }} immediately.
 

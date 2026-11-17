@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\FieldProfile;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -74,4 +75,17 @@ function companyWithKey(array $attrs = [], string $profile = 'retail'): array
     $key = $c->generateApiKey();
 
     return [$c->refresh(), $key];
+}
+
+/** The client portal can be switched off (bootstrap/providers.php); its tests are skipped then. */
+function portalEnabled(): bool
+{
+    return array_key_exists('portal', Filament::getPanels());
+}
+
+function skipWithoutPortal(): void
+{
+    if (! portalEnabled()) {
+        test()->markTestSkipped('Client portal is switched off.');
+    }
 }

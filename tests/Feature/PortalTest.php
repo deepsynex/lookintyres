@@ -11,6 +11,7 @@ use App\Portal\Pages\IpWhitelist;
 use App\Portal\Pages\ProductBrowser;
 use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
 use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
+use App\Support\Changelog;
 use App\Support\PortalInvitation;
 use App\Support\Settings;
 use Filament\Facades\Filament;
@@ -21,6 +22,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
+    skipWithoutPortal();
     Settings::flush();
     seedApp();
     useTestFeed();
@@ -57,7 +59,7 @@ it('does not let an admin login open the portal', function () {
 });
 
 it('does not let a portal login open the admin', function () {
-    portalAs($this->ownerA)->get('/admin')->assertRedirect('/admin/login');
+    portalAs($this->ownerA)->get('/dashboard')->assertRedirect('/login');
 });
 
 it('blocks all users of an inactive or deleted company', function () {
@@ -202,9 +204,9 @@ it('serves the portal at the site root, with the client login at /login', functi
 });
 
 it('shows the API changelog in the API docs', function () {
-    $md = \App\Support\Changelog::apiDocsMarkdown();
+    $md = Changelog::apiDocsMarkdown();
     expect($md)->toStartWith('# API changelog')
-        ->toContain('## '.\App\Support\Changelog::latestVersion('api'))
+        ->toContain('## '.Changelog::latestVersion('api'))
         ->toContain('X-API-Version');
     portalAs($this->memberA)->get('/docs')->assertOk()->assertSee('id="api-changelog"', false)->assertSee('href="#api-changelog"', false);
     $this->get('/api-changelog')->assertRedirect('/docs#api-changelog');   // the old portal page

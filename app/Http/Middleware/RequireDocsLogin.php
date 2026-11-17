@@ -24,6 +24,7 @@ class RequireDocsLogin
             return $next($request);
         }
 
-        return redirect()->guest(Filament::getPanel('portal')->getLoginUrl());
+        // client portal switched off → guests sign in on the admin login
+        return redirect()->guest(Filament::getPanel('admin')->getLoginUrl());
     }
 }

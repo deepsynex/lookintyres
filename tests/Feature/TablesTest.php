@@ -76,6 +76,7 @@ it('sorts every column of every admin table and paginates', function (string $cl
 ]);
 
 it('sorts every column of every portal table and paginates', function (string $class) {
+    skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     assertEveryColumnSorts(Livewire::actingAs($this->owner, 'company')->test($class), class_basename($class));
 })->with([
