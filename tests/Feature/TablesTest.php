@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\ApiFields;
 use App\Filament\Pages\FeedProducts;
 use App\Filament\Pages\FeedStock;
 use App\Filament\Resources\Activities\Pages\ListActivities;
@@ -67,6 +68,7 @@ it('sorts every column of every admin table and paginates', function (string $cl
     'activity log' => [ListActivities::class],
     'feed products' => [FeedProducts::class],
     'feed stock' => [FeedStock::class],
+    'api fields' => [ApiFields::class],
     'company → portal users' => [UsersRelationManager::class, true],
     'company → API usage' => [RequestLogsRelationManager::class, true],
 ]);

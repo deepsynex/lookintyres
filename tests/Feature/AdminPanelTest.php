@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\ApiFields;
 use App\Filament\Pages\FeedProducts;
 use App\Filament\Resources\Companies\CompanyActions;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
@@ -36,7 +37,7 @@ it('renders every admin page for a Super Admin', function (string $url) {
     $this->actingAs(superAdmin())->get(str_replace('{company}', (string) $company->id, $url))->assertOk();
 })->with([
     '/admin', '/admin/companies', '/admin/companies/create', '/admin/companies/{company}', '/admin/companies/{company}/edit',
-    '/admin/users', '/admin/feed-products', '/admin/feed-stock',
+    '/admin/users', '/admin/api-fields', '/admin/feed-products', '/admin/feed-stock',
     '/admin/feed-builds', '/admin/api-request-logs', '/admin/activities', '/admin/settings', '/admin/profile',
 ]);
 
@@ -239,4 +240,12 @@ it('sends old /portal links to the same customer page at the site root', functio
 it('sends guests from the API docs to the customer login', function () {
     $this->get('/docs')->assertRedirect('/login');
     $this->actingAs(superAdmin())->get('/docs')->assertOk();
+});
+
+it('lists the API fields from the JSON file without a database table', function () {
+    expect(Schema::hasTable('api_fields'))->toBeFalse();
+
+    Livewire::actingAs(staffUser())->test(ApiFields::class)
+        ->assertCanSeeTableRecords(['ITCODE', 'ITDESC', 'WEBPRICE', 'WAVRG'])
+        ->searchTable('price')->assertCanSeeTableRecords(['WEBPRICE'])->assertCanNotSeeTableRecords(['ITCODE']);
 });
