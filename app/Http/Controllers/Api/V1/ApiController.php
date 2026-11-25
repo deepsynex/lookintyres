@@ -25,7 +25,22 @@ abstract class ApiController extends Controller
 
     protected function fields(Request $request): FieldSet
     {
-        return FieldSet::forCompany($this->company($request));
+        // raw output shows every column to everybody, so every field can be filtered and sorted on
+        return $this->raw() ? FieldSet::all() : FieldSet::forCompany($this->company($request));
+    }
+
+    /** API_OUTPUT=raw: rows exactly as in the JSON files. */
+    protected function raw(): bool
+    {
+        return config('api.output') === 'raw';
+    }
+
+    /** `fields=ITCODE,ITDESC` keeps only those JSON keys (exact names) of a raw row. */
+    protected function pickRaw(Request $request, array $row): array
+    {
+        $wanted = array_filter(array_map('trim', explode(',', (string) $request->query('fields'))));
+
+        return $wanted ? array_intersect_key($row, array_flip($wanted)) : $row;
     }
 
     /** `fields=a,b,c` subset of the visible list (hidden names silently dropped). */

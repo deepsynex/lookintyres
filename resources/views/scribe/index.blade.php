@@ -191,7 +191,7 @@
     <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
                     <a href="{{ route("scribe.postman") }}" class="block hover:text-white">↓ Postman collection</a>
                             <a href="{{ route("scribe.openapi") }}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
-                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 16, 2026</p>
+                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 25, 2026</p>
     </div>
 </aside>
 
@@ -373,7 +373,8 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 
         <section class="mt-16">
         <h1 id="products" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Which fields you receive depends on your account (see <code>GET /me</code>).</p></div>
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Every item is returned <strong>exactly as in the product JSON file</strong>: all keys,
+with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRND</code>, <code>WPRICE</code>, …) and values.</p></div>
         
         <div class="mt-6 space-y-8">
                                                                 <section id="products-GETapi-v1-products"
@@ -392,8 +393,8 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products with <code>total_stock</code>. Filters work on every field your account can see,
-in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
+                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
+(brand, price, size, …), in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
 Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
 Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.
 Filtering or sorting on a field your account can't see returns <code>422 FIELD_NOT_ALLOWED</code>.</p></div>
@@ -566,11 +567,11 @@ Filtering or sorting on a field your account can't see returns <code>422 FIELD_N
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these fields.</p></div>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">item_code,description,price,total_stock</code></p>
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">ITCODE,ITDESC,ITBRND,STOCK</code></p>
         
                                 <input type="text"                    name="fields" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
-                   value="item_code,description,price,total_stock"
+                   value="ITCODE,ITDESC,ITBRND,STOCK"
                    data-component="query" placeholder="fields">
             </div>
                                                                                 <div class="py-3">
@@ -633,7 +634,7 @@ Filtering or sorting on a field your account can't see returns <code>422 FIELD_N
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100" \
+    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
@@ -651,7 +652,7 @@ const params = {
     "filter[warehouse]": "002,003",
     "search": "turanza 205",
     "sort": "-price,brand",
-    "fields": "item_code,description,price,total_stock",
+    "fields": "ITCODE,ITDESC,ITBRND,STOCK",
     "include": "stocks",
     "page": "1",
     "per_page": "100",
@@ -690,7 +691,7 @@ $response = $client-&gt;get(
             'filter[warehouse]' =&gt; '002,003',
             'search' =&gt; 'turanza 205',
             'sort' =&gt; '-price,brand',
-            'fields' =&gt; 'item_code,description,price,total_stock',
+            'fields' =&gt; 'ITCODE,ITDESC,ITBRND,STOCK',
             'include' =&gt; 'stocks',
             'page' =&gt; '1',
             'per_page' =&gt; '100',
@@ -713,7 +714,7 @@ params = {
   'filter[warehouse]': '002,003',
   'search': 'turanza 205',
   'sort': '-price,brand',
-  'fields': 'item_code,description,price,total_stock',
+  'fields': 'ITCODE,ITDESC,ITBRND,STOCK',
   'include': 'stocks',
   'page': '1',
   'per_page': '100',
@@ -738,7 +739,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: c70fde5e-7b9b-492c-b2b3-05c1dd1d7116
+x-request-id: 8fb30852-21d7-4e63-a19d-38928904a3bf
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -751,156 +752,46 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
-            &quot;item_code&quot;: &quot;39313&quot;,
-            &quot;description&quot;: &quot;BR 205/55R17 95W TURANZA6A  ENLITEN-2026&quot;,
-            &quot;price&quot;: 873.6,
-            &quot;total_stock&quot;: 4,
-            &quot;currency&quot;: &quot;AED&quot;
+            &quot;ITCODE&quot;: &quot;10043&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 AO-2024 S&quot;,
+            &quot;STOCK&quot;: 0
         },
         {
-            &quot;item_code&quot;: &quot;47939&quot;,
-            &quot;description&quot;: &quot;BR 205/55R17 TURANZA T005 091W - 2025&quot;,
-            &quot;price&quot;: 723.45,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
+            &quot;ITCODE&quot;: &quot;10347&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/60R16 96W TURANZA T005A THAI-2026&quot;,
+            &quot;STOCK&quot;: 4
         },
         {
-            &quot;item_code&quot;: &quot;41327&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91W TURANZA T005 * RFT - 2024&quot;,
-            &quot;price&quot;: 694.58,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
+            &quot;ITCODE&quot;: &quot;13450&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 *-2025&quot;,
+            &quot;STOCK&quot;: 0
         },
         {
-            &quot;item_code&quot;: &quot;30848&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91W TURANZA T005 * RFT - 2023&quot;,
-            &quot;price&quot;: 673.31,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
+            &quot;ITCODE&quot;: &quot;13830&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 AO-2025 S&quot;,
+            &quot;STOCK&quot;: 0
         },
         {
-            &quot;item_code&quot;: &quot;21424&quot;,
-            &quot;description&quot;: &quot;BR  205/45R17 88W TURANZA T005 DG FRT- 2022&quot;,
-            &quot;price&quot;: 637.88,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;23656&quot;,
-            &quot;description&quot;: &quot;BR 205/55R17 91W TURANZA T001 RFT*- 2022&quot;,
-            &quot;price&quot;: 637.88,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;23648&quot;,
-            &quot;description&quot;: &quot;BR 205/55R17 91W TURANZA T001- 2022&quot;,
-            &quot;price&quot;: 623.7,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;39310&quot;,
-            &quot;description&quot;: &quot;BR 205/65R15 99V TURANZA6 ENLITEN -2026&quot;,
-            &quot;price&quot;: 623.7,
-            &quot;total_stock&quot;: 12,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;41322&quot;,
-            &quot;description&quot;: &quot;BR  205/45R17 88W TURANZA T005 DG RFT- 2024&quot;,
-            &quot;price&quot;: 567,
-            &quot;total_stock&quot;: 1,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;17996&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91W TURANZA T005 * RFT - 2021&quot;,
-            &quot;price&quot;: 552.83,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;41329&quot;,
-            &quot;description&quot;: &quot;BR 205/55VR16 91V TURANZA 6 ENLITEN-2024&quot;,
-            &quot;price&quot;: 510.3,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;15860&quot;,
-            &quot;description&quot;: &quot;BR 205/55R17 91V T001 TURANZA * - 2020&quot;,
-            &quot;price&quot;: 489.04,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;41325&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 94W TURANZA T005 DG RFT-2024&quot;,
-            &quot;price&quot;: 489.04,
-            &quot;total_stock&quot;: 1,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;20978&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91W TURANZA T005 - 2021&quot;,
-            &quot;price&quot;: 467.78,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;30847&quot;,
-            &quot;description&quot;: &quot;BR 205/55R 16 91V TURANZA ER300A - 2023&quot;,
-            &quot;price&quot;: 425.25,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;21399&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 94W TURANZA T005 DG RFT-2022&quot;,
-            &quot;price&quot;: 418.16,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;06903&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91H T001 EVO TURANZA- 2018&quot;,
-            &quot;price&quot;: 333.11,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;22596&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 91H TURANZA T005 - 2022&quot;,
-            &quot;price&quot;: 326.03,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;11015&quot;,
-            &quot;description&quot;: &quot;BR 205/55R 16 91V TURANZA ER300* RFT- 2021&quot;,
-            &quot;price&quot;: 235.2,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
-        },
-        {
-            &quot;item_code&quot;: &quot;49305&quot;,
-            &quot;description&quot;: &quot;BR 205/55R16 TURANZA T005 AO 91W 2025&quot;,
-            &quot;price&quot;: 0,
-            &quot;total_stock&quot;: 0,
-            &quot;currency&quot;: &quot;AED&quot;
+            &quot;ITCODE&quot;: &quot;4310&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/65 R16 95H TURANZA T005A JAP-2026&quot;,
+            &quot;STOCK&quot;: 0
         }
     ],
     &quot;meta&quot;: {
         &quot;page&quot;: 1,
         &quot;per_page&quot;: 100,
-        &quot;total&quot;: 20,
+        &quot;total&quot;: 5,
         &quot;last_page&quot;: 1,
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;
     },
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=item_code%2Cdescription%2Cprice%2Ctotal_stock&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
         &quot;next&quot;: null
     }
@@ -939,7 +830,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/download</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>The whole catalogue for your account's fields as one pre-built gzip file (<code>application/gzip</code>, JSON inside:
+                            <div class="prose-klever mt-5 text-[15px]"><p>The whole catalogue (every item exactly as in the product file) as one pre-built gzip file (<code>application/gzip</code>, JSON inside:
 <code>{"data":[…],"meta":{…}}</code>). Same data as <code>/products</code> without paging. <strong>Recommended way to sync everything</strong>
 (the feed updates about every 30 minutes). Send <code>If-None-Match</code> with the previous ETag to get <code>304</code> when unchanged.</p></div>
             
@@ -1083,26 +974,20 @@ response.json()</code></pre>                    </div>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
-            &quot;item_code&quot;: &quot;00001&quot;,
-            &quot;description&quot;: &quot;BR  275/40R20 106Y D-SPORT XL NO P -2016&quot;,
-            &quot;brand&quot;: &quot;BR&quot;,
-            &quot;price&quot;: 354.38,
-            &quot;currency&quot;: &quot;AED&quot;,
-            &quot;total_stock&quot;: 0,
-            &quot;stocks&quot;: []
+            &quot;ITCODE&quot;: &quot;0036&quot;,
+            &quot;ITCATE&quot;: &quot;2456018&quot;,
+            &quot;ITGRP&quot;: &quot;TYRE&quot;,
+            &quot;ITBRND&quot;: &quot;LFN&quot;,
+            &quot;ITDESC&quot;: &quot;LAUFEN 245/60R18 105T LD01-2024 S&quot;,
+            &quot;STOCK&quot;: 0,
+            &quot;SPRICE&quot;: 270,
+            &quot;WPRICE&quot;: 390,
+            &quot;ITORIGIN&quot;: &quot;KOREA&quot;
         }
     ],
     &quot;meta&quot;: {
-        &quot;total&quot;: 39765,
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T10:17:30+04:00&quot;,
-        &quot;fields&quot;: [
-            &quot;item_code&quot;,
-            &quot;description&quot;,
-            &quot;brand&quot;,
-            &quot;price&quot;,
-            &quot;total_stock&quot;,
-            &quot;stocks&quot;
-        ]
+        &quot;total&quot;: 7528,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:54+04:00&quot;
     }
 }</code></pre>
                         </div>
@@ -1146,7 +1031,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/{itemCode}</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>One product with stock per warehouse.</p></div>
+                            <div class="prose-klever mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
             
             <form id="form-GETapi-v1-products--itemCode-" data-method="GET"
                   data-path="api/v1/products/{itemCode}"
@@ -1315,7 +1200,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d27e9a49-54b8-4d2e-be7f-318fd7bc8b7f
+x-request-id: 2c05e5ee-d776-4c82-8f6c-614a8c36bd74
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1329,7 +1214,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;d27e9a49-54b8-4d2e-be7f-318fd7bc8b7f&quot;
+        &quot;request_id&quot;: &quot;2c05e5ee-d776-4c82-8f6c-614a8c36bd74&quot;
     }
 }</code></pre>
                         </div>
@@ -1354,7 +1239,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     </section>
     <section class="mt-16">
         <h1 id="stock" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Raw stock rows from the stock file. Includes items that have no product (we send what is in the feed).
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
 Negative quantities are sent as they are.</p></div>
         
         <div class="mt-6 space-y-8">
@@ -1618,7 +1503,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 66caa9c7-670c-4531-b809-ce5c754e21d5
+x-request-id: d81eab86-bed0-4041-a23f-8b4cbe17f0e4
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1631,616 +1516,1916 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: [
         {
-            &quot;item_code&quot;: &quot;55372&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;35210&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;26791&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;11258&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;61619&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;42122&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62882&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55272&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;55274&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;26210&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;33796&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62921&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62922&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62923&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 2,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62924&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 2,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;14629&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;20498&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62925&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 31,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62926&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 10,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62927&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62928&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;54462&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62929&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62930&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62931&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;61746&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;33828&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;52334&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;59845&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;75413&quot;,
-            &quot;warehouse&quot;: &quot;006&quot;,
-            &quot;quantity&quot;: 12,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;61746&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;39487&quot;,
-            &quot;warehouse&quot;: &quot;006&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;41018&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;49534&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;54546&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;25996&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;55275&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55276&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;34315&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62941&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62942&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62943&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62938&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62926&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 6,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62935&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62936&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62937&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;39625&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;54835&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;33924&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62883&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62884&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62932&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62933&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;61743&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62934&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62935&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62936&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62937&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62938&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 9,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62939&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 13,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62940&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62941&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 9,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62942&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 9,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62943&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 7,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62944&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55277&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 20,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;75449&quot;,
-            &quot;warehouse&quot;: &quot;001&quot;,
-            &quot;quantity&quot;: 16,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62946&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62940&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 2,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62951&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;52195&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;51435&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62953&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55278&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;54625&quot;,
-            &quot;warehouse&quot;: &quot;001&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;51116&quot;,
-            &quot;warehouse&quot;: &quot;001&quot;,
-            &quot;quantity&quot;: 30,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;51616&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;51893&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;61696&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;51558&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 8,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;39500&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;75299&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;52396&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55278&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;61761&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;54518&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;61743&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;54770&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;39534&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 1,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;54605&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55283&quot;,
-            &quot;warehouse&quot;: &quot;002&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;55284&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;53820&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;75275&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 2,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;75238&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 4,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;12405&quot;,
-            &quot;warehouse&quot;: &quot;003&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;12016&quot;,
-            &quot;warehouse&quot;: &quot;005&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
-        },
-        {
-            &quot;item_code&quot;: &quot;62952&quot;,
-            &quot;warehouse&quot;: &quot;004&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: true
-        },
-        {
-            &quot;item_code&quot;: &quot;62954&quot;,
-            &quot;warehouse&quot;: &quot;007&quot;,
-            &quot;quantity&quot;: 0,
-            &quot;in_catalogue&quot;: false
+            &quot;ITCODE&quot;: &quot;10063&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 805.019,
+            &quot;OPSTK&quot;: 20,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13716&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 820,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13409&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 435,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12452&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 251.41,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12541&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 87.792,
+            &quot;OPSTK&quot;: 5,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12686&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 380,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12665&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 600,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13050&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 531.8269,
+            &quot;OPSTK&quot;: 13,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1752&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 642.255,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;9640&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 191.96,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12349&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 140.2077,
+            &quot;OPSTK&quot;: 31,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5019&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 406.3633,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13374&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 256.76,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1533&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 117.07,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13385&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1050,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12429&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 60.81,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13417&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 579.0913,
+            &quot;OPSTK&quot;: 40,
+            &quot;STOCK&quot;: 8,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12521&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 392.3417,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10553&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 128.59,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13309&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 864.705,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13537&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 912.765,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4834&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 869.26,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12923&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 231.0142,
+            &quot;OPSTK&quot;: 26,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12569&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 325.7325,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12566&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 251.6687,
+            &quot;OPSTK&quot;: 38,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12983&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 398.18,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12790&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 100.745,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13688&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 175,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13591&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 296.88,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13819&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 440,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;3042&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 670,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11288&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 235,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1211&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 200,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13386&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 880,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12242&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 175.3238,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5030&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 175.81,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13012&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 260,
+            &quot;OPSTK&quot;: 11,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12412&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 142.535,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12792&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;007&quot;,
+            &quot;OPRATE&quot;: 126.1932,
+            &quot;OPSTK&quot;: 28,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12626&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 376.19,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12943&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 860,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1426&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1405,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13347&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 142.305,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5008&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 50,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13598&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 196.36,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12791&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 102.04,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10073&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 116.13,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10337&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 120,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1771&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 313.1238,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11614&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 319.49,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13125&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 537.47,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1139&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 256.298,
+            &quot;OPSTK&quot;: 20,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4064&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 131.75,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12595&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 292.263,
+            &quot;OPSTK&quot;: 10,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12973&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 270,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13216&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 515.625,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1738&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 160.15,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12956&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 855.792,
+            &quot;OPSTK&quot;: 5,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13206&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 390,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 8,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12683&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 313.75,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4445&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 214.63,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13515&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 340,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13725&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 190,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13240&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 435,
+            &quot;OPSTK&quot;: 26,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12279&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 174.96,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1516&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 155.92,
+            &quot;OPSTK&quot;: 39,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12721&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 297.33,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;9882&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 192.63,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12286&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 332.3624,
+            &quot;OPSTK&quot;: 90,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10367&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 86.21,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11482&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 404.4,
+            &quot;OPSTK&quot;: 23,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13142&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1175.6917,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12964&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 909.7245,
+            &quot;OPSTK&quot;: 11,
+            &quot;STOCK&quot;: 6,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13440&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 513.95,
+            &quot;OPSTK&quot;: 9,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12230&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 157.765,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12691&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 275,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12266&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 181.515,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10176&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 661.0875,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13228&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 390,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12679&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 247.267,
+            &quot;OPSTK&quot;: 10,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1371&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 215,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13618&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 196.36,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11528&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 464.0217,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 20,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1248&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 200,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12024&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 573.4952,
+            &quot;OPSTK&quot;: 23,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13711&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 315,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 6,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11224&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1181.25,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1379&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 201.58,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10298&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 128.4675,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12294&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 263.89,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12826&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 127.8783,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12374&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 63.5163,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13026&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 440,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12017&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1100,
+            &quot;OPSTK&quot;: 14,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13183&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 536.3325,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12996&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 400.8233,
+            &quot;OPSTK&quot;: 3,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13559&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 728.53,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13653&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 360.62,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12992&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 288.39,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11838&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 80.53,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
         }
     ],
     &quot;meta&quot;: {
         &quot;page&quot;: 1,
         &quot;per_page&quot;: 100,
-        &quot;total&quot;: 31561,
-        &quot;last_page&quot;: 316,
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;
+        &quot;total&quot;: 9467,
+        &quot;last_page&quot;: 95,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;
     },
     &quot;links&quot;: {
         &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=316&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=95&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
         &quot;next&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=2&amp;per_page=100&quot;
     }
@@ -2447,7 +3632,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c3735da1-6ded-4d46-afe9-b0604ec32ee5
+x-request-id: b47f2950-f4f2-4a21-8bc8-fa86b06dfd42
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -2461,7 +3646,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;c3735da1-6ded-4d46-afe9-b0604ec32ee5&quot;
+        &quot;request_id&quot;: &quot;b47f2950-f4f2-4a21-8bc8-fa86b06dfd42&quot;
     }
 }</code></pre>
                         </div>
@@ -2649,7 +3834,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: fb587f7e-009d-4c0c-89fe-bad716651f68
+x-request-id: 9821c53c-872e-40a1-acaa-ee9fd244cda8
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -2664,5328 +3849,3152 @@ access-control-allow-origin: *
         &quot;options&quot;: {
             &quot;category&quot;: [
                 {
-                    &quot;value&quot;: &quot;7.00-12&quot;,
+                    &quot;value&quot;: &quot;14&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;12.00R24&quot;,
+                    &quot;value&quot;: &quot;16.928&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;12R22.5&quot;,
+                    &quot;value&quot;: &quot;17.5-25&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;33X12.5&quot;,
+                    &quot;value&quot;: &quot;20.5-25&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;37X12.50&quot;,
+                    &quot;value&quot;: &quot;23.525&quot;,
                     &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;40B19L&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;40B19R&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;50B24L&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;55D23&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;1015&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1016.5&quot;,
+                    &quot;value&quot;: &quot;1101&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1122.5&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;3110.501&quot;,
+                    &quot;value&quot;: &quot;1234&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;3115&quot;,
+                    &quot;value&quot;: &quot;1322.5&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;3215&quot;,
-                    &quot;count&quot;: 6
+                    &quot;value&quot;: &quot;1453&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;6009&quot;,
+                    &quot;value&quot;: &quot;1692&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1900&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;3110.515&quot;,
+                    &quot;count&quot;: 15
+                },
+                {
+                    &quot;value&quot;: &quot;3211.515&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;8195&quot;,
+                    &quot;value&quot;: &quot;3312.515&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;3312.517&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3312.518&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3312.520&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;9225&quot;,
-                    &quot;count&quot;: 4
+                    &quot;value&quot;: &quot;3312.522&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;10225&quot;,
+                    &quot;value&quot;: &quot;3512.515&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;3512.517&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;3512.518&quot;,
                     &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3512.520&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3512.522&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;3712.517&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;4826&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;5024&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;8026&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;10531&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;11225&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;11245&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;13225&quot;,
                     &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;14512&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;14513&quot;,
-                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;15512&quot;,
-                    &quot;count&quot;: 37
+                    &quot;count&quot;: 10
                 },
                 {
                     &quot;value&quot;: &quot;15513&quot;,
-                    &quot;count&quot;: 12
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;16513&quot;,
-                    &quot;count&quot;: 26
+                    &quot;count&quot;: 12
                 },
                 {
                     &quot;value&quot;: &quot;16514&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;17513&quot;,
-                    &quot;count&quot;: 5
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;17514&quot;,
-                    &quot;count&quot;: 8
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;17525&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;18514&quot;,
-                    &quot;count&quot;: 53
-                },
-                {
-                    &quot;value&quot;: &quot;18515&quot;,
-                    &quot;count&quot;: 6
+                    &quot;count&quot;: 10
                 },
                 {
                     &quot;value&quot;: &quot;19514&quot;,
-                    &quot;count&quot;: 63
-                },
-                {
-                    &quot;value&quot;: &quot;19515&quot;,
-                    &quot;count&quot;: 191
-                },
-                {
-                    &quot;value&quot;: &quot;20514&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;20516&quot;,
-                    &quot;count&quot;: 72
-                },
-                {
-                    &quot;value&quot;: &quot;21515&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;23525&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;23812&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;26525&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;28915&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;29525&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;30015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;50012&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;55012&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;55013&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;60015&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;64014&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;65010&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;65016&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;70012&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;70015&quot;,
                     &quot;count&quot;: 17
                 },
                 {
-                    &quot;value&quot;: &quot;70016&quot;,
-                    &quot;count&quot;: 67
+                    &quot;value&quot;: &quot;19515&quot;,
+                    &quot;count&quot;: 34
                 },
                 {
-                    &quot;value&quot;: &quot;75015&quot;,
+                    &quot;value&quot;: &quot;19516&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;20516&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
+                    &quot;value&quot;: &quot;20525&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;21515&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;35300&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;45360&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;50012&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;52410&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;54450&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;55013&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;55450&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;55530&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;55559&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;56068&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;56618&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;57029&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;57258&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;57412&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;58827&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;60038&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;60044&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;60480&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;62580&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;65016&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;70016&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;70570&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;70620&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;72650&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;72720&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;75016&quot;,
-                    &quot;count&quot;: 152
+                    &quot;count&quot;: 24
+                },
+                {
+                    &quot;value&quot;: &quot;80780&quot;,
+                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;82015&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;82515&quot;,
                     &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;82516&quot;,
-                    &quot;count&quot;: 23
-                },
-                {
-                    &quot;value&quot;: &quot;82517&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;82518&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;82520&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;85830&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;90015&quot;,
-                    &quot;count&quot;: 31
-                },
-                {
-                    &quot;value&quot;: &quot;90016&quot;,
-                    &quot;count&quot;: 133
-                },
-                {
-                    &quot;value&quot;: &quot;90017&quot;,
-                    &quot;count&quot;: 98
-                },
-                {
-                    &quot;value&quot;: &quot;90018&quot;,
-                    &quot;count&quot;: 45
-                },
-                {
-                    &quot;value&quot;: &quot;100015&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;100020&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;112250&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;120020&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;120024&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;140020&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;160020&quot;,
                     &quot;count&quot;: 5
                 },
                 {
-                    &quot;value&quot;: &quot;231012&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;90016&quot;,
+                    &quot;count&quot;: 16
                 },
                 {
-                    &quot;value&quot;: &quot;281314&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;90017&quot;,
+                    &quot;count&quot;: 9
                 },
                 {
-                    &quot;value&quot;: &quot;309515&quot;,
+                    &quot;value&quot;: &quot;90018&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;1257019&quot;,
+                    &quot;value&quot;: &quot;90020&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1258013&quot;,
+                    &quot;value&quot;: &quot;90800&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1357019&quot;,
+                    &quot;value&quot;: &quot;95861&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;120024&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;120700&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;140024&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1358012&quot;,
+                    &quot;value&quot;: &quot;150950&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1358013&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;160025&quot;,
+                    &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;1456513&quot;,
+                    &quot;value&quot;: &quot;356533&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;1457012&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;1457013&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1458012&quot;,
+                    &quot;value&quot;: &quot;1209016&quot;,
                     &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1458013&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1555514&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;1556015&quot;,
-                    &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;1556513&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;1556514&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;1557012&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;1557013&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;1557014&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1558012&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1558013&quot;,
-                    &quot;count&quot;: 23
-                },
-                {
-                    &quot;value&quot;: &quot;1558014&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;1655015&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1655016&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;1655514&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;1655515&quot;,
-                    &quot;count&quot;: 3
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;1656014&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;1656015&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1656513&quot;,
-                    &quot;count&quot;: 50
-                },
-                {
-                    &quot;value&quot;: &quot;1656514&quot;,
-                    &quot;count&quot;: 45
-                },
-                {
-                    &quot;value&quot;: &quot;1656515&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1657012&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;1657013&quot;,
-                    &quot;count&quot;: 31
-                },
-                {
-                    &quot;value&quot;: &quot;1657014&quot;,
-                    &quot;count&quot;: 31
-                },
-                {
-                    &quot;value&quot;: &quot;1658013&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;1658014&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1755015&quot;,
-                    &quot;count&quot;: 20
-                },
-                {
-                    &quot;value&quot;: &quot;1755016&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1755515&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;1756013&quot;,
-                    &quot;count&quot;: 37
-                },
-                {
-                    &quot;value&quot;: &quot;1756014&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1756015&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;1756016&quot;,
                     &quot;count&quot;: 6
                 },
                 {
-                    &quot;value&quot;: &quot;1756513&quot;,
+                    &quot;value&quot;: &quot;1656513&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;1656514&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;1657013&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1657014&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;1755015&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;1755515&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1756013&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;1756014&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1756015&quot;,
                     &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;1756514&quot;,
-                    &quot;count&quot;: 179
+                    &quot;count&quot;: 28
                 },
                 {
                     &quot;value&quot;: &quot;1756515&quot;,
-                    &quot;count&quot;: 68
-                },
-                {
-                    &quot;value&quot;: &quot;1757012&quot;,
-                    &quot;count&quot;: 5
+                    &quot;count&quot;: 7
                 },
                 {
                     &quot;value&quot;: &quot;1757013&quot;,
-                    &quot;count&quot;: 77
-                },
-                {
-                    &quot;value&quot;: &quot;1757014&quot;,
-                    &quot;count&quot;: 170
-                },
-                {
-                    &quot;value&quot;: &quot;1757515&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1758014&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;1758015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1758016&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1854515&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1855016&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1855514&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;1855515&quot;,
-                    &quot;count&quot;: 83
-                },
-                {
-                    &quot;value&quot;: &quot;1855516&quot;,
-                    &quot;count&quot;: 60
-                },
-                {
-                    &quot;value&quot;: &quot;1856013&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;1856014&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;1856015&quot;,
-                    &quot;count&quot;: 111
-                },
-                {
-                    &quot;value&quot;: &quot;1856016&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1856514&quot;,
-                    &quot;count&quot;: 113
-                },
-                {
-                    &quot;value&quot;: &quot;1856515&quot;,
-                    &quot;count&quot;: 257
-                },
-                {
-                    &quot;value&quot;: &quot;1857013&quot;,
-                    &quot;count&quot;: 29
-                },
-                {
-                    &quot;value&quot;: &quot;1857014&quot;,
-                    &quot;count&quot;: 122
-                },
-                {
-                    &quot;value&quot;: &quot;1857516&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;1858014&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1858015&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1858516&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1954017&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1954515&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;1954516&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;1954517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1955015&quot;,
-                    &quot;count&quot;: 62
-                },
-                {
-                    &quot;value&quot;: &quot;1955016&quot;,
-                    &quot;count&quot;: 42
-                },
-                {
-                    &quot;value&quot;: &quot;1955515&quot;,
-                    &quot;count&quot;: 66
-                },
-                {
-                    &quot;value&quot;: &quot;1955516&quot;,
-                    &quot;count&quot;: 135
-                },
-                {
-                    &quot;value&quot;: &quot;1955520&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;1956014&quot;,
                     &quot;count&quot;: 16
                 },
                 {
-                    &quot;value&quot;: &quot;1956015&quot;,
-                    &quot;count&quot;: 92
+                    &quot;value&quot;: &quot;1757014&quot;,
+                    &quot;count&quot;: 32
                 },
                 {
-                    &quot;value&quot;: &quot;1956016&quot;,
-                    &quot;count&quot;: 78
-                },
-                {
-                    &quot;value&quot;: &quot;1956514&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;1956515&quot;,
-                    &quot;count&quot;: 294
-                },
-                {
-                    &quot;value&quot;: &quot;1956516&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;1957014&quot;,
-                    &quot;count&quot;: 63
-                },
-                {
-                    &quot;value&quot;: &quot;1957015&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;1957016&quot;,
+                    &quot;value&quot;: &quot;1855514&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1957514&quot;,
+                    &quot;value&quot;: &quot;1855515&quot;,
+                    &quot;count&quot;: 15
+                },
+                {
+                    &quot;value&quot;: &quot;1855516&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;1856014&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;1856015&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;1856016&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1856514&quot;,
+                    &quot;count&quot;: 28
+                },
+                {
+                    &quot;value&quot;: &quot;1856515&quot;,
+                    &quot;count&quot;: 49
+                },
+                {
+                    &quot;value&quot;: &quot;1857013&quot;,
                     &quot;count&quot;: 4
                 },
                 {
-                    &quot;value&quot;: &quot;1957515&quot;,
+                    &quot;value&quot;: &quot;1857014&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;1954516&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;1954517&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;1955015&quot;,
+                    &quot;count&quot;: 13
+                },
+                {
+                    &quot;value&quot;: &quot;1955016&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;1955515&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;1955516&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;1956014&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;1956015&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;1956016&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;1956017&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1956515&quot;,
+                    &quot;count&quot;: 47
+                },
+                {
+                    &quot;value&quot;: &quot;1956516&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;1957014&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;1957015&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;1957516&quot;,
-                    &quot;count&quot;: 41
+                    &quot;count&quot;: 6
                 },
                 {
                     &quot;value&quot;: &quot;1958015&quot;,
-                    &quot;count&quot;: 12
+                    &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;2052520&quot;,
+                    &quot;value&quot;: &quot;1958516&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2054017&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;2054018&quot;,
-                    &quot;count&quot;: 55
-                },
-                {
-                    &quot;value&quot;: &quot;2054516&quot;,
-                    &quot;count&quot;: 43
-                },
-                {
-                    &quot;value&quot;: &quot;2054517&quot;,
-                    &quot;count&quot;: 155
-                },
-                {
-                    &quot;value&quot;: &quot;2054518&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2055015&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2055016&quot;,
-                    &quot;count&quot;: 38
-                },
-                {
-                    &quot;value&quot;: &quot;2055017&quot;,
-                    &quot;count&quot;: 123
-                },
-                {
-                    &quot;value&quot;: &quot;2055515&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;2055516&quot;,
-                    &quot;count&quot;: 432
-                },
-                {
-                    &quot;value&quot;: &quot;2055517&quot;,
-                    &quot;count&quot;: 153
-                },
-                {
-                    &quot;value&quot;: &quot;2056014&quot;,
-                    &quot;count&quot;: 37
-                },
-                {
-                    &quot;value&quot;: &quot;2056015&quot;,
-                    &quot;count&quot;: 74
-                },
-                {
-                    &quot;value&quot;: &quot;2056016&quot;,
-                    &quot;count&quot;: 272
-                },
-                {
-                    &quot;value&quot;: &quot;2056017&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;2056515&quot;,
-                    &quot;count&quot;: 184
-                },
-                {
-                    &quot;value&quot;: &quot;2056516&quot;,
-                    &quot;count&quot;: 177
-                },
-                {
-                    &quot;value&quot;: &quot;2057014&quot;,
-                    &quot;count&quot;: 23
-                },
-                {
-                    &quot;value&quot;: &quot;2057015&quot;,
-                    &quot;count&quot;: 110
-                },
-                {
-                    &quot;value&quot;: &quot;2057016&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;2057514&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;2057515&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;2057516&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;2058016&quot;,
-                    &quot;count&quot;: 23
-                },
-                {
-                    &quot;value&quot;: &quot;2058516&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;2153518&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;2153519&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2154017&quot;,
-                    &quot;count&quot;: 28
-                },
-                {
-                    &quot;value&quot;: &quot;2154018&quot;,
-                    &quot;count&quot;: 64
-                },
-                {
-                    &quot;value&quot;: &quot;2154516&quot;,
                     &quot;count&quot;: 10
                 },
                 {
-                    &quot;value&quot;: &quot;2154517&quot;,
-                    &quot;count&quot;: 169
+                    &quot;value&quot;: &quot;2054018&quot;,
+                    &quot;count&quot;: 10
                 },
                 {
-                    &quot;value&quot;: &quot;2154518&quot;,
-                    &quot;count&quot;: 86
+                    &quot;value&quot;: &quot;2054516&quot;,
+                    &quot;count&quot;: 8
                 },
                 {
-                    &quot;value&quot;: &quot;2154520&quot;,
-                    &quot;count&quot;: 7
+                    &quot;value&quot;: &quot;2054517&quot;,
+                    &quot;count&quot;: 33
                 },
                 {
-                    &quot;value&quot;: &quot;2155017&quot;,
-                    &quot;count&quot;: 164
-                },
-                {
-                    &quot;value&quot;: &quot;2155018&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;2155019&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2155516&quot;,
-                    &quot;count&quot;: 125
-                },
-                {
-                    &quot;value&quot;: &quot;2155517&quot;,
-                    &quot;count&quot;: 343
-                },
-                {
-                    &quot;value&quot;: &quot;2155518&quot;,
-                    &quot;count&quot;: 116
-                },
-                {
-                    &quot;value&quot;: &quot;2156015&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;2156016&quot;,
-                    &quot;count&quot;: 303
-                },
-                {
-                    &quot;value&quot;: &quot;2156017&quot;,
-                    &quot;count&quot;: 178
-                },
-                {
-                    &quot;value&quot;: &quot;2156515&quot;,
-                    &quot;count&quot;: 30
-                },
-                {
-                    &quot;value&quot;: &quot;2156516&quot;,
-                    &quot;count&quot;: 203
-                },
-                {
-                    &quot;value&quot;: &quot;2156517&quot;,
-                    &quot;count&quot;: 78
-                },
-                {
-                    &quot;value&quot;: &quot;2156520&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2157014&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;2157015&quot;,
-                    &quot;count&quot;: 83
-                },
-                {
-                    &quot;value&quot;: &quot;2157016&quot;,
-                    &quot;count&quot;: 172
-                },
-                {
-                    &quot;value&quot;: &quot;2157515&quot;,
-                    &quot;count&quot;: 54
-                },
-                {
-                    &quot;value&quot;: &quot;2157516&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;2157517.&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2158015&quot;,
+                    &quot;value&quot;: &quot;2055015&quot;,
                     &quot;count&quot;: 5
                 },
                 {
-                    &quot;value&quot;: &quot;2158516&quot;,
-                    &quot;count&quot;: 17
+                    &quot;value&quot;: &quot;2055016&quot;,
+                    &quot;count&quot;: 14
                 },
                 {
-                    &quot;value&quot;: &quot;2253020&quot;,
+                    &quot;value&quot;: &quot;2055017&quot;,
+                    &quot;count&quot;: 25
+                },
+                {
+                    &quot;value&quot;: &quot;2055516&quot;,
+                    &quot;count&quot;: 60
+                },
+                {
+                    &quot;value&quot;: &quot;2055517&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;2056014&quot;,
+                    &quot;count&quot;: 13
+                },
+                {
+                    &quot;value&quot;: &quot;2056015&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;2056016&quot;,
+                    &quot;count&quot;: 37
+                },
+                {
+                    &quot;value&quot;: &quot;2056017&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2056515&quot;,
+                    &quot;count&quot;: 29
+                },
+                {
+                    &quot;value&quot;: &quot;2056516&quot;,
+                    &quot;count&quot;: 39
+                },
+                {
+                    &quot;value&quot;: &quot;2057014&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;2057015&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;2057016&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2057514&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;2057515&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2057516&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2058016&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2058516&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2153518&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2154017&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2154018&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;2154516&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2154517&quot;,
+                    &quot;count&quot;: 35
+                },
+                {
+                    &quot;value&quot;: &quot;2154518&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2154520&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2155017&quot;,
+                    &quot;count&quot;: 35
+                },
+                {
+                    &quot;value&quot;: &quot;2155018&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;2155516&quot;,
+                    &quot;count&quot;: 28
+                },
+                {
+                    &quot;value&quot;: &quot;2155517&quot;,
+                    &quot;count&quot;: 58
+                },
+                {
+                    &quot;value&quot;: &quot;2155518&quot;,
+                    &quot;count&quot;: 24
+                },
+                {
+                    &quot;value&quot;: &quot;2156015&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2156016&quot;,
+                    &quot;count&quot;: 42
+                },
+                {
+                    &quot;value&quot;: &quot;2156017&quot;,
+                    &quot;count&quot;: 49
+                },
+                {
+                    &quot;value&quot;: &quot;2156515&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;2156516&quot;,
+                    &quot;count&quot;: 44
+                },
+                {
+                    &quot;value&quot;: &quot;2156517&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;2157014&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2157015&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;2157016&quot;,
+                    &quot;count&quot;: 48
+                },
+                {
+                    &quot;value&quot;: &quot;2157515&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;2157516&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2158015&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2253518&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;2253519&quot;,
-                    &quot;count&quot;: 98
-                },
-                {
-                    &quot;value&quot;: &quot;2253520&quot;,
-                    &quot;count&quot;: 32
-                },
-                {
-                    &quot;value&quot;: &quot;2254018&quot;,
-                    &quot;count&quot;: 567
-                },
-                {
-                    &quot;value&quot;: &quot;2254019&quot;,
-                    &quot;count&quot;: 331
-                },
-                {
-                    &quot;value&quot;: &quot;2254020&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;2254517&quot;,
-                    &quot;count&quot;: 416
-                },
-                {
-                    &quot;value&quot;: &quot;2254518&quot;,
-                    &quot;count&quot;: 382
-                },
-                {
-                    &quot;value&quot;: &quot;2254519&quot;,
-                    &quot;count&quot;: 162
-                },
-                {
-                    &quot;value&quot;: &quot;2254521&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2255016&quot;,
-                    &quot;count&quot;: 31
-                },
-                {
-                    &quot;value&quot;: &quot;2255017&quot;,
-                    &quot;count&quot;: 299
-                },
-                {
-                    &quot;value&quot;: &quot;2255018&quot;,
-                    &quot;count&quot;: 159
-                },
-                {
-                    &quot;value&quot;: &quot;2255019&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2255516&quot;,
-                    &quot;count&quot;: 113
-                },
-                {
-                    &quot;value&quot;: &quot;2255517&quot;,
-                    &quot;count&quot;: 330
-                },
-                {
-                    &quot;value&quot;: &quot;2255518&quot;,
-                    &quot;count&quot;: 233
-                },
-                {
-                    &quot;value&quot;: &quot;2255519&quot;,
-                    &quot;count&quot;: 109
-                },
-                {
-                    &quot;value&quot;: &quot;2256015&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2256016&quot;,
-                    &quot;count&quot;: 101
-                },
-                {
-                    &quot;value&quot;: &quot;2256017&quot;,
-                    &quot;count&quot;: 205
-                },
-                {
-                    &quot;value&quot;: &quot;2256018&quot;,
-                    &quot;count&quot;: 168
-                },
-                {
-                    &quot;value&quot;: &quot;2256516&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;2256517&quot;,
-                    &quot;count&quot;: 268
-                },
-                {
-                    &quot;value&quot;: &quot;2256518&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;2257015&quot;,
-                    &quot;count&quot;: 89
-                },
-                {
-                    &quot;value&quot;: &quot;2257016&quot;,
-                    &quot;count&quot;: 86
-                },
-                {
-                    &quot;value&quot;: &quot;2257017&quot;,
-                    &quot;count&quot;: 39
-                },
-                {
-                    &quot;value&quot;: &quot;2257515&quot;,
-                    &quot;count&quot;: 42
-                },
-                {
-                    &quot;value&quot;: &quot;2257516&quot;,
-                    &quot;count&quot;: 71
-                },
-                {
-                    &quot;value&quot;: &quot;2258015&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;2258516&quot;,
+                    &quot;value&quot;: &quot;2253519&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;2253520&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;2259516&quot;,
+                    &quot;value&quot;: &quot;2254018&quot;,
+                    &quot;count&quot;: 84
+                },
+                {
+                    &quot;value&quot;: &quot;2254019&quot;,
+                    &quot;count&quot;: 50
+                },
+                {
+                    &quot;value&quot;: &quot;2254020&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2254517&quot;,
+                    &quot;count&quot;: 59
+                },
+                {
+                    &quot;value&quot;: &quot;2254518&quot;,
+                    &quot;count&quot;: 73
+                },
+                {
+                    &quot;value&quot;: &quot;2254519&quot;,
+                    &quot;count&quot;: 31
+                },
+                {
+                    &quot;value&quot;: &quot;2254521&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2255016&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2255017&quot;,
+                    &quot;count&quot;: 41
+                },
+                {
+                    &quot;value&quot;: &quot;2255018&quot;,
+                    &quot;count&quot;: 39
+                },
+                {
+                    &quot;value&quot;: &quot;2255019&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2255516&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2255517&quot;,
+                    &quot;count&quot;: 62
+                },
+                {
+                    &quot;value&quot;: &quot;2255518&quot;,
+                    &quot;count&quot;: 48
+                },
+                {
+                    &quot;value&quot;: &quot;2255519&quot;,
+                    &quot;count&quot;: 25
+                },
+                {
+                    &quot;value&quot;: &quot;2256016&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;2256017&quot;,
+                    &quot;count&quot;: 49
+                },
+                {
+                    &quot;value&quot;: &quot;2256018&quot;,
                     &quot;count&quot;: 37
                 },
                 {
-                    &quot;value&quot;: &quot;2353020&quot;,
+                    &quot;value&quot;: &quot;2256516&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2256517&quot;,
+                    &quot;count&quot;: 68
+                },
+                {
+                    &quot;value&quot;: &quot;2256518&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2257015&quot;,
                     &quot;count&quot;: 11
                 },
                 {
-                    &quot;value&quot;: &quot;2353022&quot;,
+                    &quot;value&quot;: &quot;2257016&quot;,
+                    &quot;count&quot;: 21
+                },
+                {
+                    &quot;value&quot;: &quot;2257017&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;2257515&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2257516&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;2259516&quot;,
                     &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;2353519&quot;,
-                    &quot;count&quot;: 382
+                    &quot;count&quot;: 50
                 },
                 {
                     &quot;value&quot;: &quot;2353520&quot;,
-                    &quot;count&quot;: 127
+                    &quot;count&quot;: 23
                 },
                 {
                     &quot;value&quot;: &quot;2354018&quot;,
-                    &quot;count&quot;: 247
+                    &quot;count&quot;: 40
                 },
                 {
                     &quot;value&quot;: &quot;2354019&quot;,
-                    &quot;count&quot;: 275
-                },
-                {
-                    &quot;value&quot;: &quot;2354020&quot;,
-                    &quot;count&quot;: 7
+                    &quot;count&quot;: 50
                 },
                 {
                     &quot;value&quot;: &quot;2354517&quot;,
-                    &quot;count&quot;: 149
+                    &quot;count&quot;: 15
                 },
                 {
                     &quot;value&quot;: &quot;2354518&quot;,
-                    &quot;count&quot;: 338
+                    &quot;count&quot;: 61
                 },
                 {
                     &quot;value&quot;: &quot;2354519&quot;,
-                    &quot;count&quot;: 104
+                    &quot;count&quot;: 16
                 },
                 {
                     &quot;value&quot;: &quot;2354520&quot;,
-                    &quot;count&quot;: 49
+                    &quot;count&quot;: 13
                 },
                 {
                     &quot;value&quot;: &quot;2354521&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;2355017&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;2355018&quot;,
-                    &quot;count&quot;: 249
-                },
-                {
-                    &quot;value&quot;: &quot;2355019&quot;,
-                    &quot;count&quot;: 163
-                },
-                {
-                    &quot;value&quot;: &quot;2355020&quot;,
-                    &quot;count&quot;: 76
-                },
-                {
-                    &quot;value&quot;: &quot;2355021&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;2355517&quot;,
-                    &quot;count&quot;: 206
-                },
-                {
-                    &quot;value&quot;: &quot;2355518&quot;,
-                    &quot;count&quot;: 330
-                },
-                {
-                    &quot;value&quot;: &quot;2355519&quot;,
-                    &quot;count&quot;: 476
-                },
-                {
-                    &quot;value&quot;: &quot;2355520&quot;,
-                    &quot;count&quot;: 182
-                },
-                {
-                    &quot;value&quot;: &quot;2356016&quot;,
-                    &quot;count&quot;: 106
-                },
-                {
-                    &quot;value&quot;: &quot;2356017&quot;,
-                    &quot;count&quot;: 84
-                },
-                {
-                    &quot;value&quot;: &quot;2356018&quot;,
-                    &quot;count&quot;: 351
-                },
-                {
-                    &quot;value&quot;: &quot;2356019&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2356516&quot;,
-                    &quot;count&quot;: 76
-                },
-                {
-                    &quot;value&quot;: &quot;2356517&quot;,
-                    &quot;count&quot;: 179
-                },
-                {
-                    &quot;value&quot;: &quot;2356518&quot;,
-                    &quot;count&quot;: 139
-                },
-                {
-                    &quot;value&quot;: &quot;2356519&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;2357015&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;2357016&quot;,
-                    &quot;count&quot;: 73
-                },
-                {
-                    &quot;value&quot;: &quot;2357017&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;2357515&quot;,
-                    &quot;count&quot;: 66
-                },
-                {
-                    &quot;value&quot;: &quot;2357516&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;2358017&quot;,
+                    &quot;value&quot;: &quot;2355017&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2355018&quot;,
+                    &quot;count&quot;: 52
+                },
+                {
+                    &quot;value&quot;: &quot;2355019&quot;,
+                    &quot;count&quot;: 39
+                },
+                {
+                    &quot;value&quot;: &quot;2355020&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;2355021&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2355517&quot;,
+                    &quot;count&quot;: 35
+                },
+                {
+                    &quot;value&quot;: &quot;2355518&quot;,
+                    &quot;count&quot;: 58
+                },
+                {
+                    &quot;value&quot;: &quot;2355519&quot;,
+                    &quot;count&quot;: 75
+                },
+                {
+                    &quot;value&quot;: &quot;2355520&quot;,
+                    &quot;count&quot;: 51
+                },
+                {
+                    &quot;value&quot;: &quot;2356014&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2356015&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2356016&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;2356017&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;2356018&quot;,
+                    &quot;count&quot;: 66
+                },
+                {
+                    &quot;value&quot;: &quot;2356019&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2356516&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;2356517&quot;,
+                    &quot;count&quot;: 47
+                },
+                {
+                    &quot;value&quot;: &quot;2356518&quot;,
+                    &quot;count&quot;: 29
+                },
+                {
+                    &quot;value&quot;: &quot;2356519&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2357015&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2357016&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;2357515&quot;,
                     &quot;count&quot;: 19
                 },
                 {
                     &quot;value&quot;: &quot;2358516&quot;,
-                    &quot;count&quot;: 81
-                },
-                {
-                    &quot;value&quot;: &quot;2453019&quot;,
-                    &quot;count&quot;: 7
+                    &quot;count&quot;: 10
                 },
                 {
                     &quot;value&quot;: &quot;2453020&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;2453021&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2453022&quot;,
-                    &quot;count&quot;: 11
+                    &quot;count&quot;: 7
                 },
                 {
                     &quot;value&quot;: &quot;2453518&quot;,
-                    &quot;count&quot;: 73
+                    &quot;count&quot;: 8
                 },
                 {
                     &quot;value&quot;: &quot;2453519&quot;,
-                    &quot;count&quot;: 223
+                    &quot;count&quot;: 26
                 },
                 {
                     &quot;value&quot;: &quot;2453520&quot;,
-                    &quot;count&quot;: 370
-                },
-                {
-                    &quot;value&quot;: &quot;2453521&quot;,
-                    &quot;count&quot;: 138
-                },
-                {
-                    &quot;value&quot;: &quot;2454017&quot;,
-                    &quot;count&quot;: 93
-                },
-                {
-                    &quot;value&quot;: &quot;2454018&quot;,
-                    &quot;count&quot;: 408
-                },
-                {
-                    &quot;value&quot;: &quot;2454019&quot;,
-                    &quot;count&quot;: 394
-                },
-                {
-                    &quot;value&quot;: &quot;2454020&quot;,
-                    &quot;count&quot;: 343
-                },
-                {
-                    &quot;value&quot;: &quot;2454021&quot;,
                     &quot;count&quot;: 49
                 },
                 {
-                    &quot;value&quot;: &quot;2454515&quot;,
+                    &quot;value&quot;: &quot;2453521&quot;,
+                    &quot;count&quot;: 24
+                },
+                {
+                    &quot;value&quot;: &quot;2454017&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;2454018&quot;,
+                    &quot;count&quot;: 52
+                },
+                {
+                    &quot;value&quot;: &quot;2454019&quot;,
+                    &quot;count&quot;: 73
+                },
+                {
+                    &quot;value&quot;: &quot;2454020&quot;,
+                    &quot;count&quot;: 67
+                },
+                {
+                    &quot;value&quot;: &quot;2454021&quot;,
+                    &quot;count&quot;: 15
+                },
+                {
+                    &quot;value&quot;: &quot;2454516&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2454517&quot;,
-                    &quot;count&quot;: 199
-                },
-                {
-                    &quot;value&quot;: &quot;2454518&quot;,
-                    &quot;count&quot;: 462
-                },
-                {
-                    &quot;value&quot;: &quot;2454519&quot;,
-                    &quot;count&quot;: 429
-                },
-                {
-                    &quot;value&quot;: &quot;2454520&quot;,
-                    &quot;count&quot;: 287
-                },
-                {
-                    &quot;value&quot;: &quot;2454521&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;2455018&quot;,
-                    &quot;count&quot;: 133
-                },
-                {
-                    &quot;value&quot;: &quot;2455019&quot;,
                     &quot;count&quot;: 32
                 },
                 {
+                    &quot;value&quot;: &quot;2454518&quot;,
+                    &quot;count&quot;: 75
+                },
+                {
+                    &quot;value&quot;: &quot;2454519&quot;,
+                    &quot;count&quot;: 82
+                },
+                {
+                    &quot;value&quot;: &quot;2454520&quot;,
+                    &quot;count&quot;: 59
+                },
+                {
+                    &quot;value&quot;: &quot;2455018&quot;,
+                    &quot;count&quot;: 33
+                },
+                {
+                    &quot;value&quot;: &quot;2455019&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
                     &quot;value&quot;: &quot;2455020&quot;,
-                    &quot;count&quot;: 144
-                },
-                {
-                    &quot;value&quot;: &quot;2455517&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2455519&quot;,
-                    &quot;count&quot;: 61
-                },
-                {
-                    &quot;value&quot;: &quot;2456018&quot;,
-                    &quot;count&quot;: 220
-                },
-                {
-                    &quot;value&quot;: &quot;2456020&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2456517&quot;,
-                    &quot;count&quot;: 154
-                },
-                {
-                    &quot;value&quot;: &quot;2457016&quot;,
-                    &quot;count&quot;: 96
-                },
-                {
-                    &quot;value&quot;: &quot;2457017&quot;,
-                    &quot;count&quot;: 46
-                },
-                {
-                    &quot;value&quot;: &quot;2457515&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;2457516&quot;,
-                    &quot;count&quot;: 69
-                },
-                {
-                    &quot;value&quot;: &quot;2457517&quot;,
-                    &quot;count&quot;: 60
-                },
-                {
-                    &quot;value&quot;: &quot;2458516&quot;,
-                    &quot;count&quot;: 25
-                },
-                {
-                    &quot;value&quot;: &quot;2553019&quot;,
-                    &quot;count&quot;: 89
-                },
-                {
-                    &quot;value&quot;: &quot;2553020&quot;,
-                    &quot;count&quot;: 55
-                },
-                {
-                    &quot;value&quot;: &quot;2553021&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;2553022&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;2553024&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;2553518&quot;,
-                    &quot;count&quot;: 206
-                },
-                {
-                    &quot;value&quot;: &quot;2553519&quot;,
-                    &quot;count&quot;: 504
-                },
-                {
-                    &quot;value&quot;: &quot;2553520&quot;,
-                    &quot;count&quot;: 218
-                },
-                {
-                    &quot;value&quot;: &quot;2553521&quot;,
-                    &quot;count&quot;: 86
-                },
-                {
-                    &quot;value&quot;: &quot;2553522&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2554017&quot;,
-                    &quot;count&quot;: 29
-                },
-                {
-                    &quot;value&quot;: &quot;2554018&quot;,
-                    &quot;count&quot;: 143
-                },
-                {
-                    &quot;value&quot;: &quot;2554019&quot;,
-                    &quot;count&quot;: 214
-                },
-                {
-                    &quot;value&quot;: &quot;2554020&quot;,
-                    &quot;count&quot;: 272
-                },
-                {
-                    &quot;value&quot;: &quot;2554021&quot;,
-                    &quot;count&quot;: 141
-                },
-                {
-                    &quot;value&quot;: &quot;2554022&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2554023&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2554517&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;2554518&quot;,
-                    &quot;count&quot;: 126
-                },
-                {
-                    &quot;value&quot;: &quot;2554519&quot;,
-                    &quot;count&quot;: 213
-                },
-                {
-                    &quot;value&quot;: &quot;2554520&quot;,
-                    &quot;count&quot;: 337
-                },
-                {
-                    &quot;value&quot;: &quot;2554521&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2554522&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;2555019&quot;,
-                    &quot;count&quot;: 285
-                },
-                {
-                    &quot;value&quot;: &quot;2555020&quot;,
-                    &quot;count&quot;: 258
-                },
-                {
-                    &quot;value&quot;: &quot;2555021&quot;,
-                    &quot;count&quot;: 18
-                },
-                {
-                    &quot;value&quot;: &quot;2555516&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2555518&quot;,
-                    &quot;count&quot;: 233
-                },
-                {
-                    &quot;value&quot;: &quot;2555519&quot;,
-                    &quot;count&quot;: 220
-                },
-                {
-                    &quot;value&quot;: &quot;2555520&quot;,
-                    &quot;count&quot;: 146
-                },
-                {
-                    &quot;value&quot;: &quot;2556015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2556017&quot;,
                     &quot;count&quot;: 36
                 },
                 {
-                    &quot;value&quot;: &quot;2556018&quot;,
-                    &quot;count&quot;: 99
+                    &quot;value&quot;: &quot;2455519&quot;,
+                    &quot;count&quot;: 17
                 },
                 {
-                    &quot;value&quot;: &quot;2556019&quot;,
-                    &quot;count&quot;: 47
+                    &quot;value&quot;: &quot;2456014&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;2556020&quot;,
-                    &quot;count&quot;: 20
+                    &quot;value&quot;: &quot;2456015&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;2556516&quot;,
-                    &quot;count&quot;: 9
+                    &quot;value&quot;: &quot;2456018&quot;,
+                    &quot;count&quot;: 45
                 },
                 {
-                    &quot;value&quot;: &quot;2556517&quot;,
+                    &quot;value&quot;: &quot;2456020&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2456517&quot;,
+                    &quot;count&quot;: 30
+                },
+                {
+                    &quot;value&quot;: &quot;2456518&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2457016&quot;,
+                    &quot;count&quot;: 26
+                },
+                {
+                    &quot;value&quot;: &quot;2457017&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;2457516&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;2457517&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;2458516&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2553019&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;2553020&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2553021&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2553022&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2553518&quot;,
                     &quot;count&quot;: 35
                 },
                 {
-                    &quot;value&quot;: &quot;2556518&quot;,
-                    &quot;count&quot;: 21
+                    &quot;value&quot;: &quot;2553519&quot;,
+                    &quot;count&quot;: 79
                 },
                 {
-                    &quot;value&quot;: &quot;2556519&quot;,
+                    &quot;value&quot;: &quot;2553520&quot;,
+                    &quot;count&quot;: 29
+                },
+                {
+                    &quot;value&quot;: &quot;2553521&quot;,
+                    &quot;count&quot;: 24
+                },
+                {
+                    &quot;value&quot;: &quot;2553522&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2554018&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2554019&quot;,
+                    &quot;count&quot;: 38
+                },
+                {
+                    &quot;value&quot;: &quot;2554020&quot;,
+                    &quot;count&quot;: 42
+                },
+                {
+                    &quot;value&quot;: &quot;2554021&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;2554517&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2554518&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
+                    &quot;value&quot;: &quot;2554519&quot;,
+                    &quot;count&quot;: 36
+                },
+                {
+                    &quot;value&quot;: &quot;2554520&quot;,
+                    &quot;count&quot;: 76
+                },
+                {
+                    &quot;value&quot;: &quot;2554521&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2554522&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2555019&quot;,
+                    &quot;count&quot;: 43
+                },
+                {
+                    &quot;value&quot;: &quot;2555020&quot;,
+                    &quot;count&quot;: 48
+                },
+                {
+                    &quot;value&quot;: &quot;2555021&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;2555518&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;2555519&quot;,
+                    &quot;count&quot;: 37
+                },
+                {
+                    &quot;value&quot;: &quot;2555520&quot;,
+                    &quot;count&quot;: 36
+                },
+                {
+                    &quot;value&quot;: &quot;2556015&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;2556017&quot;,
+                    &quot;count&quot;: 6
+                },
+                {
+                    &quot;value&quot;: &quot;2556018&quot;,
+                    &quot;count&quot;: 25
+                },
+                {
+                    &quot;value&quot;: &quot;2556019&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;2556020&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;2556516&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2556517&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2556518&quot;,
                     &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;2557015&quot;,
-                    &quot;count&quot;: 88
+                    &quot;count&quot;: 22
                 },
                 {
                     &quot;value&quot;: &quot;2557016&quot;,
-                    &quot;count&quot;: 52
-                },
-                {
-                    &quot;value&quot;: &quot;2557017&quot;,
-                    &quot;count&quot;: 4
+                    &quot;count&quot;: 5
                 },
                 {
                     &quot;value&quot;: &quot;2557018&quot;,
-                    &quot;count&quot;: 68
+                    &quot;count&quot;: 13
                 },
                 {
                     &quot;value&quot;: &quot;2653019&quot;,
-                    &quot;count&quot;: 54
+                    &quot;count&quot;: 9
                 },
                 {
                     &quot;value&quot;: &quot;2653020&quot;,
-                    &quot;count&quot;: 60
-                },
-                {
-                    &quot;value&quot;: &quot;2653021&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;2653022&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;2653518&quot;,
-                    &quot;count&quot;: 145
-                },
-                {
-                    &quot;value&quot;: &quot;2653519&quot;,
-                    &quot;count&quot;: 131
-                },
-                {
-                    &quot;value&quot;: &quot;2653520&quot;,
-                    &quot;count&quot;: 133
-                },
-                {
-                    &quot;value&quot;: &quot;2653521&quot;,
-                    &quot;count&quot;: 89
-                },
-                {
-                    &quot;value&quot;: &quot;2653522&quot;,
-                    &quot;count&quot;: 87
-                },
-                {
-                    &quot;value&quot;: &quot;2654018&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;2654019&quot;,
-                    &quot;count&quot;: 25
-                },
-                {
-                    &quot;value&quot;: &quot;2654020&quot;,
-                    &quot;count&quot;: 78
-                },
-                {
-                    &quot;value&quot;: &quot;2654021&quot;,
-                    &quot;count&quot;: 199
-                },
-                {
-                    &quot;value&quot;: &quot;2654022&quot;,
-                    &quot;count&quot;: 102
-                },
-                {
-                    &quot;value&quot;: &quot;2654518&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2654519&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;2654520&quot;,
-                    &quot;count&quot;: 200
-                },
-                {
-                    &quot;value&quot;: &quot;2654521&quot;,
-                    &quot;count&quot;: 141
-                },
-                {
-                    &quot;value&quot;: &quot;2655019&quot;,
-                    &quot;count&quot;: 130
-                },
-                {
-                    &quot;value&quot;: &quot;2655020&quot;,
-                    &quot;count&quot;: 193
-                },
-                {
-                    &quot;value&quot;: &quot;2655022&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;2655519&quot;,
-                    &quot;count&quot;: 29
-                },
-                {
-                    &quot;value&quot;: &quot;2655520&quot;,
-                    &quot;count&quot;: 48
-                },
-                {
-                    &quot;value&quot;: &quot;2656018&quot;,
-                    &quot;count&quot;: 300
-                },
-                {
-                    &quot;value&quot;: &quot;2656020&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;2656517&quot;,
-                    &quot;count&quot;: 317
-                },
-                {
-                    &quot;value&quot;: &quot;2656518&quot;,
-                    &quot;count&quot;: 132
-                },
-                {
-                    &quot;value&quot;: &quot;2657015&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;2657016&quot;,
-                    &quot;count&quot;: 233
-                },
-                {
-                    &quot;value&quot;: &quot;2657017&quot;,
-                    &quot;count&quot;: 279
-                },
-                {
-                    &quot;value&quot;: &quot;2657018&quot;,
-                    &quot;count&quot;: 204
-                },
-                {
-                    &quot;value&quot;: &quot;2657516&quot;,
-                    &quot;count&quot;: 125
-                },
-                {
-                    &quot;value&quot;: &quot;2752521&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2752524&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;2752526&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2752528&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2752530&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2753019&quot;,
-                    &quot;count&quot;: 90
-                },
-                {
-                    &quot;value&quot;: &quot;2753020&quot;,
-                    &quot;count&quot;: 204
-                },
-                {
-                    &quot;value&quot;: &quot;2753021&quot;,
-                    &quot;count&quot;: 100
-                },
-                {
-                    &quot;value&quot;: &quot;2753024&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2753518&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;2753519&quot;,
-                    &quot;count&quot;: 244
-                },
-                {
-                    &quot;value&quot;: &quot;2753520&quot;,
-                    &quot;count&quot;: 328
-                },
-                {
-                    &quot;value&quot;: &quot;2753521&quot;,
-                    &quot;count&quot;: 209
-                },
-                {
-                    &quot;value&quot;: &quot;2753522&quot;,
-                    &quot;count&quot;: 96
-                },
-                {
-                    &quot;value&quot;: &quot;2753523&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;2754017&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;2754018&quot;,
-                    &quot;count&quot;: 84
-                },
-                {
-                    &quot;value&quot;: &quot;2754019&quot;,
-                    &quot;count&quot;: 247
-                },
-                {
-                    &quot;value&quot;: &quot;2754020&quot;,
-                    &quot;count&quot;: 319
-                },
-                {
-                    &quot;value&quot;: &quot;2754021&quot;,
-                    &quot;count&quot;: 103
-                },
-                {
-                    &quot;value&quot;: &quot;2754022&quot;,
-                    &quot;count&quot;: 206
-                },
-                {
-                    &quot;value&quot;: &quot;2754518&quot;,
-                    &quot;count&quot;: 25
-                },
-                {
-                    &quot;value&quot;: &quot;2754519&quot;,
-                    &quot;count&quot;: 50
-                },
-                {
-                    &quot;value&quot;: &quot;2754520&quot;,
-                    &quot;count&quot;: 301
-                },
-                {
-                    &quot;value&quot;: &quot;2754521&quot;,
-                    &quot;count&quot;: 271
-                },
-                {
-                    &quot;value&quot;: &quot;2754522&quot;,
-                    &quot;count&quot;: 32
-                },
-                {
-                    &quot;value&quot;: &quot;2755019&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;2755020&quot;,
-                    &quot;count&quot;: 122
-                },
-                {
-                    &quot;value&quot;: &quot;2755021&quot;,
-                    &quot;count&quot;: 98
-                },
-                {
-                    &quot;value&quot;: &quot;2755022&quot;,
-                    &quot;count&quot;: 135
-                },
-                {
-                    &quot;value&quot;: &quot;2755517&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;2755519&quot;,
-                    &quot;count&quot;: 67
-                },
-                {
-                    &quot;value&quot;: &quot;2755520&quot;,
-                    &quot;count&quot;: 167
-                },
-                {
-                    &quot;value&quot;: &quot;2756015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2756016&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2756017&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2756018&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;2756020&quot;,
-                    &quot;count&quot;: 287
-                },
-                {
-                    &quot;value&quot;: &quot;2756517&quot;,
-                    &quot;count&quot;: 152
-                },
-                {
-                    &quot;value&quot;: &quot;2756518&quot;,
-                    &quot;count&quot;: 142
-                },
-                {
-                    &quot;value&quot;: &quot;2756520&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;2757016&quot;,
-                    &quot;count&quot;: 183
-                },
-                {
-                    &quot;value&quot;: &quot;2757017&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;2757018&quot;,
-                    &quot;count&quot;: 71
-                },
-                {
-                    &quot;value&quot;: &quot;2852520&quot;,
                     &quot;count&quot;: 4
                 },
                 {
-                    &quot;value&quot;: &quot;2853018&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;2853019&quot;,
-                    &quot;count&quot;: 101
-                },
-                {
-                    &quot;value&quot;: &quot;2853020&quot;,
-                    &quot;count&quot;: 99
-                },
-                {
-                    &quot;value&quot;: &quot;2853021&quot;,
-                    &quot;count&quot;: 79
-                },
-                {
-                    &quot;value&quot;: &quot;2853022&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;2853518&quot;,
-                    &quot;count&quot;: 30
-                },
-                {
-                    &quot;value&quot;: &quot;2853519&quot;,
-                    &quot;count&quot;: 48
-                },
-                {
-                    &quot;value&quot;: &quot;2853520&quot;,
-                    &quot;count&quot;: 140
-                },
-                {
-                    &quot;value&quot;: &quot;2853521&quot;,
-                    &quot;count&quot;: 127
-                },
-                {
-                    &quot;value&quot;: &quot;2853522&quot;,
-                    &quot;count&quot;: 116
-                },
-                {
-                    &quot;value&quot;: &quot;2853523&quot;,
-                    &quot;count&quot;: 34
-                },
-                {
-                    &quot;value&quot;: &quot;2853524&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2854019&quot;,
-                    &quot;count&quot;: 39
-                },
-                {
-                    &quot;value&quot;: &quot;2854020&quot;,
-                    &quot;count&quot;: 80
-                },
-                {
-                    &quot;value&quot;: &quot;2854021&quot;,
-                    &quot;count&quot;: 99
-                },
-                {
-                    &quot;value&quot;: &quot;2854022&quot;,
-                    &quot;count&quot;: 170
-                },
-                {
-                    &quot;value&quot;: &quot;2854023&quot;,
-                    &quot;count&quot;: 43
-                },
-                {
-                    &quot;value&quot;: &quot;2854024&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;2854519&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;2854520&quot;,
-                    &quot;count&quot;: 72
-                },
-                {
-                    &quot;value&quot;: &quot;2854521&quot;,
-                    &quot;count&quot;: 79
-                },
-                {
-                    &quot;value&quot;: &quot;2854522&quot;,
-                    &quot;count&quot;: 194
-                },
-                {
-                    &quot;value&quot;: &quot;2855020&quot;,
-                    &quot;count&quot;: 218
-                },
-                {
-                    &quot;value&quot;: &quot;2855520&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;2856018&quot;,
-                    &quot;count&quot;: 210
-                },
-                {
-                    &quot;value&quot;: &quot;2856020&quot;,
+                    &quot;value&quot;: &quot;2653021&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;2856517&quot;,
-                    &quot;count&quot;: 137
+                    &quot;value&quot;: &quot;2653518&quot;,
+                    &quot;count&quot;: 28
                 },
                 {
-                    &quot;value&quot;: &quot;2856518&quot;,
+                    &quot;value&quot;: &quot;2653519&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;2653520&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2653521&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;2653522&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;2654018&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2654019&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2654020&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;2654021&quot;,
+                    &quot;count&quot;: 36
+                },
+                {
+                    &quot;value&quot;: &quot;2654022&quot;,
+                    &quot;count&quot;: 28
+                },
+                {
+                    &quot;value&quot;: &quot;2654520&quot;,
+                    &quot;count&quot;: 32
+                },
+                {
+                    &quot;value&quot;: &quot;2654521&quot;,
+                    &quot;count&quot;: 31
+                },
+                {
+                    &quot;value&quot;: &quot;2655015&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2655019&quot;,
+                    &quot;count&quot;: 21
+                },
+                {
+                    &quot;value&quot;: &quot;2655020&quot;,
+                    &quot;count&quot;: 38
+                },
+                {
+                    &quot;value&quot;: &quot;2655022&quot;,
                     &quot;count&quot;: 9
                 },
                 {
-                    &quot;value&quot;: &quot;2856520&quot;,
+                    &quot;value&quot;: &quot;2655519&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;2655520&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;2656018&quot;,
+                    &quot;count&quot;: 72
+                },
+                {
+                    &quot;value&quot;: &quot;2656020&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;2656517&quot;,
+                    &quot;count&quot;: 83
+                },
+                {
+                    &quot;value&quot;: &quot;2656518&quot;,
+                    &quot;count&quot;: 34
+                },
+                {
+                    &quot;value&quot;: &quot;2657016&quot;,
+                    &quot;count&quot;: 48
+                },
+                {
+                    &quot;value&quot;: &quot;2657017&quot;,
+                    &quot;count&quot;: 57
+                },
+                {
+                    &quot;value&quot;: &quot;2657018&quot;,
+                    &quot;count&quot;: 46
+                },
+                {
+                    &quot;value&quot;: &quot;2657516&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;2753019&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;2753020&quot;,
+                    &quot;count&quot;: 38
+                },
+                {
+                    &quot;value&quot;: &quot;2753021&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2753518&quot;,
+                    &quot;count&quot;: 13
+                },
+                {
+                    &quot;value&quot;: &quot;2753519&quot;,
+                    &quot;count&quot;: 54
+                },
+                {
+                    &quot;value&quot;: &quot;2753520&quot;,
+                    &quot;count&quot;: 52
+                },
+                {
+                    &quot;value&quot;: &quot;2753521&quot;,
+                    &quot;count&quot;: 41
+                },
+                {
+                    &quot;value&quot;: &quot;2753522&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;2753523&quot;,
                     &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;2754018&quot;,
+                    &quot;count&quot;: 15
+                },
+                {
+                    &quot;value&quot;: &quot;2754019&quot;,
+                    &quot;count&quot;: 43
+                },
+                {
+                    &quot;value&quot;: &quot;2754020&quot;,
+                    &quot;count&quot;: 63
+                },
+                {
+                    &quot;value&quot;: &quot;2754021&quot;,
+                    &quot;count&quot;: 32
+                },
+                {
+                    &quot;value&quot;: &quot;2754022&quot;,
+                    &quot;count&quot;: 58
+                },
+                {
+                    &quot;value&quot;: &quot;2754518&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2754519&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;2754520&quot;,
+                    &quot;count&quot;: 41
+                },
+                {
+                    &quot;value&quot;: &quot;2754521&quot;,
+                    &quot;count&quot;: 63
+                },
+                {
+                    &quot;value&quot;: &quot;2754522&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;2755019&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2755020&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;2755021&quot;,
+                    &quot;count&quot;: 34
+                },
+                {
+                    &quot;value&quot;: &quot;2755022&quot;,
+                    &quot;count&quot;: 44
+                },
+                {
+                    &quot;value&quot;: &quot;2755519&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;2755520&quot;,
+                    &quot;count&quot;: 34
+                },
+                {
+                    &quot;value&quot;: &quot;2756015&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2756020&quot;,
+                    &quot;count&quot;: 71
+                },
+                {
+                    &quot;value&quot;: &quot;2756517&quot;,
+                    &quot;count&quot;: 25
+                },
+                {
+                    &quot;value&quot;: &quot;2756518&quot;,
+                    &quot;count&quot;: 33
+                },
+                {
+                    &quot;value&quot;: &quot;2756520&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2757016&quot;,
+                    &quot;count&quot;: 36
+                },
+                {
+                    &quot;value&quot;: &quot;2757017&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2757018&quot;,
+                    &quot;count&quot;: 13
+                },
+                {
+                    &quot;value&quot;: &quot;2852522&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2853019&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
+                    &quot;value&quot;: &quot;2853020&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;2853021&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
+                    &quot;value&quot;: &quot;2853022&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2853518&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;2853519&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;2853520&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;2853521&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;2853522&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;2853523&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;2854019&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2854020&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;2854021&quot;,
+                    &quot;count&quot;: 21
+                },
+                {
+                    &quot;value&quot;: &quot;2854022&quot;,
+                    &quot;count&quot;: 45
+                },
+                {
+                    &quot;value&quot;: &quot;2854023&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;2854519&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;2854520&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;2854521&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
+                    &quot;value&quot;: &quot;2854522&quot;,
+                    &quot;count&quot;: 55
+                },
+                {
+                    &quot;value&quot;: &quot;2855020&quot;,
+                    &quot;count&quot;: 59
+                },
+                {
+                    &quot;value&quot;: &quot;2855520&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2856018&quot;,
+                    &quot;count&quot;: 54
+                },
+                {
+                    &quot;value&quot;: &quot;2856020&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;2856517&quot;,
+                    &quot;count&quot;: 31
+                },
+                {
+                    &quot;value&quot;: &quot;2856518&quot;,
+                    &quot;count&quot;: 6
                 },
                 {
                     &quot;value&quot;: &quot;2857015&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;2857016&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
                     &quot;value&quot;: &quot;2857017&quot;,
-                    &quot;count&quot;: 146
-                },
-                {
-                    &quot;value&quot;: &quot;2857018&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 37
                 },
                 {
                     &quot;value&quot;: &quot;2857516&quot;,
-                    &quot;count&quot;: 71
-                },
-                {
-                    &quot;value&quot;: &quot;2857517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2952520&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;2952521&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;2952522&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;2952528&quot;,
-                    &quot;count&quot;: 4
+                    &quot;count&quot;: 18
                 },
                 {
                     &quot;value&quot;: &quot;2953018&quot;,
-                    &quot;count&quot;: 17
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2953019&quot;,
-                    &quot;count&quot;: 43
+                    &quot;count&quot;: 9
                 },
                 {
                     &quot;value&quot;: &quot;2953020&quot;,
-                    &quot;count&quot;: 117
-                },
-                {
-                    &quot;value&quot;: &quot;2953021&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;2953022&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;2953024&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;2953026&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;2953518&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;2953519&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;2953520&quot;,
-                    &quot;count&quot;: 99
-                },
-                {
-                    &quot;value&quot;: &quot;2953521&quot;,
-                    &quot;count&quot;: 289
-                },
-                {
-                    &quot;value&quot;: &quot;2953522&quot;,
                     &quot;count&quot;: 10
                 },
                 {
+                    &quot;value&quot;: &quot;2953022&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;2953024&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;2953520&quot;,
+                    &quot;count&quot;: 13
+                },
+                {
+                    &quot;value&quot;: &quot;2953521&quot;,
+                    &quot;count&quot;: 43
+                },
+                {
+                    &quot;value&quot;: &quot;2953522&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
                     &quot;value&quot;: &quot;2953523&quot;,
-                    &quot;count&quot;: 20
+                    &quot;count&quot;: 7
                 },
                 {
                     &quot;value&quot;: &quot;2953524&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;2954019&quot;,
-                    &quot;count&quot;: 8
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;2954020&quot;,
-                    &quot;count&quot;: 104
+                    &quot;count&quot;: 23
                 },
                 {
                     &quot;value&quot;: &quot;2954021&quot;,
-                    &quot;count&quot;: 117
+                    &quot;count&quot;: 31
                 },
                 {
                     &quot;value&quot;: &quot;2954022&quot;,
-                    &quot;count&quot;: 81
+                    &quot;count&quot;: 23
                 },
                 {
-                    &quot;value&quot;: &quot;2954519&quot;,
+                    &quot;value&quot;: &quot; 2954022&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2954520&quot;,
-                    &quot;count&quot;: 43
+                    &quot;count&quot;: 11
                 },
                 {
-                    &quot;value&quot;: &quot;2955020&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2955520&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2955522&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2956020&quot;,
-                    &quot;count&quot;: 2
+                    &quot;value&quot;: &quot;2955015&quot;,
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;2957017&quot;,
-                    &quot;count&quot;: 4
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;2957018&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3052520&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3052521&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;3052522&quot;,
-                    &quot;count&quot;: 6
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;3053019&quot;,
-                    &quot;count&quot;: 51
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;3053020&quot;,
-                    &quot;count&quot;: 115
+                    &quot;count&quot;: 12
                 },
                 {
                     &quot;value&quot;: &quot;3053021&quot;,
-                    &quot;count&quot;: 29
+                    &quot;count&quot;: 4
                 },
                 {
-                    &quot;value&quot;: &quot;3053022&quot;,
+                    &quot;value&quot;: &quot;3053518&quot;,
                     &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;3053023&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;3053026&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;3053519&quot;,
-                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;3053520&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;3053521&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3053522&quot;,
-                    &quot;count&quot;: 4
+                    &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;3053523&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;3053524&quot;,
-                    &quot;count&quot;: 26
+                    &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;3054020&quot;,
-                    &quot;count&quot;: 20
-                },
-                {
-                    &quot;value&quot;: &quot;3054022&quot;,
-                    &quot;count&quot;: 37
-                },
-                {
-                    &quot;value&quot;: &quot;3054522&quot;,
-                    &quot;count&quot;: 20
-                },
-                {
-                    &quot;value&quot;: &quot;3055020&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3055520&quot;,
                     &quot;count&quot;: 10
                 },
                 {
-                    &quot;value&quot;: &quot;3056018&quot;,
+                    &quot;value&quot;: &quot;3054022&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;3056517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;3057016&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;3057017&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;3057018&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;3095015&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;3152522&quot;,
+                    &quot;value&quot;: &quot;3055520&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;3152523&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;3153020&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3153021&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;3153022&quot;,
-                    &quot;count&quot;: 84
-                },
-                {
-                    &quot;value&quot;: &quot;3153023&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;3153520&quot;,
-                    &quot;count&quot;: 167
-                },
-                {
-                    &quot;value&quot;: &quot;3153521&quot;,
-                    &quot;count&quot;: 92
-                },
-                {
-                    &quot;value&quot;: &quot;3153522&quot;,
-                    &quot;count&quot;: 40
-                },
-                {
-                    &quot;value&quot;: &quot;3153524&quot;,
+                    &quot;value&quot;: &quot;3057016&quot;,
                     &quot;count&quot;: 1
                 },
                 {
+                    &quot;value&quot;: &quot;3110515&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3153021&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;3153022&quot;,
+                    &quot;count&quot;: 21
+                },
+                {
+                    &quot;value&quot;: &quot;3153023&quot;,
+                    &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;3153520&quot;,
+                    &quot;count&quot;: 28
+                },
+                {
+                    &quot;value&quot;: &quot;3153521&quot;,
+                    &quot;count&quot;: 32
+                },
+                {
+                    &quot;value&quot;: &quot;3153522&quot;,
+                    &quot;count&quot;: 14
+                },
+                {
                     &quot;value&quot;: &quot;3154021&quot;,
-                    &quot;count&quot;: 83
+                    &quot;count&quot;: 18
                 },
                 {
                     &quot;value&quot;: &quot;3154521&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;3155520&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
                     &quot;value&quot;: &quot;3157017&quot;,
-                    &quot;count&quot;: 74
-                },
-                {
-                    &quot;value&quot;: &quot;3157516&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;3158022&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;3252520&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3252521&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;3253019&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3253020&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;3253021&quot;,
-                    &quot;count&quot;: 91
-                },
-                {
-                    &quot;value&quot;: &quot;3253023&quot;,
                     &quot;count&quot;: 15
                 },
                 {
-                    &quot;value&quot;: &quot;3253520&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;3157516&quot;,
+                    &quot;count&quot;: 7
                 },
                 {
-                    &quot;value&quot;: &quot;3253522&quot;,
-                    &quot;count&quot;: 54
-                },
-                {
-                    &quot;value&quot;: &quot;3253523&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;3254021&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3254022&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;3255522&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3256018&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;3256020&quot;,
+                    &quot;value&quot;: &quot;3253021&quot;,
                     &quot;count&quot;: 11
                 },
                 {
-                    &quot;value&quot;: &quot;3256518&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3259524&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3352520&quot;,
+                    &quot;value&quot;: &quot;3253023&quot;,
                     &quot;count&quot;: 6
                 },
                 {
-                    &quot;value&quot;: &quot;3352522&quot;,
-                    &quot;count&quot;: 10
+                    &quot;value&quot;: &quot;3253522&quot;,
+                    &quot;count&quot;: 20
                 },
                 {
-                    &quot;value&quot;: &quot;3353020&quot;,
-                    &quot;count&quot;: 4
+                    &quot;value&quot;: &quot;3253523&quot;,
+                    &quot;count&quot;: 7
                 },
                 {
-                    &quot;value&quot;: &quot;3353021&quot;,
+                    &quot;value&quot;: &quot;3254021&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;3353023&quot;,
+                    &quot;value&quot;: &quot;3254022&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;3255522&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;3256518&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;3352520&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;3352522&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;3353020&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;3353024&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;3353517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;3452521&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;3453019&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;3453020&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;3512515&quot;,
                     &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;3552521&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;3552524&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;3553019&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;3712517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;3856522&quot;,
+                    &quot;value&quot;: &quot;3552524&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;3856522.&quot;,
+                    &quot;value&quot;: &quot;3553019&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;6501016&quot;,
+                    &quot;value&quot;: &quot;9010019&quot;,
                     &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;6501610&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;7501614&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;18570155&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;19560175&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;19570175&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;20560175&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;20580175&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;21560155&quot;,
-                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;21570175&quot;,
-                    &quot;count&quot;: 14
+                    &quot;count&quot;: 6
                 },
                 {
                     &quot;value&quot;: &quot;21575175&quot;,
-                    &quot;count&quot;: 25
-                },
-                {
-                    &quot;value&quot;: &quot;22550125&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;22560175&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;22590175&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 12
                 },
                 {
                     &quot;value&quot;: &quot;23575175&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;24570175&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;24570195&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;25574051&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;26565617&quot;,
-                    &quot;count&quot;: 1
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;26570195&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;28570195&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
                     &quot;value&quot;: &quot;29580225&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;31105015&quot;,
-                    &quot;count&quot;: 86
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;31570225&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;31580225&quot;,
-                    &quot;count&quot;: 57
-                },
-                {
-                    &quot;value&quot;: &quot;32115015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;32125015&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;33125015&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;33125017&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;33125018&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;33125020&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;33125022&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;35125015&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;35125017&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;35125018&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;35125020&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;35125022&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;35125024&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;37125017&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;37125020&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;37125022&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;37135017&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;37135018&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;37135020&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;37135022&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;37135024&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;38155020&quot;,
-                    &quot;count&quot;: 2
+                    &quot;count&quot;: 16
                 },
                 {
                     &quot;value&quot;: &quot;38565225&quot;,
-                    &quot;count&quot;: 28
-                },
-                {
-                    &quot;value&quot;: &quot;40135017&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;42135020&quot;,
-                    &quot;count&quot;: 1
+                    &quot;count&quot;: 8
                 },
                 {
                     &quot;value&quot;: &quot;ACC&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;AG&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BP&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;SENSOR&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TYRE&quot;,
+                    &quot;value&quot;: &quot;BATTREY&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;WIPER&quot;,
+                    &quot;value&quot;: &quot;MS&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;PORT&quot;,
                     &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;RIM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;RING&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TAX&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;VAL&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;WHEEL&quot;,
+                    &quot;count&quot;: 2
                 }
             ],
             &quot;group&quot;: [
                 {
+                    &quot;value&quot;: &quot;ACC&quot;,
+                    &quot;count&quot;: 32
+                },
+                {
+                    &quot;value&quot;: &quot;BAT&quot;,
+                    &quot;count&quot;: 24
+                },
+                {
+                    &quot;value&quot;: &quot;REEM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;RIM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SERVICE&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TUB&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
                     &quot;value&quot;: &quot;TYRE&quot;,
-                    &quot;count&quot;: 39765
+                    &quot;count&quot;: 7463
                 }
             ],
             &quot;brand&quot;: [
                 {
+                    &quot;value&quot;: &quot;AB&quot;,
+                    &quot;count&quot;: 26
+                },
+                {
                     &quot;value&quot;: &quot;AC&quot;,
-                    &quot;count&quot;: 6
+                    &quot;count&quot;: 3
                 },
                 {
                     &quot;value&quot;: &quot;ACC&quot;,
-                    &quot;count&quot;: 463
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;AC DELCO&quot;,
-                    &quot;count&quot;: 3
+                    &quot;value&quot;: &quot;ACCELERA&quot;,
+                    &quot;count&quot;: 9
                 },
                 {
                     &quot;value&quot;: &quot;ACH&quot;,
-                    &quot;count&quot;: 82
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;AGP&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;AL&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;ALLO&quot;,
+                    &quot;value&quot;: &quot;ADV&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;ALT&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;ALTENZA&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ALTZ&quot;,
-                    &quot;count&quot;: 133
+                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;ALX&quot;,
-                    &quot;count&quot;: 1
+                    &quot;count&quot;: 6
                 },
                 {
-                    &quot;value&quot;: &quot;AMB&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ANC&quot;,
+                    &quot;value&quot;: &quot;AME&quot;,
                     &quot;count&quot;: 8
+                },
+                {
+                    &quot;value&quot;: &quot;ANCH&quot;,
+                    &quot;count&quot;: 10
                 },
                 {
                     &quot;value&quot;: &quot;ANN&quot;,
-                    &quot;count&quot;: 14
+                    &quot;count&quot;: 24
                 },
                 {
-                    &quot;value&quot;: &quot;ANSW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;AOS&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;APL&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;APO&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;APT&quot;,
+                    &quot;count&quot;: 12
                 },
                 {
                     &quot;value&quot;: &quot;APTANY&quot;,
-                    &quot;count&quot;: 51
-                },
-                {
-                    &quot;value&quot;: &quot;AR&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;ARD&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;ARIVO&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;ARMSTNG&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;ARRO&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;ARSUN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ARTNG&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;AST&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;ATL&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;ATLNDER&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;ATLS&quot;,
-                    &quot;count&quot;: 58
-                },
-                {
-                    &quot;value&quot;: &quot;ATTURO&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;AUB&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;AVON&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;BA&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BB&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;BEARWAY&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;BELL&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BEN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BF&quot;,
-                    &quot;count&quot;: 100
-                },
-                {
-                    &quot;value&quot;: &quot;BH&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;BKT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;BL&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BLA&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;BOSCH&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BR&quot;,
-                    &quot;count&quot;: 3022
-                },
-                {
-                    &quot;value&quot;: &quot;BSAFSTON&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;BULL&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BW&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;CENT&quot;,
-                    &quot;count&quot;: 39
-                },
-                {
-                    &quot;value&quot;: &quot;CEROS&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CH&quot;,
-                    &quot;count&quot;: 200
-                },
-                {
-                    &quot;value&quot;: &quot;CHG&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CL&quot;,
-                    &quot;count&quot;: 3067
-                },
-                {
-                    &quot;value&quot;: &quot;CMP&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;CMRO&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;CN&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CO&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;COM&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;COMRO&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;CON&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;COOPER&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;COP&quot;,
-                    &quot;count&quot;: 62
-                },
-                {
-                    &quot;value&quot;: &quot;COTE&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CR&quot;,
-                    &quot;count&quot;: 116
-                },
-                {
-                    &quot;value&quot;: &quot;CRYSTAL&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;CW&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;D&quot;,
-                    &quot;count&quot;: 2070
-                },
-                {
-                    &quot;value&quot;: &quot;DAV&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;DC&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;DCN&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;DEE&quot;,
-                    &quot;count&quot;: 75
-                },
-                {
-                    &quot;value&quot;: &quot;DELI&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;DH&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;DK&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;DLM&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;DM&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;DOL&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;DOVR&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;DR&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;DRN&quot;,
-                    &quot;count&quot;: 31
-                },
-                {
-                    &quot;value&quot;: &quot;DS&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;DST&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;DTN&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;DU&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;DUR&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;DURA&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;DUUN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ECO&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;ECS&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;ES&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ETR&quot;,
-                    &quot;count&quot;: 46
-                },
-                {
-                    &quot;value&quot;: &quot;EVO&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;EVRFRCE&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;FAR&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;FKN&quot;,
-                    &quot;count&quot;: 205
-                },
-                {
-                    &quot;value&quot;: &quot;FL&quot;,
-                    &quot;count&quot;: 57
-                },
-                {
-                    &quot;value&quot;: &quot;FORC&quot;,
-                    &quot;count&quot;: 28
-                },
-                {
-                    &quot;value&quot;: &quot;FORT&quot;,
-                    &quot;count&quot;: 107
-                },
-                {
-                    &quot;value&quot;: &quot;FRIZ&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;FRM&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;FRN&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;FRT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;FRTC&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;FRZ&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;FS&quot;,
-                    &quot;count&quot;: 64
-                },
-                {
-                    &quot;value&quot;: &quot;FUL&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;FULD&quot;,
-                    &quot;count&quot;: 30
-                },
-                {
-                    &quot;value&quot;: &quot;FULLRIDE&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;FZ&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;GB&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;GD&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;GEN&quot;,
-                    &quot;count&quot;: 84
-                },
-                {
-                    &quot;value&quot;: &quot;GHZ&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;GITI&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;GLDE&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;GLW&quot;,
-                    &quot;count&quot;: 50
-                },
-                {
-                    &quot;value&quot;: &quot;GLX&quot;,
                     &quot;count&quot;: 41
                 },
                 {
-                    &quot;value&quot;: &quot;GM&quot;,
+                    &quot;value&quot;: &quot;ARS&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;GNT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;GODOWN&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;GOODRICH&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;GP&quot;,
-                    &quot;count&quot;: 136
-                },
-                {
-                    &quot;value&quot;: &quot;GR&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;GRN&quot;,
-                    &quot;count&quot;: 18
-                },
-                {
-                    &quot;value&quot;: &quot;GRNT&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;GRP&quot;,
-                    &quot;count&quot;: 34
-                },
-                {
-                    &quot;value&quot;: &quot;GS&quot;,
-                    &quot;count&quot;: 67
-                },
-                {
-                    &quot;value&quot;: &quot;GT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;GW&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;GY&quot;,
-                    &quot;count&quot;: 1477
-                },
-                {
-                    &quot;value&quot;: &quot;GYR&quot;,
-                    &quot;count&quot;: 329
-                },
-                {
-                    &quot;value&quot;: &quot;HAB&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;HAIDA&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;HBL&quot;,
-                    &quot;count&quot;: 160
-                },
-                {
-                    &quot;value&quot;: &quot;HC&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;HDA&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;HEDWY&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;HEM&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;HER&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;HH&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;HI&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;HILO&quot;,
-                    &quot;count&quot;: 46
-                },
-                {
-                    &quot;value&quot;: &quot;HK&quot;,
-                    &quot;count&quot;: 834
-                },
-                {
-                    &quot;value&quot;: &quot;HL&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;HNR&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;HOR&quot;,
-                    &quot;count&quot;: 172
-                },
-                {
-                    &quot;value&quot;: &quot;HYPER&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;I LINK&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;IMP&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;IMPL&quot;,
-                    &quot;count&quot;: 59
-                },
-                {
-                    &quot;value&quot;: &quot;INF&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;JKT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;JLT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;JOU&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;JP&quot;,
-                    &quot;count&quot;: 83
-                },
-                {
-                    &quot;value&quot;: &quot;JR&quot;,
-                    &quot;count&quot;: 32
-                },
-                {
-                    &quot;value&quot;: &quot;KAP&quot;,
-                    &quot;count&quot;: 40
-                },
-                {
-                    &quot;value&quot;: &quot;KB&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;KEN&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;KF&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;KH&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;KINGRUN&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;KMO&quot;,
-                    &quot;count&quot;: 1208
-                },
-                {
-                    &quot;value&quot;: &quot;KPA&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;KS&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;KUM&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;LAND/JAG&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;LCR&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;LEXX&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;LG&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;LI&quot;,
-                    &quot;count&quot;: 1677
-                },
-                {
-                    &quot;value&quot;: &quot;LION&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;LLD&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;LM&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;LND&quot;,
-                    &quot;count&quot;: 80
-                },
-                {
-                    &quot;value&quot;: &quot;LNDSP&quot;,
-                    &quot;count&quot;: 50
-                },
-                {
-                    &quot;value&quot;: &quot;LNG&quot;,
-                    &quot;count&quot;: 357
-                },
-                {
-                    &quot;value&quot;: &quot;LNK&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;LP&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;LS&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;LSP&quot;,
+                    &quot;value&quot;: &quot;ARV&quot;,
                     &quot;count&quot;: 17
                 },
                 {
-                    &quot;value&quot;: &quot;LSR&quot;,
+                    &quot;value&quot;: &quot;AT&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;LUF&quot;,
-                    &quot;count&quot;: 129
-                },
-                {
-                    &quot;value&quot;: &quot;LUI&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;LUX&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;LVG&quot;,
-                    &quot;count&quot;: 1318
-                },
-                {
-                    &quot;value&quot;: &quot;LW&quot;,
+                    &quot;value&quot;: &quot;ATL&quot;,
                     &quot;count&quot;: 6
                 },
                 {
-                    &quot;value&quot;: &quot;LX&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;LYKN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MAS&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;MASIMO&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;MAT&quot;,
-                    &quot;count&quot;: 161
-                },
-                {
-                    &quot;value&quot;: &quot;MAX&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;MAXTREK&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;MAXZ&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MAZ&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;MC&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;MES&quot;,
-                    &quot;count&quot;: 61
-                },
-                {
-                    &quot;value&quot;: &quot;MIC&quot;,
-                    &quot;count&quot;: 4074
-                },
-                {
-                    &quot;value&quot;: &quot;MIL&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;MILE&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;MIN&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;MINN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MITSUB&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MLKN&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;MO&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;MONEX&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MR&quot;,
-                    &quot;count&quot;: 26
-                },
-                {
-                    &quot;value&quot;: &quot;MRL&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;MRN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MRS&quot;,
-                    &quot;count&quot;: 60
-                },
-                {
-                    &quot;value&quot;: &quot;MSC&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;MUMTAZ&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;MV&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;MW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;NA&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;NAMA&quot;,
+                    &quot;value&quot;: &quot;AY&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;NAN&quot;,
-                    &quot;count&quot;: 92
-                },
-                {
-                    &quot;value&quot;: &quot;NE&quot;,
-                    &quot;count&quot;: 14
-                },
-                {
-                    &quot;value&quot;: &quot;NEO&quot;,
+                    &quot;value&quot;: &quot;BA&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;NEOL&quot;,
-                    &quot;count&quot;: 21
+                    &quot;value&quot;: &quot;BF&quot;,
+                    &quot;count&quot;: 15
                 },
                 {
-                    &quot;value&quot;: &quot;NI&quot;,
-                    &quot;count&quot;: 2
+                    &quot;value&quot;: &quot;BR&quot;,
+                    &quot;count&quot;: 497
                 },
                 {
-                    &quot;value&quot;: &quot;NIP&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;NISON&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;NIT&quot;,
-                    &quot;count&quot;: 79
-                },
-                {
-                    &quot;value&quot;: &quot;NORX&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;NSM&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;NXN&quot;,
-                    &quot;count&quot;: 2369
-                },
-                {
-                    &quot;value&quot;: &quot;OHT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ONX&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;OPL&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;ORN&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;OT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;P&quot;,
-                    &quot;count&quot;: 5164
-                },
-                {
-                    &quot;value&quot;: &quot;PAC&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;PETLS&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;PK&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;PORSCHE&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;PRINX&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;PRLY&quot;,
-                    &quot;count&quot;: 158
-                },
-                {
-                    &quot;value&quot;: &quot;PRM&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;PRS&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;PWT&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;RAP&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;RB&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;RBD&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;RBK&quot;,
+                    &quot;value&quot;: &quot;BS&quot;,
                     &quot;count&quot;: 30
                 },
                 {
-                    &quot;value&quot;: &quot;RDT&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;RF&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;RK&quot;,
-                    &quot;count&quot;: 21
-                },
-                {
-                    &quot;value&quot;: &quot;RKN&quot;,
-                    &quot;count&quot;: 62
-                },
-                {
-                    &quot;value&quot;: &quot;RM&quot;,
-                    &quot;count&quot;: 23
-                },
-                {
-                    &quot;value&quot;: &quot;ROADCRUZ&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;ROADMARC&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;ROADSTAR&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;ROT&quot;,
-                    &quot;count&quot;: 70
-                },
-                {
-                    &quot;value&quot;: &quot;ROU&quot;,
+                    &quot;value&quot;: &quot;BW&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;RS&quot;,
-                    &quot;count&quot;: 275
-                },
-                {
-                    &quot;value&quot;: &quot;RWING&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;RX&quot;,
-                    &quot;count&quot;: 20
-                },
-                {
-                    &quot;value&quot;: &quot;RYDANZ&quot;,
-                    &quot;count&quot;: 38
-                },
-                {
-                    &quot;value&quot;: &quot;S&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SAFB&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SAVA&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;SF&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;SHR&quot;,
-                    &quot;count&quot;: 59
-                },
-                {
-                    &quot;value&quot;: &quot;SIAM&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;SIM&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SIN&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;SLN&quot;,
+                    &quot;value&quot;: &quot;CEN&quot;,
                     &quot;count&quot;: 32
                 },
                 {
-                    &quot;value&quot;: &quot;SLW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SM&quot;,
-                    &quot;count&quot;: 4342
-                },
-                {
-                    &quot;value&quot;: &quot;SMFR&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;SNDR&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SNY&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;SPR&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SR&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;SRN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;STR&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;SUM&quot;,
-                    &quot;count&quot;: 390
-                },
-                {
-                    &quot;value&quot;: &quot;SUMAXX&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;SYM&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TBB&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;TES&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TFX&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;THU&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;TI&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;TK&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TMX&quot;,
-                    &quot;count&quot;: 130
-                },
-                {
-                    &quot;value&quot;: &quot;TOKAK&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TOY&quot;,
-                    &quot;count&quot;: 57
-                },
-                {
-                    &quot;value&quot;: &quot;TRA&quot;,
-                    &quot;count&quot;: 12
-                },
-                {
-                    &quot;value&quot;: &quot;TRACMAX&quot;,
-                    &quot;count&quot;: 184
-                },
-                {
-                    &quot;value&quot;: &quot;TRGL&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;TRN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TRV&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TVS&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;TZ&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;UF&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;UNI&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;UT&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;VAK&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;VAL&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;VER&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;VICTOR&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;VIT&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;VIZ&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;VRED&quot;,
-                    &quot;count&quot;: 93
-                },
-                {
-                    &quot;value&quot;: &quot;VRN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;VW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;WAN&quot;,
-                    &quot;count&quot;: 63
-                },
-                {
-                    &quot;value&quot;: &quot;WANLI&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;WB&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;WDF&quot;,
-                    &quot;count&quot;: 72
-                },
-                {
-                    &quot;value&quot;: &quot;WDW&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;WF&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;WIN&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;WINDA&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;WINRUN&quot;,
-                    &quot;count&quot;: 130
-                },
-                {
-                    &quot;value&quot;: &quot;WLK&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;WNF&quot;,
-                    &quot;count&quot;: 28
-                },
-                {
-                    &quot;value&quot;: &quot;WOR&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;WOS&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;WT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;WYN&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;XC&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;Y&quot;,
-                    &quot;count&quot;: 932
-                },
-                {
-                    &quot;value&quot;: &quot;YKG&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;YOM&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;YT&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ZET&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;ZLD&quot;,
-                    &quot;count&quot;: 38
-                },
-                {
-                    &quot;value&quot;: &quot;ZMX&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;ZTM&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;ZTX&quot;,
-                    &quot;count&quot;: 180
-                },
-                {
-                    &quot;value&quot;: &quot;ZXT&quot;,
-                    &quot;count&quot;: 6
-                }
-            ],
-            &quot;origin_code&quot;: [
-                {
-                    &quot;value&quot;: &quot;.00&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BRI&quot;,
-                    &quot;count&quot;: 192
-                },
-                {
-                    &quot;value&quot;: &quot;BZ&quot;,
-                    &quot;count&quot;: 115
-                },
-                {
                     &quot;value&quot;: &quot;CH&quot;,
-                    &quot;count&quot;: 7992
-                },
-                {
-                    &quot;value&quot;: &quot;CHILE&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;CHINA&quot;,
-                    &quot;count&quot;: 83
-                },
-                {
-                    &quot;value&quot;: &quot;CMB&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;CN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;CND&quot;,
-                    &quot;count&quot;: 88
-                },
-                {
-                    &quot;value&quot;: &quot;COST&quot;,
                     &quot;count&quot;: 22
                 },
                 {
-                    &quot;value&quot;: &quot;CSTRCA&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;CL&quot;,
+                    &quot;count&quot;: 302
                 },
                 {
-                    &quot;value&quot;: &quot;CZECK&quot;,
-                    &quot;count&quot;: 1187
+                    &quot;value&quot;: &quot;CLAIM&quot;,
+                    &quot;count&quot;: 5
                 },
                 {
-                    &quot;value&quot;: &quot;DNM&quot;,
-                    &quot;count&quot;: 104
+                    &quot;value&quot;: &quot;CON&quot;,
+                    &quot;count&quot;: 20
                 },
                 {
-                    &quot;value&quot;: &quot;EU&quot;,
-                    &quot;count&quot;: 173
-                },
-                {
-                    &quot;value&quot;: &quot;EUR&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;FR&quot;,
-                    &quot;count&quot;: 1466
-                },
-                {
-                    &quot;value&quot;: &quot;GB&quot;,
+                    &quot;value&quot;: &quot;CONS&quot;,
                     &quot;count&quot;: 6
                 },
                 {
-                    &quot;value&quot;: &quot;GER&quot;,
-                    &quot;count&quot;: 3243
+                    &quot;value&quot;: &quot;COP&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;HONG&quot;,
-                    &quot;count&quot;: 633
+                    &quot;value&quot;: &quot;CYL&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;HUNGRY&quot;,
+                    &quot;value&quot;: &quot;D&quot;,
+                    &quot;count&quot;: 538
+                },
+                {
+                    &quot;value&quot;: &quot;DBO&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;IN&quot;,
-                    &quot;count&quot;: 56
+                    &quot;value&quot;: &quot;DK&quot;,
+                    &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;INDO&quot;,
-                    &quot;count&quot;: 591
-                },
-                {
-                    &quot;value&quot;: &quot;IT&quot;,
+                    &quot;value&quot;: &quot;DRN&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;ITL&quot;,
-                    &quot;count&quot;: 995
+                    &quot;value&quot;: &quot;DS&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;ITLY&quot;,
+                    &quot;value&quot;: &quot;DST&quot;,
                     &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;DYM&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;EF&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;ELX&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;FANTOM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;FKN&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;FOR&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;FR&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;FRM&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;FRZ&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;FUCHS&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;FUL&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;FULDA&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;GD&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;GDR&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;GEN&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;GL&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;GLB&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;GLX&quot;,
+                    &quot;count&quot;: 46
+                },
+                {
+                    &quot;value&quot;: &quot;GODDARD&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;GRM&quot;,
+                    &quot;count&quot;: 10
+                },
+                {
+                    &quot;value&quot;: &quot;GY&quot;,
+                    &quot;count&quot;: 156
+                },
+                {
+                    &quot;value&quot;: &quot;HAIDA&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;HB&quot;,
+                    &quot;count&quot;: 76
+                },
+                {
+                    &quot;value&quot;: &quot;HI&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;HILO&quot;,
+                    &quot;count&quot;: 91
+                },
+                {
+                    &quot;value&quot;: &quot;HK&quot;,
+                    &quot;count&quot;: 220
+                },
+                {
+                    &quot;value&quot;: &quot;HON&quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;HRZ&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;HW&quot;,
+                    &quot;count&quot;: 33
+                },
+                {
+                    &quot;value&quot;: &quot;IK&quot;,
+                    &quot;count&quot;: 42
+                },
+                {
+                    &quot;value&quot;: &quot;IMP&quot;,
+                    &quot;count&quot;: 40
+                },
+                {
+                    &quot;value&quot;: &quot;INF&quot;,
+                    &quot;count&quot;: 5
                 },
                 {
                     &quot;value&quot;: &quot;JAP&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;JAPAN&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
                     &quot;value&quot;: &quot;JP&quot;,
-                    &quot;count&quot;: 4040
-                },
-                {
-                    &quot;value&quot;: &quot;KOR&quot;,
-                    &quot;count&quot;: 3640
-                },
-                {
-                    &quot;value&quot;: &quot;KSA&quot;,
                     &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;JR&quot;,
+                    &quot;count&quot;: 22
+                },
+                {
+                    &quot;value&quot;: &quot;JY&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;KAP&quot;,
+                    &quot;count&quot;: 55
+                },
+                {
+                    &quot;value&quot;: &quot;KNG&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;KUM&quot;,
+                    &quot;count&quot;: 383
+                },
+                {
+                    &quot;value&quot;: &quot;LAN&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;LANV&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;LAS&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;LFN&quot;,
+                    &quot;count&quot;: 132
+                },
+                {
+                    &quot;value&quot;: &quot;LIL&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;LM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;LNG&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;LS&quot;,
+                    &quot;count&quot;: 12
+                },
+                {
+                    &quot;value&quot;: &quot;LSD&quot;,
+                    &quot;count&quot;: 5
                 },
                 {
                     &quot;value&quot;: &quot;LU&quot;,
-                    &quot;count&quot;: 24
+                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;LUX&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;LVG&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;LW&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;MAS&quot;,
                     &quot;count&quot;: 19
                 },
                 {
-                    &quot;value&quot;: &quot;MALY&quot;,
-                    &quot;count&quot;: 10
+                    &quot;value&quot;: &quot;MAT&quot;,
+                    &quot;count&quot;: 582
                 },
                 {
-                    &quot;value&quot;: &quot;MX&quot;,
-                    &quot;count&quot;: 358
+                    &quot;value&quot;: &quot;MAX&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;MAXA&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;MAXX&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;MIC&quot;,
+                    &quot;count&quot;: 123
+                },
+                {
+                    &quot;value&quot;: &quot;MIN&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;MK&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;MLE&quot;,
+                    &quot;count&quot;: 20
+                },
+                {
+                    &quot;value&quot;: &quot;MRL&quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;MSC&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;MV&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;NAMA&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;NAN&quot;,
+                    &quot;count&quot;: 26
                 },
                 {
                     &quot;value&quot;: &quot;NL&quot;,
-                    &quot;count&quot;: 59
+                    &quot;count&quot;: 48
                 },
                 {
-                    &quot;value&quot;: &quot;PHI&quot;,
-                    &quot;count&quot;: 36
+                    &quot;value&quot;: &quot;NT&quot;,
+                    &quot;count&quot;: 13
                 },
                 {
-                    &quot;value&quot;: &quot;POL&quot;,
-                    &quot;count&quot;: 962
+                    &quot;value&quot;: &quot;NXN&quot;,
+                    &quot;count&quot;: 763
                 },
                 {
-                    &quot;value&quot;: &quot;POLND&quot;,
+                    &quot;value&quot;: &quot;OP&quot;,
                     &quot;count&quot;: 5
                 },
                 {
-                    &quot;value&quot;: &quot;PORT&quot;,
-                    &quot;count&quot;: 553
+                    &quot;value&quot;: &quot;P&quot;,
+                    &quot;count&quot;: 836
                 },
                 {
-                    &quot;value&quot;: &quot;RO&quot;,
-                    &quot;count&quot;: 973
+                    &quot;value&quot;: &quot;PAD&quot;,
+                    &quot;count&quot;: 4
                 },
                 {
-                    &quot;value&quot;: &quot;ROM&quot;,
+                    &quot;value&quot;: &quot;PLTM&quot;,
+                    &quot;count&quot;: 5
+                },
+                {
+                    &quot;value&quot;: &quot;PLY&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;PRIM&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;PRM&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;PTL&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;RU&quot;,
-                    &quot;count&quot;: 24
+                    &quot;value&quot;: &quot;PW&quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;SAF&quot;,
-                    &quot;count&quot;: 81
+                    &quot;value&quot;: &quot;PX&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;RAP&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;RB&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;RBL&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;RC&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;RING&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;RK&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;RM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;ROADEX&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;ROB&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;ROT&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;ROV&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;RS&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;RT&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;RW&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;RZ&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;SAIL&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;SBK&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;SENSOR&quot;,
+                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;SER&quot;,
-                    &quot;count&quot;: 44
+                    &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;SK&quot;,
+                    &quot;value&quot;: &quot;SHR&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;SIAM&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;SL&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;SLO&quot;,
-                    &quot;count&quot;: 65
+                    &quot;value&quot;: &quot;SM&quot;,
+                    &quot;count&quot;: 8
                 },
                 {
-                    &quot;value&quot;: &quot;SLOV&quot;,
-                    &quot;count&quot;: 84
+                    &quot;value&quot;: &quot;SNY&quot;,
+                    &quot;count&quot;: 22
                 },
                 {
-                    &quot;value&quot;: &quot;SLVK&quot;,
-                    &quot;count&quot;: 74
+                    &quot;value&quot;: &quot;SUM&quot;,
+                    &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;SP&quot;,
-                    &quot;count&quot;: 454
+                    &quot;value&quot;: &quot;SUN&quot;,
+                    &quot;count&quot;: 17
                 },
                 {
-                    &quot;value&quot;: &quot;SPAIN&quot;,
+                    &quot;value&quot;: &quot;SW&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;SPN&quot;,
+                    &quot;value&quot;: &quot;TAI&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TDR&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TEM&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;TESCHE&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;TF&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TM&quot;,
+                    &quot;count&quot;: 662
+                },
+                {
+                    &quot;value&quot;: &quot;TOY&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;TRAN&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TRANE&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;TRG&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TRZ&quot;,
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;TS&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TSM&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;UNF&quot;,
+                    &quot;count&quot;: 19
+                },
+                {
+                    &quot;value&quot;: &quot;VER&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;VIT&quot;,
+                    &quot;count&quot;: 126
+                },
+                {
+                    &quot;value&quot;: &quot;VR&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;VZ&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;WAN&quot;,
+                    &quot;count&quot;: 121
+                },
+                {
+                    &quot;value&quot;: &quot;WDF&quot;,
+                    &quot;count&quot;: 327
+                },
+                {
+                    &quot;value&quot;: &quot;WIN&quot;,
                     &quot;count&quot;: 5
                 },
                 {
-                    &quot;value&quot;: &quot;TH&quot;,
+                    &quot;value&quot;: &quot;WLK&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;Y&quot;,
+                    &quot;count&quot;: 403
+                },
+                {
+                    &quot;value&quot;: &quot;YOM&quot;,
+                    &quot;count&quot;: 7
+                },
+                {
+                    &quot;value&quot;: &quot;ZEE&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;ZM&quot;,
+                    &quot;count&quot;: 16
+                },
+                {
+                    &quot;value&quot;: &quot;ZTX&quot;,
+                    &quot;count&quot;: 1
+                }
+            ],
+            &quot;origin_code&quot;: [
+                {
+                    &quot;value&quot;: &quot;2024&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;BZ&quot;,
+                    &quot;count&quot;: 11
+                },
+                {
+                    &quot;value&quot;: &quot;CH&quot;,
+                    &quot;count&quot;: 2305
+                },
+                {
+                    &quot;value&quot;: &quot;CHR&quot;,
+                    &quot;count&quot;: 132
+                },
+                {
+                    &quot;value&quot;: &quot;EU&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;FR&quot;,
+                    &quot;count&quot;: 47
+                },
+                {
+                    &quot;value&quot;: &quot;GB&quot;,
+                    &quot;count&quot;: 99
+                },
+                {
+                    &quot;value&quot;: &quot;GER&quot;,
+                    &quot;count&quot;: 511
+                },
+                {
+                    &quot;value&quot;: &quot;HUN&quot;,
+                    &quot;count&quot;: 62
+                },
+                {
+                    &quot;value&quot;: &quot;INDO&quot;,
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;ITL&quot;,
+                    &quot;count&quot;: 90
+                },
+                {
+                    &quot;value&quot;: &quot;JAP&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;JP&quot;,
+                    &quot;count&quot;: 1053
+                },
+                {
+                    &quot;value&quot;: &quot;JPN&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;KOR&quot;,
+                    &quot;count&quot;: 1431
+                },
+                {
+                    &quot;value&quot;: &quot;LU&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;MAL&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;MX&quot;,
+                    &quot;count&quot;: 84
+                },
+                {
+                    &quot;value&quot;: &quot;PHP&quot;,
+                    &quot;count&quot;: 30
+                },
+                {
+                    &quot;value&quot;: &quot;POL&quot;,
+                    &quot;count&quot;: 160
+                },
+                {
+                    &quot;value&quot;: &quot;PORT&quot;,
+                    &quot;count&quot;: 70
+                },
+                {
+                    &quot;value&quot;: &quot;ROM&quot;,
+                    &quot;count&quot;: 216
+                },
+                {
+                    &quot;value&quot;: &quot;RS&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SAF&quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;SLVK&quot;,
+                    &quot;count&quot;: 35
+                },
+                {
+                    &quot;value&quot;: &quot;SOL&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SP&quot;,
+                    &quot;count&quot;: 29
+                },
+                {
+                    &quot;value&quot;: &quot;SRB&quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;THA&quot;,
-                    &quot;count&quot;: 3050
-                },
-                {
-                    &quot;value&quot;: &quot;THAI&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;THAILAND&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;THI&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;THL&quot;,
-                    &quot;count&quot;: 10
+                    &quot;count&quot;: 769
                 },
                 {
                     &quot;value&quot;: &quot;TWN&quot;,
-                    &quot;count&quot;: 335
+                    &quot;count&quot;: 129
                 },
                 {
                     &quot;value&quot;: &quot;TY&quot;,
-                    &quot;count&quot;: 54
-                },
-                {
-                    &quot;value&quot;: &quot;UAE&quot;,
-                    &quot;count&quot;: 1
+                    &quot;count&quot;: 2
                 },
                 {
                     &quot;value&quot;: &quot;UK&quot;,
-                    &quot;count&quot;: 350
+                    &quot;count&quot;: 9
                 },
                 {
                     &quot;value&quot;: &quot;USA&quot;,
-                    &quot;count&quot;: 704
+                    &quot;count&quot;: 73
                 },
                 {
                     &quot;value&quot;: &quot;VIT&quot;,
-                    &quot;count&quot;: 179
+                    &quot;count&quot;: 110
                 }
             ],
             &quot;origin&quot;: [
                 {
                     &quot;value&quot;: &quot;BRAZIL&quot;,
-                    &quot;count&quot;: 116
-                },
-                {
-                    &quot;value&quot;: &quot;BRITINA&quot;,
-                    &quot;count&quot;: 192
-                },
-                {
-                    &quot;value&quot;: &quot;CAMBODIA&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;CANADA&quot;,
-                    &quot;count&quot;: 88
-                },
-                {
-                    &quot;value&quot;: &quot;CH&quot;,
-                    &quot;count&quot;: 81
-                },
-                {
-                    &quot;value&quot;: &quot;CHILE&quot;,
-                    &quot;count&quot;: 6
+                    &quot;count&quot;: 11
                 },
                 {
                     &quot;value&quot;: &quot;CHINA&quot;,
-                    &quot;count&quot;: 7996
+                    &quot;count&quot;: 2193
                 },
                 {
-                    &quot;value&quot;: &quot;COASTARICA&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;CHINA                                             &quot;,
+                    &quot;count&quot;: 112
                 },
                 {
-                    &quot;value&quot;: &quot;COSTA RICA&quot;,
-                    &quot;count&quot;: 22
+                    &quot;value&quot;: &quot;CZECH REPUBLIC&quot;,
+                    &quot;count&quot;: 107
                 },
                 {
-                    &quot;value&quot;: &quot;CZECH REP.&quot;,
-                    &quot;count&quot;: 1188
-                },
-                {
-                    &quot;value&quot;: &quot;DENMARK&quot;,
-                    &quot;count&quot;: 104
-                },
-                {
-                    &quot;value&quot;: &quot;EURO&quot;,
-                    &quot;count&quot;: 4
+                    &quot;value&quot;: &quot;CZECH REPUBLIC                                    &quot;,
+                    &quot;count&quot;: 25
                 },
                 {
                     &quot;value&quot;: &quot;EUROPE&quot;,
-                    &quot;count&quot;: 173
+                    &quot;count&quot;: 18
+                },
+                {
+                    &quot;value&quot;: &quot;EUROPE                                            &quot;,
+                    &quot;count&quot;: 9
                 },
                 {
                     &quot;value&quot;: &quot;FRANCE&quot;,
-                    &quot;count&quot;: 1464
+                    &quot;count&quot;: 30
+                },
+                {
+                    &quot;value&quot;: &quot;FRANCE                                            &quot;,
+                    &quot;count&quot;: 17
+                },
+                {
+                    &quot;value&quot;: &quot;G.BRITAIN&quot;,
+                    &quot;count&quot;: 95
+                },
+                {
+                    &quot;value&quot;: &quot;G.BRITAIN                                         &quot;,
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;GERMANY&quot;,
-                    &quot;count&quot;: 3244
+                    &quot;count&quot;: 468
                 },
                 {
-                    &quot;value&quot;: &quot;GREAT BRITAIN&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;HONGERY&quot;,
-                    &quot;count&quot;: 32
+                    &quot;value&quot;: &quot;GERMANY                                           &quot;,
+                    &quot;count&quot;: 43
                 },
                 {
                     &quot;value&quot;: &quot;HUNGARY&quot;,
-                    &quot;count&quot;: 599
-                },
-                {
-                    &quot;value&quot;: &quot;INDIA&quot;,
-                    &quot;count&quot;: 57
-                },
-                {
-                    &quot;value&quot;: &quot;INDONESIA&quot;,
-                    &quot;count&quot;: 591
-                },
-                {
-                    &quot;value&quot;: &quot;ITALY&quot;,
-                    &quot;count&quot;: 998
-                },
-                {
-                    &quot;value&quot;: &quot;JAPAN&quot;,
-                    &quot;count&quot;: 4041
-                },
-                {
-                    &quot;value&quot;: &quot;KOREA&quot;,
-                    &quot;count&quot;: 3639
-                },
-                {
-                    &quot;value&quot;: &quot;KSA&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;LUXEMBOURG&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;LUXEMBURG&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;MALAYSIA&quot;,
-                    &quot;count&quot;: 10
-                },
-                {
-                    &quot;value&quot;: &quot;MEXICO&quot;,
-                    &quot;count&quot;: 358
-                },
-                {
-                    &quot;value&quot;: &quot;Netherlands&quot;,
                     &quot;count&quot;: 59
                 },
                 {
-                    &quot;value&quot;: &quot;PHILIPINES&quot;,
-                    &quot;count&quot;: 36
+                    &quot;value&quot;: &quot;HUNGARY                                           &quot;,
+                    &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;POLAND&quot;,
-                    &quot;count&quot;: 967
+                    &quot;value&quot;: &quot;INDONESIA&quot;,
+                    &quot;count&quot;: 19
                 },
                 {
-                    &quot;value&quot;: &quot;PORTAGAL&quot;,
-                    &quot;count&quot;: 33
+                    &quot;value&quot;: &quot;INDONESIA                                         &quot;,
+                    &quot;count&quot;: 4
                 },
                 {
-                    &quot;value&quot;: &quot;PORTUGAL&quot;,
-                    &quot;count&quot;: 519
-                },
-                {
-                    &quot;value&quot;: &quot;ROMANIA&quot;,
-                    &quot;count&quot;: 936
-                },
-                {
-                    &quot;value&quot;: &quot;RUMANIA&quot;,
-                    &quot;count&quot;: 37
-                },
-                {
-                    &quot;value&quot;: &quot;RUSSIA&quot;,
-                    &quot;count&quot;: 24
-                },
-                {
-                    &quot;value&quot;: &quot;SERBIA&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;SLOVAKIA&quot;,
-                    &quot;count&quot;: 84
-                },
-                {
-                    &quot;value&quot;: &quot;SLOVAKY&quot;,
-                    &quot;count&quot;: 74
-                },
-                {
-                    &quot;value&quot;: &quot;SLOVENIA&quot;,
-                    &quot;count&quot;: 65
-                },
-                {
-                    &quot;value&quot;: &quot;South Africa&quot;,
+                    &quot;value&quot;: &quot;ITALY&quot;,
                     &quot;count&quot;: 81
                 },
                 {
+                    &quot;value&quot;: &quot;ITALY                                             &quot;,
+                    &quot;count&quot;: 9
+                },
+                {
+                    &quot;value&quot;: &quot;JAPAN&quot;,
+                    &quot;count&quot;: 1019
+                },
+                {
+                    &quot;value&quot;: &quot;JAPAN                                             &quot;,
+                    &quot;count&quot;: 34
+                },
+                {
+                    &quot;value&quot;: &quot;KOREA&quot;,
+                    &quot;count&quot;: 1381
+                },
+                {
+                    &quot;value&quot;: &quot;KOREA                                             &quot;,
+                    &quot;count&quot;: 50
+                },
+                {
+                    &quot;value&quot;: &quot;LUXEMBURG&quot;,
+                    &quot;count&quot;: 4
+                },
+                {
+                    &quot;value&quot;: &quot;MALAYSIA&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;MEXICO&quot;,
+                    &quot;count&quot;: 82
+                },
+                {
+                    &quot;value&quot;: &quot;MEXICO                                            &quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;PHILIPPINE&quot;,
+                    &quot;count&quot;: 27
+                },
+                {
+                    &quot;value&quot;: &quot;PHILIPPINE                                        &quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;POLAND&quot;,
+                    &quot;count&quot;: 157
+                },
+                {
+                    &quot;value&quot;: &quot;POLAND                                            &quot;,
+                    &quot;count&quot;: 3
+                },
+                {
+                    &quot;value&quot;: &quot;PORTUGAL&quot;,
+                    &quot;count&quot;: 69
+                },
+                {
+                    &quot;value&quot;: &quot;PORTUGAL                                          &quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;ROMANIA&quot;,
+                    &quot;count&quot;: 172
+                },
+                {
+                    &quot;value&quot;: &quot;ROMANIA                                           &quot;,
+                    &quot;count&quot;: 44
+                },
+                {
+                    &quot;value&quot;: &quot;RUSSIA                                            &quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SERBIA&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SLOVAKY&quot;,
+                    &quot;count&quot;: 33
+                },
+                {
+                    &quot;value&quot;: &quot;SLOVAKY                                           &quot;,
+                    &quot;count&quot;: 2
+                },
+                {
+                    &quot;value&quot;: &quot;SLOVENIA                                          &quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;SOUTH AFRICA&quot;,
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;South Africa&quot;,
+                    &quot;count&quot;: 2
+                },
+                {
                     &quot;value&quot;: &quot;SPAIN&quot;,
-                    &quot;count&quot;: 459
+                    &quot;count&quot;: 23
+                },
+                {
+                    &quot;value&quot;: &quot;SPAIN                                             &quot;,
+                    &quot;count&quot;: 6
                 },
                 {
                     &quot;value&quot;: &quot;TAIWAN&quot;,
-                    &quot;count&quot;: 334
+                    &quot;count&quot;: 125
+                },
+                {
+                    &quot;value&quot;: &quot;TAIWAN                                            &quot;,
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;THAILAND&quot;,
-                    &quot;count&quot;: 3061
+                    &quot;count&quot;: 728
+                },
+                {
+                    &quot;value&quot;: &quot;THAILAND                                          &quot;,
+                    &quot;count&quot;: 41
                 },
                 {
                     &quot;value&quot;: &quot;TURKEY&quot;,
-                    &quot;count&quot;: 54
+                    &quot;count&quot;: 1
+                },
+                {
+                    &quot;value&quot;: &quot;TURKEY                                            &quot;,
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;U.K&quot;,
-                    &quot;count&quot;: 352
+                    &quot;count&quot;: 8
                 },
                 {
-                    &quot;value&quot;: &quot;UAE&quot;,
+                    &quot;value&quot;: &quot;U.K                                               &quot;,
                     &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;USA&quot;,
-                    &quot;count&quot;: 705
+                    &quot;count&quot;: 58
                 },
                 {
-                    &quot;value&quot;: &quot;VITNAM&quot;,
-                    &quot;count&quot;: 179
+                    &quot;value&quot;: &quot;USA                                               &quot;,
+                    &quot;count&quot;: 15
+                },
+                {
+                    &quot;value&quot;: &quot;VIETNAM&quot;,
+                    &quot;count&quot;: 101
+                },
+                {
+                    &quot;value&quot;: &quot;VIETNAM                                           &quot;,
+                    &quot;count&quot;: 9
                 }
             ],
             &quot;rim_size&quot;: [
                 {
-                    &quot;value&quot;: &quot;9&quot;,
-                    &quot;count&quot;: 1
+                    &quot;value&quot;: &quot;01&quot;,
+                    &quot;count&quot;: 4
                 },
                 {
                     &quot;value&quot;: &quot;10&quot;,
-                    &quot;count&quot;: 5
+                    &quot;count&quot;: 1
                 },
                 {
                     &quot;value&quot;: &quot;12&quot;,
-                    &quot;count&quot;: 94
+                    &quot;count&quot;: 10
                 },
                 {
                     &quot;value&quot;: &quot;13&quot;,
-                    &quot;count&quot;: 341
+                    &quot;count&quot;: 58
                 },
                 {
                     &quot;value&quot;: &quot;14&quot;,
-                    &quot;count&quot;: 1016
+                    &quot;count&quot;: 208
                 },
                 {
                     &quot;value&quot;: &quot;15&quot;,
-                    &quot;count&quot;: 2422
+                    &quot;count&quot;: 443
                 },
                 {
                     &quot;value&quot;: &quot;16&quot;,
-                    &quot;count&quot;: 4314
+                    &quot;count&quot;: 788
                 },
                 {
                     &quot;value&quot;: &quot;17&quot;,
-                    &quot;count&quot;: 5450
+                    &quot;count&quot;: 1085
                 },
                 {
                     &quot;value&quot;: &quot;17.5&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;18&quot;,
-                    &quot;count&quot;: 7108
-                },
-                {
-                    &quot;value&quot;: &quot;19&quot;,
-                    &quot;count&quot;: 6141
-                },
-                {
-                    &quot;value&quot;: &quot;19.5&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;20&quot;,
-                    &quot;count&quot;: 6688
-                },
-                {
-                    &quot;value&quot;: &quot;21&quot;,
-                    &quot;count&quot;: 2732
-                },
-                {
-                    &quot;value&quot;: &quot;22&quot;,
-                    &quot;count&quot;: 1564
-                },
-                {
-                    &quot;value&quot;: &quot;23&quot;,
-                    &quot;count&quot;: 171
-                },
-                {
-                    &quot;value&quot;: &quot;24&quot;,
-                    &quot;count&quot;: 97
-                },
-                {
-                    &quot;value&quot;: &quot;25&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;26&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;28&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;30&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;175&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;225&quot;,
-                    &quot;count&quot;: 68
-                },
-                {
-                    &quot;value&quot;: &quot;ACC&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;AG&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;BP&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;OLD&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;PC&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;PS&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;TBR&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;WIPER&quot;,
-                    &quot;count&quot;: 1
-                }
-            ],
-            &quot;width&quot;: [
-                {
-                    &quot;value&quot;: &quot;.&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;0&quot;,
-                    &quot;count&quot;: 133
-                },
-                {
-                    &quot;value&quot;: &quot;9&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;10&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;11&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;12&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;12.00&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;15&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;16&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;17&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;20&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;21&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;22&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;23&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;23.5&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;24&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;30&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;31&quot;,
-                    &quot;count&quot;: 22
-                },
-                {
-                    &quot;value&quot;: &quot;32&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;33&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;33X12.50&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;35&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;37&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;40&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;45&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;55&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;70&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;103&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;125&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;145&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;155&quot;,
-                    &quot;count&quot;: 27
-                },
-                {
-                    &quot;value&quot;: &quot;160&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;165&quot;,
-                    &quot;count&quot;: 66
-                },
-                {
-                    &quot;value&quot;: &quot;175&quot;,
-                    &quot;count&quot;: 135
-                },
-                {
-                    &quot;value&quot;: &quot;185&quot;,
-                    &quot;count&quot;: 235
-                },
-                {
-                    &quot;value&quot;: &quot;186&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;195&quot;,
-                    &quot;count&quot;: 333
-                },
-                {
-                    &quot;value&quot;: &quot;205&quot;,
-                    &quot;count&quot;: 684
-                },
-                {
-                    &quot;value&quot;: &quot;215&quot;,
-                    &quot;count&quot;: 840
-                },
-                {
-                    &quot;value&quot;: &quot;225&quot;,
-                    &quot;count&quot;: 1593
-                },
-                {
-                    &quot;value&quot;: &quot;234&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;235&quot;,
-                    &quot;count&quot;: 1787
-                },
-                {
-                    &quot;value&quot;: &quot;245&quot;,
-                    &quot;count&quot;: 1698
-                },
-                {
-                    &quot;value&quot;: &quot;255&quot;,
-                    &quot;count&quot;: 1837
-                },
-                {
-                    &quot;value&quot;: &quot;264&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;265&quot;,
-                    &quot;count&quot;: 1370
-                },
-                {
-                    &quot;value&quot;: &quot;272&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;275&quot;,
-                    &quot;count&quot;: 1640
-                },
-                {
-                    &quot;value&quot;: &quot;285&quot;,
-                    &quot;count&quot;: 1043
-                },
-                {
-                    &quot;value&quot;: &quot;286&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;295&quot;,
-                    &quot;count&quot;: 455
-                },
-                {
-                    &quot;value&quot;: &quot;300&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;302&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;305&quot;,
-                    &quot;count&quot;: 151
-                },
-                {
-                    &quot;value&quot;: &quot;309&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;315&quot;,
-                    &quot;count&quot;: 340
-                },
-                {
-                    &quot;value&quot;: &quot;318&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;325&quot;,
-                    &quot;count&quot;: 121
-                },
-                {
-                    &quot;value&quot;: &quot;335&quot;,
-                    &quot;count&quot;: 6
-                },
-                {
-                    &quot;value&quot;: &quot;345&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;355&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;385&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;550&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;650&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;700&quot;,
                     &quot;count&quot;: 19
                 },
                 {
-                    &quot;value&quot;: &quot;750&quot;,
-                    &quot;count&quot;: 39
-                },
-                {
-                    &quot;value&quot;: &quot;825&quot;,
-                    &quot;count&quot;: 8
-                },
-                {
-                    &quot;value&quot;: &quot;900&quot;,
-                    &quot;count&quot;: 81
-                },
-                {
-                    &quot;value&quot;: &quot;1100&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2253&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2355&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;3713&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;21545&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;25535&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;90016&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;90017&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;311050&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2255518&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2354518&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2454018&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;2454517&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2553518&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2554020&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2555019&quot;,
-                    &quot;count&quot;: 1
-                }
-            ],
-            &quot;ratio&quot;: [
-                {
-                    &quot;value&quot;: &quot;0&quot;,
-                    &quot;count&quot;: 148
-                },
-                {
-                    &quot;value&quot;: &quot;1&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;4&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;5&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;10&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;10.5&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;12&quot;,
-                    &quot;count&quot;: 20
-                },
-                {
-                    &quot;value&quot;: &quot;12.50&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;13&quot;,
-                    &quot;count&quot;: 13
-                },
-                {
-                    &quot;value&quot;: &quot;14&quot;,
-                    &quot;count&quot;: 56
-                },
-                {
-                    &quot;value&quot;: &quot;15&quot;,
-                    &quot;count&quot;: 61
-                },
-                {
-                    &quot;value&quot;: &quot;16&quot;,
-                    &quot;count&quot;: 131
-                },
-                {
-                    &quot;value&quot;: &quot;16.5&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;17&quot;,
-                    &quot;count&quot;: 53
-                },
-                {
-                    &quot;value&quot;: &quot;17.5&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
                     &quot;value&quot;: &quot;18&quot;,
-                    &quot;count&quot;: 83
+                    &quot;count&quot;: 1345
                 },
                 {
                     &quot;value&quot;: &quot;19&quot;,
-                    &quot;count&quot;: 42
-                },
-                {
-                    &quot;value&quot;: &quot;20&quot;,
-                    &quot;count&quot;: 92
-                },
-                {
-                    &quot;value&quot;: &quot;21&quot;,
-                    &quot;count&quot;: 67
-                },
-                {
-                    &quot;value&quot;: &quot;22&quot;,
-                    &quot;count&quot;: 36
-                },
-                {
-                    &quot;value&quot;: &quot;22.5&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;22.50&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;23&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;24&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;25&quot;,
-                    &quot;count&quot;: 28
-                },
-                {
-                    &quot;value&quot;: &quot;30&quot;,
-                    &quot;count&quot;: 761
-                },
-                {
-                    &quot;value&quot;: &quot;31&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;35&quot;,
-                    &quot;count&quot;: 2190
-                },
-                {
-                    &quot;value&quot;: &quot;38&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;40&quot;,
-                    &quot;count&quot;: 2388
-                },
-                {
-                    &quot;value&quot;: &quot;41&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;45&quot;,
-                    &quot;count&quot;: 2129
-                },
-                {
-                    &quot;value&quot;: &quot;46&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;47&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;50&quot;,
-                    &quot;count&quot;: 1157
-                },
-                {
-                    &quot;value&quot;: &quot;55&quot;,
-                    &quot;count&quot;: 1546
-                },
-                {
-                    &quot;value&quot;: &quot;60&quot;,
-                    &quot;count&quot;: 1074
-                },
-                {
-                    &quot;value&quot;: &quot;65&quot;,
                     &quot;count&quot;: 1048
                 },
                 {
-                    &quot;value&quot;: &quot;70&quot;,
-                    &quot;count&quot;: 961
-                },
-                {
-                    &quot;value&quot;: &quot;75&quot;,
-                    &quot;count&quot;: 292
-                },
-                {
-                    &quot;value&quot;: &quot;80&quot;,
-                    &quot;count&quot;: 57
-                },
-                {
-                    &quot;value&quot;: &quot;85&quot;,
-                    &quot;count&quot;: 93
-                },
-                {
-                    &quot;value&quot;: &quot;91&quot;,
+                    &quot;value&quot;: &quot;19.5&quot;,
                     &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;95&quot;,
-                    &quot;count&quot;: 33
-                },
-                {
-                    &quot;value&quot;: &quot;175&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;225&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;255&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;275&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;751&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1050&quot;,
-                    &quot;count&quot;: 7
-                },
-                {
-                    &quot;value&quot;: &quot;1250&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;1350&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;`&quot;,
-                    &quot;count&quot;: 1
-                }
-            ],
-            &quot;diameter&quot;: [
-                {
-                    &quot;value&quot;: &quot;0&quot;,
-                    &quot;count&quot;: 146
-                },
-                {
-                    &quot;value&quot;: &quot;6&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;8&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;10&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;12&quot;,
-                    &quot;count&quot;: 25
-                },
-                {
-                    &quot;value&quot;: &quot;12.50&quot;,
-                    &quot;count&quot;: 4
-                },
-                {
-                    &quot;value&quot;: &quot;13&quot;,
-                    &quot;count&quot;: 61
-                },
-                {
-                    &quot;value&quot;: &quot;14&quot;,
-                    &quot;count&quot;: 182
-                },
-                {
-                    &quot;value&quot;: &quot;15&quot;,
-                    &quot;count&quot;: 690
-                },
-                {
-                    &quot;value&quot;: &quot;16&quot;,
-                    &quot;count&quot;: 1377
-                },
-                {
-                    &quot;value&quot;: &quot;16.5&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;17&quot;,
-                    &quot;count&quot;: 1804
-                },
-                {
-                    &quot;value&quot;: &quot;17.5&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;17.50&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;18&quot;,
-                    &quot;count&quot;: 2557
-                },
-                {
-                    &quot;value&quot;: &quot;19&quot;,
-                    &quot;count&quot;: 2440
                 },
                 {
                     &quot;value&quot;: &quot;20&quot;,
-                    &quot;count&quot;: 2593
+                    &quot;count&quot;: 1303
                 },
                 {
                     &quot;value&quot;: &quot;21&quot;,
-                    &quot;count&quot;: 1255
+                    &quot;count&quot;: 607
                 },
                 {
                     &quot;value&quot;: &quot;22&quot;,
-                    &quot;count&quot;: 682
+                    &quot;count&quot;: 417
                 },
                 {
                     &quot;value&quot;: &quot;22.5&quot;,
-                    &quot;count&quot;: 15
+                    &quot;count&quot;: 12
                 },
                 {
                     &quot;value&quot;: &quot;23&quot;,
-                    &quot;count&quot;: 111
+                    &quot;count&quot;: 67
                 },
                 {
                     &quot;value&quot;: &quot;24&quot;,
-                    &quot;count&quot;: 21
+                    &quot;count&quot;: 24
                 },
                 {
                     &quot;value&quot;: &quot;25&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;26&quot;,
-                    &quot;count&quot;: 8
+                    &quot;count&quot;: 21
                 },
                 {
                     &quot;value&quot;: &quot;28&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;30&quot;,
-                    &quot;count&quot;: 60
-                },
-                {
-                    &quot;value&quot;: &quot;35&quot;,
-                    &quot;count&quot;: 88
-                },
-                {
-                    &quot;value&quot;: &quot;40&quot;,
-                    &quot;count&quot;: 97
-                },
-                {
-                    &quot;value&quot;: &quot;45&quot;,
-                    &quot;count&quot;: 54
-                },
-                {
-                    &quot;value&quot;: &quot;50&quot;,
-                    &quot;count&quot;: 35
-                },
-                {
-                    &quot;value&quot;: &quot;55&quot;,
-                    &quot;count&quot;: 40
-                },
-                {
-                    &quot;value&quot;: &quot;60&quot;,
-                    &quot;count&quot;: 43
-                },
-                {
-                    &quot;value&quot;: &quot;65&quot;,
-                    &quot;count&quot;: 44
-                },
-                {
-                    &quot;value&quot;: &quot;70&quot;,
-                    &quot;count&quot;: 45
-                },
-                {
-                    &quot;value&quot;: &quot;75&quot;,
-                    &quot;count&quot;: 16
-                },
-                {
-                    &quot;value&quot;: &quot;80&quot;,
-                    &quot;count&quot;: 9
-                },
-                {
-                    &quot;value&quot;: &quot;85&quot;,
+                    &quot;value&quot;: &quot;29&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;91&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;95&quot;,
+                    &quot;value&quot;: &quot;33&quot;,
                     &quot;count&quot;: 3
                 },
                 {
-                    &quot;value&quot;: &quot;102&quot;,
-                    &quot;count&quot;: 17
-                },
-                {
-                    &quot;value&quot;: &quot;103&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;106&quot;,
-                    &quot;count&quot;: 11
-                },
-                {
-                    &quot;value&quot;: &quot;110&quot;,
-                    &quot;count&quot;: 19
-                },
-                {
-                    &quot;value&quot;: &quot;112&quot;,
-                    &quot;count&quot;: 15
-                },
-                {
-                    &quot;value&quot;: &quot;115&quot;,
+                    &quot;value&quot;: &quot;34&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;116&quot;,
+                    &quot;value&quot;: &quot;49&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;175&quot;,
-                    &quot;count&quot;: 3
-                },
-                {
-                    &quot;value&quot;: &quot;180&quot;,
-                    &quot;count&quot;: 5
-                },
-                {
-                    &quot;value&quot;: &quot;185.&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;189&quot;,
+                    &quot;value&quot;: &quot;53&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;210&quot;,
+                    &quot;value&quot;: &quot;58&quot;,
                     &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;215&quot;,
+                    &quot;value&quot;: &quot;61&quot;,
                     &quot;count&quot;: 2
                 },
                 {
-                    &quot;value&quot;: &quot;225&quot;,
-                    &quot;count&quot;: 3
+                    &quot;value&quot;: &quot;68&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;225.5&quot;,
-                    &quot;count&quot;: 2
+                    &quot;value&quot;: &quot;92&quot;,
+                    &quot;count&quot;: 1
                 },
                 {
-                    &quot;value&quot;: &quot;1250&quot;,
+                    &quot;value&quot;: &quot;60038&quot;,
                     &quot;count&quot;: 1
                 }
             ],
-            &quot;offer&quot;: [
-                {
-                    &quot;value&quot;: &quot;2+1&quot;,
-                    &quot;count&quot;: 1
-                },
-                {
-                    &quot;value&quot;: &quot;2+2&quot;,
-                    &quot;count&quot;: 52
-                },
-                {
-                    &quot;value&quot;: &quot;3+1&quot;,
-                    &quot;count&quot;: 1257
-                },
-                {
-                    &quot;value&quot;: &quot;OFFER 1&quot;,
-                    &quot;count&quot;: 2
-                },
-                {
-                    &quot;value&quot;: &quot;OFFER 1T&quot;,
-                    &quot;count&quot;: 2
-                }
-            ],
+            &quot;width&quot;: [],
+            &quot;ratio&quot;: [],
+            &quot;diameter&quot;: [],
+            &quot;offer&quot;: [],
             &quot;warehouse&quot;: [
                 {
                     &quot;value&quot;: &quot;001&quot;,
-                    &quot;count&quot;: 5568
+                    &quot;count&quot;: 3705
                 },
                 {
                     &quot;value&quot;: &quot;002&quot;,
-                    &quot;count&quot;: 5978
+                    &quot;count&quot;: 1215
                 },
                 {
                     &quot;value&quot;: &quot;003&quot;,
-                    &quot;count&quot;: 7992
+                    &quot;count&quot;: 253
                 },
                 {
                     &quot;value&quot;: &quot;004&quot;,
-                    &quot;count&quot;: 5195
+                    &quot;count&quot;: 3524
                 },
                 {
                     &quot;value&quot;: &quot;005&quot;,
-                    &quot;count&quot;: 5244
-                },
-                {
-                    &quot;value&quot;: &quot;006&quot;,
-                    &quot;count&quot;: 583
+                    &quot;count&quot;: 149
                 },
                 {
                     &quot;value&quot;: &quot;007&quot;,
-                    &quot;count&quot;: 1001
+                    &quot;count&quot;: 621
                 }
             ]
         },
         &quot;ranges&quot;: {
-            &quot;price&quot;: {
-                &quot;min&quot;: 0,
-                &quot;max&quot;: 27216
-            },
             &quot;fitting_price&quot;: {
                 &quot;min&quot;: 0,
-                &quot;max&quot;: 0
+                &quot;max&quot;: 2150
+            },
+            &quot;special_price&quot;: {
+                &quot;min&quot;: 0,
+                &quot;max&quot;: 23500
+            },
+            &quot;special_price_1&quot;: {
+                &quot;min&quot;: 0,
+                &quot;max&quot;: 24000
+            },
+            &quot;rate&quot;: {
+                &quot;min&quot;: 60,
+                &quot;max&quot;: 2150
+            },
+            &quot;cost&quot;: {
+                &quot;min&quot;: -374.3,
+                &quot;max&quot;: 22000
             }
         }
     },
     &quot;meta&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
 }</code></pre>
@@ -8172,7 +7181,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: bf296d7e-5e43-484f-8ebd-89fd9bc4ebee
+x-request-id: 6cf46be4-e41a-49bc-99f3-fa34af63adb7
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8185,10 +7194,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-7A7417&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-960477&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_fakAq&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_fblkK&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -8290,6 +7299,41 @@ access-control-allow-origin: *
                 &quot;type&quot;: &quot;number&quot;,
                 &quot;group&quot;: &quot;Price&quot;,
                 &quot;description&quot;: &quot;Fitting price in AED.&quot;
+            },
+            {
+                &quot;key&quot;: &quot;special_price&quot;,
+                &quot;label&quot;: &quot;Special price&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Price&quot;,
+                &quot;description&quot;: &quot;Special price in AED.&quot;
+            },
+            {
+                &quot;key&quot;: &quot;special_price_1&quot;,
+                &quot;label&quot;: &quot;Special price 1&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Price&quot;,
+                &quot;description&quot;: &quot;Second special price in AED.&quot;
+            },
+            {
+                &quot;key&quot;: &quot;rate&quot;,
+                &quot;label&quot;: &quot;Rate&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Cost&quot;,
+                &quot;description&quot;: &quot;Rate.&quot;
+            },
+            {
+                &quot;key&quot;: &quot;cost&quot;,
+                &quot;label&quot;: &quot;Cost (weighted avg.)&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Cost&quot;,
+                &quot;description&quot;: &quot;Weighted average cost.&quot;
+            },
+            {
+                &quot;key&quot;: &quot;margin_perc&quot;,
+                &quot;label&quot;: &quot;Margin %&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Cost&quot;,
+                &quot;description&quot;: &quot;Margin percentage.&quot;
             },
             {
                 &quot;key&quot;: &quot;total_stock&quot;,
@@ -8527,7 +7571,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 67586da6-9641-4c18-8ff1-79775ddf12b3
+x-request-id: 4704ab6d-3c46-4e17-af78-4ce4d72a58a7
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8723,7 +7767,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 42c4b3fd-14e6-4fcf-b72c-ccf085019f01
+x-request-id: ce24a51c-fa81-4711-93ed-c56c9b40a30a
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8735,17 +7779,16 @@ access-control-allow-origin: *
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
-        &quot;products&quot;: 39765,
-        &quot;products_in_stock&quot;: 2998,
-        &quot;stock_rows&quot;: 31561,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
+        &quot;products&quot;: 7528,
+        &quot;products_in_stock&quot;: 1909,
+        &quot;stock_rows&quot;: 9467,
         &quot;warehouses&quot;: [
             &quot;001&quot;,
             &quot;002&quot;,
             &quot;003&quot;,
             &quot;004&quot;,
             &quot;005&quot;,
-            &quot;006&quot;,
             &quot;007&quot;
         ],
         &quot;update_frequency_minutes&quot;: 30
@@ -8928,7 +7971,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 74f8b5e5-6d42-4ab8-96d7-4304984f3726
+x-request-id: b71caaee-b217-4211-ba42-a7058fdee7bc
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -9128,7 +8171,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: df5691fc-fc8f-43a2-bfc3-36396eb67ef1
+x-request-id: 5bac4a40-54d1-43e4-a2b2-c19475fb4ee7
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -9139,17 +8182,17 @@ access-control-allow-origin: *
 </code></pre>
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
-    &quot;status&quot;: &quot;degraded&quot;,
+    &quot;status&quot;: &quot;ok&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
-        &quot;updated_at&quot;: &quot;2026-11-14T13:48:18+04:00&quot;,
-        &quot;age_minutes&quot;: 3100,
-        &quot;fresh&quot;: false
+        &quot;updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
+        &quot;age_minutes&quot;: 0,
+        &quot;fresh&quot;: true
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-16T17:28:42+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-25T13:11:19+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>
@@ -9188,7 +8231,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
             <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v{{ config('api.contract_version') }}</p>
-            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 16, 2026</p>
+            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 25, 2026</p>
         </footer>
     </div>
 </main>

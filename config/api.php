@@ -18,6 +18,10 @@ return [
     'build_date' => env('APP_BUILD_DATE'),
     'commit' => env('APP_COMMIT'),
 
+    // "raw": products and stock rows exactly as in the JSON files (all keys, original names and values).
+    // "mapped": the renamed fields of each company's field profile (item_code, price, …).
+    'output' => env('API_OUTPUT', 'raw'),
+
     'per_page_default' => 100,
     'per_page_max' => 500,
 

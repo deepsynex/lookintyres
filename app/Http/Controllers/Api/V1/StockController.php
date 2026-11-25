@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * @group Stock
  *
- * Raw stock rows from the stock file. Includes items that have no product (we send what is in the feed).
+ * Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
  * Negative quantities are sent as they are.
  */
 class StockController extends ApiController
@@ -75,7 +75,7 @@ class StockController extends ApiController
         $slice = array_slice($rows, ($page - 1) * $perPage, $perPage);
 
         return $this->respond($request, [
-            'data' => array_map(fn ($r) => self::row($r), $slice),
+            'data' => array_values(array_map(fn ($r) => $this->raw() ? $this->pickRaw($request, FeedRepository::rawStock($r)) : self::row($r), $slice)),
             'meta' => [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -98,10 +98,16 @@ class StockController extends ApiController
         $this->requireStock($this->fields($request));
 
         $stocks = [];
+        $raw = [];
         foreach ($this->feed->stock() as $r) {
             if ($r[FeedRepository::S_CODE] === $itemCode) {
                 $stocks[] = ['warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => $r[FeedRepository::S_QTY]];
+                $raw[] = $this->pickRaw($request, FeedRepository::rawStock($r));
             }
+        }
+        if ($this->raw() && $raw) {
+            // every stock row of this item exactly as in the stock file
+            return $this->respond($request, ['data' => $raw, 'meta' => ['feed_updated_at' => $this->feed->updatedAt()]], null, count($raw));
         }
         if (! $stocks) {
             throw new ApiException('NOT_FOUND', "No stock rows for item '$itemCode'.", 404);

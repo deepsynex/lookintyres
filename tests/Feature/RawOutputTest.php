@@ -1,0 +1,77 @@
+<?php
+
+/*
+| API_OUTPUT=raw: products and stock rows are returned exactly as in the JSON files
+| (every key, original names, original values) while filters, search, sorting and paging still work.
+*/
+
+beforeEach(function () {
+    config(['api.output' => 'raw']);
+    seedApp();
+    useTestFeed();
+    buildTestFeed();
+    [$this->company, $this->key] = companyWithKey(); // Retail profile: would normally hide costs
+});
+
+function rawApi(string $uri, string $key)
+{
+    return test()->withHeaders(['X-API-Key' => $key])->getJson('/api/v1/'.ltrim($uri, '/'));
+}
+
+function fixtureProduct(string $code): array
+{
+    return collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code);
+}
+
+it('returns a product exactly as in the JSON file', function () {
+    $item = rawApi('products/A1', $this->key)->assertOk()->json('data');
+
+    expect($item)->toBe(fixtureProduct('A1')); // same keys, same order, same values — incl. WAVRG, RATE, PERC, STOCK
+});
+
+it('keeps empty strings as they are in the file', function () {
+    $item = rawApi('products/A2', $this->key)->assertOk()->json('data');
+
+    expect($item['WIDTH'])->toBe('')->and($item)->toBe(fixtureProduct('A2'));
+});
+
+it('lists raw products with filters, search, sort and paging still working', function () {
+    $r = rawApi('products?filter[brand]=MIC,BR&sort=-price&per_page=1', $this->key)->assertOk();
+
+    expect($r->json('data.0'))->toHaveKeys(['ITCODE', 'ITDESC', 'WEBPRICE', 'WAVRG', 'STOCK'])
+        ->and($r->json('data.0'))->not->toHaveKey('item_code')
+        ->and($r->json('meta.per_page'))->toBe(1)
+        ->and($r->json('meta.total'))->toBeGreaterThan(1);
+
+    $prices = collect(rawApi('products?filter[brand]=MIC,BR&sort=-price', $this->key)->json('data'))->pluck('WEBPRICE')->all();
+    expect($prices)->toBe(collect($prices)->sortDesc()->values()->all());
+
+    expect(rawApi('products?search=turanza', $this->key)->json('data.0.ITCODE'))->toBe('A2');
+});
+
+it('lets fields= pick JSON keys', function () {
+    $item = rawApi('products/A1?fields=ITCODE,WEBPRICE', $this->key)->json('data');
+
+    expect($item)->toBe(['ITCODE' => 'A1', 'WEBPRICE' => 520.0]);
+});
+
+it('returns stock rows exactly as in the stock file', function () {
+    $rows = rawApi('stock/A1', $this->key)->assertOk()->json('data');
+    expect($rows)->toBe([['ITCODE' => 'A1', 'STKLOC' => '001', 'STOCK' => 4], ['ITCODE' => 'A1', 'STKLOC' => '002', 'STOCK' => 6]]);
+
+    expect(rawApi('stock?filter[warehouse]=003', $this->key)->json('data'))
+        ->toContain(['ITCODE' => 'A3', 'STKLOC' => '003', 'STOCK' => -2]);
+});
+
+it('serves the full download with the raw rows', function () {
+    $file = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()->baseResponse->getFile();
+    $json = json_decode(gzdecode(file_get_contents($file->getPathname())), true);
+
+    expect(collect($json['data'])->firstWhere('ITCODE', 'A1'))->toBe(fixtureProduct('A1'));
+});
+
+it('returns the renamed fields again with API_OUTPUT=mapped', function () {
+    config(['api.output' => 'mapped']);
+
+    expect(rawApi('products/A1', $this->key)->json('data'))->toHaveKey('item_code')->not->toHaveKey('ITCODE');
+});

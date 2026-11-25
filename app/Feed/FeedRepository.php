@@ -22,6 +22,9 @@ class FeedRepository
 
     public const S_ORPHAN = 3;
 
+    /** Index of the original stock row (exactly as in the file). */
+    public const S_RAW = 4;
+
     private ?array $pointer = null;
 
     private ?array $meta = null;
@@ -114,6 +117,30 @@ class FeedRepository
     }
 
     /** @return list<array{0: string, 1: string, 2: int|float|null, 3: bool}> [ITCODE, STKLOC, STOCK, orphan] */
+    /**
+     * A product exactly as in the JSON file. Snapshots built before raw rows were kept fall back
+     * to the stored columns (without the internal "_" ones).
+     *
+     * @param  list<mixed>  $row  packed snapshot row
+     */
+    public function rawProduct(array $row): array
+    {
+        $cols = $this->columns();
+        if (isset($cols['_raw']) && is_array($row[$cols['_raw']] ?? null)) {
+            return $row[$cols['_raw']];
+        }
+
+        return array_filter(self::assoc($row, $cols), fn ($k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_KEY);
+    }
+
+    /** @param  list<mixed>  $r  packed stock row */
+    public static function rawStock(array $r): array
+    {
+        return is_array($r[self::S_RAW] ?? null)
+            ? $r[self::S_RAW]
+            : ['ITCODE' => $r[self::S_CODE], 'STKLOC' => $r[self::S_WAREHOUSE], 'STOCK' => $r[self::S_QTY]];
+    }
+
     public function stock(): array
     {
         $this->ensureAvailable();

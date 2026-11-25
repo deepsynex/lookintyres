@@ -29,13 +29,58 @@ class FullDownload
         return $path;
     }
 
+    /** API_OUTPUT=raw: one file for everybody with the products exactly as in the JSON file. */
+    public function rawPath(string $snapshotId): string
+    {
+        return $this->store->dir($snapshotId).'/full-raw.json.gz';
+    }
+
+    public function ensureRaw(FeedRepository $repo): string
+    {
+        $path = $this->rawPath($repo->id());
+        if (! is_file($path)) {
+            $this->buildRaw($repo->id(), $repo->products(), $repo->columns(), $repo->updatedAt());
+        }
+
+        return $path;
+    }
+
+    /** @param array<string, list<mixed>> $products packed rows  @param array<string, int> $cols */
+    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt): string
+    {
+        $rawIdx = $cols['_raw'] ?? null;
+        $names = array_keys(array_filter($cols, fn ($i, $k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_BOTH));
+
+        return $this->write($this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $names, $cols) {
+            if ($rawIdx !== null && is_array($row[$rawIdx] ?? null)) {
+                return $row[$rawIdx];
+            }
+            $o = [];
+            foreach ($names as $k) {
+                $o[$k] = $row[$cols[$k]] ?? null;
+            }
+
+            return $o;
+        }, ['total' => count($products), 'feed_updated_at' => $updatedAt]);
+    }
+
     /** @param array<string, list<mixed>> $products packed rows  @param array<string, int> $cols */
     public function build(string $snapshotId, array $products, array $cols, FieldSet $fields, ?string $updatedAt): string
     {
-        $path = $this->path($snapshotId, $fields);
+        $t = new Transformer($fields, $cols, includeStocks: $fields->has('stocks'));
+
+        return $this->write($this->path($snapshotId, $fields), $products, fn (array $row) => $t->product($row), [
+            'total' => count($products),
+            'feed_updated_at' => $updatedAt,
+            'fields' => $fields->keys(),
+        ]);
+    }
+
+    /** Stream {"data":[…],"meta":{…}} into a gzip file, then move it into place atomically. */
+    private function write(string $path, array $products, callable $map, array $meta): string
+    {
         File::ensureDirectoryExists(dirname($path));
         $tmp = $path.'.'.getmypid().'.tmp';
-        $t = new Transformer($fields, $cols, includeStocks: $fields->has('stocks'));
         $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
 
         $gz = gzopen($tmp, 'wb6');
@@ -43,7 +88,7 @@ class FullDownload
         $first = true;
         $buf = '';
         foreach ($products as $row) {
-            $buf .= ($first ? '' : ',').json_encode($t->product($row), $flags);
+            $buf .= ($first ? '' : ',').json_encode($map($row), $flags);
             $first = false;
             if (strlen($buf) > 262144) {
                 gzwrite($gz, $buf);
@@ -51,11 +96,7 @@ class FullDownload
             }
         }
         gzwrite($gz, $buf);
-        gzwrite($gz, '],"meta":'.json_encode([
-            'total' => count($products),
-            'feed_updated_at' => $updatedAt,
-            'fields' => $fields->keys(),
-        ], $flags).'}');
+        gzwrite($gz, '],"meta":'.json_encode($meta, $flags).'}');
         gzclose($gz);
         rename($tmp, $path);
 

@@ -14,15 +14,16 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * @group Products
  *
- * Tyre catalogue from the item feed. Which fields you receive depends on your account (see `GET /me`).
+ * Tyre catalogue from the item feed. Every item is returned **exactly as in the product JSON file**: all keys,
+ * with their original names (`ITCODE`, `ITDESC`, `ITBRND`, `WPRICE`, …) and values.
  */
 class ProductController extends ApiController
 {
     /**
      * List products
      *
-     * Filtered, sorted, paginated products with `total_stock`. Filters work on every field your account can see,
-     * in any combination. String fields: exact (`filter[brand]=MIC`), any-of (`filter[brand]=MIC,BR`), `[not]`, `[like]`, `[empty]`.
+     * Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
+     * (brand, price, size, …), in any combination. String fields: exact (`filter[brand]=MIC`), any-of (`filter[brand]=MIC,BR`), `[not]`, `[like]`, `[empty]`.
      * Number fields: `[gt]`, `[gte]`, `[lt]`, `[lte]`, `[between]=min,max`, `[empty]`.
      * Specials: `filter[in_stock]=1`, `filter[stock][gte]=4`, `filter[warehouse]=002,003`, `filter[size]=205/55R16`.
      * Filtering or sorting on a field your account can't see returns `422 FIELD_NOT_ALLOWED`.
@@ -35,7 +36,7 @@ class ProductController extends ApiController
      * @queryParam filter[warehouse] string Only stock in these warehouses (total_stock recalculated). Example: 002,003
      * @queryParam search string All words must match description, code, brand or category. Example: turanza 205
      * @queryParam sort string Comma separated, `-` = descending. Example: -price,brand
-     * @queryParam fields string Return only these fields. Example: item_code,description,price,total_stock
+     * @queryParam fields string Return only these JSON keys (exact names). Example: ITCODE,ITDESC,ITBRND,STOCK
      * @queryParam include string `stocks` adds per-warehouse stock. Example: stocks
      * @queryParam page integer Page number. Example: 1
      * @queryParam per_page integer Items per page, max 500. Example: 100
@@ -56,11 +57,16 @@ class ProductController extends ApiController
         [$slice, $total] = ProductQuery::paginate($rows, $page, $perPage);
 
         $out = $this->requestedFields($request, $visible);
-        $includeStocks = in_array('stocks', explode(',', (string) $request->query('include')), true) && $out->has('stocks');
-        $t = new Transformer($out, $this->feed->columns(), $includeStocks, $query->warehouses());
+        if ($this->raw()) {
+            $data = array_values(array_map(fn ($row) => $this->pickRaw($request, $this->feed->rawProduct($row)), $slice));
+        } else {
+            $includeStocks = in_array('stocks', explode(',', (string) $request->query('include')), true) && $out->has('stocks');
+            $t = new Transformer($out, $this->feed->columns(), $includeStocks, $query->warehouses());
+            $data = array_values(array_map([$t, 'product'], $slice));
+        }
 
         return $this->respond($request, [
-            'data' => array_values(array_map([$t, 'product'], $slice)),
+            'data' => $data,
             'meta' => [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -75,7 +81,7 @@ class ProductController extends ApiController
     /**
      * Get one product
      *
-     * One product with stock per warehouse.
+     * One product exactly as in the product file.
      *
      * @urlParam item_code string required The item code. Example: 00001
      */
@@ -88,7 +94,7 @@ class ProductController extends ApiController
         $out = $this->requestedFields($request, $this->fields($request));
 
         return $this->respond($request, [
-            'data' => (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
+            'data' => $this->raw() ? $this->pickRaw($request, $this->feed->rawProduct($row)) : (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
             'meta' => ['feed_updated_at' => $this->feed->updatedAt()],
         ], $out, 1);
     }
@@ -96,18 +102,20 @@ class ProductController extends ApiController
     /**
      * Download full catalogue
      *
-     * The whole catalogue for your account's fields as one pre-built gzip file (`application/gzip`, JSON inside:
+     * The whole catalogue (every item exactly as in the product file) as one pre-built gzip file (`application/gzip`, JSON inside:
      * `{"data":[…],"meta":{…}}`). Same data as `/products` without paging. **Recommended way to sync everything**
      * (the feed updates about every 30 minutes). Send `If-None-Match` with the previous ETag to get `304` when unchanged.
      *
-     * @response 200 scenario="application/gzip (shown decompressed)" {"data":[{"item_code":"00001","description":"BR  275/40R20 106Y D-SPORT XL NO P -2016","brand":"BR","price":354.38,"currency":"AED","total_stock":0,"stocks":[]}],"meta":{"total":39765,"feed_updated_at":"2026-11-14T10:17:30+04:00","fields":["item_code","description","brand","price","total_stock","stocks"]}}
+     * @response 200 scenario="application/gzip (shown decompressed)" {"data":[{"ITCODE":"0036","ITCATE":"2456018","ITGRP":"TYRE","ITBRND":"LFN","ITDESC":"LAUFEN 245/60R18 105T LD01-2024 S","STOCK":0,"SPRICE":270,"WPRICE":390,"ITORIGIN":"KOREA"}],"meta":{"total":7528,"feed_updated_at":"2026-11-25T13:10:54+04:00"}}
      * @response 304 scenario="unchanged since your last download (If-None-Match)" ""
      */
     public function download(Request $request, SnapshotStore $store): Response
     {
         $this->feed->ensureAvailable();
         $fields = $this->fields($request);
-        $path = (new FullDownload($store))->ensure($this->feed, $fields);
+        $path = $this->raw()
+            ? (new FullDownload($store))->ensureRaw($this->feed)
+            : (new FullDownload($store))->ensure($this->feed, $fields);
 
         $etag = '"'.$this->feed->hash().'-'.$fields->hash().'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());

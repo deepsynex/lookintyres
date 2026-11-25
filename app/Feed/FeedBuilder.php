@@ -159,7 +159,7 @@ class FeedBuilder
             unset($built['products']);
             $this->store->writeArray($id, 'products', ['c' => $cols, 'r' => $rows]);
             $this->store->writeArray($id, 'stock', array_map(
-                fn ($s) => [$s['ITCODE'], $s['STKLOC'], $s['STOCK'], $s['_orphan']],
+                fn ($s) => [$s['ITCODE'], $s['STKLOC'], $s['STOCK'], $s['_orphan'], $s['_raw']],
                 $built['stock'],
             ));
             $this->store->writeJson($id, 'facets', $built['facets']);
@@ -179,8 +179,12 @@ class FeedBuilder
 
             // pre-build the full catalogue download per field profile (§3.1)
             $downloads = new FullDownload($this->store);
-            foreach (FieldProfile::query()->where('is_active', true)->get() as $profile) {
-                $downloads->build($id, $rows, $cols, FieldSet::forProfile($profile), $meta['built_at']);
+            if (config('api.output') === 'raw') {
+                $downloads->buildRaw($id, $rows, $cols, $meta['built_at']);
+            } else {
+                foreach (FieldProfile::query()->where('is_active', true)->get() as $profile) {
+                    $downloads->build($id, $rows, $cols, FieldSet::forProfile($profile), $meta['built_at']);
+                }
             }
 
             // 6. switch atomically, keep the last N
@@ -240,7 +244,7 @@ class FeedBuilder
             $qty = $row['STOCK'] ?? null;
             $qty = is_numeric($qty) ? $qty + 0 : null;
             $byCode[$code][] = ['warehouse' => $wh, 'quantity' => $qty];
-            $stockOut[] = ['ITCODE' => $code, 'STKLOC' => $wh, 'STOCK' => $qty];
+            $stockOut[] = ['ITCODE' => $code, 'STKLOC' => $wh, 'STOCK' => $qty, '_raw' => $row]; // _raw: the row exactly as in the file
             $warehouses[$wh] = ($warehouses[$wh] ?? 0) + 1;
         }
 
@@ -277,6 +281,7 @@ class FeedBuilder
             $p['_search'] = mb_strtolower(implode(' ', array_filter([
                 $p['ITDESC'] ?? null, $code, $p['ITBRND'] ?? null, $p['ITCATE'] ?? null, $p['ITORIGIN'] ?? null, $p['ITGRP'] ?? null,
             ], fn ($x) => $x !== null && $x !== '')));
+            $p['_raw'] = $row; // the row exactly as in the file (API_OUTPUT=raw)
             $out[$code] = $p;
 
             foreach (self::FACET_KEYS as $fk) {
