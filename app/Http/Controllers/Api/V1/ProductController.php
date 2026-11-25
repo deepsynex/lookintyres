@@ -26,7 +26,6 @@ class ProductController extends ApiController
      * (brand, price, size, …), in any combination. String fields: exact (`filter[brand]=MIC`), any-of (`filter[brand]=MIC,BR`), `[not]`, `[like]`, `[empty]`.
      * Number fields: `[gt]`, `[gte]`, `[lt]`, `[lte]`, `[between]=min,max`, `[empty]`.
      * Specials: `filter[in_stock]=1`, `filter[stock][gte]=4`, `filter[warehouse]=002,003`, `filter[size]=205/55R16`.
-     * Filtering or sorting on a field your account can't see returns `422 FIELD_NOT_ALLOWED`.
      *
      * @queryParam filter[brand] string Brand code(s), exactly as in the feed. Example: BR
      * @queryParam filter[price][gte] number Minimum price (AED). Example: 300
@@ -37,7 +36,6 @@ class ProductController extends ApiController
      * @queryParam search string All words must match description, code, brand or category. Example: turanza 205
      * @queryParam sort string Comma separated, `-` = descending. Example: -price,brand
      * @queryParam fields string Return only these JSON keys (exact names). Example: ITCODE,ITDESC,ITBRND,STOCK
-     * @queryParam include string `stocks` adds per-warehouse stock. Example: stocks
      * @queryParam page integer Page number. Example: 1
      * @queryParam per_page integer Items per page, max 500. Example: 100
      */

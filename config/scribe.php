@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequireDocsLogin;
 use Knuckles\Scribe\Config\AuthIn;
 use Knuckles\Scribe\Config\Defaults;
 use Knuckles\Scribe\Extracting\Strategies;
@@ -75,7 +76,7 @@ return [
         'assets_directory' => null,
 
         // Middleware to attach to the docs endpoint (if `add_routes` is true).
-        'middleware' => ['web', \App\Http\Middleware\RequireDocsLogin::class], // signed-in clients/admins only
+        'middleware' => ['web', RequireDocsLogin::class], // signed-in clients/admins only
     ],
 
     'external' => [
@@ -121,7 +122,7 @@ return [
         'placeholder' => '{YOUR_API_KEY}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'Company owners view, copy and regenerate the key in the Klever Customer Portal (/login). Never send it in the URL.',
+        'extra_info' => 'Your key is issued by Klever (contact support to get or regenerate it). Never send it in the URL.',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.

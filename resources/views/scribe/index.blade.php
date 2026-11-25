@@ -77,8 +77,8 @@
                                    class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Recommended sync: full catalogue download</a>
                                                             </li>
                                                     <li data-nav-item>
-                                <a href="#fields"
-                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Fields</a>
+                                <a href="#data-exactly-as-in-the-feed-files"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Data: exactly as in the feed files</a>
                                                             </li>
                                                     <li data-nav-item>
                                 <a href="#filtering"
@@ -219,77 +219,88 @@ The feed is refreshed about <strong>every 30 minutes</strong>; every response ca
 <aside class="notice">Base URL: <code>https://api.hditsolutions.com/api/v1</code> · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
 <h2 id="authentication">Authentication</h2>
 <p>Send your API key in the <code>X-API-Key</code> header (or <code>Authorization: Bearer &lt;key&gt;</code>). <strong>Keys are never accepted in the URL</strong> — a request with <code>?api_key=</code> is rejected with <code>400 KEY_IN_URL</code>.
-Owners can view, copy and regenerate the key in the <strong>Klever Customer Portal</strong> (<code>/login</code>). Regenerating stops the old key immediately.</p>
+Your key is issued by Klever — contact support to get it or to have it regenerated. Regenerating stops the old key immediately.</p>
 <h2 id="ip-whitelisting">IP whitelisting</h2>
-<p>If IP restriction is on for your account, calls from other IPs get <code>403 IP_NOT_ALLOWED</code>. Single IPs, CIDR ranges (<code>203.0.113.0/24</code>) and IPv6 are supported. Owners manage the list themselves in the portal (portal login itself is never IP-restricted).</p>
+<p>If IP restriction is on for your account, calls from other IPs get <code>403 IP_NOT_ALLOWED</code>. Single IPs, CIDR ranges (<code>203.0.113.0/24</code>) and IPv6 are supported. Contact support to change the list.</p>
 <h2 id="recommended-sync-full-catalogue-download">Recommended sync: full catalogue download</h2>
-<p>To keep a full copy of the catalogue, call <strong><code>GET /api/v1/products/download</code></strong> about every 30 minutes. It returns one pre-built gzip file (<code>{"data":[…],"meta":{…}}</code>) with exactly your account's fields. Send the previous <code>ETag</code> in <code>If-None-Match</code> and you get <code>304 Not Modified</code> when nothing changed. Please don't page through <code>/products</code> to sync everything.</p>
-<h2 id="fields">Fields</h2>
-<p>Which fields you receive depends on your account — see <code>GET /api/v1/me</code>. Requesting a field you don't have with <code>fields=</code> silently drops it; <strong>filtering or sorting</strong> on it returns <code>422 FIELD_NOT_ALLOWED</code>.</p>
+<p>To keep a full copy of the catalogue, call <strong><code>GET /api/v1/products/download</code></strong> about every 30 minutes. It returns one pre-built gzip file (<code>{"data":[…],"meta":{…}}</code>) with every item exactly as in the product file. Send the previous <code>ETag</code> in <code>If-None-Match</code> and you get <code>304 Not Modified</code> when nothing changed. Please don't page through <code>/products</code> to sync everything.</p>
+<h2 id="data-exactly-as-in-the-feed-files">Data: exactly as in the feed files</h2>
+<p>Every item is returned <strong>exactly as it is in the product JSON file</strong> — all keys, with their original names and values
+(<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRND</code>, <code>ITCATE</code>, <code>SPRICE</code>, <code>WPRICE</code>, <code>STOCK</code>, …). Empty values stay as they are (<code>""</code> or <code>null</code>).
+Stock endpoints return the rows of the stock file the same way (<code>ITCODE</code>, <code>STKLOC</code>, <code>STOCK</code>, …).
+Use <code>fields=ITCODE,ITDESC,WPRICE</code> to receive only some keys (exact names).</p>
+<pre><code class="language-json">{"ITCODE":"0036","ITCATE":"2456018","ITGRP":"TYRE","ITBRND":"LFN","ITDESC":"LAUFEN 245/60R18 105T LD01-2024 S","STOCK":0,"SPRICE":270,"WPRICE":390,"ITORIGIN":"KOREA", …}</code></pre>
+<p>Per-warehouse stock: <code>GET /api/v1/stock/{item_code}</code> (all stock rows of one item) or <code>GET /api/v1/stock?filter[warehouse]=002</code>.</p>
+<h2 id="filtering">Filtering</h2>
+<p>Filters and sorting use these names, each linked to a key of the product file. A filter on a key that is not in
+the current file matches nothing.</p>
 <table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Filter / sort name</th>
+<th>JSON key</th>
 <th>Type</th>
-<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>item_code</code></td>
-<td>string</td>
-<td>Unique item code</td>
+<td><code>ITCODE</code></td>
+<td>text</td>
 </tr>
 <tr>
 <td><code>description</code></td>
-<td>string</td>
-<td>As in the feed</td>
+<td><code>ITDESC</code></td>
+<td>text</td>
 </tr>
 <tr>
 <td><code>category</code>, <code>group</code></td>
-<td>string</td>
-<td>e.g. <code>2055516</code>, <code>TYRE</code></td>
+<td><code>ITCATE</code>, <code>ITGRP</code></td>
+<td>text</td>
 </tr>
 <tr>
 <td><code>brand</code></td>
-<td>string</td>
-<td>Brand <strong>code</strong> exactly as in the feed (<code>BR</code>, <code>MIC</code>, <code>P</code>…). Use <code>/filters</code> for the list</td>
+<td><code>ITBRND</code></td>
+<td>text — use <code>/filters</code> for the list of codes</td>
 </tr>
 <tr>
 <td><code>origin_code</code>, <code>origin</code></td>
-<td>string</td>
-<td>e.g. <code>JP</code>, <code>JAPAN</code></td>
+<td><code>ITORGN</code>, <code>ITORIGIN</code></td>
+<td>text</td>
 </tr>
 <tr>
 <td><code>rim_size</code>, <code>width</code>, <code>ratio</code>, <code>diameter</code></td>
-<td>string</td>
-<td>Size parts; <code>null</code> when unknown</td>
+<td><code>ITSIZE</code>, <code>WIDTH</code>, <code>RATIO</code>, <code>DIAMETER</code></td>
+<td>text</td>
 </tr>
 <tr>
 <td><code>price</code>, <code>fitting_price</code></td>
+<td><code>WEBPRICE</code>, <code>FITTPRICE</code></td>
 <td>number</td>
-<td>AED; <code>currency: "AED"</code> is added whenever a price is sent</td>
+</tr>
+<tr>
+<td><code>special_price</code>, <code>special_price_1</code></td>
+<td><code>SPRICE</code>, <code>SPRICE1</code></td>
+<td>number</td>
+</tr>
+<tr>
+<td><code>rate</code>, <code>cost</code>, <code>margin_perc</code></td>
+<td><code>RATE</code>, <code>WAVRG</code>, <code>PERC</code></td>
+<td>number</td>
 </tr>
 <tr>
 <td><code>offer</code></td>
-<td>string</td>
-<td><code>null</code> when there is no offer</td>
+<td><code>OFFER</code></td>
+<td>text</td>
 </tr>
 <tr>
-<td><code>total_stock</code></td>
+<td><code>stock</code></td>
+<td>sum of the stock file rows</td>
 <td>number</td>
-<td>Sum of all warehouses. <strong>Can be negative</strong> (sent as-is)</td>
-</tr>
-<tr>
-<td><code>stocks</code></td>
-<td>list</td>
-<td><code>[{"warehouse":"002","quantity":4}]</code> with <code>include=stocks</code> and on single-item endpoints</td>
 </tr>
 </tbody>
 </table>
-<p>Empty values are always <code>null</code>.</p>
-<h2 id="filtering">Filtering</h2>
-<p>Any visible field can be filtered, in any combination:</p>
+<p>Operators, in any combination:</p>
 <table>
 <thead>
 <tr>
@@ -311,7 +322,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 </tr>
 </tbody>
 </table>
-<p>Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code> (total_stock recalculated for those warehouses), <code>filter[size]=205/55R16</code>, <code>filter[offer][empty]=false</code> (has an offer), <code>search=turanza 205</code> (all words), <code>sort=-price,brand</code>, <code>fields=item_code,price</code>, <code>include=stocks</code>, <code>page</code>, <code>per_page</code> (max 500).</p>
+<p>Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code> (only stock in those warehouses counts), <code>filter[size]=205/55R16</code>, <code>filter[offer][empty]=false</code> (has an offer), <code>search=turanza 205</code> (all words), <code>sort=-price,brand</code>, <code>fields=ITCODE,ITDESC</code>, <code>page</code>, <code>per_page</code> (max 500).</p>
 <h2 id="recipes">Recipes</h2>
 <p><strong>205/55R16 in stock</strong>
 <code>GET /api/v1/products?filter[size]=205/55R16&amp;filter[in_stock]=1&amp;sort=price</code></p>
@@ -342,7 +353,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 </tr>
 <tr>
 <td>403</td>
-<td><code>ACCOUNT_INACTIVE</code>, <code>CONTRACT_EXPIRED</code>, <code>IP_NOT_ALLOWED</code>, <code>FIELD_NOT_ALLOWED</code> (stock endpoints)</td>
+<td><code>ACCOUNT_INACTIVE</code>, <code>CONTRACT_EXPIRED</code>, <code>IP_NOT_ALLOWED</code></td>
 </tr>
 <tr>
 <td>404</td>
@@ -350,7 +361,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
 </tr>
 <tr>
 <td>422</td>
-<td><code>FIELD_NOT_ALLOWED</code>, <code>INVALID_FILTER</code></td>
+<td><code>INVALID_FILTER</code></td>
 </tr>
 <tr>
 <td>429</td>
@@ -368,7 +379,7 @@ Owners can view, copy and regenerate the key in the <strong>Klever Customer Port
             <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-Key</code></strong> header with the value <strong><code>"{YOUR_API_KEY}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
-<p>Company owners view, copy and regenerate the key in the Klever Customer Portal (/login). Never send it in the URL.</p>
+<p>Your key is issued by Klever (contact support to get or regenerate it). Never send it in the URL.</p>
         </article>
 
         <section class="mt-16">
@@ -396,8 +407,7 @@ with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRN
                             <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
 (brand, price, size, …), in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
 Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
-Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.
-Filtering or sorting on a field your account can't see returns <code>422 FIELD_NOT_ALLOWED</code>.</p></div>
+Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.</p></div>
             
             <form id="form-GETapi-v1-products" data-method="GET"
                   data-path="api/v1/products"
@@ -576,18 +586,6 @@ Filtering or sorting on a field your account can't see returns <code>422 FIELD_N
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">include</code>
-        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
-
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p><code>stocks</code> adds per-warehouse stock.</p></div>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">stocks</code></p>
-        
-                                <input type="text"                    name="include" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
-                   value="stocks"
-                   data-component="query" placeholder="include">
-            </div>
-                                                                                <div class="py-3">
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
@@ -634,7 +632,7 @@ Filtering or sorting on a field your account can't see returns <code>422 FIELD_N
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100" \
+    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
@@ -653,7 +651,6 @@ const params = {
     "search": "turanza 205",
     "sort": "-price,brand",
     "fields": "ITCODE,ITDESC,ITBRND,STOCK",
-    "include": "stocks",
     "page": "1",
     "per_page": "100",
 };
@@ -692,7 +689,6 @@ $response = $client-&gt;get(
             'search' =&gt; 'turanza 205',
             'sort' =&gt; '-price,brand',
             'fields' =&gt; 'ITCODE,ITDESC,ITBRND,STOCK',
-            'include' =&gt; 'stocks',
             'page' =&gt; '1',
             'per_page' =&gt; '100',
         ],
@@ -715,7 +711,6 @@ params = {
   'search': 'turanza 205',
   'sort': '-price,brand',
   'fields': 'ITCODE,ITDESC,ITBRND,STOCK',
-  'include': 'stocks',
   'page': '1',
   'per_page': '100',
 }
@@ -739,7 +734,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 8fb30852-21d7-4e63-a19d-38928904a3bf
+x-request-id: 62ed414c-dca6-46ec-8827-e01cbc8a4c90
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -787,11 +782,11 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 5,
         &quot;last_page&quot;: 1,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;
     },
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;include=stocks&amp;page=1&amp;per_page=100&quot;,
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
         &quot;next&quot;: null
     }
@@ -1200,7 +1195,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2c05e5ee-d776-4c82-8f6c-614a8c36bd74
+x-request-id: ff770f97-5540-4112-8cfe-0584e5c02289
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1214,7 +1209,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;2c05e5ee-d776-4c82-8f6c-614a8c36bd74&quot;
+        &quot;request_id&quot;: &quot;ff770f97-5540-4112-8cfe-0584e5c02289&quot;
     }
 }</code></pre>
                         </div>
@@ -1503,7 +1498,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: d81eab86-bed0-4041-a23f-8b4cbe17f0e4
+x-request-id: 50f199f3-85e2-4148-984c-65d486620351
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3421,7 +3416,7 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 9467,
         &quot;last_page&quot;: 95,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;
     },
     &quot;links&quot;: {
         &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
@@ -3632,7 +3627,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b47f2950-f4f2-4a21-8bc8-fa86b06dfd42
+x-request-id: eb122658-da55-49ab-bf83-f31f5c749aa3
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3646,7 +3641,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;b47f2950-f4f2-4a21-8bc8-fa86b06dfd42&quot;
+        &quot;request_id&quot;: &quot;eb122658-da55-49ab-bf83-f31f5c749aa3&quot;
     }
 }</code></pre>
                         </div>
@@ -3691,7 +3686,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             
                             <div class="prose-klever mt-5 text-[15px]"><p><strong>Lists the available options; it does not filter products.</strong> Distinct values with counts for brand codes,
 origin, sizes, offer and warehouse, plus min/max for number fields, for your dropdowns or a tyre finder.
-Only covers fields your account can see. Do the actual filtering on <code>GET /products</code>.</p></div>
+Do the actual filtering on <code>GET /products</code>.</p></div>
             
             <form id="form-GETapi-v1-filters" data-method="GET"
                   data-path="api/v1/filters"
@@ -3834,7 +3829,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 9821c53c-872e-40a1-acaa-ee9fd244cda8
+x-request-id: 0dc23cd9-0c59-49fd-8fa4-874fd8b685b6
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -6994,7 +6989,7 @@ access-control-allow-origin: *
         }
     },
     &quot;meta&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
 }</code></pre>
@@ -7038,7 +7033,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/me</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Your company, the fields your account receives, and the API version.</p></div>
+                            <div class="prose-klever mt-5 text-[15px]"><p>Your company, the API version, and the field names you can filter and sort on (<code>key</code>).</p></div>
             
             <form id="form-GETapi-v1-me" data-method="GET"
                   data-path="api/v1/me"
@@ -7181,7 +7176,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6cf46be4-e41a-49bc-99f3-fa34af63adb7
+x-request-id: fbaceb64-4d66-43b9-b188-2e9ef9bbd5ee
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7194,10 +7189,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-960477&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-45C50B&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_fblkK&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_qnDYt&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -7571,7 +7566,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4704ab6d-3c46-4e17-af78-4ce4d72a58a7
+x-request-id: 497369ef-206a-4058-adae-95b834983396
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7767,7 +7762,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: ce24a51c-fa81-4711-93ed-c56c9b40a30a
+x-request-id: 45c54410-cb15-4bd3-851a-3d55b0e75716
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7779,7 +7774,7 @@ access-control-allow-origin: *
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
         &quot;products&quot;: 7528,
         &quot;products_in_stock&quot;: 1909,
         &quot;stock_rows&quot;: 9467,
@@ -7971,7 +7966,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b71caaee-b217-4211-ba42-a7058fdee7bc
+x-request-id: 813ce06a-cc70-4332-ad1f-1fae846e8ea9
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8171,7 +8166,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 5bac4a40-54d1-43e4-a2b2-c19475fb4ee7
+x-request-id: 9072a862-50f7-4861-a747-44652446a412
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8185,14 +8180,14 @@ access-control-allow-origin: *
     &quot;status&quot;: &quot;ok&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
-        &quot;updated_at&quot;: &quot;2026-11-25T13:10:55+04:00&quot;,
-        &quot;age_minutes&quot;: 0,
+        &quot;updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
+        &quot;age_minutes&quot;: 6,
         &quot;fresh&quot;: true
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-25T13:11:19+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-25T13:22:44+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>

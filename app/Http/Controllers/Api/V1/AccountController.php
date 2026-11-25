@@ -19,7 +19,7 @@ class AccountController extends ApiController
     /**
      * Account info
      *
-     * Your company, the fields your account receives, and the API version.
+     * Your company, the API version, and the field names you can filter and sort on (`key`).
      */
     public function me(Request $request): Response
     {

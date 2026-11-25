@@ -15,7 +15,7 @@ class FilterController extends ApiController
      *
      * **Lists the available options; it does not filter products.** Distinct values with counts for brand codes,
      * origin, sizes, offer and warehouse, plus min/max for number fields, for your dropdowns or a tyre finder.
-     * Only covers fields your account can see. Do the actual filtering on `GET /products`.
+     * Do the actual filtering on `GET /products`.
      */
     public function index(Request $request): Response
     {
