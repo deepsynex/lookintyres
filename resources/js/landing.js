@@ -1,13 +1,19 @@
 /*
- * Look In Tyres home page motion — GSAP + ScrollTrigger ("antigravity": floating, layered, weightless).
+ * Look In Tyres website motion (home, about) — GSAP + ScrollTrigger ("antigravity": floating, layered, weightless).
+ *
+ * Markup hooks (any page):
+ *   data-hero-line / data-hero-bar  headline lines float up, then the orange bar draws in
+ *   data-hero-bg                    hero photo drifts slower than the page (parallax)
+ *   data-reveal                     floats up into view; siblings in the same section follow 0.1s apart
+ *   data-reveal="tilt"              same, with a soft 3D tilt (cards, glass panels)
+ *   data-depth="-50"                background layer drifting on scroll (negative = deeper / slower)
  *
  * Rules:
  *  - The page is complete without JS: animations only set START states (gsap.from), so no-JS and
  *    reduced-motion visitors get the full static page.
  *  - prefers-reduced-motion: reduce => no animation at all (gsap.matchMedia).
- *  - Never animate an element that has a CSS `transition` (they fight); animate a wrapper instead
- *    (data-card, data-footer-col).
- *  - Only transform / opacity are animated.
+ *  - Never animate an element that has a CSS `transition` (they fight); put data-reveal on a wrapper.
+ *  - Only transform / opacity are animated. Images and the phone mockup never move on their own.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -35,51 +41,49 @@ if (toggle && menu) {
 const mm = gsap.matchMedia();
 
 mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // hero: lines float up one after another, then the orange bar draws in
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
-        .from('[data-hero-line]', { y: 36, opacity: 0, duration: 0.9, stagger: 0.12 })
-        .from('[data-hero-bar]', { scaleX: 0, duration: 0.7 }, '-=0.4');
-
-    // hero photo drifts slower than the page (parallax depth)
-    gsap.fromTo('[data-hero-bg]', { yPercent: -4 }, {
-        yPercent: 10,
-        ease: 'none',
-        scrollTrigger: { trigger: '[data-hero-bg]', start: 'top top', end: 'bottom top', scrub: true },
-    });
-
-    // who we are: heading + paragraphs drop in like dominoes
-    gsap.from('[data-about-item]', {
-        y: 40, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: '#about', start: 'top 80%' },
-    });
-
-    // glass card floats in with a soft 3D tilt
-    gsap.from('[data-glass]', {
-        y: 50, rotateX: 8, opacity: 0, duration: 1, ease: 'power3.out', transformPerspective: 1000,
-        scrollTrigger: { trigger: '#about', start: 'top 80%' },
-    });
-
-    // the phone mockup and its swoosh stay still. Only the soft glows behind drift: every [data-depth]
-    // layer moves at its own speed while scrolling (negative = deep background) for the 3D feel.
-    $$('[data-depth]').forEach((el) => {
-        const depth = Number(el.dataset.depth) || 0;
-        gsap.fromTo(el, { y: depth * 0.6 }, {
-            y: -depth * 0.6,
+    // hero
+    if ($('[data-hero-line]')) {
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+            .from('[data-hero-line]', { y: 36, opacity: 0, duration: 0.9, stagger: 0.12 })
+            .from('[data-hero-bar]', { scaleX: 0, duration: 0.7 }, '-=0.4');
+    }
+    $$('[data-hero-bg]').forEach((bg) => {
+        gsap.fromTo(bg, { yPercent: -4 }, {
+            yPercent: 10,
             ease: 'none',
-            scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'bottom top', scrub: true },
+            scrollTrigger: { trigger: bg, start: 'top top', end: 'bottom top', scrub: true },
         });
     });
 
-    // cards: float up with a soft tilt, staggered
-    gsap.from('[data-card]', {
-        y: 70, rotateX: 10, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out',
-        transformPerspective: 1200,
-        scrollTrigger: { trigger: '#services', start: 'top 85%' },
+    // reveals: per section, in document order, dropping in like dominoes
+    $$('section, footer').forEach((section) => {
+        const items = $$('[data-reveal]', section).filter((el) => el.closest('section, footer') === section);
+        if (!items.length) {
+            return;
+        }
+        items.forEach((el, i) => {
+            const tilt = el.dataset.reveal === 'tilt';
+            gsap.from(el, {
+                y: tilt ? 60 : 36,
+                rotateX: tilt ? 8 : 0,
+                transformPerspective: 1100,
+                opacity: 0,
+                duration: tilt ? 0.95 : 0.8,
+                delay: (i % 6) * 0.1,
+                ease: 'power3.out',
+                scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            });
+        });
     });
 
-    // footer columns
-    gsap.from('[data-footer-col]', {
-        y: 30, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power2.out',
-        scrollTrigger: { trigger: '#contact', start: 'top 90%' },
+    // depth layers (soft glows) drift at their own speed while scrolling
+    $$('[data-depth]').forEach((el) => {
+        const depth = Number(el.dataset.depth) || 0;
+        const section = el.closest('section, footer') ?? el;
+        gsap.fromTo(el, { y: depth * 0.6 }, {
+            y: -depth * 0.6,
+            ease: 'none',
+            scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
     });
 });

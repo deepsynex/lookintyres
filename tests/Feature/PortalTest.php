@@ -224,3 +224,13 @@ it('only shows the API docs to signed-in users; guests go to the client login', 
     $this->app['auth']->forgetGuards();
     portalAs($this->memberA->refresh())->get('/docs')->assertRedirect('/login');
 });
+
+it('serves the About Us page with the shared header and footer', function () {
+    $this->get('/about')->assertOk()
+        ->assertSee('Driving Performance. Building Trust.')
+        ->assertSeeText('Our Mission')->assertSeeText('Our Vision')->assertSeeText('Our Values')
+        ->assertSee('Mutual Respect')->assertSee('Partner With Us')
+        ->assertSee('aria-current="page"', false)
+        ->assertSee(config('site.contact.email'));
+    $this->get('/')->assertSee('href="'.url('/about').'"', false);
+});

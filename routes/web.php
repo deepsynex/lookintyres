@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\ExportDownloadController;
-use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PortalImpersonationController;
+use App\Http\Controllers\SiteController;
 use App\Models\CompanyUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,9 +13,10 @@ Route::get('exports/{file}', ExportDownloadController::class)
     ->where('file', '[A-Za-z0-9_\-\.]+')
     ->name('exports.download');
 
-// Public landing page at "/". Customers use the site root (/login, /dashboard, /api-key ...);
+// Public website: home "/" and "/about". Customers use the site root (/login, /dashboard, /api-key ...);
 // the admin panel is at /admin.
-Route::get('/', LandingController::class)->name('home');
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('about', [SiteController::class, 'about'])->name('about');
 
 // Old /portal links go to the same customer page without /portal (login-as links excluded).
 Route::get('portal/{path?}', fn (Request $request, string $path = '') => redirect('/'.($path === '' ? 'dashboard' : $path).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))

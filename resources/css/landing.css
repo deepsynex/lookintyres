@@ -1,8 +1,8 @@
-/* Look In Tyres home page — Tailwind CSS v4 only. Styling is Tailwind classes in the markup /
+/* Look In Tyres public website (home, about) — Tailwind CSS v4 only. Styling is Tailwind classes in the markup /
    landing.js; this file only loads Tailwind and defines the design tokens. */
 @import 'tailwindcss';
 
-@source '../views/landing.blade.php';
+@source '../views/site/**/*.blade.php';
 @source '../js/landing.js';
 
 @theme {
