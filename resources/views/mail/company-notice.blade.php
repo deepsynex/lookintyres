@@ -7,7 +7,7 @@
 @endforeach
 
 @if (array_key_exists('portal', \Filament\Facades\Filament::getPanels()))
-<x-mail::button :url="url('/portal')" color="primary">
+<x-mail::button :url="url('/dashboard')" color="primary">
 Open the Customer Portal
 </x-mail::button>
 @endif

@@ -20,8 +20,6 @@ use OpenSpout\Writer\XLSX\Writer;
 /** Dashboard and reports (PLAN §7). The report export uses the selected filters (§8.2 "Reports"). */
 class Dashboard extends BaseDashboard
 {
-    protected static string $routePath = 'dashboard'; // admin is at the site root: /dashboard
-
     use HasFiltersForm;
 
     public function filtersForm(Schema $schema): Schema

@@ -20,7 +20,7 @@
 <header data-nav class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300">
     <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 lg:px-8" aria-label="Main">
         <a href="{{ route('home') }}" class="flex items-center gap-2">
-            <img src="/images/klever-logo-white.svg" alt="Klever" class="h-7">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 rounded-lg bg-white p-1">
         </a>
         <div class="hidden items-center gap-1 text-sm font-medium md:flex">
             <a href="#how" class="rounded-lg px-3 py-2 text-tint transition hover:bg-white/5 hover:text-white">How it works</a>
@@ -30,7 +30,7 @@
         </div>
         <div class="ml-auto flex items-center gap-2 text-sm font-semibold">
             <a href="/docs" class="hidden rounded-lg px-3.5 py-2 text-white ring-1 ring-white/15 transition hover:bg-white/10 sm:block">API docs</a>
-            <a href="/portal" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-lg shadow-orange/25 transition hover:bg-orange/90">Customer login</a>
+            <a href="/login" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-lg shadow-orange/25 transition hover:bg-orange/90">Customer login</a>
         </div>
     </nav>
 </header>
@@ -70,7 +70,7 @@
                     Read the API docs
                     <svg class="size-4 transition group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.64l-3.22-3.22a.75.75 0 1 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 1 1-1.06-1.06l3.22-3.22H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
                 </a></span>
-                <span data-cta-item class="inline-flex"><a href="/portal" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10">Customer portal</a></span>
+                <span data-cta-item class="inline-flex"><a href="/dashboard" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10">Customer portal</a></span>
             </div>
             <dl data-hero-points class="mt-10 grid max-w-lg grid-cols-3 gap-4 text-sm">
                 <div><dt class="text-tint/70">Format</dt><dd class="mt-0.5 font-semibold text-white">JSON · gzip</dd></div>
@@ -315,7 +315,7 @@
             <div data-tilt class="transform-3d rotate-x-[18deg] rotate-y-[-14deg] rotate-z-[2deg] border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] mx-auto max-w-xl rounded-3xl p-5 sm:p-6">
                 <div class="flex items-center justify-between border-b border-white/10 pb-4">
                     <div class="flex items-center gap-2">
-                        <img src="/images/klever-logo-white.svg" alt="" class="h-6">
+                        <img src="/images/logo.png" alt="" class="h-8 rounded-md bg-white p-0.5">
                         <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange">Customer portal</span>
                     </div>
                     <span class="size-7 rounded-full bg-gradient-to-br from-blue to-navy"></span>
@@ -333,7 +333,7 @@
                     </div>
                     <div class="mt-4 rounded-2xl bg-white/5 p-4">
                         <p class="text-[11px] text-tint/70">API key</p>
-                        <div class="mt-1 flex items-center justify-between gap-3"><code class="truncate font-mono text-sm text-white">{{ $account['keyPrefix'] ? $account['keyPrefix'].'••••••••••••' : 'No key yet' }}</code>@if($account['isOwner'])<a href="/portal/api-key" class="rounded-md bg-orange px-2 py-1 text-[11px] font-semibold text-white hover:bg-orange/90">Manage</a>@endif</div>
+                        <div class="mt-1 flex items-center justify-between gap-3"><code class="truncate font-mono text-sm text-white">{{ $account['keyPrefix'] ? $account['keyPrefix'].'••••••••••••' : 'No key yet' }}</code>@if($account['isOwner'])<a href="/api-key" class="rounded-md bg-orange px-2 py-1 text-[11px] font-semibold text-white hover:bg-orange/90">Manage</a>@endif</div>
                     </div>
                     <div class="mt-4 rounded-2xl bg-white/5 p-4">
                         <p class="text-[11px] text-tint/70">IP whitelist · {{ $account['ipRestriction'] ? 'on' : 'off' }}</p>
@@ -368,7 +368,7 @@
                         <p class="text-[11px] text-tint/70">IP whitelist</p>
                         <div class="mt-2 flex gap-2"><span class="h-5 w-24 rounded bg-white/10"></span><span class="h-5 w-28 rounded bg-white/10"></span></div>
                     </div>
-                    <a href="/portal" class="mt-4 flex h-20 items-center justify-center rounded-2xl border border-dashed border-white/20 text-sm font-semibold text-white hover:bg-white/5">Log in to see your live numbers →</a>
+                    <a href="/dashboard" class="mt-4 flex h-20 items-center justify-center rounded-2xl border border-dashed border-white/20 text-sm font-semibold text-white hover:bg-white/5">Log in to see your live numbers →</a>
                 @endif
             </div>
         </div>
@@ -401,7 +401,7 @@
         <h2 class="relative font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">Ready to connect your systems?</h2>
         <p class="relative mx-auto mt-4 max-w-xl text-lg text-white/90">Existing customers: log in to the portal to get your key. New to Klever? Talk to us and we’ll set up your account.</p>
         <div class="relative mt-9 flex flex-wrap justify-center gap-3 font-semibold">
-            <a href="/portal" class="rounded-xl bg-white px-5 py-3 text-orange shadow-lg transition hover:-translate-y-0.5">Customer login</a>
+            <a href="/dashboard" class="rounded-xl bg-white px-5 py-3 text-orange shadow-lg transition hover:-translate-y-0.5">Customer login</a>
             <a href="mailto:{{ $supportEmail }}?subject=Klever%20Item%20API%20access" class="rounded-xl px-5 py-3 text-white ring-1 ring-white/50 transition hover:-translate-y-0.5 hover:bg-white/10">Contact {{ $supportEmail }}</a>
         </div>
     </div>
@@ -411,7 +411,7 @@
 <footer class="border-t border-white/5 py-10">
     <div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 text-sm sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <div class="flex items-center gap-3">
-            <img src="/images/klever-logo-white.svg" alt="Klever" class="h-6">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 rounded-lg bg-white p-1">
             <span class="text-tint/70">© {{ now()->year }} Klever Tech Solutions</span>
         </div>
         <nav class="flex flex-wrap gap-x-6 gap-y-2 text-tint/80" aria-label="Footer">
@@ -419,7 +419,7 @@
             <a href="/docs.openapi" class="hover:text-white">OpenAPI</a>
             <a href="/docs.postman" class="hover:text-white">Postman</a>
             <a href="/api/v1/health" class="hover:text-white">Status</a>
-            <a href="/portal" class="hover:text-white">Customer portal</a>
+            <a href="/dashboard" class="hover:text-white">Customer portal</a>
             <a href="https://www.klever.ae" class="hover:text-white" rel="noopener">klever.ae</a>
         </nav>
     </div>

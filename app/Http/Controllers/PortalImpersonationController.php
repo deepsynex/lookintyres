@@ -23,14 +23,14 @@ class PortalImpersonationController extends Controller
 
         Auth::guard('company')->login($user);
         $request->session()->put('impersonated_by', (int) $request->query('admin'));
-        $request->session()->put('impersonated_return', url('/companies/'.$user->company_id));
+        $request->session()->put('impersonated_return', url('/admin/companies/'.$user->company_id));
 
-        return redirect('/portal');
+        return redirect('/dashboard');
     }
 
     public function stop(Request $request): RedirectResponse
     {
-        $return = $request->session()->pull('impersonated_return', url('/dashboard'));
+        $return = $request->session()->pull('impersonated_return', url('/admin'));
         $request->session()->forget('impersonated_by');
         Auth::guard('company')->logout();
 

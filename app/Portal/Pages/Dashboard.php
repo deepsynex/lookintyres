@@ -11,6 +11,8 @@ use Filament\Schemas\Schema;
 /** Portal dashboard: calls today / 7 / 30 days, errors, last call, feed last updated (PLAN §8.4). */
 class Dashboard extends BaseDashboard
 {
+    protected static string $routePath = 'dashboard'; // "/" is the landing page
+
     use HasFiltersForm;
 
     public function filtersForm(Schema $schema): Schema

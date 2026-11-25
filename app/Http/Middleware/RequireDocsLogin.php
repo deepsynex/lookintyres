@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * API docs (/docs, Postman collection, OpenAPI spec) are only for signed-in users: an active portal
- * user of an active company, or an admin. Guests go to the customer login (/portal/login) and come back here.
+ * user of an active company, or an admin. Guests go to the customer login (/login) and come back here.
  */
 class RequireDocsLogin
 {

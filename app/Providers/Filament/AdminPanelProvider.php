@@ -38,15 +38,14 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('') // admin at the site root: /login, /dashboard, /companies ... (old /admin links redirect)
+            ->path('admin') // admin at /admin (/admin/login); the site root belongs to customers
             ->authGuard('web')
             ->login(ThrottledLogin::class)
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
             ->brandName('Klever')
-            ->brandLogo(asset('images/klever-logo.svg'))
-            ->darkModeBrandLogo(asset('images/klever-logo-white.svg'))
-            ->brandLogoHeight('2rem')
+            ->brandLogo(fn () => view('filament.brand-logo'))
+            ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/favicon.svg'))
             ->colors([
                 'primary' => Color::hex('#FF5E14'),

@@ -56,7 +56,7 @@ class AdminCreate extends Command
         $user->fill(['name' => $name, 'password' => $plain, 'is_active' => true])->save();
         $user->syncRoles([$role]);
 
-        $this->info(($existing ? 'Updated' : 'Created')." {$role} {$email}. Log in at ".url('/login'));
+        $this->info(($existing ? 'Updated' : 'Created')." {$role} {$email}. Log in at ".url('/admin'));
 
         return self::SUCCESS;
     }

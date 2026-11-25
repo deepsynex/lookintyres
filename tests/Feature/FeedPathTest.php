@@ -42,6 +42,6 @@ it('names the full missing path when the .env path is wrong', function () {
 });
 
 it('shows the files in use on the Settings page', function () {
-    $this->actingAs(superAdmin())->get('/settings')->assertOk()
+    $this->actingAs(superAdmin())->get('/admin/settings')->assertOk()
         ->assertSee('FEED_PRODUCT_PATH')->assertSee('Found');
 });

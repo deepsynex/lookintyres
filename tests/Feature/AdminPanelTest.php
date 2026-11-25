@@ -35,16 +35,16 @@ it('renders every admin page for a Super Admin', function (string $url) {
     $company = Company::query()->first();
     $this->actingAs(superAdmin())->get(str_replace('{company}', (string) $company->id, $url))->assertOk();
 })->with([
-    '/dashboard', '/companies', '/companies/create', '/companies/{company}', '/companies/{company}/edit',
-    '/users', '/feed-products', '/feed-stock',
-    '/feed-builds', '/api-request-logs', '/activities', '/settings', '/profile',
+    '/admin', '/admin/companies', '/admin/companies/create', '/admin/companies/{company}', '/admin/companies/{company}/edit',
+    '/admin/users', '/admin/feed-products', '/admin/feed-stock',
+    '/admin/feed-builds', '/admin/api-request-logs', '/admin/activities', '/admin/settings', '/admin/profile',
 ]);
 
 it('keeps Staff out of users and settings, and hides keys and cost fields', function () {
     $staff = staffUser();
-    $this->actingAs($staff)->get('/users')->assertForbidden();
-    $this->actingAs($staff)->get('/settings')->assertForbidden();
-    $this->actingAs($staff)->get('/companies')->assertOk();
+    $this->actingAs($staff)->get('/admin/users')->assertForbidden();
+    $this->actingAs($staff)->get('/admin/settings')->assertForbidden();
+    $this->actingAs($staff)->get('/admin/companies')->assertOk();
 
     $company = Company::query()->first();
     Livewire::actingAs($staff)->test(ViewCompany::class, ['record' => $company->id])
@@ -60,7 +60,7 @@ it('keeps Staff out of users and settings, and hides keys and cost fields', func
 it('blocks inactive admins from logging in', function () {
     $staff = staffUser();
     $staff->update(['is_active' => false]);
-    $this->actingAs($staff)->get('/dashboard')->assertForbidden();
+    $this->actingAs($staff)->get('/admin')->assertForbidden();
 });
 
 it('creates a company with an auto-generated key', function () {
@@ -223,20 +223,19 @@ it('offers a Copy button after regenerating a key', function () {
     expect((string) $n->getBody())->not->toContain($key)->and($n->getActions())->toBeEmpty();
 });
 
-it('serves the admin at the site root: /login and /dashboard, no /admin in the URL', function () {
-    $this->get('/dashboard')->assertRedirect('/login');
-    $this->get('/login')->assertOk();
-    $this->actingAs(superAdmin())->get('/dashboard')->assertOk();
+it('serves the admin at /admin, with its own login at /admin/login', function () {
+    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin/login')->assertOk();
+    $this->actingAs(superAdmin())->get('/admin')->assertOk();
 });
 
-it('redirects old /admin links', function () {
-    $this->get('/admin')->assertRedirect('/dashboard')->assertStatus(301);
-    $this->get('/admin/companies?page=2')->assertRedirect('/companies?page=2');
-    $this->get('/admin/login')->assertRedirect('/login');
-    $this->get('/portal/api-key')->assertRedirect('/portal/login'); // customer portal
+it('sends old /portal links to the same customer page at the site root', function () {
+    $this->get('/portal')->assertRedirect('/dashboard')->assertStatus(301);
+    $this->get('/portal/usage?x=1')->assertRedirect('/usage?x=1');
+    $this->get('/api-key')->assertRedirect('/login');
 });
 
 it('sends guests from the API docs to the customer login', function () {
-    $this->get('/docs')->assertRedirect('/portal/login');
+    $this->get('/docs')->assertRedirect('/login');
     $this->actingAs(superAdmin())->get('/docs')->assertOk();
 });

@@ -13,12 +13,13 @@ Route::get('exports/{file}', ExportDownloadController::class)
     ->where('file', '[A-Za-z0-9_\-\.]+')
     ->name('exports.download');
 
-// Public landing page at "/". Customers log in at /portal/login, admins at /login (dashboard at /dashboard).
+// Public landing page at "/". Customers use the site root (/login, /dashboard, /api-key ...);
+// the admin panel is at /admin.
 Route::get('/', LandingController::class)->name('home');
 
-// The admin panel lives at the site root (/login, /dashboard, ...): old /admin links still work.
-Route::get('admin/{path?}', fn (Request $request, string $path = '') => redirect('/'.($path === '' ? 'dashboard' : $path).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))
-    ->where('path', '.*');
+// Old /portal links go to the same customer page without /portal (login-as links excluded).
+Route::get('portal/{path?}', fn (Request $request, string $path = '') => redirect('/'.($path === '' ? 'dashboard' : $path).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))
+    ->where('path', '(?!impersonate(/|$)).*');
 
 // Admin "Login as" a portal user: signed 1-minute link, runs in the portal session (PLAN §8.4).
 Route::middleware(['web', 'signed'])->group(function () {

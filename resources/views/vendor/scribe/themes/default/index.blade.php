@@ -41,8 +41,7 @@
             <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
         </button>
         <a href="#" class="flex items-center gap-2 lg:hidden">
-            <img src="/images/klever-logo.svg" alt="Klever" class="h-7 dark:hidden">
-            <img src="/images/klever-logo-white.svg" alt="Klever" class="hidden h-7 dark:block">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-9 dark:rounded-md dark:bg-white dark:p-0.5">
         </a>
 
         <div class="relative hidden max-w-md flex-1 sm:block">

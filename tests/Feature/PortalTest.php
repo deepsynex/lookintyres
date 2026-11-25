@@ -43,31 +43,31 @@ function portalAs(CompanyUser $u)
 
 it('renders every portal page for an owner', function (string $url) {
     portalAs($this->ownerA)->get($url)->assertOk();
-})->with(['/portal', '/portal/api-key', '/portal/ip-whitelist', '/portal/my-fields', '/portal/product-browser', '/portal/usage', '/portal/users', '/portal/profile']);
+})->with(['/dashboard', '/api-key', '/ip-whitelist', '/my-fields', '/product-browser', '/usage', '/users', '/profile']);
 
 it('limits members to read-only pages', function () {
-    portalAs($this->memberA)->get('/portal')->assertOk();
-    portalAs($this->memberA)->get('/portal/product-browser')->assertOk();
-    portalAs($this->memberA)->get('/portal/usage')->assertOk();
-    portalAs($this->memberA)->get('/portal/api-key')->assertForbidden();
-    portalAs($this->memberA)->get('/portal/ip-whitelist')->assertForbidden();
-    portalAs($this->memberA)->get('/portal/users')->assertForbidden();
+    portalAs($this->memberA)->get('/dashboard')->assertOk();
+    portalAs($this->memberA)->get('/product-browser')->assertOk();
+    portalAs($this->memberA)->get('/usage')->assertOk();
+    portalAs($this->memberA)->get('/api-key')->assertForbidden();
+    portalAs($this->memberA)->get('/ip-whitelist')->assertForbidden();
+    portalAs($this->memberA)->get('/users')->assertForbidden();
 });
 
 it('does not let an admin login open the portal', function () {
-    $this->actingAs(superAdmin())->get('/portal')->assertRedirect('/portal/login');
+    $this->actingAs(superAdmin())->get('/dashboard')->assertRedirect('/login');
 });
 
 it('does not let a portal login open the admin', function () {
-    portalAs($this->ownerA)->get('/dashboard')->assertRedirect('/login');
+    portalAs($this->ownerA)->get('/admin')->assertRedirect('/admin/login');
 });
 
 it('blocks all users of an inactive or deleted company', function () {
     $this->a->update(['is_active' => false]);
-    portalAs($this->ownerA)->get('/portal')->assertForbidden();
+    portalAs($this->ownerA)->get('/dashboard')->assertForbidden();
     $this->a->update(['is_active' => true]);
     $this->a->delete();
-    portalAs($this->ownerA->refresh())->get('/portal')->assertForbidden();
+    portalAs($this->ownerA->refresh())->get('/dashboard')->assertForbidden();
 });
 
 it('never shows another company\'s logs or users (isolation)', function () {
@@ -159,8 +159,8 @@ it('sends a signed invitation link valid for 48 hours', function () {
 
 it('lets an admin log in as a portal user once, with a banner', function () {
     $url = URL::temporarySignedRoute('portal.impersonate', now()->addMinute(), ['user' => $this->ownerA->id, 'admin' => superAdmin()->id]);
-    $this->actingAs(superAdmin())->get($url)->assertRedirect('/portal');
-    $this->get('/portal')->assertOk()->assertSee('Viewing as Owner A');
+    $this->actingAs(superAdmin())->get($url)->assertRedirect('/dashboard');
+    $this->get('/dashboard')->assertOk()->assertSee('Viewing as Owner A');
     $this->actingAs(superAdmin())->get($url)->assertForbidden(); // single use
 });
 
@@ -196,10 +196,10 @@ it('shows Klever error pages on web routes but JSON errors on the API', function
     $this->getJson('/api/v1/nope')->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
 });
 
-it('serves the landing page at / and the customer login at /portal/login', function () {
-    $this->get('/')->assertOk()->assertSee('Customer login')->assertSee('href="/portal"', false);
-    $this->get('/portal')->assertRedirect('/portal/login');
-    $this->get('/portal/login')->assertOk();
+it('serves the landing page at / and the customer login at /login', function () {
+    $this->get('/')->assertOk()->assertSee('Customer login')->assertSee('href="/login"', false)->assertSee('images/logo.png', false);
+    $this->get('/dashboard')->assertRedirect('/login');
+    $this->get('/login')->assertOk()->assertSee('images/logo.png', false);
     portalAs($this->ownerA)->get('/')->assertOk();                  // landing with the customer's own data
 });
 
@@ -214,7 +214,7 @@ it('shows the API changelog in the API docs', function () {
 
 it('only shows the API docs to signed-in users; guests go to the client login', function () {
     foreach (['/docs', '/docs.postman', '/docs.openapi'] as $url) {
-        $this->get($url)->assertRedirect('/portal/login');
+        $this->get($url)->assertRedirect('/login');
     }
     $this->get('/docs');
     expect(session('url.intended'))->toEndWith('/docs');                  // back to the docs after login
@@ -222,5 +222,5 @@ it('only shows the API docs to signed-in users; guests go to the client login', 
     $this->actingAs(superAdmin())->get('/docs')->assertOk();              // admins too
     $this->memberA->update(['is_active' => false]);
     $this->app['auth']->forgetGuards();
-    portalAs($this->memberA->refresh())->get('/docs')->assertRedirect('/portal/login');
+    portalAs($this->memberA->refresh())->get('/docs')->assertRedirect('/login');
 });
