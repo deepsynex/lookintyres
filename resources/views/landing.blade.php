@@ -20,7 +20,7 @@
 <header data-nav class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300">
     <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 lg:px-8" aria-label="Main">
         <a href="{{ route('home') }}" class="flex items-center gap-2">
-            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 rounded-lg bg-white p-1">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
         </a>
         <div class="hidden items-center gap-1 text-sm font-medium md:flex">
             <a href="#how" class="rounded-lg px-3 py-2 text-tint transition hover:bg-white/5 hover:text-white">How it works</a>
@@ -315,7 +315,7 @@
             <div data-tilt class="transform-3d rotate-x-[18deg] rotate-y-[-14deg] rotate-z-[2deg] border border-white/15 bg-linear-140 from-white/12 to-white/4 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_24px_48px_-12px_rgb(2_8_23/0.55),0_8px_16px_-8px_rgb(2_8_23/0.4)] mx-auto max-w-xl rounded-3xl p-5 sm:p-6">
                 <div class="flex items-center justify-between border-b border-white/10 pb-4">
                     <div class="flex items-center gap-2">
-                        <img src="/images/logo.png" alt="" class="h-8 rounded-md bg-white p-0.5">
+                        <img src="/images/logo.png" alt="" class="h-8 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
                         <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange">Customer portal</span>
                     </div>
                     <span class="size-7 rounded-full bg-gradient-to-br from-blue to-navy"></span>
@@ -411,7 +411,7 @@
 <footer class="border-t border-white/5 py-10">
     <div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 text-sm sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <div class="flex items-center gap-3">
-            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 rounded-lg bg-white p-1">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
             <span class="text-tint/70">© {{ now()->year }} Klever Tech Solutions</span>
         </div>
         <nav class="flex flex-wrap gap-x-6 gap-y-2 text-tint/80" aria-label="Footer">

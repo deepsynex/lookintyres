@@ -30,7 +30,7 @@
             <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
         </button>
         <a href="#" class="flex items-center gap-2 lg:hidden">
-            <img src="/images/logo.png" alt="Look In Tyres" class="h-9 dark:rounded-md dark:bg-white dark:p-0.5">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-9 w-auto dark:[filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
         </a>
 
         <div class="relative hidden max-w-md flex-1 sm:block">
@@ -54,7 +54,7 @@
 <aside id="docs-sidebar"
        class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-ink text-tint transition-transform duration-200 lg:translate-x-0">
     <div class="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-5">
-        <img src="/images/logo.png" alt="Look In Tyres" class="h-9 rounded-md bg-white p-0.5">
+        <img src="/images/logo.png" alt="Look In Tyres" class="h-9 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
         <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange">API docs</span>
     </div>
 
@@ -736,7 +736,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 7c893e42-14ae-47c6-94b3-9f8931aa33ae
+x-request-id: 1eaab192-32ef-4ade-989d-8825471ef2c8
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1197,7 +1197,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 54746ac4-dcb6-4b8b-a0a8-0d1e2b2a9720
+x-request-id: b4a62f21-4b22-4aca-83b4-493532c051bf
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1211,7 +1211,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;54746ac4-dcb6-4b8b-a0a8-0d1e2b2a9720&quot;
+        &quot;request_id&quot;: &quot;b4a62f21-4b22-4aca-83b4-493532c051bf&quot;
     }
 }</code></pre>
                         </div>
@@ -1500,7 +1500,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: d98e497d-fc1e-4063-9444-68c8033bd675
+x-request-id: 5c553336-45b0-4806-9283-0f685d452011
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3629,7 +3629,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f00a46b8-145e-469d-9be4-0751a2e28d8d
+x-request-id: ae481727-b992-459c-9185-97cfe7ba7f3f
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3643,7 +3643,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;f00a46b8-145e-469d-9be4-0751a2e28d8d&quot;
+        &quot;request_id&quot;: &quot;ae481727-b992-459c-9185-97cfe7ba7f3f&quot;
     }
 }</code></pre>
                         </div>
@@ -3831,7 +3831,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: d1799d49-63ba-49c4-bc8b-ff2da197d17d
+x-request-id: f38af4e3-af6f-402d-9eb1-86e4c5c7e533
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7178,7 +7178,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 84b9efe3-63c1-4e0f-9c34-46b352026f01
+x-request-id: 737513b1-e380-415d-a02f-3007eec8596c
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7191,10 +7191,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-B7B429&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-601E8C&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_2VVsq&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_orWIa&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -7568,7 +7568,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 38ba9725-bfc8-4786-bf1d-846a7f05c809
+x-request-id: 28a48bb8-d6e1-4ab7-bcfe-7e070c404780
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7764,7 +7764,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 0033467f-dfe8-4f05-8653-3d0d13e1a141
+x-request-id: 899cff43-29fa-49ee-a6f7-8b9b47f0b11c
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7968,7 +7968,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 43a8e82c-1699-4948-96f3-6a0cd6c3ea44
+x-request-id: 82e7eb18-b7fb-4eb5-b5b6-b83a4c8cd73b
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8168,7 +8168,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a6b47b40-4082-437b-9b64-ae2b953f093c
+x-request-id: 80858281-3fcb-46b1-b0b0-48b9e87e1230
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8183,13 +8183,13 @@ access-control-allow-origin: *
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
         &quot;updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
-        &quot;age_minutes&quot;: 186,
+        &quot;age_minutes&quot;: 188,
         &quot;fresh&quot;: false
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-25T16:30:46+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-25T16:32:57+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>
