@@ -74,8 +74,14 @@
 </section>
 
 {{-- ============================== WHO WE ARE ============================== --}}
-<section id="about" class="relative scroll-mt-20 overflow-x-clip bg-white">
-    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:px-8 lg:pb-4">
+{{-- Antigravity: soft glows deep in the back, a frosted glass card for the text, the phone tilted in 3D
+     (static) with glass badges floating in front of it. Only the glows and badges drift on scroll. --}}
+<section id="about" class="relative isolate scroll-mt-20 overflow-x-clip bg-white">
+    <div data-depth="-50" aria-hidden="true" class="absolute -left-40 top-16 -z-10 size-[460px] rounded-full bg-sky-200/45 blur-3xl"></div>
+    <div data-depth="-30" aria-hidden="true" class="absolute bottom-0 left-1/3 -z-10 size-72 rounded-full bg-orange/15 blur-3xl"></div>
+    <div data-depth="-70" aria-hidden="true" class="absolute -right-24 top-1/3 -z-10 size-96 rounded-full bg-indigo-200/35 blur-3xl"></div>
+
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:px-8 lg:pb-8">
         <div>
             <div data-about-item class="flex items-center gap-5">
                 <span class="flex gap-1.5" aria-hidden="true">
@@ -84,15 +90,23 @@
                 </span>
                 <h2 class="font-heading text-4xl font-bold text-ink sm:text-[44px]">Who We Are</h2>
             </div>
-            <div class="mt-6 space-y-5 text-[15px] leading-[1.75] text-body sm:text-justify">
-                <p data-about-item>Look in Tyres is a Tyre Trading Company, specializing across various areas of the UAE. Our products and services focus on meeting not only today’s business needs but also future expansions. Over the past years, Look in Tyres has made a great number of customer-driven improvements to its products and services. We believe that working as partners with customers is the best way to stay in tune with their specific needs, and it always works on further improvement of its products and services.</p>
-                <p data-about-item>Look in Tyres is based in UAE and markets a variety of tire brands like Bridgestone, Michelin, Dunlop, Goodyear, Pirelli, Continental, Sumitomo, Nexen, Kumho, Hankook and other value tire.</p>
-                <p data-about-item>Look in Tyres supplies all major brand tyres, original equipment tyres, and most private brand tyres. We specialize in unusual and hard to find tyres! Most sizes and brands in stock or available for immediate delivery! we have over 30,000 tires in stock!.</p>
+
+            <div data-glass class="mt-6 rounded-3xl border border-white/80 bg-white/55 p-6 shadow-[0_24px_48px_-12px_rgb(1_36_73/0.12),0_4px_12px_rgb(1_36_73/0.05),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-navy/5 backdrop-blur-xl sm:p-8">
+                <div class="space-y-5 text-[15px] leading-[1.75] text-body sm:text-justify">
+                    <p data-about-item>Look in Tyres is a Tyre Trading Company, specializing across various areas of the UAE. Our products and services focus on meeting not only today’s business needs but also future expansions. Over the past years, Look in Tyres has made a great number of customer-driven improvements to its products and services. We believe that working as partners with customers is the best way to stay in tune with their specific needs, and it always works on further improvement of its products and services.</p>
+                    <p data-about-item>Look in Tyres is based in UAE and markets a variety of tire brands like Bridgestone, Michelin, Dunlop, Goodyear, Pirelli, Continental, Sumitomo, Nexen, Kumho, Hankook and other value tire.</p>
+                    <p data-about-item>Look in Tyres supplies all major brand tyres, original equipment tyres, and most private brand tyres. We specialize in unusual and hard to find tyres! Most sizes and brands in stock or available for immediate delivery! we have over 30,000 tires in stock!.</p>
+                </div>
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Brands">
+                    @foreach (['Bridgestone', 'Michelin', 'Dunlop', 'Goodyear', 'Pirelli', 'Continental', 'Sumitomo', 'Nexen', 'Kumho', 'Hankook'] as $brand)
+                        <li data-brand class="rounded-full border border-navy/10 bg-white/80 px-3.5 py-1.5 font-heading text-sm font-semibold text-navy shadow-[0_6px_14px_-6px_rgb(1_36_73/0.25)]">{{ $brand }}</li>
+                    @endforeach
+                </ul>
             </div>
         </div>
 
-        {{-- phone on a blue / orange swoosh --}}
-        <div class="perspective-[1400px] relative mx-auto h-[400px] w-full max-w-[460px] sm:h-[460px] lg:-mt-16 lg:h-[520px]">
+        {{-- phone in 3D (static) on the blue / orange swoosh, glass badges in front --}}
+        <div class="perspective-[1400px] relative mx-auto h-[440px] w-full max-w-[460px] sm:h-[480px] lg:-mt-16 lg:h-[540px]">
             <svg class="absolute -right-24 top-6 h-[90%] w-[150%] max-w-none" viewBox="0 0 640 440" fill="none" aria-hidden="true">
                 <ellipse cx="380" cy="230" rx="300" ry="170" transform="rotate(-14 380 230)" fill="#e6eef8"/>
                 <ellipse cx="400" cy="235" rx="230" ry="125" transform="rotate(-14 400 235)" fill="#f3f7fc"/>
@@ -106,8 +120,34 @@
                     </linearGradient>
                 </defs>
             </svg>
-            <div class="absolute left-1/2 top-0 w-[230px] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:w-[260px] lg:w-[280px]">
+
+            {{-- soft contact shadow under the phone (separate layer, so the phone image keeps no box) --}}
+            <div aria-hidden="true" class="absolute bottom-6 left-1/2 h-10 w-52 -translate-x-1/2 rounded-full bg-navy/25 blur-2xl"></div>
+
+            <div class="transform-3d absolute left-1/2 top-0 w-[230px] -translate-x-1/2 rotate-x-[6deg] rotate-y-[-14deg] [mask-image:linear-gradient(to_bottom,black_84%,transparent)] sm:w-[260px] lg:w-[280px]">
                 <img src="/images/home/phone.png" alt="Look In Tyres shop on a phone: Yokohama 275/65R17 110H AT22, AED 399" class="w-full" width="306" height="464">
+            </div>
+
+            {{-- floating glass badges (facts from the text) --}}
+            <div data-depth="40" class="absolute left-0 top-[38%] sm:-left-8 lg:-left-14">
+                <div data-badge class="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/65 px-4 py-3 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
+                    <span class="grid size-10 place-items-center rounded-xl bg-orange text-white shadow-lg shadow-orange/30">
+                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/></svg>
+                    </span>
+                    <span><span class="block font-heading text-xl font-bold leading-none text-ink">30,000+</span><span class="text-xs text-body/80">tyres in stock</span></span>
+                </div>
+            </div>
+            <div data-depth="70" class="absolute right-0 top-[8%] sm:-right-4 lg:-right-10">
+                <div data-badge class="rounded-2xl border border-white/70 bg-white/65 px-4 py-3 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
+                    <span class="block font-heading text-xl font-bold leading-none text-navy">10+ <span class="text-orange">brands</span></span>
+                    <span class="text-xs text-body/80">premium &amp; budget</span>
+                </div>
+            </div>
+            <div data-depth="25" class="absolute bottom-[14%] right-0 sm:-right-4">
+                <div data-badge class="flex items-center gap-2.5 rounded-full border border-white/70 bg-white/70 py-2 pl-2.5 pr-4 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
+                    <span class="relative flex size-3"><span class="absolute inline-flex size-full rounded-full bg-emerald-400/60"></span><span class="relative inline-flex size-3 rounded-full bg-emerald-500"></span></span>
+                    <span class="text-sm font-medium text-ink">Ready for immediate delivery</span>
+                </div>
             </div>
         </div>
     </div>

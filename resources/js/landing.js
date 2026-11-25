@@ -53,7 +53,31 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
         scrollTrigger: { trigger: '#about', start: 'top 80%' },
     });
 
-    // the phone mockup and its swoosh stay still (no animation)
+    // glass card floats in with a soft 3D tilt; brand chips follow like dominoes
+    gsap.from('[data-glass]', {
+        y: 50, rotateX: 8, opacity: 0, duration: 1, ease: 'power3.out', transformPerspective: 1000,
+        scrollTrigger: { trigger: '#about', start: 'top 80%' },
+    });
+    gsap.from('[data-brand]', {
+        y: 16, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power2.out',
+        scrollTrigger: { trigger: '[data-brand]', start: 'top 95%' },
+    });
+
+    // the phone mockup and its swoosh stay still. Only the glass badges in front of it and the soft
+    // glows behind move: badges pop in, then every [data-depth] layer drifts at its own speed while
+    // scrolling (positive = towards the viewer, negative = deep background) for the 3D feel.
+    gsap.from('[data-badge]', {
+        y: 30, scale: 0.92, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'back.out(1.6)',
+        scrollTrigger: { trigger: '#about', start: 'top 70%' },
+    });
+    $$('[data-depth]').forEach((el) => {
+        const depth = Number(el.dataset.depth) || 0;
+        gsap.fromTo(el, { y: depth * 0.6 }, {
+            y: -depth * 0.6,
+            ease: 'none',
+            scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+    });
 
     // cards: float up with a soft tilt, staggered
     gsap.from('[data-card]', {
