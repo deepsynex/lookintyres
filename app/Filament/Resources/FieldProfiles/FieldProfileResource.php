@@ -4,8 +4,6 @@ namespace App\Filament\Resources\FieldProfiles;
 
 use App\Feed\FieldSet;
 use App\Feed\FieldVisibility;
-use App\Filament\Exports\FieldProfileExporter;
-use App\Filament\Imports\FieldProfileImporter;
 use App\Filament\Resources\FieldProfiles\Pages\ManageFieldProfiles;
 use App\Filament\Support\Standard;
 use App\Models\ApiField;
@@ -105,13 +103,12 @@ class FieldProfileResource extends Resource
                         ->when(filled($data['min'] ?? null), fn ($query) => $query->has('companies', '>=', (int) $data['min']))
                         ->when(filled($data['max'] ?? null), fn ($query) => $query->has('companies', '<=', (int) $data['max']))),
             ])
-            ->headerActions([Standard::export(FieldProfileExporter::class, 'field_profiles'), Standard::import(FieldProfileImporter::class)])
             ->recordActions(array_map(fn ($a) => $a instanceof EditAction
                 ? $a->after(function (FieldProfile $record, array $data) {
                     FieldSet::bumpCatalogue();
                 })
                 : $a, Standard::recordActions(view: false)))
-            ->toolbarActions(Standard::bulkActions(FieldProfileExporter::class))
+            ->toolbarActions(Standard::bulkActions())
             ->defaultSort('name');
     }
 
