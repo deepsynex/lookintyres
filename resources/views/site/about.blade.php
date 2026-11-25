@@ -6,10 +6,10 @@
 @section('content')
 {{-- ============================== HERO ============================== --}}
 <section class="relative isolate overflow-hidden bg-navy">
-    <div data-hero-bg class="absolute inset-y-0 right-0 -z-20 w-full lg:w-[62%]">
-        <img src="/images/about/hero-tyre.jpg" alt="" class="size-full object-cover object-right">
+    <div data-hero-bg class="absolute inset-0 -z-20">
+        <img src="/images/about/hero.webp" alt="" class="size-full object-cover object-[72%_center] lg:object-center" width="2048" height="768">
     </div>
-    <div class="absolute inset-0 -z-10 bg-linear-to-r from-navy/95 via-navy/85 to-navy/40 lg:from-navy lg:from-40% lg:via-navy/70 lg:via-60% lg:to-navy/0"></div>
+    <div class="absolute inset-0 -z-10 bg-linear-to-r from-navy/90 via-navy/70 to-navy/20 lg:from-navy/90 lg:from-15% lg:via-navy/45 lg:via-45% lg:to-navy/0 lg:to-65%"></div>
 
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pb-32 sm:pt-20 lg:px-8 lg:pb-36 lg:pt-24">
         <h1 data-hero-line class="font-heading text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">About <span class="text-orange">Us</span></h1>
