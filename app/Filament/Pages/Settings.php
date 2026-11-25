@@ -2,17 +2,22 @@
 
 namespace App\Filament\Pages;
 
+use App\Feed\FeedBuilder;
 use App\Filament\Support\Standard;
 use App\Support\Settings as S;
+use App\Support\UserTime;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Number;
 use UnitEnum;
 
 /** Settings (PLAN §4.2 settings, §8.3). Super Admin only. */
@@ -52,8 +57,11 @@ class Settings extends Page
                 TextInput::make('db_quota_mb')->label('Database quota (MB)')->numeric()->minValue(100)->helperText('Dashboard warns at 70%.'),
             ]),
             Section::make('Feed')->columns(2)->schema([
-                TextInput::make('feed_product_path')->label('Product file')->placeholder(config('feed.product_path'))->helperText('Relative to storage/app/private. Empty = .env default.'),
-                TextInput::make('feed_stock_path')->label('Stock file')->placeholder(config('feed.stock_path')),
+                TextEntry::make('feed_product_file')->label('Product file (.env FEED_PRODUCT_PATH)')
+                    ->state(fn () => self::feedFileInfo(app(FeedBuilder::class)->productPath()))->html(),
+                TextEntry::make('feed_stock_file')->label('Stock file (.env FEED_STOCK_PATH)')
+                    ->state(fn () => self::feedFileInfo(app(FeedBuilder::class)->stockPath()))->html()
+                    ->helperText('To use other files: upload them (FTP), change the path in .env, then Feed builds → Rebuild now.'),
                 TextInput::make('max_row_drop')->label('Row-drop safety threshold')->numeric()->minValue(0.05)->maxValue(0.95)->step(0.05)
                     ->placeholder((string) config('feed.max_row_drop'))->helperText('Reject a new file whose row count drops by more than this fraction (0.5 = 50%).'),
                 Select::make('snapshot_format')->options(['php' => 'PHP array + OPcache (option A)', 'serialize' => 'Serialized file (option B)'])
@@ -69,6 +77,19 @@ class Settings extends Page
                     ->helperText('Off by default. Logs stay "forever" in storage/app/private/log-archive, but out of MySQL.'),
             ]),
         ]);
+    }
+
+    /** "<path> — found, 12.5 MB, 25 Nov 2026 10:15" or a red "not found" line. */
+    public static function feedFileInfo(string $path): string
+    {
+        $p = '<code class="break-all font-mono text-xs">'.e($path).'</code>';
+        if (! is_file($path)) {
+            return $p.'<br><span class="text-danger-600 dark:text-danger-400">File not found</span>';
+        }
+
+        return $p.'<br><span class="text-success-600 dark:text-success-400">Found</span> · '
+            .Number::fileSize((int) filesize($path), 1).' · '
+            .e((string) UserTime::format(Carbon::createFromTimestamp((int) filemtime($path)), 'd M Y H:i'));
     }
 
     public function save(): void

@@ -19,8 +19,6 @@ class Settings
         'support_phone' => null,
         'support_hours' => null,
         'alert_email' => 'alice@klever.ae',
-        'feed_product_path' => null,   // null = use config/feed.php
-        'feed_stock_path' => null,
         'max_row_drop' => null,        // fraction, e.g. 0.5
         'abuse_guard_enabled' => true,
         'abuse_guard_per_minute' => 300,

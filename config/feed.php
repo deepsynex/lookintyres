@@ -4,11 +4,13 @@
 |--------------------------------------------------------------------------
 | Item feed (PLAN §3)
 |--------------------------------------------------------------------------
-| The FTP sender overwrites the two JSON files in storage/app/private/feed/
-| about every 30 minutes. `php artisan feed:build` (every minute) turns them
-| into a checked, ready-to-serve snapshot. Paths are relative to the private
-| disk (storage/app/private). Values here are defaults; most can be
-| overridden from Admin → Settings.
+| Upload the product + stock JSON files (FTP), put their paths in .env
+| (FEED_PRODUCT_PATH / FEED_STOCK_PATH) and the feed is built from them:
+| automatically by `php artisan feed:build` (scheduler, every minute) or at
+| once with Admin → Feed builds → Rebuild now.
+| A path is either absolute (/home/user/feeds/product.json) or relative to
+| storage/app/private (feed/product.json). .env is the only place for the
+| paths; Admin → Settings shows which files are in use.
 */
 
 return [

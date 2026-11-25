@@ -31,14 +31,29 @@ class FeedBuilder
 
     public function __construct(private readonly SnapshotStore $store, private readonly FeedRepository $repo) {}
 
+    /** Product file from .env FEED_PRODUCT_PATH (absolute, or relative to storage/app/private). */
     public function productPath(): string
     {
-        return storage_path('app/private/'.(Settings::get('feed_product_path') ?: config('feed.product_path')));
+        return self::resolvePath((string) config('feed.product_path'));
     }
 
+    /** Stock file from .env FEED_STOCK_PATH (absolute, or relative to storage/app/private). */
     public function stockPath(): string
     {
-        return storage_path('app/private/'.(Settings::get('feed_stock_path') ?: config('feed.stock_path')));
+        return self::resolvePath((string) config('feed.stock_path'));
+    }
+
+    /**
+     * "/home/user/feeds/product.json" or "C:\feeds\product.json" is used as-is;
+     * "feed/product.json" means storage/app/private/feed/product.json.
+     */
+    public static function resolvePath(string $path): string
+    {
+        $path = trim($path);
+
+        return preg_match('#^([/\\\\]|[A-Za-z]:[/\\\\])#', $path) === 1
+            ? $path
+            : storage_path('app/private/'.ltrim($path, '/\\'));
     }
 
     /**
@@ -70,9 +85,9 @@ class FeedBuilder
         clearstatcache();
 
         if (! is_file($pFile) || ! is_file($sFile)) {
-            $missing = implode(', ', array_filter([is_file($pFile) ? null : basename($pFile), is_file($sFile) ? null : basename($sFile)]));
+            $missing = implode(', ', array_filter([is_file($pFile) ? null : $pFile, is_file($sFile) ? null : $sFile]));
 
-            return $this->once('missing:'.$missing, 'failed', "Feed file(s) not found: $missing", [], $userId);
+            return $this->once('missing:'.$missing, 'failed', "Feed file(s) not found: $missing (check FEED_PRODUCT_PATH / FEED_STOCK_PATH in .env)", [], $userId);
         }
 
         $sig = $this->signature($pFile, $sFile);
