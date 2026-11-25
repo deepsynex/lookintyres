@@ -46,13 +46,14 @@
             </div>
         </div>
 
-        {{-- photo in a layered frame: orange + navy plates behind (depth), the photo itself is static --}}
+        {{-- team illustration in a layered frame: orange + navy plates behind (depth), the image itself is static --}}
         <div data-reveal class="relative mx-auto w-full max-w-[540px] py-6">
             <div aria-hidden="true" class="absolute -left-3 bottom-0 top-14 w-2/3 -skew-x-[10deg] rounded-[28px] bg-orange"></div>
             <div aria-hidden="true" class="absolute -right-3 top-0 h-2/3 w-1/2 rounded-[28px] bg-navy/90"></div>
-            <div class="relative overflow-hidden rounded-[28px] shadow-[0_30px_60px_-20px_rgb(1_36_73/0.45)] ring-4 ring-white">
-                <img src="/images/about/road-tyre.jpg" alt="A tyre on the road at sunset" class="aspect-[4/3] w-full object-cover" width="180" height="134">
+            <div class="relative overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_30px_60px_-20px_rgb(1_36_73/0.45)] ring-4 ring-white sm:p-6">
+                <img src="/images/about/team.jpg" alt="Three colleagues standing together, arms around each other" class="w-full" width="1200" height="742">
             </div>
+            <p class="relative mt-2 text-right text-[11px] text-body/60">Illustration: <a href="https://www.vecteezy.com" rel="noopener" target="_blank" class="underline-offset-2 hover:underline">Vecteezy.com</a></p>
         </div>
     </div>
 </section>
