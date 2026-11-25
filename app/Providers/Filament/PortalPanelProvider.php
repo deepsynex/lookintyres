@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
- * Company portal at the site root — clients log in at /login (PLAN §8.4): separate login (guard "company", table company_users),
+ * Company portal at /portal — clients log in at /portal/login (PLAN §8.4): separate login (guard "company", table company_users),
  * Klever branding with a "Customer Portal" label. Every query is scoped to the user's company.
  */
 class PortalPanelProvider extends PanelProvider
@@ -36,7 +36,7 @@ class PortalPanelProvider extends PanelProvider
     {
         return $panel
             ->id('portal')
-            ->path('')
+            ->path('portal')
             ->authGuard('company')
             ->authPasswordBroker('company_users')
             ->login(ThrottledLogin::class)

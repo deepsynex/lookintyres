@@ -27,7 +27,7 @@ class ViewCompany extends ViewRecord
                 CompanyActions::viewKey(),
                 CompanyActions::generateKey(),
                 CompanyActions::testIp(),
-                // CompanyActions::loginAs(), // client portal switched off
+                CompanyActions::loginAs(),
             ])->label('More')->button()->color('gray')->icon('heroicon-m-ellipsis-vertical'),
         ];
     }

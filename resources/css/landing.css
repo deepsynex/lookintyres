@@ -1,0 +1,21 @@
+/* Klever landing page — Tailwind CSS v4 only. All styling is Tailwind classes in the markup /
+   landing.js; this file only loads Tailwind and defines the Klever design tokens. */
+@import 'tailwindcss';
+
+@source '../views/landing.blade.php';
+@source '../js/landing.js';
+
+@theme {
+    --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-navy: #003979;
+    --color-blue: #0059bc;
+    --color-orange: #ff5e14;
+    --color-ink: #0e294a;
+    --color-abyss: #071526;
+    --color-tint: #c2d1e2;
+    --color-paper: #f1f5f9;
+    --color-body: #2f344c;
+}

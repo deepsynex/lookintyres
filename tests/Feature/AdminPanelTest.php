@@ -224,20 +224,19 @@ it('offers a Copy button after regenerating a key', function () {
 });
 
 it('serves the admin at the site root: /login and /dashboard, no /admin in the URL', function () {
-    $this->get('/')->assertRedirect('/dashboard');
     $this->get('/dashboard')->assertRedirect('/login');
     $this->get('/login')->assertOk();
     $this->actingAs(superAdmin())->get('/dashboard')->assertOk();
 });
 
-it('redirects old /admin and /portal links', function () {
+it('redirects old /admin links', function () {
     $this->get('/admin')->assertRedirect('/dashboard')->assertStatus(301);
     $this->get('/admin/companies?page=2')->assertRedirect('/companies?page=2');
     $this->get('/admin/login')->assertRedirect('/login');
-    $this->get('/portal/api-key')->assertRedirect('/login');
+    $this->get('/portal/api-key')->assertRedirect('/portal/login'); // customer portal
 });
 
-it('sends guests from the API docs to the login', function () {
-    $this->get('/docs')->assertRedirect('/login');
+it('sends guests from the API docs to the customer login', function () {
+    $this->get('/docs')->assertRedirect('/portal/login');
     $this->actingAs(superAdmin())->get('/docs')->assertOk();
 });

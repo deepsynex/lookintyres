@@ -62,7 +62,7 @@ it('shows a customer only their own calls in the portal chart', function () {
     $lw = Livewire::actingAs($owner, 'company')->test(UsageCallsChart::class, ['tableFilters' => null, 'tableColumnSearches' => [], 'tableSearch' => '']);
     $d = chartData($lw);
     expect(array_sum($d['datasets'][0]['data']) + array_sum($d['datasets'][1]['data']))->toBe(1);
-    $this->actingAs($owner, 'company')->get('/usage')->assertOk();
+    $this->actingAs($owner, 'company')->get('/portal/usage')->assertOk();
 });
 
 it('shows browser, OS and response size in the log detail view', function () {
