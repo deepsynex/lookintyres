@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | Upload the product + stock JSON files (FTP), put their paths in .env
 | (FEED_PRODUCT_PATH / FEED_STOCK_PATH) and the feed is built from them:
-| automatically by `php artisan feed:build` (scheduler, every minute) or at
+| automatically by `php artisan feed:build` (scheduler, every 5 minutes) or at
 | once with Admin → Feed builds → Rebuild now.
 | A path is either absolute (/home/user/feeds/product.json) or relative to
 | storage/app/private (feed/product.json). .env is the only place for the

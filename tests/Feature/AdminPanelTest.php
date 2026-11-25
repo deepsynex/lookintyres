@@ -52,9 +52,10 @@ it('keeps Staff out of users and settings, and hides keys and cost fields', func
 
     Livewire::actingAs($staff)->test(FeedProducts::class)
         ->assertCanSeeTableRecords(['A1'])
-        ->assertTableColumnDoesNotExist('cost')
-        ->assertTableColumnDoesNotExist('special_price');
-    Livewire::actingAs(superAdmin())->test(FeedProducts::class)->assertTableColumnExists('cost');
+        ->assertTableColumnExists('ITCODE')->assertTableColumnExists('ITDESC')   // headers = JSON keys
+        ->assertTableColumnDoesNotExist('WAVRG')
+        ->assertTableColumnDoesNotExist('SPRICE');
+    Livewire::actingAs(superAdmin())->test(FeedProducts::class)->assertTableColumnExists('WAVRG')->assertTableColumnExists('SPRICE');
 });
 
 it('blocks inactive admins from logging in', function () {

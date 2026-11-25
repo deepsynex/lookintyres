@@ -34,6 +34,59 @@ trait BrowsesFeed
 
     abstract protected function exportModule(): string;
 
+    /** true = columns, item view and export use the JSON keys exactly as in the product file (admin). */
+    protected function usesJsonKeys(): bool
+    {
+        return false;
+    }
+
+    /** JSON keys this viewer must not see (JSON-key mode). */
+    protected function hiddenJsonKeys(): array
+    {
+        return [];
+    }
+
+    /**
+     * The JSON keys of the product file this viewer may see, in file order.
+     *
+     * @return list<string>
+     */
+    protected function jsonKeys(): array
+    {
+        $feed = $this->feed();
+        if (! $feed->available()) {
+            return [];
+        }
+        $keys = [];
+        foreach (array_slice($feed->products(), 0, 200, true) as $row) {
+            foreach (array_keys($feed->rawProduct($row)) as $k) {
+                $keys[(string) $k] = true;
+            }
+        }
+        $hidden = $this->hiddenJsonKeys();
+
+        return array_values(array_filter(array_keys($keys), fn ($k) => ! in_array($k, $hidden, true)));
+    }
+
+    /**
+     * Shown by default (when present in the file); every other key can be switched on in the column picker.
+     *
+     * @return list<string>
+     */
+    protected function defaultJsonKeys(): array
+    {
+        $keys = $this->jsonKeys();
+        $visible = array_values(array_intersect($keys, ['ITCODE', 'ITDESC', 'ITBRND', 'ITCATE', 'ITGRP', 'ITSIZE', 'ITORIGIN', 'STOCK', 'WPRICE', 'WEBPRICE', 'SPRICE', 'FITTPRICE']));
+
+        return count($visible) >= 3 ? $visible : array_slice($keys, 0, 8);
+    }
+
+    /** One product row exactly as in the file, limited to the keys this viewer may see. */
+    protected function jsonItem(array $row): array
+    {
+        return array_intersect_key($this->feed()->rawProduct($row), array_flip($this->jsonKeys()));
+    }
+
     protected function feed(): FeedRepository
     {
         return app(FeedRepository::class);
@@ -46,7 +99,7 @@ trait BrowsesFeed
 
         return $table
             ->records(fn (?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage) => $this->feedRecords($filters ?? [], $search, $sortColumn, $sortDirection, (int) $page, (int) $recordsPerPage))
-            ->columns($this->feedColumns($fields))
+            ->columns($this->usesJsonKeys() ? $this->jsonColumns() : $this->feedColumns($fields))
             ->filters($feed->available() ? $this->feedFilters($fields) : [])
             ->filtersFormColumns(3)
             ->searchable()
@@ -129,13 +182,44 @@ trait BrowsesFeed
 
         $total = count($rows);
         $slice = array_slice($rows, ($page - 1) * $perPage, $perPage, true);
-        $t = new Transformer($fields->without('stocks'), $feed->columns(), false, $query->warehouses());
         $items = [];
+        if ($this->usesJsonKeys()) {
+            foreach ($slice as $code => $row) {
+                $items[(string) $code] = [ArrayRecord::getKeyName() => (string) $code] + $this->jsonItem($row);
+            }
+
+            return new LengthAwarePaginator($items, $total, $perPage, $page);
+        }
+        $t = new Transformer($fields->without('stocks'), $feed->columns(), false, $query->warehouses());
         foreach ($slice as $code => $row) {
             $items[(string) $code] = [ArrayRecord::getKeyName() => (string) $code] + $t->product($row);
         }
 
         return new LengthAwarePaginator($items, $total, $perPage, $page);
+    }
+
+    /** One column per JSON key; the header is the key itself (ITCODE, ITDESC, WPRICE ...). */
+    protected function jsonColumns(): array
+    {
+        $visible = $this->defaultJsonKeys();
+        $cols = [];
+        foreach ($this->jsonKeys() as $key) {
+            $col = TextColumn::make($key)->label($key)->sortable()->placeholder('—')
+                ->formatStateUsing(fn ($state) => FeedRepository::jsonCell($state))
+                ->toggleable(isToggledHiddenByDefault: ! in_array($key, $visible, true));
+            if ($key === 'ITCODE') {
+                $col->fontFamily('mono');
+            }
+            if ($key === 'ITDESC') {
+                $col->wrap()->weight('medium');
+            }
+            if ($key === 'STOCK') {
+                $col->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray'));
+            }
+            $cols[] = $col;
+        }
+
+        return $cols;
     }
 
     protected function feedColumns(FieldSet $fields): array
@@ -232,6 +316,12 @@ trait BrowsesFeed
             ->modalContent(function (array $record) {
                 $feed = $this->feed();
                 $row = $feed->product($record[ArrayRecord::getKeyName()]);
+                if ($this->usesJsonKeys()) {
+                    $code = $record[ArrayRecord::getKeyName()];
+                    $stock = array_values(array_map([FeedRepository::class, 'rawStock'], array_filter($feed->stock(), fn ($s) => $s[FeedRepository::S_CODE] === $code)));
+
+                    return view('filament.components.feed-item-json', ['item' => $row ? $this->jsonItem($row) : [], 'stock' => $stock]);
+                }
                 $fields = $this->feedFields();
                 $item = $row ? (new Transformer($fields, $feed->columns(), includeStocks: $fields->has('stocks')))->product($row) : [];
 
@@ -258,9 +348,11 @@ trait BrowsesFeed
             ->schema(fn () => [
                 Radio::make('format')->options(['xlsx' => 'Excel (XLSX)', 'csv' => 'CSV (UTF-8)'])->default('xlsx')->inline()->required(),
                 CheckboxList::make('columns')->label('Columns')->columns(3)->bulkToggleable()
-                    ->options(collect($this->feedFields()->without('stocks')->fields)->mapWithKeys(fn ($f, $k) => [$k => $f['label']])->all())
+                    ->options(fn () => $this->usesJsonKeys()
+                        ? array_combine($this->jsonKeys(), $this->jsonKeys())
+                        : collect($this->feedFields()->without('stocks')->fields)->mapWithKeys(fn ($f, $k) => [$k => $f['label']])->all())
                     ->default(fn () => array_values(array_diff(
-                        $this->feedFields()->without('stocks')->keys(),
+                        $this->usesJsonKeys() ? $this->defaultJsonKeys() : $this->feedFields()->without('stocks')->keys(),
                         array_keys(array_filter($this->toggledTableColumns ?? [], fn ($on) => $on === false)),
                     )))
                     ->required(),
@@ -272,6 +364,7 @@ trait BrowsesFeed
                     'sort' => $this->getTableSortColumn() ? ($this->getTableSortDirection() === 'desc' ? '-' : '').$this->getTableSortColumn() : null,
                     'columns' => $data['columns'], 'format' => $data['format'], 'module' => $this->exportModule(),
                     'user' => $this->exportUser()?->email ?? '', 'filter_labels' => $this->feedFilterLabels(),
+                    'raw' => $this->usesJsonKeys(),
                 ];
                 $fields = $this->feedFields();
                 $n = FeedExport::count($fields, $in['filters'], $in['search']);

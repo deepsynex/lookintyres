@@ -134,6 +134,16 @@ class FeedRepository
     }
 
     /** @param  list<mixed>  $r  packed stock row */
+    /** A raw JSON value as text: true/false, arrays as JSON, everything else as it is. */
+    public static function jsonCell(mixed $state): mixed
+    {
+        return match (true) {
+            is_bool($state) => $state ? 'true' : 'false',
+            is_array($state) => json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            default => $state,
+        };
+    }
+
     public static function rawStock(array $r): array
     {
         return is_array($r[self::S_RAW] ?? null)

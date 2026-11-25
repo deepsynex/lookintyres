@@ -32,10 +32,12 @@ class FeedExport
             ->sort($spec['sort'] ?? null);
         $rows = $query->run($repo->products());
 
+        // raw = the JSON keys exactly as in the file (admin Feed browser); otherwise the short field names
+        $raw = (bool) ($spec['raw'] ?? false);
         $out = $fields->only($spec['columns'] ?: null)->without('stocks');
         $t = new Transformer($out, $cols, false, $query->warehouses());
-        $headers = array_keys($out->fields);
-        if ($out->hasPrice()) {
+        $headers = $raw ? array_values($spec['columns'] ?? []) : array_keys($out->fields);
+        if (! $raw && $out->hasPrice()) {
             $headers[] = 'currency';
         }
 
@@ -73,9 +75,15 @@ class FeedExport
 
         $w->addRow(Row::fromValues($headers));
         foreach ($rows as $row) {
+            if ($raw) {
+                $item = $repo->rawProduct($row);
+                $values = array_map(fn ($k) => $item[$k] ?? null, $headers);
+            } else {
+                $values = array_values($t->product($row));
+            }
             $w->addRow(Row::fromValues(array_map(
-                fn ($v) => is_array($v) ? json_encode($v) : $v,
-                array_values($t->product($row)),
+                fn ($v) => is_array($v) ? json_encode($v) : (is_bool($v) ? ($v ? 'true' : 'false') : $v),
+                $values,
             )));
         }
         $w->close();

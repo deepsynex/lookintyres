@@ -27,10 +27,24 @@ use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use UnitEnum;
 
-/** Feed Browser: Stock rows, incl. orphans (no matching product) and negative stock (PLAN §8.2). */
+/**
+ * Feed Browser: Stock rows exactly as in the stock file — the column headers are the file's JSON keys
+ * (ITCODE, STKLOC, STOCK …) — plus orphans (no matching product) and the product's ITDESC (PLAN §8.2).
+ */
 class FeedStock extends Page implements HasTable
 {
     use InteractsWithTable;
+
+    /** Extra columns that are not in the stock file. */
+    private const ORPHAN = '_orphan';
+
+    private const DESC = '_ITDESC';
+
+    /** Shown by default; every other key of the stock file can be switched on in the column picker. */
+    private const DEFAULT_KEYS = ['ITCODE', 'STKLOC', 'STOCK'];
+
+    /** Cost keys of the stock file: only a Super Admin sees them. */
+    private const COST_KEYS = ['OPRATE', 'OPVAL', 'WTD_AVG'];
 
     protected string $view = 'filament.pages.feed-browser';
 
@@ -48,29 +62,64 @@ class FeedStock extends Page implements HasTable
     {
         $feed = app(R::class);
 
+        $columns = [];
+        foreach ($this->stockKeys() as $key) {
+            $col = TextColumn::make($key)->label($key)->sortable()->placeholder('—')
+                ->formatStateUsing(fn ($state) => R::jsonCell($state))
+                ->toggleable(isToggledHiddenByDefault: ! in_array($key, self::DEFAULT_KEYS, true));
+            if ($key === 'ITCODE') {
+                $col->fontFamily('mono');
+            }
+            if ($key === 'STKLOC') {
+                $col->badge()->color('gray');
+            }
+            if ($key === 'STOCK') {
+                $col->alignEnd()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray'));
+            }
+            $columns[] = $col;
+        }
+        $columns[] = IconColumn::make(self::ORPHAN)->label('Orphan')->boolean()->sortable()
+            ->trueIcon('heroicon-o-exclamation-triangle')->trueColor('warning')
+            ->falseIcon('heroicon-o-check-circle')->falseColor('gray')
+            ->tooltip('Stock row with no matching product in the product file');
+        $columns[] = TextColumn::make(self::DESC)->label('ITDESC (product)')->sortable()->placeholder('—')->wrap();
+
         return $table
             ->records(fn (?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage) => $this->paginate($this->rows($filters ?? [], $search, $sortColumn, $sortDirection), (int) $page, (int) $recordsPerPage))
-            ->columns([
-                TextColumn::make('item_code')->label('Item code')->sortable()->fontFamily('mono'),
-                TextColumn::make('warehouse')->sortable()->badge()->color('gray'),
-                TextColumn::make('quantity')->numeric()->sortable()->alignEnd()
-                    ->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')),
-                IconColumn::make('orphan')->label('Orphan')->boolean()
-                    ->trueIcon('heroicon-o-exclamation-triangle')->trueColor('warning')
-                    ->falseIcon('heroicon-o-check-circle')->falseColor('gray')
-                    ->tooltip('Stock row with no matching product (not shown under /products)'),
-                TextColumn::make('description')->placeholder('—')->wrap(),
-            ])
+            ->columns($columns)
             ->filters($feed->available() ? [
-                SelectFilter::make('warehouse')->multiple()->options(collect($feed->facets()['_warehouse'] ?? [])->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query),
-                Filter::make('qty')->label('Quantity')->schema([TextInput::make('min')->numeric()->label('Quantity from'), TextInput::make('max')->numeric()->label('Quantity to')])->columns(2)->query(fn ($query) => $query)
-                    ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? 'Quantity '.($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null),
-                Filter::make('negative')->label('Negative stock only')->toggle()->query(fn ($query) => $query),
+                SelectFilter::make('warehouse')->label('STKLOC (warehouse)')->multiple()->options(collect($feed->facets()['_warehouse'] ?? [])->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query),
+                Filter::make('qty')->label('STOCK')->schema([TextInput::make('min')->numeric()->label('STOCK from'), TextInput::make('max')->numeric()->label('STOCK to')])->columns(2)->query(fn ($query) => $query)
+                    ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? 'STOCK '.($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null),
+                Filter::make('negative')->label('Negative STOCK only')->toggle()->query(fn ($query) => $query),
                 TernaryFilter::make('orphan')->label('Orphan (no product)')->query(fn ($query) => $query),
             ] : [])
-            ->searchable()->searchPlaceholder('Item code…')
+            ->searchable()->searchPlaceholder('ITCODE…')
             ->striped()->deferFilters(false)
             ->headerActions([$this->exportAction()]);
+    }
+
+    /**
+     * The keys of the stock file, in file order.
+     *
+     * @return list<string>
+     */
+    private function stockKeys(): array
+    {
+        $feed = app(R::class);
+        if (! $feed->available()) {
+            return ['ITCODE', 'STKLOC', 'STOCK'];
+        }
+        $keys = [];
+        foreach (array_slice($feed->stock(), 0, 200) as $r) {
+            foreach (array_keys(R::rawStock($r)) as $k) {
+                $keys[(string) $k] = true;
+            }
+        }
+
+        $hidden = Standard::isSuperAdmin() ? [] : self::COST_KEYS;
+
+        return array_values(array_diff(array_keys($keys), $hidden)) ?: ['ITCODE', 'STKLOC', 'STOCK'];
     }
 
     private function rows(array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection): array
@@ -99,22 +148,20 @@ class FeedStock extends Page implements HasTable
 
         if ($sortColumn) {
             $dir = $sortDirection === 'desc' ? -1 : 1;
-            if ($sortColumn === 'description') {
-                // description lives in the product snapshot; orphans (no product) sort last
-                $descIdx = $feed->columns()['ITDESC'] ?? null;
-                $desc = fn ($r) => $descIdx !== null ? ($feed->product($r[R::S_CODE])[$descIdx] ?? null) : null;
-                usort($rows, function ($a, $b) use ($desc, $dir) {
-                    [$x, $y] = [$desc($a), $desc($b)];
-                    if ($x === null || $y === null) {
-                        return ($x === null) <=> ($y === null);
-                    }
+            $descIdx = $feed->columns()['ITDESC'] ?? null;
+            $value = match ($sortColumn) {
+                self::DESC => fn ($r) => $descIdx !== null ? ($feed->product($r[R::S_CODE])[$descIdx] ?? null) : null,
+                self::ORPHAN => fn ($r) => $r[R::S_ORPHAN],
+                default => fn ($r) => R::rawStock($r)[$sortColumn] ?? null,
+            };
+            usort($rows, function ($a, $b) use ($value, $dir) {
+                [$x, $y] = [$value($a), $value($b)];
+                if ($x === null || $y === null) {
+                    return ($x === null) <=> ($y === null); // empty values last
+                }
 
-                    return $dir * strnatcasecmp($x, $y);
-                });
-            } else {
-                $idx = ['item_code' => R::S_CODE, 'warehouse' => R::S_WAREHOUSE, 'quantity' => R::S_QTY, 'orphan' => R::S_ORPHAN][$sortColumn] ?? R::S_CODE;
-                usort($rows, fn ($a, $b) => $dir * ($a[$idx] <=> $b[$idx]));
-            }
+                return $dir * (is_numeric($x) && is_numeric($y) ? ((float) $x <=> (float) $y) : strnatcasecmp((string) $x, (string) $y));
+            });
         }
 
         return array_values($rows);
@@ -124,13 +171,13 @@ class FeedStock extends Page implements HasTable
     {
         $feed = app(R::class);
         $descIdx = $feed->available() ? ($feed->columns()['ITDESC'] ?? null) : null;
+        $keys = array_flip($this->stockKeys());
         $items = [];
-        foreach (array_slice($rows, ($page - 1) * $perPage, $perPage) as $i => $r) {
+        foreach (array_slice($rows, ($page - 1) * $perPage, $perPage) as $r) {
             $key = $r[R::S_CODE].'@'.$r[R::S_WAREHOUSE];
-            $items[$key] = [
-                ArrayRecord::getKeyName() => $key,
-                'item_code' => $r[R::S_CODE], 'warehouse' => $r[R::S_WAREHOUSE], 'quantity' => $r[R::S_QTY], 'orphan' => $r[R::S_ORPHAN],
-                'description' => $descIdx !== null ? ($feed->product($r[R::S_CODE])[$descIdx] ?? null) : null,
+            $items[$key] = [ArrayRecord::getKeyName() => $key] + array_intersect_key(R::rawStock($r), $keys) + [
+                self::ORPHAN => $r[R::S_ORPHAN],
+                self::DESC => $descIdx !== null ? ($feed->product($r[R::S_CODE])[$descIdx] ?? null) : null,
             ];
         }
 
@@ -150,6 +197,7 @@ class FeedStock extends Page implements HasTable
             ->action(function (array $data) {
                 $rows = $this->rows($this->tableFilters ?? [], $this->getTableSearch(), $this->getTableSortColumn(), $this->getTableSortDirection());
                 $labels = Standard::indicators($this);
+                $keys = $this->stockKeys();
                 $dir = storage_path('app/private/exports');
                 File::ensureDirectoryExists($dir);
                 $path = $dir.'/feed_stock_'.now()->format('Y-m-d_Hi').($labels ? '_filtered' : '').'.'.$data['format'];
@@ -164,9 +212,11 @@ class FeedStock extends Page implements HasTable
                 } else {
                     $w->addRow(Row::fromValues(['# Filters applied: '.(implode('; ', $labels) ?: 'none').' | by '.auth()->user()?->email.' | '.UserTime::format(now()).' '.UserTime::zone()]));
                 }
-                $w->addRow(Row::fromValues(['item_code', 'warehouse', 'quantity', 'orphan']));
+                // header = the stock file's JSON keys, then the orphan flag
+                $w->addRow(Row::fromValues([...$keys, 'orphan']));
                 foreach ($rows as $r) {
-                    $w->addRow(Row::fromValues([$r[R::S_CODE], $r[R::S_WAREHOUSE], $r[R::S_QTY], $r[R::S_ORPHAN] ? 'yes' : 'no']));
+                    $raw = R::rawStock($r);
+                    $w->addRow(Row::fromValues([...array_map(fn ($k) => R::jsonCell($raw[$k] ?? null), $keys), $r[R::S_ORPHAN] ? 'yes' : 'no']));
                 }
                 $w->close();
                 activity('export')->causedBy(auth()->user())->event('exported')->withProperties(['module' => 'feed_stock', 'filters' => $labels, 'rows' => count($rows)])->log('Exported feed_stock');

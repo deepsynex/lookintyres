@@ -89,8 +89,8 @@ it('really reverses the order when sorting', function () {
         ->sortTable('company_name', 'desc')->assertCanSeeTableRecords([$this->company, $alpha], inOrder: true);
 
     Livewire::actingAs(superAdmin())->test(FeedStock::class)
-        ->sortTable('quantity')->assertCanSeeTableRecords(['A3@003', 'A2@002'], inOrder: true)   // -2 before 0
-        ->sortTable('quantity', 'desc')->assertCanSeeTableRecords(['ZZ9@004', 'A1@002'], inOrder: true); // 7 before 6
+        ->sortTable('STOCK')->assertCanSeeTableRecords(['A3@003', 'A2@002'], inOrder: true)   // -2 before 0
+        ->sortTable('STOCK', 'desc')->assertCanSeeTableRecords(['ZZ9@004', 'A1@002'], inOrder: true); // 7 before 6
 });
 
 it('paginates with 25 rows by default and lets users pick 10 to 250', function () {

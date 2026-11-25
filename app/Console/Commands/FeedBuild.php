@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('feed:build {--force : Skip change detection and the upload-stability wait} {--accept-drop : Accept the file even if its row count dropped more than the safety threshold}')]
-#[Description('Build the item feed snapshot from the FTP JSON files (runs every minute; cheap when nothing changed)')]
+#[Description('Build the item feed snapshot from the FTP JSON files (runs every 5 minutes; cheap when nothing changed)')]
 class FeedBuild extends Command
 {
     public function handle(FeedBuilder $builder): int

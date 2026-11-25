@@ -100,8 +100,10 @@ class FeedBuilder
             return ['status' => 'unchanged', 'message' => 'This upload was already rejected; waiting for a new one.'];
         }
 
-        // 2. stability: size + mtime unchanged for N seconds (across cron runs)
-        if (! $force) {
+        // 2. stability: size + mtime unchanged for N seconds (across cron runs). Files last written more
+        //    than N seconds ago are finished already, so they build on this run (no extra 5-minute wait).
+        $settled = now()->timestamp - max($sig['p_mtime'], $sig['s_mtime']) >= (int) config('feed.stable_seconds');
+        if (! $force && ! $settled) {
             if (($state['pending']['key'] ?? null) !== $sig['key']) {
                 $this->saveState(['pending' => ['key' => $sig['key'], 'since' => now()->timestamp]] + $state);
 

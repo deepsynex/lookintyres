@@ -35,6 +35,26 @@ final class FieldSet
         ['_stocks', 'stocks', 'Stock per warehouse', 'list', 'Stock', false, 'List of {warehouse, quantity}.'],
     ];
 
+    /** Cost-type JSON keys of the product file that are not in DEFINITIONS (cost price, last purchase / opening rate). */
+    public const EXTRA_SENSITIVE_JSON_KEYS = ['CPRICE', 'CPRICE1', 'LPURT', 'OPRTE'];
+
+    /**
+     * JSON keys only a Super Admin sees in the admin Feed browser (special prices, cost, margin).
+     *
+     * @return list<string>
+     */
+    public static function sensitiveJsonKeys(): array
+    {
+        $keys = [];
+        foreach (self::DEFINITIONS as [$json, , , , , $sensitive]) {
+            if ($sensitive) {
+                $keys[] = $json;
+            }
+        }
+
+        return [...$keys, ...self::EXTRA_SENSITIVE_JSON_KEYS];
+    }
+
     /** @param array<string, array{json_key: string, type: string, group: string, label: string, filterable: bool, sortable: bool, sensitive: bool, description: ?string}> $fields */
     public function __construct(public readonly array $fields) {}
 

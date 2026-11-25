@@ -106,3 +106,13 @@ it('pre-builds the gzip full download', function () {
     $json = json_decode(gzdecode(file_get_contents($files[0])), true);
     expect($json['meta']['total'])->toBe(5);
 });
+
+it('builds a finished upload on the first run (files untouched for over a minute)', function () {
+    $builder = app(FeedBuilder::class);
+    foreach ([$builder->productPath(), $builder->stockPath()] as $file) {
+        touch($file, now()->subMinutes(10)->timestamp);
+    }
+    clearstatcache();
+
+    expect($builder->build()['status'])->toBe('built'); // no extra wait for the next 5-minute run
+});

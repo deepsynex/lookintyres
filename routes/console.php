@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Schedule;
 | Locally: `composer run dev` runs `php artisan schedule:work`.
 */
 
-// Feed snapshot (cheap when nothing changed; waits for uploads to finish).
-Schedule::command('feed:build')->everyMinute()->withoutOverlapping(10)->runInBackground();
+// Feed snapshot every 5 minutes (cheap when nothing changed; waits for uploads to finish).
+Schedule::command('feed:build')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
 
 // Queue (imports, exports, emails) without Supervisor.
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(2);

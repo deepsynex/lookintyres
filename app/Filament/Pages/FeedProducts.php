@@ -40,6 +40,18 @@ class FeedProducts extends Page implements HasTable
         return FieldSet::all(includeSensitive: Standard::isSuperAdmin());
     }
 
+    /** The admin sees the JSON keys exactly as in the product file (ITCODE, ITDESC, WPRICE ...). */
+    protected function usesJsonKeys(): bool
+    {
+        return true;
+    }
+
+    /** Staff never see cost / special-price keys; a Super Admin sees every key. */
+    protected function hiddenJsonKeys(): array
+    {
+        return Standard::isSuperAdmin() ? [] : FieldSet::sensitiveJsonKeys();
+    }
+
     protected function exportModule(): string
     {
         return 'feed_products';
