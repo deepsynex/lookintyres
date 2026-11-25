@@ -197,7 +197,7 @@ it('shows Klever error pages on web routes but JSON errors on the API', function
 });
 
 it('serves the landing page at / and the customer login at /login', function () {
-    $this->get('/')->assertOk()->assertSee('Customer login')->assertSee('href="/login"', false)->assertSee('images/logo.png', false);
+    $this->get('/')->assertOk()->assertSee('Who We Are')->assertSee('Dealer Portal')->assertSee('href="/login"', false)->assertSee('images/logo.png', false);
     $this->get('/dashboard')->assertRedirect('/login');
     $this->get('/login')->assertOk()->assertSee('images/logo.png', false);
     portalAs($this->ownerA)->get('/')->assertOk();                  // landing with the customer's own data

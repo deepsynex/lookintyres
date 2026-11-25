@@ -1,21 +1,22 @@
-/* Klever landing page — Tailwind CSS v4 only. All styling is Tailwind classes in the markup /
-   landing.js; this file only loads Tailwind and defines the Klever design tokens. */
+/* Look In Tyres home page — Tailwind CSS v4 only. Styling is Tailwind classes in the markup /
+   landing.js; this file only loads Tailwind and defines the design tokens. */
 @import 'tailwindcss';
 
 @source '../views/landing.blade.php';
 @source '../js/landing.js';
 
 @theme {
-    --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --color-navy: #003979;
-    --color-blue: #0059bc;
-    --color-orange: #ff5e14;
-    --color-ink: #0e294a;
-    --color-abyss: #071526;
-    --color-tint: #c2d1e2;
-    --color-paper: #f1f5f9;
-    --color-body: #2f344c;
+    --color-orange: #fd6715;
+    --color-orange-dark: #e2540a;
+    --color-navy: #012449;
+    --color-navy-light: #022f5b;
+    --color-navy-deep: #011e3d;
+    --color-footer: #021a34;
+    --color-abyss: #011021;
+    --color-ink: #0c1b33;
+    --color-body: #1f2a3c;
+    --color-mist: #e6eef8;
 }
