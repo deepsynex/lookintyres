@@ -77,17 +77,10 @@ class FieldProfileResource extends Resource
                 TextColumn::make('name')->searchable()->sortable()->wrap()->description(fn (FieldProfile $r) => $r->description),
                 TextColumn::make('code')->badge()->color('gray')->searchable()->visibleFrom('xl'),
                 TextColumn::make('api_fields_count')->label('Fields')->counts('apiFields')->sortable(),
-                TextColumn::make('sensitive')->label('Sensitive fields')->badge()->color('danger')->wrap()
-                    ->state(fn (FieldProfile $r) => $r->apiFields->where('is_sensitive', true)->pluck('api_key')->all())->placeholder('—')
-                    // computed column: sort by how many sensitive fields the profile includes
-                    ->sortable(query: fn (Builder $query, string $direction) => $query
-                        ->withCount(['apiFields as sensitive_fields_count' => fn ($q) => $q->where('is_sensitive', true)])
-                        ->orderBy('sensitive_fields_count', $direction)),
                 TextColumn::make('companies_count')->label('Companies')->counts('companies')->sortable(),
                 Standard::activeColumn(),
                 ...Standard::auditColumns(),
             ])
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('apiFields'))
             ->filters([
                 ...Standard::filters(),
                 SelectFilter::make('field')->label('Includes field')->options(fn () => ApiField::query()->pluck('api_key', 'id'))
