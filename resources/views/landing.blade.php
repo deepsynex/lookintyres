@@ -75,7 +75,7 @@
 
 {{-- ============================== WHO WE ARE ============================== --}}
 {{-- Antigravity: soft glows deep in the back, a frosted glass card for the text, the phone tilted in 3D
-     (static) with glass badges floating in front of it. Only the glows and badges drift on scroll. --}}
+     (static). Only the glows drift on scroll. --}}
 <section id="about" class="relative isolate scroll-mt-20 overflow-x-clip bg-white">
     <div data-depth="-50" aria-hidden="true" class="absolute -left-40 top-16 -z-10 size-[460px] rounded-full bg-sky-200/45 blur-3xl"></div>
     <div data-depth="-30" aria-hidden="true" class="absolute bottom-0 left-1/3 -z-10 size-72 rounded-full bg-orange/15 blur-3xl"></div>
@@ -97,15 +97,10 @@
                     <p data-about-item>Look in Tyres is based in UAE and markets a variety of tire brands like Bridgestone, Michelin, Dunlop, Goodyear, Pirelli, Continental, Sumitomo, Nexen, Kumho, Hankook and other value tire.</p>
                     <p data-about-item>Look in Tyres supplies all major brand tyres, original equipment tyres, and most private brand tyres. We specialize in unusual and hard to find tyres! Most sizes and brands in stock or available for immediate delivery! we have over 30,000 tires in stock!.</p>
                 </div>
-                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Brands">
-                    @foreach (['Bridgestone', 'Michelin', 'Dunlop', 'Goodyear', 'Pirelli', 'Continental', 'Sumitomo', 'Nexen', 'Kumho', 'Hankook'] as $brand)
-                        <li data-brand class="rounded-full border border-navy/10 bg-white/80 px-3.5 py-1.5 font-heading text-sm font-semibold text-navy shadow-[0_6px_14px_-6px_rgb(1_36_73/0.25)]">{{ $brand }}</li>
-                    @endforeach
-                </ul>
             </div>
         </div>
 
-        {{-- phone in 3D (static) on the blue / orange swoosh, glass badges in front --}}
+        {{-- phone in 3D (static) on the blue / orange swoosh --}}
         <div class="perspective-[1400px] relative mx-auto h-[440px] w-full max-w-[460px] sm:h-[480px] lg:-mt-16 lg:h-[540px]">
             <svg class="absolute -right-24 top-6 h-[90%] w-[150%] max-w-none" viewBox="0 0 640 440" fill="none" aria-hidden="true">
                 <ellipse cx="380" cy="230" rx="300" ry="170" transform="rotate(-14 380 230)" fill="#e6eef8"/>
@@ -128,27 +123,6 @@
                 <img src="/images/home/phone.png" alt="Look In Tyres shop on a phone: Yokohama 275/65R17 110H AT22, AED 399" class="w-full" width="306" height="464">
             </div>
 
-            {{-- floating glass badges (facts from the text) --}}
-            <div data-depth="40" class="absolute left-0 top-[38%] sm:-left-8 lg:-left-14">
-                <div data-badge class="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/65 px-4 py-3 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
-                    <span class="grid size-10 place-items-center rounded-xl bg-orange text-white shadow-lg shadow-orange/30">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/></svg>
-                    </span>
-                    <span><span class="block font-heading text-xl font-bold leading-none text-ink">30,000+</span><span class="text-xs text-body/80">tyres in stock</span></span>
-                </div>
-            </div>
-            <div data-depth="70" class="absolute right-0 top-[8%] sm:-right-4 lg:-right-10">
-                <div data-badge class="rounded-2xl border border-white/70 bg-white/65 px-4 py-3 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
-                    <span class="block font-heading text-xl font-bold leading-none text-navy">10+ <span class="text-orange">brands</span></span>
-                    <span class="text-xs text-body/80">premium &amp; budget</span>
-                </div>
-            </div>
-            <div data-depth="25" class="absolute bottom-[14%] right-0 sm:-right-4">
-                <div data-badge class="flex items-center gap-2.5 rounded-full border border-white/70 bg-white/70 py-2 pl-2.5 pr-4 shadow-[0_20px_40px_-12px_rgb(1_36_73/0.25)] backdrop-blur-xl">
-                    <span class="relative flex size-3"><span class="absolute inline-flex size-full rounded-full bg-emerald-400/60"></span><span class="relative inline-flex size-3 rounded-full bg-emerald-500"></span></span>
-                    <span class="text-sm font-medium text-ink">Ready for immediate delivery</span>
-                </div>
-            </div>
         </div>
     </div>
 </section>
