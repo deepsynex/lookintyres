@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
-use App\Feed\FieldSet;
 use App\Models\Company;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -41,12 +40,6 @@ class CompanyInfolist
                     TextEntry::make('self_service')->label('Self-service')
                         ->state(fn (Company $r) => collect(['IPs' => $r->allow_self_manage_ips, 'new key' => $r->allow_self_regenerate_key])->map(fn ($on, $k) => $k.': '.($on ? 'yes' : 'no'))->implode(' · ')),
                 ]),
-            ]),
-            Section::make('Fields this company receives')->columnSpanFull()->collapsible()->schema([
-                TextEntry::make('fieldProfile.name')->label('Profile')->badge(),
-                TextEntry::make('fields')->label('Effective fields')->badge()
-                    ->state(fn (Company $r) => collect(FieldSet::forCompany($r)->fields)->map(fn ($f, $k) => $k)->values()->all())
-                    ->color(fn (string $state, Company $record) => (FieldSet::forCompany($record)->get($state)['sensitive'] ?? false) ? 'danger' : 'gray'),
             ]),
             Section::make('Audit')->columnSpanFull()->collapsed()->columns(4)->schema([
                 TextEntry::make('creator.name')->label('Created by')->placeholder('—'),

@@ -3,7 +3,6 @@
 namespace App\Feed;
 
 use App\Models\FeedBuild;
-use App\Models\FieldProfile;
 use App\Support\AdminAlert;
 use App\Support\Settings;
 use Illuminate\Support\Facades\File;
@@ -177,14 +176,12 @@ class FeedBuilder
             ];
             $this->store->writeJson($id, 'meta', $meta);
 
-            // pre-build the full catalogue download per field profile (§3.1)
+            // pre-build the full catalogue download (§3.1)
             $downloads = new FullDownload($this->store);
             if (config('api.output') === 'raw') {
                 $downloads->buildRaw($id, $rows, $cols, $meta['built_at']);
             } else {
-                foreach (FieldProfile::query()->where('is_active', true)->get() as $profile) {
-                    $downloads->build($id, $rows, $cols, FieldSet::forProfile($profile), $meta['built_at']);
-                }
+                $downloads->build($id, $rows, $cols, FieldSet::all(), $meta['built_at']);
             }
 
             // 6. switch atomically, keep the last N

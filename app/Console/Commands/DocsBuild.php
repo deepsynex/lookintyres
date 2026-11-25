@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\ApiRequestLog;
 use App\Models\Company;
-use App\Models\FieldProfile;
 use App\Support\Changelog;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -28,7 +27,6 @@ class DocsBuild extends Command
         $company = Company::query()->create([
             'company_name' => 'Example Company',
             'company_code' => 'EXAMPLE-'.strtoupper(bin2hex(random_bytes(3))),
-            'field_profile_id' => FieldProfile::query()->where('code', 'retail')->value('id'),
             'notes' => 'Temporary account used by `php artisan docs:build`. Deleted automatically.',
         ]);
 

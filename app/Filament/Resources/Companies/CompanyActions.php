@@ -3,8 +3,6 @@
 namespace App\Filament\Resources\Companies;
 
 use App\Feed\FeedRepository;
-use App\Feed\FieldSet;
-use App\Feed\Transformer;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Support\CompanyEvents;
@@ -100,14 +98,12 @@ class CompanyActions
                 if (! $feed->available()) {
                     return new HtmlString('<p class="text-sm">No feed snapshot yet.</p>');
                 }
-                $fields = FieldSet::forCompany($record);
-                $t = new Transformer($fields, $feed->columns(), true);
-                $rows = array_map([$t, 'product'], array_slice($feed->products(), 0, 3, true));
+                $rows = array_map([$feed, 'rawProduct'], array_slice($feed->products(), 0, 3, true));
 
                 return view('filament.components.json', ['json' => [
                     'data' => array_values($rows),
                     'meta' => ['page' => 1, 'per_page' => 3, 'total' => count($feed->products()), 'feed_updated_at' => $feed->updatedAt()],
-                ], 'note' => count($fields->fields).' fields. Stocks shown because include=stocks.']);
+                ], 'note' => 'Every item exactly as in the product file.']);
             });
     }
 

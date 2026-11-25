@@ -3,14 +3,12 @@
 use App\Filament\Pages\FeedProducts;
 use App\Filament\Pages\FeedStock;
 use App\Filament\Resources\Activities\Pages\ListActivities;
-use App\Filament\Resources\ApiFields\Pages\ManageApiFields;
 use App\Filament\Resources\ApiRequestLogs\Pages\ListApiRequestLogs;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
 use App\Filament\Resources\Companies\RelationManagers\RequestLogsRelationManager;
 use App\Filament\Resources\Companies\RelationManagers\UsersRelationManager;
 use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
-use App\Filament\Resources\FieldProfiles\Pages\ManageFieldProfiles;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\Company;
 use App\Models\CompanyUser;
@@ -64,8 +62,6 @@ it('sorts every column of every admin table and paginates', function (string $cl
 })->with([
     'companies' => [ListCompanies::class],
     'admin users' => [ManageUsers::class],
-    'field profiles' => [ManageFieldProfiles::class],
-    'api fields' => [ManageApiFields::class],
     'feed builds' => [ListFeedBuilds::class],
     'api logs' => [ListApiRequestLogs::class],
     'activity log' => [ListActivities::class],

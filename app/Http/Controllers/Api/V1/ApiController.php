@@ -25,8 +25,8 @@ abstract class ApiController extends Controller
 
     protected function fields(Request $request): FieldSet
     {
-        // raw output shows every column to everybody, so every field can be filtered and sorted on
-        return $this->raw() ? FieldSet::all() : FieldSet::forCompany($this->company($request));
+        // the same short names for everybody (no per-company field lists)
+        return FieldSet::all();
     }
 
     /** API_OUTPUT=raw: rows exactly as in the JSON files. */

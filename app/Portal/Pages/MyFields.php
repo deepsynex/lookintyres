@@ -39,7 +39,7 @@ class MyFields extends Page implements HasTable
     {
         $group = $filters['group']['value'] ?? null;
         $out = [];
-        foreach (FieldSet::forCompany(Portal::company())->fields as $key => $f) {
+        foreach (FieldSet::all(includeSensitive: false)->fields as $key => $f) {
             if ($group && $f['group'] !== $group) {
                 continue;
             }

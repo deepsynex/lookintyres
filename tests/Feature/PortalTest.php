@@ -137,7 +137,7 @@ it('shows only the company fields in the product browser', function () {
 });
 
 it('exports the product browser with only allowed fields', function () {
-    $fields = FieldSet::forCompany($this->a);
+    $fields = FieldSet::all(includeSensitive: false);
     $path = FeedExport::write($fields, ['filters' => ['brand' => 'BR'], 'columns' => [], 'format' => 'csv', 'module' => 't', 'filter_labels' => ['Brand = BR']]);
     $csv = file_get_contents($path);
     @unlink($path);

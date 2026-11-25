@@ -3,7 +3,6 @@
 use App\Feed\FeedBuilder;
 use App\Feed\FeedRepository;
 use App\Models\Company;
-use App\Models\FieldProfile;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Filament\Facades\Filament;
@@ -65,12 +64,11 @@ function staffUser(): User
 }
 
 /** Make a company with a known key; returns [company, plainKey]. */
-function companyWithKey(array $attrs = [], string $profile = 'retail'): array
+function companyWithKey(array $attrs = []): array
 {
     $c = Company::query()->create(array_merge([
         'company_name' => 'Test Co '.uniqid(),
         'company_code' => 'T'.strtoupper(substr(uniqid(), -6)),
-        'field_profile_id' => FieldProfile::query()->where('code', $profile)->value('id'),
     ], $attrs));
     $key = $c->generateApiKey();
 

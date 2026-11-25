@@ -1,22 +1,17 @@
 <?php
 
-use App\Feed\FieldSet;
-use App\Feed\FieldVisibility;
 use App\Filament\Pages\FeedProducts;
 use App\Filament\Resources\Companies\CompanyActions;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
-use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
 use App\Filament\Support\Standard;
 use App\Mail\CompanyNoticeMail;
-use App\Models\ApiField;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\FeedBuild;
-use App\Models\FieldProfile;
 use App\Models\User;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
@@ -24,6 +19,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -40,7 +36,7 @@ it('renders every admin page for a Super Admin', function (string $url) {
     $this->actingAs(superAdmin())->get(str_replace('{company}', (string) $company->id, $url))->assertOk();
 })->with([
     '/dashboard', '/companies', '/companies/create', '/companies/{company}', '/companies/{company}/edit',
-    '/users', '/field-profiles', '/api-fields', '/feed-products', '/feed-stock',
+    '/users', '/feed-products', '/feed-stock',
     '/feed-builds', '/api-request-logs', '/activities', '/settings', '/profile',
 ]);
 
@@ -67,38 +63,13 @@ it('blocks inactive admins from logging in', function () {
     $this->actingAs($staff)->get('/dashboard')->assertForbidden();
 });
 
-it('creates a company with an auto-generated key and field overrides', function () {
-    $cost = ApiField::query()->where('api_key', 'cost')->value('id');
-    $retail = FieldProfile::query()->where('code', 'retail')->value('id');
-    $offer = ApiField::query()->where('api_key', 'offer')->value('id');
-    $retailIds = FieldVisibility::profileIds($retail);
-
+it('creates a company with an auto-generated key', function () {
     Livewire::actingAs(superAdmin())->test(CreateCompany::class)
-        ->fillForm([
-            'company_name' => 'Acme', 'company_code' => 'ACME', 'field_profile_id' => $retail,
-            'effective_fields' => array_map('strval', array_values(array_diff([...$retailIds, $cost], [$offer]))),
-        ])
+        ->fillForm(['company_name' => 'Acme', 'company_code' => 'ACME'])
         ->call('create')->assertHasNoFormErrors();
 
-    $c = Company::query()->where('company_code', 'ACME')->first();
-    expect($c->api_key_hash)->not->toBeNull()
-        ->and($c->allowed_fields)->toEqual([$offer => false, $cost => true])
-        ->and(FieldSet::forCompany($c)->has('cost'))->toBeTrue()
-        ->and(FieldSet::forCompany($c)->has('offer'))->toBeFalse();
+    expect(Company::query()->where('company_code', 'ACME')->first()->api_key_hash)->not->toBeNull();
 });
-
-it('does not let Staff add sensitive fields', function () {
-    $c = Company::query()->first();
-    $cost = ApiField::query()->where('api_key', 'cost')->value('id');
-    $ids = FieldVisibility::effectiveIds($c->field_profile_id, $c->allowed_fields);
-
-    $this->actingAs(staffUser());
-    $data = CompanyForm::mutateFields(
-        ['field_profile_id' => $c->field_profile_id, 'effective_fields' => [...$ids, $cost]], $c,
-    );
-    expect($data['allowed_fields'])->toBeNull();
-});
-
 it('rejects a duplicate code and points to Restore for a trashed one', function () {
     $c = Company::query()->first();
     Livewire::actingAs(superAdmin())->test(CreateCompany::class)
@@ -187,7 +158,7 @@ it('seeds reference data only: no demo company, no demo users, no known password
         ->and(CompanyUser::query()->count())->toBe(0)
         ->and(User::query()->pluck('email')->all())->toBe([User::SYSTEM_EMAIL])
         ->and(User::query()->first()->is_active)->toBeFalse()
-        ->and(FieldProfile::query()->count())->toBe(3);
+        ->and(Schema::hasTable('api_fields'))->toBeFalse();
 });
 
 it('creates and resets a Super Admin with admin:create (strong password required)', function () {

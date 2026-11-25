@@ -33,7 +33,7 @@ class ProductBrowser extends Page implements HasTable
 
     protected function feedFields(): FieldSet
     {
-        return FieldSet::forCompany(Portal::company());
+        return FieldSet::all(includeSensitive: false);
     }
 
     protected function exportModule(): string

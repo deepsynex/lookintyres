@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\ApiField;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
 use App\Support\Settings;
@@ -76,33 +75,24 @@ it('validates IP entries', function () {
         ->and(Company::ipListErrors('203.0.113.5, 203.0.113.5'))->toContain("'203.0.113.5' is listed more than once.");
 });
 
-// ---- field visibility ------------------------------------------------------------
+// ---- fields (same list for every company, no per-company field profiles) ------------
 
-it('returns only whitelisted fields on list and detail', function () {
+it('returns the same fields to every company on list and detail', function () {
+    [, $other] = companyWithKey();
     $item = api('products/A1', $this->key)->assertOk()->json('data');
-    expect($item)->toHaveKeys(['item_code', 'price', 'currency', 'total_stock', 'stocks'])
-        ->not->toHaveKeys(['cost', 'rate', 'margin_perc', 'special_price', 'special_price_1', 'STOCK', 'WAVRG']);
+    expect($item)->toHaveKeys(['item_code', 'price', 'currency', 'total_stock', 'stocks', 'cost'])
+        ->not->toHaveKeys(['STOCK', 'WAVRG'])
+        ->and($item)->toBe(api('products/A1', $other)->json('data'));
     expect($item['currency'])->toBe('AED')->and($item['offer'])->toBe('3+1');
 
     $list = api('products', $this->key)->json('data');
-    expect($list[0])->not->toHaveKey('cost')->not->toHaveKey('stocks'); // stocks only with include=stocks
-});
-
-it('refuses filtering or sorting on hidden fields (no cost inference)', function () {
-    api('products?filter[cost][gt]=1', $this->key)->assertStatus(422)->assertJsonPath('error.code', 'FIELD_NOT_ALLOWED');
-    api('products?sort=-margin_perc', $this->key)->assertStatus(422)->assertJsonPath('error.code', 'FIELD_NOT_ALLOWED');
+    expect($list[0])->not->toHaveKey('stocks'); // stocks only with include=stocks
     api('products?filter[nonsense]=1', $this->key)->assertStatus(422);
 });
 
-it('silently drops hidden names from fields=', function () {
-    $row = api('products?fields=item_code,cost,price', $this->key)->json('data.0');
+it('keeps only the requested names in fields=', function () {
+    $row = api('products?fields=item_code,nonsense,price', $this->key)->json('data.0');
     expect(array_keys($row))->toBe(['item_code', 'price', 'currency']);
-});
-
-it('serves sensitive fields when the company override enables them', function () {
-    $cost = ApiField::query()->where('api_key', 'cost')->value('id');
-    $this->company->update(['allowed_fields' => [$cost => true]]);
-    expect(api('products/A1', $this->key)->json('data.cost'))->toBe(300.5);
     api('products?sort=-cost&fields=item_code,cost', $this->key)->assertOk()->assertJsonPath('data.0.item_code', 'A3');
 });
 
@@ -172,10 +162,10 @@ it('returns raw stock rows including orphans and negatives', function () {
     api('products/ZZ9', $this->key)->assertStatus(404)->assertJsonPath('error.code', 'NOT_FOUND');
 });
 
-it('lists filter options only for visible fields', function () {
+it('lists filter options', function () {
     $d = api('filters', $this->key)->assertOk()->json('data');
-    expect($d['options'])->toHaveKeys(['brand', 'warehouse', 'offer'])->not->toHaveKey('cost')
-        ->and($d['ranges'])->toHaveKey('price')->not->toHaveKey('cost')
+    expect($d['options'])->toHaveKeys(['brand', 'warehouse', 'offer'])
+        ->and($d['ranges'])->toHaveKey('price')
         ->and(collect($d['options']['brand'])->firstWhere('value', 'BR')['count'])->toBe(2)
         ->and(collect($d['options']['offer'])->pluck('value')->all())->toBe(['3+1', 'SALE']);
 });
@@ -190,7 +180,7 @@ it('serves the full catalogue as a gzip download', function () {
     $r = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()
         ->assertHeader('Content-Type', 'application/gzip');
     $json = json_decode(gzdecode(file_get_contents($r->baseResponse->getFile()->getPathname())), true);
-    expect($json['data'])->toHaveCount(5)->and($json['data'][0])->not->toHaveKey('cost');
+    expect($json['data'])->toHaveCount(5)->and($json['data'][0])->toHaveKey('item_code');
 });
 
 it('logs every call, including rejected ones', function () {

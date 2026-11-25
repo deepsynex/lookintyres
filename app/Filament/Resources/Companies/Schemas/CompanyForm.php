@@ -2,13 +2,10 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
-use App\Feed\FieldVisibility;
 use App\Filament\Support\Standard;
 use App\Models\Company;
-use App\Models\FieldProfile;
 use App\Support\UserTime;
 use Closure;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -20,9 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\HtmlString;
 use Illuminate\Validation\Rule;
 
 class CompanyForm
@@ -98,30 +93,6 @@ class CompanyForm
                         Toggle::make('allow_self_regenerate_key')->label('Allow customer to generate a new key (portal)')->default(true),
                     ]),
                 ]),
-                Tab::make('API fields')->icon('heroicon-o-adjustments-horizontal')->schema([
-                    Select::make('field_profile_id')->label('Field profile')
-                        ->options(fn () => FieldProfile::query()->active()->orderBy('name')->pluck('name', 'id'))
-                        ->default(fn () => FieldProfile::query()->where('code', 'retail')->value('id'))
-                        ->required()->live()
-                        ->afterStateUpdated(function (Set $set, $state) {
-                            // re-start from the new profile's fields
-                            $set('effective_fields', array_map('strval', FieldVisibility::profileIds((int) $state)));
-                        })
-                        ->helperText('Start from a profile, then tick or untick individual fields on top of it.'),
-                    Placeholder::make('sensitive_note')->hiddenLabel()
-                        ->content(new HtmlString('<span class="text-sm text-danger-600 dark:text-danger-400">Fields marked “sensitive” (special prices, cost, margin) expose confidential data. Only a Super Admin can enable them.</span>')),
-                    CheckboxList::make('effective_fields')->label('Fields this company receives')
-                        ->options(fn () => FieldVisibility::flatOptions())
-                        ->columns(2)->bulkToggleable()->dehydrated(true)
-                        ->afterStateHydrated(function (CheckboxList $component, ?Company $record, Get $get) {
-                            $ids = $record
-                                ? FieldVisibility::effectiveIds($record->field_profile_id, $record->allowed_fields)
-                                : FieldVisibility::profileIds((int) $get('field_profile_id'));
-                            $component->state(array_map('strval', $ids));
-                        })
-                        ->disableOptionWhen(fn (string $value, ?Company $record) => ! Standard::isSuperAdmin()
-                            && in_array((int) $value, FieldVisibility::sensitiveIds(), true)),
-                ]),
                 Tab::make('Notes')->icon('heroicon-o-pencil-square')->schema([
                     Textarea::make('notes')->rows(6)->columnSpanFull(),
                 ]),
@@ -129,22 +100,9 @@ class CompanyForm
         ]);
     }
 
-    /**
-     * Turn the ticked list into overrides on top of the profile. Staff can never ADD a
-     * sensitive field; any sensitive field already enabled is preserved for them.
-     */
+    /** Drops form-only keys before saving. */
     public static function mutateFields(array $data, ?Company $record): array
     {
-        $selected = array_map('intval', (array) ($data['effective_fields'] ?? []));
-        if (! Standard::isSuperAdmin()) {
-            $sensitive = FieldVisibility::sensitiveIds();
-            $before = $record ? FieldVisibility::effectiveIds($record->field_profile_id, $record->allowed_fields) : FieldVisibility::profileIds((int) ($data['field_profile_id'] ?? 0));
-            $selected = array_values(array_unique(array_merge(
-                array_diff($selected, $sensitive),
-                array_intersect($before, $sensitive),
-            )));
-        }
-        $data['allowed_fields'] = FieldVisibility::overridesFor((int) ($data['field_profile_id'] ?? 0), $selected) ?: null;
         unset($data['effective_fields']);
 
         return $data;

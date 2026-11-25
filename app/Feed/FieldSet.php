@@ -2,87 +2,63 @@
 
 namespace App\Feed;
 
-use App\Models\ApiField;
-use App\Models\Company;
-use App\Models\FieldProfile;
-use Illuminate\Support\Facades\Cache;
-
 /**
- * The effective, whitelisted list of output fields for one caller (PLAN §5).
- * Responses are built ONLY from this list. Keys are output (API) keys.
+ * The short filter / sort / output names and the JSON key each one points to.
+ * Kept in code (no database table): every other JSON key can be used by its own name.
  *
  * Computed stock fields use pseudo JSON keys: "_total" (total_stock) and "_stocks" (stocks[]).
  */
 final class FieldSet
 {
+    /** json_key, api_key, label, type, group, sensitive, description */
+    public const DEFINITIONS = [
+        ['ITCODE', 'item_code', 'Item code', 'string', 'Basic', false, 'Unique item code.'],
+        ['ITDESC', 'description', 'Description', 'string', 'Basic', false, 'Item description as in the feed.'],
+        ['ITCATE', 'category', 'Category', 'string', 'Basic', false, 'Category code.'],
+        ['ITGRP', 'group', 'Group', 'string', 'Basic', false, 'Item group, e.g. TYRE.'],
+        ['ITBRND', 'brand', 'Brand code', 'string', 'Basic', false, 'Brand code exactly as in the feed (BR, MIC, P…).'],
+        ['ITORGN', 'origin_code', 'Origin code', 'string', 'Basic', false, 'Country of origin code, e.g. JP.'],
+        ['ITORIGIN', 'origin', 'Origin', 'string', 'Basic', false, 'Country of origin, e.g. JAPAN.'],
+        ['ITSIZE', 'rim_size', 'Rim size', 'string', 'Size', false, 'Rim size in inches.'],
+        ['WIDTH', 'width', 'Width', 'string', 'Size', false, 'Section width, e.g. 205.'],
+        ['RATIO', 'ratio', 'Ratio', 'string', 'Size', false, 'Aspect ratio, e.g. 55.'],
+        ['DIAMETER', 'diameter', 'Diameter', 'string', 'Size', false, 'Rim diameter, e.g. 16.'],
+        ['WEBPRICE', 'price', 'Price', 'number', 'Price', false, 'Web price in AED.'],
+        ['OFFER', 'offer', 'Offer', 'string', 'Price', false, 'Current offer text; null when there is no offer.'],
+        ['FITTPRICE', 'fitting_price', 'Fitting price', 'number', 'Price', false, 'Fitting price in AED.'],
+        ['SPRICE', 'special_price', 'Special price', 'number', 'Price', true, 'Special price in AED.'],
+        ['SPRICE1', 'special_price_1', 'Special price 1', 'number', 'Price', true, 'Second special price in AED.'],
+        ['RATE', 'rate', 'Rate', 'number', 'Cost', true, 'Rate.'],
+        ['WAVRG', 'cost', 'Cost (weighted avg.)', 'number', 'Cost', true, 'Weighted average cost.'],
+        ['PERC', 'margin_perc', 'Margin %', 'number', 'Cost', true, 'Margin percentage.'],
+        ['_total', 'total_stock', 'Total stock', 'number', 'Stock', false, 'Sum of all warehouse rows in the stock file. Can be negative.'],
+        ['_stocks', 'stocks', 'Stock per warehouse', 'list', 'Stock', false, 'List of {warehouse, quantity}.'],
+    ];
+
     /** @param array<string, array{json_key: string, type: string, group: string, label: string, filterable: bool, sortable: bool, sensitive: bool, description: ?string}> $fields */
     public function __construct(public readonly array $fields) {}
 
-    public static function forCompany(Company $company): self
-    {
-        $key = 'fieldset.company.'.$company->id.'.'.$company->updated_at?->timestamp.'.'.self::catalogueVersion();
-
-        return new self(Cache::remember($key, 3600, function () use ($company) {
-            $ids = $company->fieldProfile?->apiFields()->pluck('api_fields.id')->all() ?? [];
-            $ids = array_fill_keys($ids, true);
-            foreach ((array) $company->allowed_fields as $id => $on) {
-                $ids[(int) $id] = (bool) $on;
-            }
-
-            return self::build(array_keys(array_filter($ids)));
-        }));
-    }
-
-    public static function forProfile(FieldProfile $profile): self
-    {
-        return new self(self::build($profile->apiFields()->pluck('api_fields.id')->all()));
-    }
-
-    /** Every active field (admin Feed Browser for Super Admin). */
+    /** Every field (sensitive ones only when asked, e.g. the admin Feed browser for a Super Admin). */
     public static function all(bool $includeSensitive = true): self
     {
-        $q = ApiField::query()->where('is_active', true);
-        if (! $includeSensitive) {
-            $q->where('is_sensitive', false);
+        $out = [];
+        foreach (self::DEFINITIONS as [$json, $api, $label, $type, $group, $sensitive, $desc]) {
+            if ($sensitive && ! $includeSensitive) {
+                continue;
+            }
+            $out[$api] = [
+                'json_key' => $json,
+                'type' => $type,
+                'group' => $group,
+                'label' => $label,
+                'filterable' => $json !== '_stocks',
+                'sortable' => $json !== '_stocks',
+                'sensitive' => $sensitive,
+                'description' => $desc,
+            ];
         }
 
-        return new self(self::build($q->pluck('id')->all()));
-    }
-
-    /** @param list<int> $ids */
-    private static function build(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return ApiField::query()
-            ->whereIn('id', $ids)
-            ->where('is_active', true) // disabled fields are hidden from everyone
-            ->orderBy('sort_order')->orderBy('id')
-            ->get()
-            ->mapWithKeys(fn (ApiField $f) => [$f->api_key => [
-                'json_key' => $f->json_key,
-                'type' => $f->type,
-                'group' => $f->group,
-                'label' => $f->label,
-                'filterable' => (bool) $f->filterable,
-                'sortable' => (bool) $f->sortable,
-                'sensitive' => (bool) $f->is_sensitive,
-                'description' => $f->description,
-            ]])
-            ->all();
-    }
-
-    /** Bumped whenever an ApiField / profile changes, so cached field sets refresh. */
-    public static function catalogueVersion(): int
-    {
-        return (int) Cache::get('fieldset.version', 1);
-    }
-
-    public static function bumpCatalogue(): void
-    {
-        Cache::forever('fieldset.version', self::catalogueVersion() + 1);
+        return new self($out);
     }
 
     public function has(string $apiKey): bool

@@ -99,10 +99,10 @@ it('switches atomically, keeps two snapshots and can roll back', function () {
         ->and(app(FeedRepository::class)->id())->toBe($second);
 });
 
-it('pre-builds a gzip full download per field profile', function () {
+it('pre-builds the gzip full download', function () {
     buildTestFeed();
     $files = glob(app(FeedRepository::class)->snapshotDir().'/full-*.json.gz');
-    expect($files)->toHaveCount(3);
+    expect($files)->toHaveCount(1);
     $json = json_decode(gzdecode(file_get_contents($files[0])), true);
     expect($json['meta']['total'])->toBe(5);
 });

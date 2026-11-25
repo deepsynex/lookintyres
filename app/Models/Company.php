@@ -2,11 +2,9 @@
 
 namespace App\Models;
 
-use App\Feed\FieldSet;
 use App\Models\Concerns\HasAudit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
@@ -32,17 +30,11 @@ class Company extends Model
             'ip_restriction' => 'boolean',
             'allow_self_manage_ips' => 'boolean',
             'allow_self_regenerate_key' => 'boolean',
-            'allowed_fields' => 'array',
             'valid_from' => 'date',
             'valid_until' => 'date',
             'api_key_generated_at' => 'datetime',
             'api_key_last_used_at' => 'datetime',
         ];
-    }
-
-    public function fieldProfile(): BelongsTo
-    {
-        return $this->belongsTo(FieldProfile::class);
     }
 
     public function users(): HasMany
@@ -193,10 +185,5 @@ class Company extends Model
     public function scopeContractExpiringWithin(Builder $q, int $days): Builder
     {
         return $q->whereBetween('valid_until', [now()->toDateString(), now()->addDays($days)->toDateString()]);
-    }
-
-    public function hasSensitiveFields(): bool
-    {
-        return collect(FieldSet::forCompany($this)->fields)->contains(fn ($f) => $f['sensitive']);
     }
 }

@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\Companies\Tables;
 
-use App\Feed\FieldVisibility;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
-use App\Models\FieldProfile;
 use App\Support\UserTime;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -27,7 +25,6 @@ class CompaniesTable
                 TextColumn::make('company_code')->label('Code')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('city')->searchable()->sortable()->toggleable(),
                 TextColumn::make('country')->sortable()->toggleable()->visibleFrom('2xl'),
-                TextColumn::make('fieldProfile.name')->label('Field profile')->badge()->color('gray')->toggleable(),
                 TextColumn::make('api_key_prefix')->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
                 IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')
@@ -45,12 +42,6 @@ class CompaniesTable
                 SelectFilter::make('country')->options(CompanyForm::COUNTRIES)->multiple(),
                 SelectFilter::make('city')->options(fn () => Company::query()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city', 'city'))->multiple(),
                 TernaryFilter::make('ip_restriction')->label('IP restriction'),
-                SelectFilter::make('field_profile_id')->label('Field profile')->options(fn () => FieldProfile::query()->pluck('name', 'id'))->multiple(),
-                TernaryFilter::make('has_sensitive')->label('Has sensitive fields enabled')
-                    ->queries(
-                        true: fn (Builder $query) => $query->whereIn('companies.id', self::sensitiveCompanyIds()),
-                        false: fn (Builder $query) => $query->whereNotIn('companies.id', self::sensitiveCompanyIds()),
-                    ),
                 SelectFilter::make('contract')->label('Contract')->options([
                     'valid' => 'Valid', 'expired' => 'Expired', 'expiring' => 'Expiring in 30 days',
                 ])->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
@@ -67,15 +58,5 @@ class CompaniesTable
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');
-    }
-
-    /** @return list<int> */
-    private static function sensitiveCompanyIds(): array
-    {
-        $sensitive = FieldVisibility::sensitiveIds();
-
-        return Company::query()->get(['id', 'field_profile_id', 'allowed_fields'])
-            ->filter(fn (Company $c) => array_intersect(FieldVisibility::effectiveIds($c->field_profile_id, $c->allowed_fields), $sensitive))
-            ->pluck('id')->all();
     }
 }
