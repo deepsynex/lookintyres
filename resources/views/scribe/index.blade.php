@@ -232,7 +232,10 @@ Use <code>fields=ITCODE,ITDESC,WPRICE</code> to receive only some keys (exact na
 <pre><code class="language-json">{"ITCODE":"0036","ITCATE":"2456018","ITGRP":"TYRE","ITBRND":"LFN","ITDESC":"LAUFEN 245/60R18 105T LD01-2024 S","STOCK":0,"SPRICE":270,"WPRICE":390,"ITORIGIN":"KOREA", …}</code></pre>
 <p>Per-warehouse stock: <code>GET /api/v1/stock/{item_code}</code> (all stock rows of one item) or <code>GET /api/v1/stock?filter[warehouse]=002</code>.</p>
 <h2 id="filtering">Filtering</h2>
-<p>Filters and sorting use these names, each linked to a key of the product file. A filter on a key that is not in
+<p><strong>Any key of the product file can be used by its own name</strong>, exactly as it appears in the JSON
+(case-sensitive): <code>filter[WPRICE][gte]=500</code>, <code>filter[ITBRND]=MIC</code>, <code>filter[ITDESC][like]=pilot</code>, <code>sort=-WPRICE</code>.
+Numbers in the file compare as numbers, text compares as text. A key that is not in the file returns a <code>422</code> error.</p>
+<p>These short names also work, each linked to a key of the product file. A short name whose key is not in
 the current file matches nothing.</p>
 <table>
 <thead>
@@ -734,7 +737,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 62ed414c-dca6-46ec-8827-e01cbc8a4c90
+x-request-id: 370d786a-8a5f-47ff-8b7c-306b6b068afc
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -782,7 +785,7 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 5,
         &quot;last_page&quot;: 1,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;
     },
     &quot;links&quot;: {
         &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
@@ -1195,7 +1198,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ff770f97-5540-4112-8cfe-0584e5c02289
+x-request-id: 5e9c1066-ea9b-43f2-81ff-c29d44a987b0
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1209,7 +1212,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;ff770f97-5540-4112-8cfe-0584e5c02289&quot;
+        &quot;request_id&quot;: &quot;5e9c1066-ea9b-43f2-81ff-c29d44a987b0&quot;
     }
 }</code></pre>
                         </div>
@@ -1498,7 +1501,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 50f199f3-85e2-4148-984c-65d486620351
+x-request-id: 52a8d863-0614-4013-9d2d-b22d0a4ef5dc
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3416,7 +3419,7 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 9467,
         &quot;last_page&quot;: 95,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;
     },
     &quot;links&quot;: {
         &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
@@ -3627,7 +3630,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: eb122658-da55-49ab-bf83-f31f5c749aa3
+x-request-id: b64d8bc8-62b7-41ff-ba83-42556f582493
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3641,7 +3644,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;eb122658-da55-49ab-bf83-f31f5c749aa3&quot;
+        &quot;request_id&quot;: &quot;b64d8bc8-62b7-41ff-ba83-42556f582493&quot;
     }
 }</code></pre>
                         </div>
@@ -3829,7 +3832,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 0dc23cd9-0c59-49fd-8fa4-874fd8b685b6
+x-request-id: 30180374-43c9-4f53-88ee-e8d0e68df911
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -6989,7 +6992,7 @@ access-control-allow-origin: *
         }
     },
     &quot;meta&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
 }</code></pre>
@@ -7176,7 +7179,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fbaceb64-4d66-43b9-b188-2e9ef9bbd5ee
+x-request-id: 5ea6a0b4-c66e-4cc4-93cf-cb352bee2037
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7189,10 +7192,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-45C50B&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-BF0CE8&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_qnDYt&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_ukVUF&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -7566,7 +7569,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 497369ef-206a-4058-adae-95b834983396
+x-request-id: 8d4a0354-ce31-46eb-920c-4eddfe892e3f
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7762,7 +7765,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 45c54410-cb15-4bd3-851a-3d55b0e75716
+x-request-id: d8af9021-aff8-4002-a3f9-7aaea93fb791
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7774,7 +7777,7 @@ access-control-allow-origin: *
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
         &quot;products&quot;: 7528,
         &quot;products_in_stock&quot;: 1909,
         &quot;stock_rows&quot;: 9467,
@@ -7966,7 +7969,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 813ce06a-cc70-4332-ad1f-1fae846e8ea9
+x-request-id: 950e036f-1a45-48a4-ad31-f809a02e5373
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8166,7 +8169,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 9072a862-50f7-4861-a747-44652446a412
+x-request-id: 5f09e64a-7f41-4fa8-b92f-e5dfb2e09735
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8177,17 +8180,17 @@ access-control-allow-origin: *
 </code></pre>
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
-    &quot;status&quot;: &quot;ok&quot;,
+    &quot;status&quot;: &quot;degraded&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
-        &quot;updated_at&quot;: &quot;2026-11-25T13:15:51+04:00&quot;,
-        &quot;age_minutes&quot;: 6,
-        &quot;fresh&quot;: true
+        &quot;updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
+        &quot;age_minutes&quot;: 151,
+        &quot;fresh&quot;: false
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-25T13:22:44+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-25T15:55:45+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>

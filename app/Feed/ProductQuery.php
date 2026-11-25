@@ -14,12 +14,18 @@ use App\Exceptions\ApiException;
  *
  * Filtering or sorting on a field the caller can't see => 422 FIELD_NOT_ALLOWED (§5 rule 4),
  * so a hidden cost can't be worked out by sorting/filtering on it.
+ *
+ * API_OUTPUT=raw: every key of the JSON file can also be used by its own name
+ * (filter[WPRICE][gte]=500, sort=-WPRICE), read straight from the snapshot columns.
  */
 final class ProductQuery
 {
     private const STRING_OPS = ['eq', 'in', 'not', 'like', 'empty'];
 
     private const NUMBER_OPS = ['eq', 'in', 'not', 'gt', 'gte', 'lt', 'lte', 'between', 'empty'];
+
+    /** JSON-key filters: the type follows each value (numbers compare as numbers, text as text). */
+    private const AUTO_OPS = ['eq', 'in', 'not', 'like', 'gt', 'gte', 'lt', 'lte', 'between', 'empty'];
 
     /** @var list<\Closure(array): bool> */
     private array $predicates = [];
@@ -36,6 +42,16 @@ final class ProductQuery
      * @param  array<string, int>  $c  snapshot column map (json_key => index); rows are packed lists
      */
     public function __construct(private readonly FieldSet $fields, private readonly array $c) {}
+
+    /** A JSON key from the file (raw output only): filterable and sortable by its own name. */
+    private function jsonKey(string $name): ?array
+    {
+        if (config('api.output') !== 'raw' || str_starts_with($name, '_') || ! array_key_exists($name, $this->c)) {
+            return null;
+        }
+
+        return ['json_key' => $name, 'type' => 'auto', 'filterable' => true, 'sortable' => true];
+    }
 
     public function warehouses(): ?array
     {
@@ -109,7 +125,7 @@ final class ProductQuery
         foreach (array_filter(array_map('trim', explode(',', (string) $sort))) as $part) {
             $desc = str_starts_with($part, '-');
             $key = ltrim($part, '-+');
-            $f = $this->visible($key);
+            $f = $this->fields->get($key) ?? $this->jsonKey($key) ?? $this->visible($key);
             if (! $f['sortable'] || $f['json_key'] === '_stocks') {
                 throw ApiException::invalidFilter("Sorting on '$key' is not supported.");
             }
@@ -155,7 +171,9 @@ final class ProductQuery
 
                         return $va === null ? 1 : -1;
                     }
-                    $c = $type === 'number' ? ($va <=> $vb) : strnatcasecmp((string) $va, (string) $vb);
+                    $c = $type === 'number' || ($type === 'auto' && is_numeric($va) && is_numeric($vb))
+                        ? ((float) $va <=> (float) $vb)
+                        : strnatcasecmp((string) $va, (string) $vb);
                     if ($c !== 0) {
                         return $desc ? -$c : $c;
                     }
@@ -265,7 +283,7 @@ final class ProductQuery
 
     private function fieldFilter(string $apiKey, mixed $value): void
     {
-        $f = $this->visible($apiKey);
+        $f = $this->fields->get($apiKey) ?? $this->jsonKey($apiKey) ?? $this->visible($apiKey);
         if (! $f['filterable'] || $f['json_key'] === '_stocks') {
             throw ApiException::invalidFilter("Filtering on '$apiKey' is not supported.");
         }
@@ -275,7 +293,8 @@ final class ProductQuery
             ? fn (array $r) => $this->totalIn($r, $this->warehouses)
             : fn (array $r) => $r[$idx] ?? null;
 
-        $this->predicates[] = $this->compile($apiKey, $f['type'] === 'number' ? 'number' : 'string', $value, $getter);
+        $type = in_array($f['type'], ['number', 'auto'], true) ? $f['type'] : 'string';
+        $this->predicates[] = $this->compile($apiKey, $type, $value, $getter);
     }
 
     /** Build one predicate from `value` (scalar = eq/in, array = operator map). */
@@ -283,7 +302,11 @@ final class ProductQuery
     {
         // scalar or plain list (filter[brand][]=A&filter[brand][]=B) = any-of; otherwise an operator map
         $ops = is_array($value) && ! array_is_list($value) ? $value : ['in' => $value];
-        $allowed = $type === 'number' ? self::NUMBER_OPS : self::STRING_OPS;
+        $allowed = match ($type) {
+            'number' => self::NUMBER_OPS,
+            'auto' => self::AUTO_OPS,
+            default => self::STRING_OPS,
+        };
         $tests = [];
 
         foreach ($ops as $op => $arg) {
@@ -309,7 +332,10 @@ final class ProductQuery
             }
             if (in_array($op, ['eq', 'in', 'not'], true)) {
                 $list = $this->list($arg);
-                if ($type === 'number') {
+                if ($type === 'auto') {
+                    // a number in the file matches 500 / 500.0; text must match exactly
+                    $match = fn ($v) => $v !== null && $this->inAuto($v, $list);
+                } elseif ($type === 'number') {
                     $list = array_map(fn ($x) => $this->num($name, $x), $list);
                     $match = fn ($v) => $v !== null && in_array((float) $v, $list, false);
                 } else {
@@ -325,16 +351,16 @@ final class ProductQuery
                     throw ApiException::invalidFilter("filter[$name][between] needs two values: min,max.");
                 }
                 [$lo, $hi] = [$this->num($name, $pair[0]), $this->num($name, $pair[1])];
-                $tests[] = fn ($v) => $v !== null && $v >= $lo && $v <= $hi;
+                $tests[] = fn ($v) => is_numeric($v) && $v >= $lo && $v <= $hi;
 
                 continue;
             }
             $n = $this->num($name, is_array($arg) ? reset($arg) : $arg);
             $tests[] = match ($op) {
-                'gt' => fn ($v) => $v !== null && $v > $n,
-                'gte' => fn ($v) => $v !== null && $v >= $n,
-                'lt' => fn ($v) => $v !== null && $v < $n,
-                'lte' => fn ($v) => $v !== null && $v <= $n,
+                'gt' => fn ($v) => is_numeric($v) && $v > $n,
+                'gte' => fn ($v) => is_numeric($v) && $v >= $n,
+                'lt' => fn ($v) => is_numeric($v) && $v < $n,
+                'lte' => fn ($v) => is_numeric($v) && $v <= $n,
             };
         }
 
@@ -348,6 +374,18 @@ final class ProductQuery
 
             return true;
         };
+    }
+
+    /** @param list<string> $list */
+    private function inAuto(mixed $v, array $list): bool
+    {
+        foreach ($list as $x) {
+            if ((is_int($v) || is_float($v)) && is_numeric($x) ? (float) $v === (float) $x : (string) $v === $x) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function list(mixed $value): array

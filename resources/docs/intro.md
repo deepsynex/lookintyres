@@ -31,7 +31,11 @@ Per-warehouse stock: `GET /api/v1/stock/{item_code}` (all stock rows of one item
 
 ## Filtering
 
-Filters and sorting use these names, each linked to a key of the product file. A filter on a key that is not in
+**Any key of the product file can be used by its own name**, exactly as it appears in the JSON
+(case-sensitive): `filter[WPRICE][gte]=500`, `filter[ITBRND]=MIC`, `filter[ITDESC][like]=pilot`, `sort=-WPRICE`.
+Numbers in the file compare as numbers, text compares as text. A key that is not in the file returns a `422` error.
+
+These short names also work, each linked to a key of the product file. A short name whose key is not in
 the current file matches nothing.
 
 | Filter / sort name | JSON key | Type |

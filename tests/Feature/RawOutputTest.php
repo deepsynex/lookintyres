@@ -75,3 +75,21 @@ it('returns the renamed fields again with API_OUTPUT=mapped', function () {
 
     expect(rawApi('products/A1', $this->key)->json('data'))->toHaveKey('item_code')->not->toHaveKey('ITCODE');
 });
+
+it('filters and sorts on any JSON key by its own name', function () {
+    $codes = fn (string $q) => collect(rawApi('products?'.$q, $this->key)->assertOk()->json('data'))->pluck('ITCODE')->all();
+
+    expect($codes('filter[ITCODE]=A1'))->toBe(['A1'])
+        ->and($codes('filter[ITBRND]=MIC'))->toBe($codes('filter[brand]=MIC'))
+        ->and($codes('filter[WEBPRICE][gte]=500'))->toBe($codes('filter[price][gte]=500'))
+        ->and($codes('filter[WEBPRICE]=520'))->toContain('A1')
+        ->and($codes('filter[ITDESC][like]=turanza'))->toBe(['A2']);
+
+    $prices = collect(rawApi('products?sort=-WEBPRICE', $this->key)->json('data'))->pluck('WEBPRICE')->filter(fn ($p) => $p !== '')->values()->all();
+    expect($prices)->toBe(collect($prices)->sortDesc()->values()->all());
+});
+
+it('rejects keys that are not in the JSON file', function () {
+    rawApi('products?filter[NOPE]=1', $this->key)->assertStatus(422);
+    rawApi('products?filter[_search]=x', $this->key)->assertStatus(422);
+});
