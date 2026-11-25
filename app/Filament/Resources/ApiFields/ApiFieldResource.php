@@ -3,8 +3,6 @@
 namespace App\Filament\Resources\ApiFields;
 
 use App\Feed\FieldSet;
-use App\Filament\Exports\ApiFieldExporter;
-use App\Filament\Imports\ApiFieldImporter;
 use App\Filament\Resources\ApiFields\Pages\ManageApiFields;
 use App\Filament\Support\Standard;
 use App\Models\ApiField;
@@ -120,9 +118,8 @@ class ApiFieldResource extends Resource
                 TernaryFilter::make('is_sensitive')->label('Sensitive'),
                 SelectFilter::make('type')->options(ApiField::TYPES),
             ])
-            ->headerActions([Standard::export(ApiFieldExporter::class, 'api_fields'), Standard::import(ApiFieldImporter::class)->visible(fn () => Standard::isSuperAdmin())])
             ->recordActions(Standard::recordActions(view: false))
-            ->toolbarActions(Standard::bulkActions(ApiFieldExporter::class))
+            ->toolbarActions(Standard::bulkActions())
             ->defaultSort('sort_order')
             ->reorderable('sort_order', fn () => Standard::isSuperAdmin());
     }
