@@ -3,8 +3,6 @@
 namespace App\Filament\Resources\Companies\Tables;
 
 use App\Feed\FieldVisibility;
-use App\Filament\Exports\CompanyExporter;
-use App\Filament\Imports\CompanyImporter;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
@@ -66,12 +64,8 @@ class CompaniesTable
                 Filter::make('never_called')->label('Never called the API')->toggle()->query(fn (Builder $query) => $query->whereNull('api_key_last_used_at')),
             ])
             ->filtersFormColumns(3)
-            ->headerActions([
-                Standard::export(CompanyExporter::class, 'companies'),
-                Standard::import(CompanyImporter::class),
-            ])
             ->recordActions(Standard::recordActions())
-            ->toolbarActions(Standard::bulkActions(CompanyExporter::class))
+            ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');
     }
 

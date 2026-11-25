@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Companies\RelationManagers;
 
-use App\Filament\Exports\CompanyUserExporter;
-use App\Filament\Imports\CompanyUserImporter;
 use App\Filament\Support\Standard;
 use App\Models\CompanyUser;
 use App\Support\PortalInvitation;
@@ -79,8 +77,6 @@ class UsersRelationManager extends RelationManager
                             Notification::make()->success()->title("Invitation sent to {$record->email}")->send();
                         }
                     }),
-                Standard::export(CompanyUserExporter::class, 'company_users'),
-                Standard::import(CompanyUserImporter::class)->options(fn () => ['company_id' => $this->getOwnerRecord()->id]),
             ])
             ->recordActions([
                 Action::make('invite')->label(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')->iconButton()->tooltip(fn (CompanyUser $r) => $r->invited_at ? 'Resend invite' : 'Send invite')
@@ -92,7 +88,7 @@ class UsersRelationManager extends RelationManager
                     }),
                 ...Standard::recordActions(view: false),
             ])
-            ->toolbarActions(Standard::bulkActions(CompanyUserExporter::class))
+            ->toolbarActions(Standard::bulkActions())
             ->modifyQueryUsing(fn ($query) => $query->withoutGlobalScopes([SoftDeletingScope::class]));
     }
 }
