@@ -89,8 +89,8 @@ abstract class ApiCallsChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['type' => 'bar', 'label' => 'Successful', 'data' => $ok, 'backgroundColor' => '#0059BC', 'stack' => 'calls', 'borderRadius' => 3, 'yAxisID' => 'y'],
-                ['type' => 'bar', 'label' => 'Errors (4xx/5xx)', 'data' => $errors, 'backgroundColor' => '#FF5E14', 'stack' => 'calls', 'borderRadius' => 3, 'yAxisID' => 'y'],
+                ['type' => 'bar', 'label' => 'Successful', 'data' => $ok, 'backgroundColor' => '#050B20', 'stack' => 'calls', 'borderRadius' => 3, 'yAxisID' => 'y'],
+                ['type' => 'bar', 'label' => 'Errors (4xx/5xx)', 'data' => $errors, 'backgroundColor' => '#DF0024', 'stack' => 'calls', 'borderRadius' => 3, 'yAxisID' => 'y'],
                 ['type' => 'line', 'label' => 'Avg response (ms)', 'data' => $avg, 'borderColor' => '#94a3b8', 'backgroundColor' => '#94a3b8', 'cubicInterpolationMode' => 'monotone', 'spanGaps' => true, 'pointRadius' => 2, 'yAxisID' => 'y1'],
             ],
             'labels' => $labels,

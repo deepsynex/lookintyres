@@ -27,7 +27,7 @@
 @endphp
 
 {{-- ============================== HEADER ============================== --}}
-<header class="sticky top-0 z-50 bg-white shadow-[0_2px_18px_rgb(1_36_73/0.08)]">
+<header class="sticky top-0 z-50 bg-white shadow-[0_2px_18px_rgb(0_0_0/0.08)]">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-[72px] lg:px-8">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="Look In Tyres — home">
             <img src="/images/logo.png" alt="Look In Tyres" class="h-11 w-auto lg:h-12">
@@ -44,7 +44,7 @@
         </nav>
 
         <div class="flex items-center gap-3">
-            <a href="/login" class="inline-flex items-center gap-2 rounded-lg bg-orange px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange/30 transition hover:-translate-y-0.5 hover:bg-orange-dark sm:px-5">
+            <a href="/login" class="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.12a7.5 7.5 0 0 1 15 0A17.93 17.93 0 0 1 12 21.75c-2.68 0-5.22-.58-7.5-1.63Z"/></svg>
                 Dealer Portal
             </a>
@@ -67,11 +67,11 @@
 {{-- ============================== FOOTER ============================== --}}
 <footer id="contact" class="relative scroll-mt-20 bg-white">
     <svg class="block h-12 w-full sm:h-16 lg:h-20" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,40 C420,14 900,2 1440,8 L1440,100 L0,100 Z" fill="#fd6715"/>
-        <path d="M0,74 C460,34 960,10 1440,8 L1440,100 L0,100 Z" fill="#021a34"/>
+        <path d="M0,40 C420,14 900,2 1440,8 L1440,100 L0,100 Z" fill="#DF0024"/>
+        <path d="M0,74 C460,34 960,10 1440,8 L1440,100 L0,100 Z" fill="#1A1A1A"/>
     </svg>
     <div class="relative isolate overflow-hidden bg-footer text-white">
-        <div class="absolute -bottom-10 right-0 -z-10 h-48 w-[480px] -skew-x-[24deg] bg-[linear-gradient(135deg,rgb(60_120_200/0.22)_25%,transparent_25%),linear-gradient(225deg,rgb(60_120_200/0.22)_25%,transparent_25%)] bg-size-[22px_22px] [mask-image:linear-gradient(to_left,black,transparent)]"></div>
+        <div class="absolute -bottom-10 right-0 -z-10 h-48 w-[480px] -skew-x-[24deg] bg-[linear-gradient(135deg,rgb(205_205_205/0.1)_25%,transparent_25%),linear-gradient(225deg,rgb(205_205_205/0.1)_25%,transparent_25%)] bg-size-[22px_22px] [mask-image:linear-gradient(to_left,black,transparent)]"></div>
 
         <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1fr_1.2fr_2fr_auto] lg:px-8">
             <div data-reveal>
@@ -112,9 +112,9 @@
             </div>
 
             <div data-reveal class="lg:justify-self-end">
-                <a href="/login" class="group inline-flex items-center gap-3 rounded-xl px-6 py-3 font-heading text-lg font-medium text-white ring-2 ring-orange transition hover:bg-orange">
+                <a href="/login" class="group inline-flex items-center gap-3 rounded-xl bg-black px-6 py-3 font-heading text-lg font-medium text-white ring-1 ring-white/25 transition hover:bg-navy-light">
                     Dealer Portal
-                    <svg class="size-4 text-orange transition group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
+                    <svg class="size-4 text-yellow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
                 </a>
             </div>
         </div>

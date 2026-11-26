@@ -11,13 +11,14 @@
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --color-navy: #003979;
-    --color-blue: #0059bc;
-    --color-orange: #ff5e14;
-    --color-ink: #0e294a;
-    --color-tint: #c2d1e2;
-    --color-paper: #f1f5f9;
-    --color-body: #2f344c;
+    /* Look In Tyres brand palette (token names kept) */
+    --color-navy: #050b20;   /* primary text and headings */
+    --color-blue: #3b3b3b;   /* secondary dark grey */
+    --color-orange: #df0024; /* brand red */
+    --color-ink: #1a1a1a;    /* dark section backgrounds */
+    --color-tint: #cdcdcd;   /* light grey */
+    --color-paper: #ffffff;  /* main background */
+    --color-body: #3b3b3b;   /* body text */
 }
 
 /* Long-form text from intro.md and endpoint descriptions */

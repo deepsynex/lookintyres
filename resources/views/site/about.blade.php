@@ -9,23 +9,23 @@
     <div data-hero-bg class="absolute inset-0 -z-20">
         <img src="/images/about/hero.webp" alt="" class="size-full object-cover object-[72%_center] lg:object-center" width="2048" height="768">
     </div>
-    <div class="absolute inset-0 -z-10 bg-linear-to-r from-navy/90 via-navy/70 to-navy/20 lg:from-navy/90 lg:from-15% lg:via-navy/45 lg:via-45% lg:to-navy/0 lg:to-65%"></div>
+    <div class="absolute inset-0 -z-10 bg-black/40"></div>
 
     <div class="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pb-32 sm:pt-20 lg:px-8 lg:pb-36 lg:pt-24">
-        <h1 data-hero-line class="font-heading text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">About <span class="text-orange">Us</span></h1>
+        <h1 data-hero-line class="font-heading text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">About <span class="text-yellow">Us</span></h1>
         <div data-hero-bar class="mt-5 h-1 w-20 origin-left rounded-full bg-orange"></div>
         <p data-hero-line class="mt-5 text-lg text-white/90 sm:text-xl">Driving Performance. Building Trust.</p>
     </div>
 
     <svg class="absolute inset-x-0 bottom-0 h-16 w-full sm:h-24 lg:h-28" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,26 C420,78 980,96 1440,30 L1440,120 L0,120 Z" fill="#fd6715"/>
+        <path d="M0,26 C420,78 980,96 1440,30 L1440,120 L0,120 Z" fill="#DF0024"/>
         <path d="M0,54 C460,104 1000,106 1440,30 L1440,120 L0,120 Z" fill="#ffffff"/>
     </svg>
 </section>
 
 {{-- ============================== WHO WE ARE ============================== --}}
 <section class="relative isolate overflow-x-clip bg-white">
-    <div data-depth="-50" aria-hidden="true" class="absolute -left-40 top-10 -z-10 size-[440px] rounded-full bg-sky-200/45 blur-3xl"></div>
+    <div data-depth="-50" aria-hidden="true" class="absolute -left-40 top-10 -z-10 size-[440px] rounded-full bg-mist/50 blur-3xl"></div>
     <div data-depth="-70" aria-hidden="true" class="absolute -right-32 top-1/4 -z-10 size-96 rounded-full bg-orange/15 blur-3xl"></div>
 
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-6 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8">
@@ -37,7 +37,7 @@
                 </span>
                 <h2 class="font-heading text-4xl font-bold text-ink sm:text-[44px]">Who We <span class="text-orange">Are</span></h2>
             </div>
-            <div data-reveal="tilt" class="mt-6 rounded-3xl border border-white/80 bg-white/55 p-6 shadow-[0_24px_48px_-12px_rgb(1_36_73/0.12),0_4px_12px_rgb(1_36_73/0.05),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-navy/5 backdrop-blur-xl sm:p-8">
+            <div data-reveal="tilt" class="mt-6 rounded-3xl border border-white/80 bg-white/55 p-6 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.12),0_4px_12px_rgb(0_0_0/0.05),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-black/5 backdrop-blur-xl sm:p-8">
                 <div class="space-y-5 text-[15px] leading-[1.75] text-body sm:text-justify">
                     <p>Look in Tyres is a Tyre Trading Company, specializing across various areas of the UAE. Our products and services focus on meeting not only today’s business needs but also future expansions. Over the past years, Look in Tyres has made a great number of customer-driven improvements to its products and services. We believe that working as partners with customers is the best way to stay in tune with their specific needs, and it always works on further improvement of its products and services.</p>
                     <p>Look in Tyres is based in UAE and markets a variety of tire brands like Bridgestone, Michelin, Dunlop, Goodyear, Pirelli, Continental, Sumitomo, Nexen, Kumho, Hankook and other value tire.</p>
@@ -50,7 +50,7 @@
         <div data-reveal class="relative mx-auto w-full max-w-[540px] py-6">
             <div aria-hidden="true" class="absolute -left-3 bottom-0 top-14 w-2/3 -skew-x-[10deg] rounded-[28px] bg-orange"></div>
             <div aria-hidden="true" class="absolute -right-3 top-0 h-2/3 w-1/2 rounded-[28px] bg-navy/90"></div>
-            <div class="relative overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_30px_60px_-20px_rgb(1_36_73/0.45)] ring-4 ring-white sm:p-6">
+            <div class="relative overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-4 ring-white sm:p-6">
                 <img src="/images/about/team.jpg" alt="Three colleagues standing together, arms around each other" class="w-full" width="1200" height="742">
             </div>
             <p class="relative mt-2 text-right text-[11px] text-body/60">Illustration: <a href="https://www.vecteezy.com" rel="noopener" target="_blank" class="underline-offset-2 hover:underline">Vecteezy.com</a></p>
@@ -66,9 +66,9 @@
             ['Our', 'Vision', 'Our vision is to be recognized performance leader in the Auto Repair And Tyre Trading Industry and to be a major manufacturer in local and global markets through our special services that enhance our ability to distinguish our products and services.', 'eye'],
         ] as [$first, $second, $text, $icon])
             <div data-reveal="tilt">
-                <article class="relative isolate flex h-full flex-col gap-5 sm:flex-row sm:gap-6 overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white via-white to-orange-50 p-7 shadow-[0_24px_48px_-16px_rgb(1_36_73/0.18),0_4px_12px_rgb(1_36_73/0.05)] ring-1 ring-orange/10 sm:p-8">
+                <article class="relative isolate flex h-full flex-col gap-5 sm:flex-row sm:gap-6 overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white via-white to-mist/30 p-7 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.18),0_4px_12px_rgb(0_0_0/0.05)] ring-1 ring-orange/10 sm:p-8">
                     {{-- orange wave in the corner --}}
-                    <svg aria-hidden="true" class="absolute -bottom-1 left-0 -z-10 h-16 w-full" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 40 C150 10 330 60 600 20 L600 60 L0 60 Z" fill="#fd6715" opacity=".12"/><path d="M0 52 C180 28 360 64 600 36" stroke="#fd6715" stroke-width="3" fill="none" opacity=".5"/></svg>
+                    <svg aria-hidden="true" class="absolute -bottom-1 left-0 -z-10 h-16 w-full" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 40 C150 10 330 60 600 20 L600 60 L0 60 Z" fill="#DF0024" opacity=".12"/><path d="M0 52 C180 28 360 64 600 36" stroke="#DF0024" stroke-width="3" fill="none" opacity=".5"/></svg>
 
                     <span class="grid size-20 shrink-0 place-items-center rounded-full bg-orange/10 ring-8 ring-orange/5 sm:size-24">
                         @if ($icon === 'target')
@@ -90,7 +90,7 @@
 {{-- ============================== OUR VALUES ============================== --}}
 <section class="relative isolate overflow-x-clip bg-white pb-20">
     <div data-depth="-40" aria-hidden="true" class="absolute -left-32 bottom-0 -z-10 size-96 rounded-full bg-orange/10 blur-3xl"></div>
-    <div data-depth="-60" aria-hidden="true" class="absolute right-0 top-10 -z-10 size-[420px] rounded-full bg-sky-200/40 blur-3xl"></div>
+    <div data-depth="-60" aria-hidden="true" class="absolute right-0 top-10 -z-10 size-[420px] rounded-full bg-mist/45 blur-3xl"></div>
 
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-8">
         <div>
@@ -132,7 +132,7 @@
         <div data-reveal class="relative mx-auto w-full max-w-[600px] py-6">
             <div aria-hidden="true" class="absolute -left-3 top-0 h-3/4 w-1/3 -skew-x-[12deg] rounded-[28px] bg-orange"></div>
             <div aria-hidden="true" class="absolute -right-3 bottom-0 h-2/3 w-2/3 rounded-[28px] bg-navy/90"></div>
-            <div class="relative overflow-hidden rounded-[28px] shadow-[0_30px_60px_-20px_rgb(1_36_73/0.45)] ring-4 ring-white">
+            <div class="relative overflow-hidden rounded-[28px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-4 ring-white">
                 <img src="/images/about/chess.jpg" alt="A blue chess king standing out among pawns" class="aspect-[5/3] w-full object-cover" width="886" height="528">
             </div>
         </div>

@@ -24,8 +24,8 @@ class CallsChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Calls', 'data' => array_column($days, 'calls'), 'borderColor' => '#0059BC', 'backgroundColor' => 'rgba(0,89,188,.12)', 'fill' => true, 'tension' => 0.3],
-                ['label' => 'Errors', 'data' => array_column($days, 'errors'), 'borderColor' => '#FF5E14', 'backgroundColor' => 'transparent', 'tension' => 0.3],
+                ['label' => 'Calls', 'data' => array_column($days, 'calls'), 'borderColor' => '#050B20', 'backgroundColor' => 'rgba(5,11,32,.08)', 'fill' => true, 'tension' => 0.3],
+                ['label' => 'Errors', 'data' => array_column($days, 'errors'), 'borderColor' => '#DF0024', 'backgroundColor' => 'transparent', 'tension' => 0.3],
             ],
             'labels' => array_map(fn ($d) => substr($d, 5), array_keys($days)),
         ];

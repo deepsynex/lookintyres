@@ -14,13 +14,14 @@
 @theme {
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
 
-    --color-klever-navy: #003979;
-    --color-klever-blue: #0059bc;
-    --color-klever-orange: #ff5e14;
-    --color-klever-dark: #0e294a;
-    --color-klever-tint: #c2d1e2;
-    --color-klever-bg: #f1f5f9;
-    --color-klever-text: #2f344c;
+    /* Look In Tyres brand palette (token names kept) */
+    --color-klever-navy: #050b20;   /* very dark navy */
+    --color-klever-blue: #3b3b3b;   /* secondary dark grey */
+    --color-klever-orange: #df0024; /* brand red */
+    --color-klever-dark: #1a1a1a;   /* dark backgrounds (sidebar) */
+    --color-klever-tint: #cdcdcd;   /* light grey (sidebar text) */
+    --color-klever-bg: #ffffff;     /* main background */
+    --color-klever-text: #050b20;   /* primary text */
 }
 
 @layer base {

@@ -9,14 +9,16 @@
     --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
 
-    --color-orange: #fd6715;
-    --color-orange-dark: #e2540a;
-    --color-navy: #012449;
-    --color-navy-light: #022f5b;
-    --color-navy-deep: #011e3d;
-    --color-footer: #021a34;
-    --color-abyss: #011021;
-    --color-ink: #0c1b33;
-    --color-body: #1f2a3c;
-    --color-mist: #e6eef8;
+    /* Look In Tyres brand palette (token names kept; "orange" = the brand accent = brand red) */
+    --color-orange: #df0024;      /* brand red */
+    --color-orange-dark: #b0001d; /* brand red, pressed */
+    --color-yellow: #ffff00;      /* brand yellow (on dark backgrounds only) */
+    --color-navy: #1a1a1a;        /* dark section backgrounds */
+    --color-navy-light: #3b3b3b;  /* secondary dark grey */
+    --color-navy-deep: #000000;
+    --color-footer: #1a1a1a;
+    --color-abyss: #000000;
+    --color-ink: #050b20;         /* primary text and headings */
+    --color-body: #3b3b3b;        /* body text */
+    --color-mist: #cdcdcd;        /* light grey panels */
 }

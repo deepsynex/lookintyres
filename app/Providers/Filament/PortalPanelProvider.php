@@ -47,9 +47,9 @@ class PortalPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/favicon.svg'))
             ->colors([
-                'primary' => Color::hex('#FF5E14'),
-                'info' => Color::hex('#0059BC'),
-                'gray' => Color::Slate,
+                'primary' => Color::hex('#DF0024'), // brand red
+                'info' => Color::hex('#3B3B3B'),
+                'gray' => Color::Neutral,
             ])
             ->font('Work Sans', provider: GoogleFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')

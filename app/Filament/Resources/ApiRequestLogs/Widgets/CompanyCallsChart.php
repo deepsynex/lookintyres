@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CompanyCallsChart extends ApiCallsChart
 {
-    private const COLORS = ['#0059BC', '#FF5E14', '#10b981', '#8b5cf6', '#f59e0b', '#0ea5e9', '#94a3b8', '#e11d48'];
+    private const COLORS = ['#050B20', '#DF0024', '#3B3B3B', '#9A9A9A', '#FF6B81', '#CDCDCD', '#7A0014', '#1A1A1A'];
 
     protected function getTablePage(): string
     {

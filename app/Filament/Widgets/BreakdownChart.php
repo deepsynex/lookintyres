@@ -64,7 +64,7 @@ class BreakdownChart extends ChartWidget
             'datasets' => [[
                 'label' => $this->getFilters()[$this->filter] ?? 'Calls',
                 'data' => array_values($data),
-                'backgroundColor' => '#0059BC',
+                'backgroundColor' => '#050B20',
                 'borderRadius' => 4,
             ]],
             'labels' => array_map('strval', array_keys($data)),
