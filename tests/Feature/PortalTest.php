@@ -234,3 +234,9 @@ it('serves the About Us page with the shared header and footer', function () {
         ->assertSee(config('site.contact.email'));
     $this->get('/')->assertSee('href="'.url('/about').'"', false);
 });
+
+it('lists the JSON keys of the product file on My fields', function () {
+    portalAs($this->ownerA)->get('/my-fields')->assertOk()
+        ->assertSee('ITCODE')->assertSee('ITDESC')->assertSee('WEBPRICE')->assertSee('WAVRG')
+        ->assertSee('item_code'); // short name next to its key
+});

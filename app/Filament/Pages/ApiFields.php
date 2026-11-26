@@ -2,8 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Feed\FeedRepository;
-use App\Feed\FieldSet;
+use App\Feed\FieldCatalogue;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\ArrayRecord;
@@ -46,68 +45,6 @@ class ApiFields extends Page implements HasTable
         return 'Every key of the product file, as the API returns it. Filter or sort on any key by its own name (filter[WPRICE][gte]=500, sort=-WPRICE); a short name works too. Nothing here is stored in the database.';
     }
 
-    /**
-     * One row per JSON key: the keys of the current product file first (file order), then short names
-     * whose key is not in the file.
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function catalogue(): array
-    {
-        $byJson = [];
-        foreach (FieldSet::DEFINITIONS as [$json, $api, $label, $type, $group, $sensitive, $desc]) {
-            $byJson[$json] = compact('api', 'label', 'type', 'group', 'sensitive', 'desc');
-        }
-        $extraSensitive = FieldSet::EXTRA_SENSITIVE_JSON_KEYS;
-
-        $feed = app(FeedRepository::class);
-        $sample = [];
-        if ($feed->available()) {
-            foreach (array_slice($feed->products(), 0, 200, true) as $row) {
-                foreach ($feed->rawProduct($row) as $k => $v) {
-                    if (! array_key_exists($k, $sample) || $sample[$k] === null || $sample[$k] === '') {
-                        $sample[(string) $k] = $v;
-                    }
-                }
-            }
-        }
-
-        $rows = [];
-        foreach ($sample as $key => $value) {
-            $def = $byJson[$key] ?? null;
-            $rows[$key] = [
-                'json_key' => $key,
-                'api_key' => $def['api'] ?? null,
-                'label' => $def['label'] ?? null,
-                'group' => $def['group'] ?? 'Other',
-                'type' => match (true) {
-                    is_int($value), is_float($value) => 'number',
-                    is_bool($value) => 'boolean',
-                    default => $def['type'] ?? 'string',
-                },
-                'sensitive' => (bool) ($def['sensitive'] ?? in_array($key, $extraSensitive, true)),
-                'in_file' => true,
-            ];
-        }
-        foreach ($byJson as $key => $def) {
-            if (isset($rows[$key])) {
-                continue;
-            }
-            $computed = str_starts_with($key, '_');
-            $rows[$key] = [
-                'json_key' => $computed ? '(from the stock file)' : $key,
-                'api_key' => $def['api'],
-                'label' => $def['label'],
-                'group' => $def['group'],
-                'type' => $def['type'],
-                'sensitive' => $def['sensitive'],
-                'in_file' => $computed,
-            ];
-        }
-
-        return $rows;
-    }
-
     private function rows(?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection): array
     {
         $group = $filters['group']['value'] ?? null;
@@ -115,7 +52,7 @@ class ApiFields extends Page implements HasTable
         $inFile = $filters['in_file']['value'] ?? null;
         $search = mb_strtolower(trim((string) $search));
 
-        $rows = array_filter($this->catalogue(), fn (array $r) => (! $group || $r['group'] === $group)
+        $rows = array_filter(FieldCatalogue::rows(), fn (array $r) => (! $group || $r['group'] === $group)
             && ($sensitive === null || $sensitive === '' || (bool) $sensitive === $r['sensitive'])
             && ($inFile === null || $inFile === '' || (bool) $inFile === $r['in_file'])
             && ($search === '' || str_contains(mb_strtolower($r['json_key'].' '.$r['api_key'].' '.$r['label']), $search)));
