@@ -44,7 +44,7 @@
         </nav>
 
         <div class="flex items-center gap-3">
-            <a href="/login" class="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
+            <a href="/product-browser" class="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.12a7.5 7.5 0 0 1 15 0A17.93 17.93 0 0 1 12 21.75c-2.68 0-5.22-.58-7.5-1.63Z"/></svg>
                 Dealer Portal
             </a>
@@ -112,7 +112,7 @@
             </div>
 
             <div data-reveal class="lg:justify-self-end">
-                <a href="/login" class="group inline-flex items-center gap-3 rounded-xl bg-black px-6 py-3 font-heading text-lg font-medium text-white ring-1 ring-white/25 transition hover:bg-navy-light">
+                <a href="/product-browser" class="group inline-flex items-center gap-3 rounded-xl bg-black px-6 py-3 font-heading text-lg font-medium text-white ring-1 ring-white/25 transition hover:bg-navy-light">
                     Dealer Portal
                     <svg class="size-4 text-yellow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
                 </a>

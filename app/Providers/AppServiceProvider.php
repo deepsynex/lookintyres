@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Feed\FeedRepository;
 use App\Feed\SnapshotStore;
+use App\Http\Responses\LoginResponse;
 use App\Models\CompanyUser;
 use App\Models\User;
 use Filament\Actions\Exports\Models\Export;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SnapshotStore::class);
         $this->app->singleton(FeedRepository::class);
+        // after login: dealers land on Products, admins on their dashboard
+        $this->app->bind(\Filament\Auth\Http\Responses\Contracts\LoginResponse::class, LoginResponse::class);
     }
 
     public function boot(): void

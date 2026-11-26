@@ -2,6 +2,7 @@
 
 use App\Feed\FeedExport;
 use App\Feed\FieldSet;
+use App\Filament\Auth\ThrottledLogin;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\CompanyUser;
@@ -197,7 +198,7 @@ it('shows Klever error pages on web routes but JSON errors on the API', function
 });
 
 it('serves the landing page at / and the customer login at /login', function () {
-    $this->get('/')->assertOk()->assertSee('Who We Are')->assertSee('Dealer Portal')->assertSee('href="/login"', false)->assertSee('images/logo.png', false);
+    $this->get('/')->assertOk()->assertSee('Who We Are')->assertSee('Dealer Portal')->assertSee('href="/product-browser"', false)->assertSee('images/logo.png', false);
     $this->get('/dashboard')->assertRedirect('/login');
     $this->get('/login')->assertOk()->assertSee('images/logo.png', false);
     portalAs($this->ownerA)->get('/')->assertOk();                  // landing with the customer's own data
@@ -239,4 +240,18 @@ it('lists the JSON keys of the product file on My fields', function () {
     portalAs($this->ownerA)->get('/my-fields')->assertOk()
         ->assertSee('ITCODE')->assertSee('ITDESC')->assertSee('WEBPRICE')->assertSee('WAVRG')
         ->assertSee('item_code'); // short name next to its key
+});
+
+it('sends a dealer to the Products page after login; admins to their dashboard', function () {
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => 'owner@a.test', 'password' => 'Secret123!'])
+        ->call('authenticate')
+        ->assertRedirect(url('/product-browser'));
+
+    // Dealer Portal button: guests go to the login and come back to Products
+    auth('company')->logout();
+    $this->app['auth']->forgetGuards();
+    $this->get('/product-browser')->assertRedirect('/login');
+    expect(session('url.intended'))->toEndWith('/product-browser');
 });
