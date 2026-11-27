@@ -287,10 +287,7 @@ trait BrowsesFeed
             $values = $json ? ($facets[$json] ?? []) : [];
             $out = [];
             foreach ($values as $v => $n) {
-                $out[(string) $v] = $this->filterOptionLabel($apiKey, (string) $v)." ($n)";
-            }
-            if ($apiKey === 'brand') {
-                natcasesort($out); // A-Z by the shown name
+                $out[(string) $v] = "$v ($n)";
             }
 
             return $out;
@@ -331,12 +328,6 @@ trait BrowsesFeed
             ->columns(2)
             ->query(fn ($query) => $query)
             ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? "$label ".($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null);
-    }
-
-    /** Text shown for a filter value (the customer portal shows brand names instead of codes). */
-    protected function filterOptionLabel(string $filter, string $value): string
-    {
-        return $value;
     }
 
     /** The "Feed updated … products … warehouses" line above the table. */

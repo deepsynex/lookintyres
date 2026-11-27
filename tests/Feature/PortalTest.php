@@ -315,10 +315,3 @@ it('shows no feed summary on the customer Product browser and keeps Export in th
     $html = portalAs($this->ownerA)->get('/product-browser')->assertOk()->getContent();
     expect($html)->not->toContain('stock rows')->not->toContain('Feed updated')->toContain('Export');
 });
-
-it('shows brand names in the customer Brand filter', function () {
-    config(['brands.MIC' => 'MICHELIN', 'brands.BR' => 'BRIDGESTONE']);
-    $filter = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)->instance()->getTable()->getFilter('brand');
-    $options = $filter->getOptions();
-    expect($options['MIC'] ?? null)->toStartWith('MICHELIN (')->and($options['BR'] ?? null)->toStartWith('BRIDGESTONE (');
-});
