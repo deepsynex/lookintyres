@@ -81,7 +81,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium'),
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),
             TextColumn::make(self::PRICE_KEY)->label('Unit Price')->sortable()->badge()->color('success')
-                ->formatStateUsing(fn ($state) => self::price($state))->placeholder('—'),
+                ->state(fn (array $record) => self::price($record[self::PRICE_KEY] ?? null))->placeholder('—'), // no price: "—", not an empty badge
             TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
             TextColumn::make('ITBRND')->label('Brand')->sortable()->formatStateUsing(fn ($state) => self::brand($state))->placeholder('—'),
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
@@ -112,6 +112,16 @@ class ProductBrowser extends Page implements HasTable
             'order_qty' => fn (array $row) => $this->stockFor($raw($row)),
             default => null,
         };
+    }
+
+    public function showsFeedSummary(): bool
+    {
+        return false;
+    }
+
+    protected function exportInToolbar(): bool
+    {
+        return true;
     }
 
     protected function feedRecordActions(): array

@@ -310,3 +310,8 @@ it('does not let a non-owner change the company details on the profile', functio
         ->call('save')->assertHasNoFormErrors();
     expect($this->a->refresh()->company_name)->toBe($before)->and($this->memberA->refresh()->name)->toBe('Mem Ber');
 });
+
+it('shows no feed summary on the customer Product browser and keeps Export in the search row', function () {
+    $html = portalAs($this->ownerA)->get('/product-browser')->assertOk()->getContent();
+    expect($html)->not->toContain('stock rows')->not->toContain('Feed updated')->toContain('Export');
+});

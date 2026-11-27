@@ -113,7 +113,8 @@ trait BrowsesFeed
             ->striped()
             ->deferFilters(false)
             ->emptyStateHeading($feed->available() ? 'No items match these filters' : 'The feed has not been built yet')
-            ->headerActions([$this->feedExportAction()])
+            ->headerActions($this->exportInToolbar() ? [] : [$this->feedExportAction()])
+            ->toolbarActions($this->exportInToolbar() ? [$this->feedExportAction()] : [])
             ->recordActions($this->feedRecordActions());
     }
 
@@ -327,6 +328,18 @@ trait BrowsesFeed
             ->columns(2)
             ->query(fn ($query) => $query)
             ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? "$label ".($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null);
+    }
+
+    /** The "Feed updated … products … warehouses" line above the table. */
+    public function showsFeedSummary(): bool
+    {
+        return true;
+    }
+
+    /** true = Export sits in the search row (left) instead of its own bar above the table. */
+    protected function exportInToolbar(): bool
+    {
+        return false;
     }
 
     /** A column this page sorts itself: returns the sort value for a packed row, or null = sort through the API engine. */

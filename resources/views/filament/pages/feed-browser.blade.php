@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     @php($feed = app(\App\Feed\FeedRepository::class))
     @php($meta = $feed->meta())
-    @if ($feed->available())
+    @if ($feed->available() && (! method_exists($this, 'showsFeedSummary') || $this->showsFeedSummary()))
         <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
             <span>Feed updated <strong class="text-gray-950 dark:text-white">{{ \Illuminate\Support\Carbon::parse($meta['built_at'])->diffForHumans() }}</strong> ({{ \App\Support\UserTime::format($meta['built_at']) }})</span>
             <span>{{ number_format($meta['product_rows'] ?? 0) }} products</span>
