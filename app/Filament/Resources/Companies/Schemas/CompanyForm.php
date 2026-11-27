@@ -45,6 +45,7 @@ class CompanyForm
                                 }
                             }),
                         TextInput::make('trn')->label('TRN')->maxLength(30),
+                        TextInput::make('vat_number')->label('VAT number')->maxLength(30),
                         TextInput::make('trade_license_number')->label('Trade license number')->maxLength(50),
                         DatePicker::make('trade_license_expiry')->label('Trade license expiry'),
                         Select::make('emirate')->label('Emirate')->options(EditMyProfile::EMIRATES),

@@ -268,7 +268,7 @@ it('shows Edit My Profile and saves the dealer and company details (owner)', fun
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     $html = portalAs($this->ownerA)->get('/profile')->assertOk()->getContent();
     expect($html)->toContain('Edit My Profile')->toContain('Whatsapp Number')->toContain('Trade License Number')
-        ->toContain('Order details will send to given whatsapp number');
+        ->not->toContain('Order details will send to given whatsapp number');
     if (getenv('SAVE_PROFILE_HTML')) {
         file_put_contents(getenv('SAVE_PROFILE_HTML'), $html);
     }

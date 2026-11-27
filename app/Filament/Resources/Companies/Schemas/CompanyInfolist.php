@@ -19,6 +19,7 @@ class CompanyInfolist
                     TextEntry::make('company_name'),
                     TextEntry::make('company_code')->copyable(),
                     TextEntry::make('trn')->label('TRN')->copyable()->placeholder('—'),
+                    TextEntry::make('vat_number')->label('VAT number')->copyable()->placeholder('—'),
                     TextEntry::make('trade_license_number')->label('Trade license number')->placeholder('—'),
                     TextEntry::make('trade_license_expiry')->label('Trade license expiry')->date('d-M-Y')->placeholder('—')
                         ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : null),

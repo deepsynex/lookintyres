@@ -11,7 +11,6 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
@@ -64,7 +63,6 @@ class EditMyProfile extends EditProfile
                 TextInput::make('company_name')->label('Company Name')->required(fn () => $this->isOwner())->maxLength(255)->disabled($company),
                 TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company),
 
-                Text::make('Note: Order details will send to given whatsapp number')->color('success')->columnSpanFull(),
                 TextInput::make('whatsapp')->label('Whatsapp Number')->tel()->required()->maxLength(30),
                 TextInput::make('phone')->label('Phone')->tel()->required()->maxLength(30),
 

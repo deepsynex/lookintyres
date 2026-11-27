@@ -25,6 +25,7 @@ class CompaniesTable
                     ->description(fn (Company $r) => $r->company_code),
                 TextColumn::make('company_code')->label('Code')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('trn')->label('TRN')->searchable()->sortable()->placeholder('—')->toggleable(),
+                TextColumn::make('vat_number')->label('VAT number')->searchable()->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('trade_license_number')->label('Trade license')->searchable()->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('trade_license_expiry')->label('License expiry')->date('d-M-Y')->sortable()->placeholder('—')->toggleable()
                     ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : ($r->trade_license_expiry?->lte(now()->addDays(30)) ? 'warning' : null)),
