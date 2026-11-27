@@ -1,10 +1,11 @@
 <?php
 
 /*
-| Customer cart (portal): one order with status "cart" per company. Fixture: A1 price (CPRICE1)
+| Customer cart (portal): rows in the carts table, one per item per company. Fixture: A1 price (CPRICE1)
 | 1125, stock 4@001 + 6@002 = 10; A2 price 410.5, stock 0.
 */
 
+use App\Models\CartItem;
 use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Portal\Pages\Cart;
@@ -41,16 +42,15 @@ it('merges the same item and never goes above the stock', function () {
 
 it('changes a quantity and removes a line, keeping the totals right', function () {
     $this->cart->add($this->company, 'A1', 1);
-    $line = $this->cart->for($this->company)->items()->first();
+    $line = $this->cart->items($this->company)->first();
 
     Livewire::actingAs($this->owner, 'company')->test(Cart::class)
         ->call('updateTableColumnState', 'quantity', (string) $line->getKey(), 3);
-    $order = $this->cart->for($this->company)->refresh();
-    expect($order->subtotal)->toBe('3375.00')->and($order->grand_total)->toBe('3375.00'); // no VATPER in the fixture
+    expect($this->cart->totals($this->company))->toBe(['subtotal' => 3375.0, 'tax' => 0.0, 'total' => 3375.0]); // no VATPER in the fixture
 
     Livewire::actingAs($this->owner, 'company')->test(Cart::class)
         ->callTableAction('delete', $line);
-    expect($this->cart->for($this->company)->refresh()->items()->count())->toBe(0);
+    expect($this->cart->count($this->company))->toBe(0);
 });
 
 it('places the order: number, pending, delivery details; the cart is then empty', function () {
@@ -65,9 +65,18 @@ it('places the order: number, pending, delivery details; the cart is then empty'
         ->and($order->order_status)->toBe('pending')->and($order->payment_status)->toBe('unpaid')
         ->and($order->shipping_city)->toBe('Dubai')->and($order->grand_total)->toBe('2250.00')
         ->and($order->order_date)->not->toBeNull()
-        ->and($this->cart->for($this->company))->toBeNull();
+        ->and($order->items)->toHaveCount(1)->and($order->items[0]->sku)->toBe('A1')
+        ->and($this->cart->count($this->company))->toBe(0); // cart emptied
 
     // the next order gets the next number
     $this->cart->add($this->company, 'A1', 1);
     expect($this->cart->placeOrder($this->company, ['shipping_city' => 'Dubai'])->order_number)->toBe('ORD-'.now()->year.'-00002');
+});
+
+it('keeps the cart in its own carts table, not in orders', function () {
+    $this->cart->add($this->company, 'A1', 2, $this->owner->id);
+
+    expect(CartItem::query()->where('customer_id', $this->company->id)->first())
+        ->sku->toBe('A1')->company_user_id->toBe($this->owner->id)
+        ->and(Order::query()->count())->toBe(0); // nothing in orders until the order is placed
 });

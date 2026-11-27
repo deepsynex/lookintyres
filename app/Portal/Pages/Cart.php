@@ -2,8 +2,7 @@
 
 namespace App\Portal\Pages;
 
-use App\Models\Order;
-use App\Models\OrderItem;
+use App\Models\CartItem;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
@@ -52,40 +51,50 @@ class Cart extends Page implements HasTable
         return 'primary';
     }
 
-    public function cart(): ?Order
+    /** @return array{subtotal: float, tax: float, total: float} */
+    public function totals(): array
     {
         $company = Portal::company();
 
-        return $company ? app(CartService::class)->for($company) : null;
+        return $company ? app(CartService::class)->totals($company) : ['subtotal' => 0, 'tax' => 0, 'total' => 0];
+    }
+
+    public function hasItems(): bool
+    {
+        $company = Portal::company();
+
+        return $company && app(CartService::class)->count($company) > 0;
     }
 
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => OrderItem::query()->where('order_id', $this->cart()?->id ?? 0))
+            ->query(fn (): Builder => CartItem::query()->where('customer_id', Portal::company()?->id ?? 0))
             ->columns([
                 TextColumn::make('sku')->label('Code')->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono')->sortable(),
                 TextColumn::make('product_name')->label('Description')->wrap()->weight('medium')->sortable(),
-                TextColumn::make('size')->label('Size')->state(fn (OrderItem $r) => ProductBrowser::size($r->product_name))->placeholder('—'),
+                TextColumn::make('size')->label('Size')->state(fn (CartItem $r) => ProductBrowser::size($r->product_name))->placeholder('—'),
                 TextColumn::make('unit_price')->label('Unit Price')->badge()->color('success')->sortable()
                     ->formatStateUsing(fn ($state) => ProductBrowser::price($state)),
                 TextInputColumn::make('quantity')->label('Qty')->type('number')->sortable()
-                    ->state(fn (OrderItem $r) => (int) $r->quantity)
-                    ->rules(fn (OrderItem $r) => ['required', 'integer', 'min:1', 'max:'.max(1, $this->available($r->sku))])
-                    ->updateStateUsing(function ($state, OrderItem $record) {
+                    ->state(fn (CartItem $r) => (int) $r->quantity)
+                    ->rules(fn (CartItem $r) => ['required', 'integer', 'min:1', 'max:'.max(1, $this->available($r->sku))])
+                    ->updateStateUsing(function ($state, CartItem $record) {
                         app(CartService::class)->setQuantity($record, (int) $state);
                         Notification::make()->success()->title('Quantity updated')->send();
                     })
                     ->extraAttributes(['class' => 'max-w-24']),
-                TextColumn::make('tax_amount')->label('VAT')->sortable()
-                    ->formatStateUsing(fn ($state, OrderItem $r) => ProductBrowser::price($state) ? ProductBrowser::price($state).' ('.rtrim(rtrim(number_format((float) $r->tax_percent, 2), '0'), '.').'%)' : '—'),
-                TextColumn::make('line_total')->label('Total')->sortable()->weight('bold')
-                    ->formatStateUsing(fn ($state) => ProductBrowser::price($state)),
+                TextColumn::make('vat')->label('VAT')->placeholder('—')
+                    ->state(fn (CartItem $r) => ProductBrowser::price($r->taxAmount()) ? ProductBrowser::price($r->taxAmount()).' ('.rtrim(rtrim(number_format((float) $r->tax_percent, 2), '0'), '.').'%)' : null)
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw('quantity * unit_price * tax_percent '.($direction === 'desc' ? 'desc' : 'asc'))),
+                TextColumn::make('total')->label('Total')->weight('bold')
+                    ->state(fn (CartItem $r) => ProductBrowser::price($r->total()))
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw('quantity * unit_price * (100 + tax_percent) '.($direction === 'desc' ? 'desc' : 'asc'))),
             ])
             ->recordActions([
                 DeleteAction::make()->label('Remove')->iconButton()->tooltip('Remove')
                     ->modalHeading('Remove this item from the cart?')
-                    ->using(fn (OrderItem $record) => app(CartService::class)->remove($record) ?? true),
+                    ->using(fn (CartItem $record) => app(CartService::class)->remove($record) ?? true),
             ])
             ->paginated(false)
             ->emptyStateHeading('Your cart is empty')
@@ -108,7 +117,7 @@ class Cart extends Page implements HasTable
         return [
             Action::make('clear')->label('Empty cart')->color('gray')->icon('heroicon-o-trash')
                 ->requiresConfirmation()->modalHeading('Remove every item from the cart?')
-                ->visible(fn () => (bool) $this->cart()?->items()->exists())
+                ->visible(fn () => $this->hasItems())
                 ->action(function () {
                     app(CartService::class)->clear(Portal::company());
                     Notification::make()->success()->title('Cart emptied')->send();
@@ -122,9 +131,9 @@ class Cart extends Page implements HasTable
 
         return Action::make('placeOrder')->label('Place order')->icon('heroicon-o-arrow-up-right')->iconPosition('after')
             ->color('primary')->size('lg')
-            ->visible(fn () => (bool) $this->cart()?->items()->exists())
+            ->visible(fn () => $this->hasItems())
             ->modalHeading('Place order')->modalSubmitActionLabel('Place order')
-            ->modalDescription(fn () => 'Total to pay: '.ProductBrowser::price($this->cart()?->grand_total).' (incl. VAT).')
+            ->modalDescription(fn () => 'Total to pay: '.ProductBrowser::price($this->totals()['total']).' (incl. VAT).')
             ->fillForm(fn () => ['shipping_city' => $company?->emirate, 'payment_method' => 'bank_transfer'])
             ->schema([
                 Select::make('shipping_city')->label('Delivery emirate')->options(EditMyProfile::EMIRATES)->required(),

@@ -185,7 +185,7 @@ class ProductBrowser extends Page implements HasTable
         $company = Portal::company();
         $code = (string) ($record['ITCODE'] ?? '');
         try {
-            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? 1)));
+            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? 1)), Portal::user()?->getKey());
         } catch (\RuntimeException $e) {
             Notification::make()->warning()->title($e->getMessage())->send();
 
