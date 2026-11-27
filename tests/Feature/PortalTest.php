@@ -6,6 +6,7 @@ use App\Filament\Auth\ThrottledLogin;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\CompanyUser;
+use App\Models\Order;
 use App\Notifications\PortalResetPassword;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Pages\ApiKey;
@@ -130,12 +131,25 @@ it('blocks unsafe IP lists', function (array $ips, bool $on) {
     'garbage' => [['hello'], false],
 ]);
 
-it('shows only the company fields in the product browser', function () {
-    Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+it('shows shop-style product rows and adds an item to the cart', function () {
+    config(['api.output' => 'raw']);
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
         ->assertCanSeeTableRecords(['A1', 'A2'])
-        ->assertTableColumnExists('price')
-        ->assertTableColumnDoesNotExist('cost')
-        ->assertTableColumnDoesNotExist('special_price');
+        ->assertTableColumnExists('ITCODE')->assertTableColumnExists('size')->assertTableColumnExists('CPRICE1')
+        ->assertTableColumnExists('order_qty');
+
+    // A1: dealer price 1125, stock 10 (001 + 002) -> 2 into the cart; A2: stock 0 -> cannot be ordered
+    $lw->set('qty.A1', 2)->call('addToCart', ['ITCODE' => 'A1']);
+    $order = Order::query()->where('customer_id', $this->a->id)->where('order_status', 'cart')->with('items')->first();
+    expect($order->items)->toHaveCount(1)
+        ->and($order->items[0]->sku)->toBe('A1')->and($order->items[0]->quantity)->toBe('2.00')
+        ->and($order->items[0]->unit_price)->toBe('1125.00')->and($order->subtotal)->toBe('2250.00');
+    $lw->call('addToCart', ['ITCODE' => 'A2']);
+    expect($order->items()->count())->toBe(1);
+
+    expect(ProductBrowser::size('P 255/50R19 107W SC VERDE RFT * 2026'))->toBe('255/50R19')
+        ->and(ProductBrowser::brand('P'))->toBe('PIRELLI')->and(ProductBrowser::brand('ZZZ'))->toBe('ZZZ')
+        ->and(ProductBrowser::price(1125))->toBe('AED 1,125')->and(ProductBrowser::price(0))->toBeNull();
 });
 
 it('exports the product browser with only allowed fields', function () {

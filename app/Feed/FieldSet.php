@@ -36,7 +36,7 @@ final class FieldSet
     ];
 
     /** Cost-type JSON keys of the product file that are not in DEFINITIONS (cost price, last purchase / opening rate). */
-    public const EXTRA_SENSITIVE_JSON_KEYS = ['CPRICE', 'CPRICE1', 'LPURT', 'OPRTE'];
+    public const EXTRA_SENSITIVE_JSON_KEYS = ['CPRICE', 'LPURT', 'OPRTE']; // CPRICE1 = dealer unit price (portal Product browser)
 
     /**
      * JSON keys only a Super Admin sees in the admin Feed browser (special prices, cost, margin).

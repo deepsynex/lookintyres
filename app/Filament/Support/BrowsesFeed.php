@@ -114,7 +114,7 @@ trait BrowsesFeed
             ->deferFilters(false)
             ->emptyStateHeading($feed->available() ? 'No items match these filters' : 'The feed has not been built yet')
             ->headerActions([$this->feedExportAction()])
-            ->recordActions([$this->viewItemAction()]);
+            ->recordActions($this->feedRecordActions());
     }
 
     /** Translate table state into the API's filter array. */
@@ -180,11 +180,21 @@ trait BrowsesFeed
         $fields = $this->feedFields();
         $input = $this->feedQueryInput($filters, $search);
         try {
+            $custom = $sortColumn ? $this->rowSortValue($sortColumn) : null;
             $query = (new ProductQuery($fields, $feed->columns()))
                 ->filter($input['filters'])
                 ->search($input['search'])
-                ->sort($sortColumn ? ($sortDirection === 'desc' ? '-' : '').$sortColumn : null);
+                ->sort($sortColumn && ! $custom ? ($sortDirection === 'desc' ? '-' : '').$sortColumn : null);
             $rows = $query->run($feed->products());
+            if ($custom) {
+                // a column the page sorts itself (e.g. a value computed from the row); empty values last
+                $dir = $sortDirection === 'desc' ? -1 : 1;
+                uasort($rows, function (array $a, array $b) use ($custom, $dir) {
+                    [$x, $y] = [$custom($a), $custom($b)];
+
+                    return ($x === null || $y === null) ? (($x === null) <=> ($y === null)) : $dir * ($x <=> $y);
+                });
+            }
         } catch (ApiException $e) {
             Notification::make()->warning()->title($e->getMessage())->send();
 
@@ -317,6 +327,18 @@ trait BrowsesFeed
             ->columns(2)
             ->query(fn ($query) => $query)
             ->indicateUsing(fn (array $data) => filled($data['min'] ?? null) || filled($data['max'] ?? null) ? "$label ".($data['min'] ?? '…').'–'.($data['max'] ?? '…') : null);
+    }
+
+    /** A column this page sorts itself: returns the sort value for a packed row, or null = sort through the API engine. */
+    protected function rowSortValue(string $column): ?\Closure
+    {
+        return null;
+    }
+
+    /** Row actions (the customer portal replaces View with Add to cart). */
+    protected function feedRecordActions(): array
+    {
+        return [$this->viewItemAction()];
     }
 
     protected function viewItemAction(): Action
