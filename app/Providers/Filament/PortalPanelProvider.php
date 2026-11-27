@@ -61,6 +61,10 @@ class PortalPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Portal/Widgets'), for: 'App\Portal\Widgets')
             ->pages([Dashboard::class])
             ->navigationItems([
+                // "Profile" in the menu instead of "Users" (same page as the avatar menu)
+                NavigationItem::make('Profile')->url(fn () => filament()->getProfileUrl())
+                    ->icon('heroicon-o-user-circle')->sort(7)
+                    ->isActiveWhen(fn () => request()->routeIs('filament.portal.auth.profile')),
                 NavigationItem::make('Documentation')->url(fn () => url('/docs'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-book-open')->group('Help')->sort(1),
             ])

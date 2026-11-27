@@ -49,6 +49,9 @@ class CompanyUserResource extends Resource
 
     protected static ?int $navigationSort = 7;
 
+    /** Not in the portal menu any more ("Profile" took its place); the page still works for owners. */
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function canViewAny(): bool
     {
         return Portal::isOwner();

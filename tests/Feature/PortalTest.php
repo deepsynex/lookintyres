@@ -255,3 +255,10 @@ it('sends a dealer to the Products page after login; admins to their dashboard',
     $this->get('/product-browser')->assertRedirect('/login');
     expect(session('url.intended'))->toEndWith('/product-browser');
 });
+
+it('shows Profile in the portal menu instead of Users', function () {
+    portalAs($this->ownerA)->get('/dashboard')->assertOk()
+        ->assertSee('href="'.url('/profile').'"', false)
+        ->assertDontSee('href="'.url('/users').'"', false);
+    portalAs($this->ownerA)->get('/profile')->assertOk();
+});
