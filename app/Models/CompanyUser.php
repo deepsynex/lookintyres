@@ -19,7 +19,7 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
 {
     use HasAudit, Notifiable;
 
-    protected $fillable = ['company_id', 'name', 'email', 'phone', 'timezone', 'password', 'role', 'is_active', 'invited_at', 'last_login_at', 'last_login_ip', 'email_verified_at'];
+    protected $fillable = ['company_id', 'name', 'first_name', 'last_name', 'email', 'phone', 'whatsapp', 'timezone', 'password', 'role', 'is_active', 'invited_at', 'last_login_at', 'last_login_ip', 'email_verified_at'];
 
     protected $hidden = ['password', 'remember_token'];
 

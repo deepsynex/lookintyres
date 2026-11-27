@@ -107,3 +107,21 @@
 .fi-ta-header-cell.fi-wrapped {
     @apply leading-tight;
 }
+
+/* Customer portal "Edit My Profile": each field in a rounded box with its label inside (design mock-up) */
+.lit-profile .fi-fo-field {
+    @apply gap-1 rounded-xl border border-gray-300 bg-white px-4 pb-2 pt-2.5 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
+}
+
+.lit-profile .fi-fo-field-label-content {
+    @apply font-normal text-gray-500 dark:text-gray-400;
+}
+
+.lit-profile .fi-fo-field .fi-input-wrp {
+    @apply bg-transparent shadow-none ring-0 dark:bg-transparent;
+}
+
+.lit-profile .fi-fo-field .fi-input-wrp input,
+.lit-profile .fi-fo-field .fi-select-input {
+    @apply ps-0;
+}

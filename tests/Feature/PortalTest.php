@@ -7,6 +7,7 @@ use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\CompanyUser;
 use App\Notifications\PortalResetPassword;
+use App\Portal\Auth\EditMyProfile;
 use App\Portal\Pages\ApiKey;
 use App\Portal\Pages\IpWhitelist;
 use App\Portal\Pages\ProductBrowser;
@@ -261,4 +262,36 @@ it('shows Profile in the portal menu instead of Users', function () {
         ->assertSee('href="'.url('/profile').'"', false)
         ->assertDontSee('href="'.url('/users').'"', false);
     portalAs($this->ownerA)->get('/profile')->assertOk();
+});
+
+it('shows Edit My Profile and saves the dealer and company details (owner)', function () {
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    $html = portalAs($this->ownerA)->get('/profile')->assertOk()->getContent();
+    expect($html)->toContain('Edit My Profile')->toContain('Whatsapp Number')->toContain('Trade License Number')
+        ->toContain('Order details will send to given whatsapp number');
+    if (getenv('SAVE_PROFILE_HTML')) {
+        file_put_contents(getenv('SAVE_PROFILE_HTML'), $html);
+    }
+
+    Livewire::actingAs($this->ownerA, 'company')->test(EditMyProfile::class)
+        ->fillForm([
+            'first_name' => 'Hetal', 'last_name' => 'Patel', 'company_name' => 'DSP Trade Hub FZ LLC', 'trn' => '105036835400003',
+            'whatsapp' => '0505069575', 'phone' => '0505069575', 'email' => 'owner@a.test',
+            'trade_license_number' => '5033149', 'trade_license_expiry' => '2026-05-26', 'emirate' => 'Ras Al Khaimah',
+        ])
+        ->call('save')->assertHasNoFormErrors();
+
+    $u = $this->ownerA->refresh();
+    expect($u->name)->toBe('Hetal Patel')->and($u->whatsapp)->toBe('0505069575')
+        ->and($u->company->company_name)->toBe('DSP Trade Hub FZ LLC')->and($u->company->emirate)->toBe('Ras Al Khaimah')
+        ->and($u->company->trade_license_expiry->toDateString())->toBe('2026-05-26');
+});
+
+it('does not let a non-owner change the company details on the profile', function () {
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    $before = $this->a->company_name;
+    Livewire::actingAs($this->memberA, 'company')->test(EditMyProfile::class)
+        ->fillForm(['first_name' => 'Mem', 'last_name' => 'Ber', 'whatsapp' => '050', 'phone' => '050', 'email' => 'member@a.test', 'company_name' => 'Hacked'])
+        ->call('save')->assertHasNoFormErrors();
+    expect($this->a->refresh()->company_name)->toBe($before)->and($this->memberA->refresh()->name)->toBe('Mem Ber');
 });

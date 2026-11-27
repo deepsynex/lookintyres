@@ -35,6 +35,7 @@ class Company extends Model
             'api_key_generated_at' => 'datetime',
             'api_key_last_used_at' => 'datetime',
             'allowed_locations' => 'array',
+            'trade_license_expiry' => 'date',
         ];
     }
 

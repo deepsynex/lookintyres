@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 use App\Feed\FeedRepository;
 use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Portal\Auth\EditMyProfile;
 use App\Support\UserTime;
 use Closure;
 use Filament\Forms\Components\CheckboxList;
@@ -43,6 +44,10 @@ class CompanyForm
                                     $fail("A deleted company already uses this code ({$trashed->company_name}). Restore it from the Trash instead.");
                                 }
                             }),
+                        TextInput::make('trn')->label('TRN')->maxLength(30),
+                        TextInput::make('trade_license_number')->label('Trade license number')->maxLength(50),
+                        DatePicker::make('trade_license_expiry')->label('Trade license expiry'),
+                        Select::make('emirate')->label('Emirate')->options(EditMyProfile::EMIRATES),
                         TextInput::make('website')->url()->maxLength(255),
                         TextInput::make('email')->email()->maxLength(255),
                         TextInput::make('phone')->tel()->maxLength(30),
