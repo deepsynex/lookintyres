@@ -45,13 +45,30 @@ class FullDownload
         return $path;
     }
 
+    /**
+     * Full raw catalogue limited to products stocked at these locations (company "Locations" tab).
+     *
+     * @param  list<string>  $locations
+     */
+    public function ensureRawForLocations(FeedRepository $repo, array $locations): string
+    {
+        sort($locations);
+        $path = $this->store->dir($repo->id()).'/full-raw-loc-'.substr(sha1(implode(',', $locations)), 0, 12).'.json.gz';
+        if (! is_file($path)) {
+            $products = array_intersect_key($repo->products(), $repo->codesAt($locations));
+            $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path);
+        }
+
+        return $path;
+    }
+
     /** @param array<string, list<mixed>> $products packed rows  @param array<string, int> $cols */
-    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt): string
+    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt, ?string $path = null): string
     {
         $rawIdx = $cols['_raw'] ?? null;
         $names = array_keys(array_filter($cols, fn ($i, $k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_BOTH));
 
-        return $this->write($this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $names, $cols) {
+        return $this->write($path ?? $this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $names, $cols) {
             if ($rawIdx !== null && is_array($row[$rawIdx] ?? null)) {
                 return $row[$rawIdx];
             }

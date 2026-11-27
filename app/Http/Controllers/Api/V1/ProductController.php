@@ -44,7 +44,7 @@ class ProductController extends ApiController
         $this->feed->ensureAvailable();
         $visible = $this->fields($request);
         $query = (new ProductQuery($visible, $this->feed->columns()))
-            ->filter($this->filterInput($request))
+            ->filter($this->withLocations($request, $this->filterInput($request)))
             ->search($request->query('search'))
             ->sort($request->query('sort'));
         $request->attributes->set('filters_used', $query->used ?: null);
@@ -86,6 +86,10 @@ class ProductController extends ApiController
     public function show(Request $request, string $itemCode): Response
     {
         $row = $this->feed->product($itemCode);
+        $locations = $this->locations($request);
+        if ($row && $locations !== null && ! isset($this->feed->codesAt($locations)[$itemCode])) {
+            $row = null; // not stocked at this company's locations
+        }
         if (! $row) {
             throw new ApiException('NOT_FOUND', "Item '$itemCode' was not found in the current feed.", 404);
         }
@@ -107,15 +111,32 @@ class ProductController extends ApiController
      * @response 200 scenario="application/gzip (shown decompressed)" {"data":[{"ITCODE":"0036","ITCATE":"2456018","ITGRP":"TYRE","ITBRND":"LFN","ITDESC":"LAUFEN 245/60R18 105T LD01-2024 S","STOCK":0,"SPRICE":270,"WPRICE":390,"ITORIGIN":"KOREA"}],"meta":{"total":7528,"feed_updated_at":"2026-11-25T13:10:54+04:00"}}
      * @response 304 scenario="unchanged since your last download (If-None-Match)" ""
      */
+    /** The company's locations become a warehouse filter (stock counted there; only products stocked there). */
+    private function withLocations(Request $request, array $filters): array
+    {
+        $requested = isset($filters['warehouse'])
+            ? array_values(array_filter(array_map('trim', is_array($filters['warehouse']) ? $filters['warehouse'] : explode(',', (string) $filters['warehouse']))))
+            : null;
+        $locations = $this->effectiveLocations($request, $requested);
+        if ($locations !== null) {
+            $filters['warehouse'] = implode(',', $locations);
+        }
+
+        return $filters;
+    }
+
     public function download(Request $request, SnapshotStore $store): Response
     {
         $this->feed->ensureAvailable();
         $fields = $this->fields($request);
-        $path = $this->raw()
-            ? (new FullDownload($store))->ensureRaw($this->feed)
-            : (new FullDownload($store))->ensure($this->feed, $fields);
+        $locations = $this->locations($request);
+        $path = match (true) {
+            $this->raw() && $locations !== null => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations),
+            $this->raw() => (new FullDownload($store))->ensureRaw($this->feed),
+            default => (new FullDownload($store))->ensure($this->feed, $fields),
+        };
 
-        $etag = '"'.$this->feed->hash().'-'.$fields->hash().'"';
+        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());
         $request->attributes->set('fields_returned', $fields->keys());
         $request->attributes->set('response_bytes', filesize($path));

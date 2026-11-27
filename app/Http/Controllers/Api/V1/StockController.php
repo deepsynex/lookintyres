@@ -33,7 +33,7 @@ class StockController extends ApiController
         $f = $this->filterInput($request);
 
         $codes = isset($f['item_code']) ? $this->list($f['item_code']) : null;
-        $wh = isset($f['warehouse']) ? $this->list($f['warehouse']) : null;
+        $wh = $this->effectiveLocations($request, isset($f['warehouse']) ? $this->list($f['warehouse']) : null);
         $qty = is_array($f['quantity'] ?? null) ? $f['quantity'] : (isset($f['quantity']) ? ['eq' => $f['quantity']] : []);
         foreach ($qty as $op => $v) {
             if (! in_array($op, ['eq', 'gt', 'gte', 'lt', 'lte'], true) || ! is_numeric($v)) {
@@ -99,8 +99,9 @@ class StockController extends ApiController
 
         $stocks = [];
         $raw = [];
+        $locations = $this->locations($request);
         foreach ($this->feed->stock() as $r) {
-            if ($r[FeedRepository::S_CODE] === $itemCode) {
+            if ($r[FeedRepository::S_CODE] === $itemCode && ($locations === null || in_array($r[FeedRepository::S_WAREHOUSE], $locations, true))) {
                 $stocks[] = ['warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => $r[FeedRepository::S_QTY]];
                 $raw[] = $this->pickRaw($request, FeedRepository::rawStock($r));
             }

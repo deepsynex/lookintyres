@@ -38,10 +38,12 @@ class FilterController extends ApiController
             }
         }
         if ($fields->has('total_stock') || $fields->has('stocks')) {
+            $locations = $this->locations($request);
+            $wh = array_filter($facets['_warehouse'] ?? [], fn ($n, $code) => $locations === null || in_array((string) $code, $locations, true), ARRAY_FILTER_USE_BOTH);
             $options['warehouse'] = array_map(
                 fn ($value, $count) => ['value' => (string) $value, 'count' => $count],
-                array_keys($facets['_warehouse'] ?? []),
-                $facets['_warehouse'] ?? [],
+                array_keys($wh),
+                $wh,
             );
         }
 

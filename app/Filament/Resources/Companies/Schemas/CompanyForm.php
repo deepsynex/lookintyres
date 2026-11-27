@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Feed\FeedRepository;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Support\UserTime;
 use Closure;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -93,6 +95,12 @@ class CompanyForm
                         Toggle::make('allow_self_regenerate_key')->label('Allow customer to generate a new key (portal)')->default(true),
                     ]),
                 ]),
+                Tab::make('Locations')->icon('heroicon-o-building-storefront')->schema([
+                    CheckboxList::make('allowed_locations')->label('Stock locations this company sees')
+                        ->options(fn () => self::locationOptions())
+                        ->columns(3)->bulkToggleable()
+                        ->helperText('Tick the stores (STKLOC in the stock file) this company may see: its API, downloads and portal show only stock from these locations, and only products stocked there. Tick nothing = all locations.'),
+                ]),
                 Tab::make('Notes')->icon('heroicon-o-pencil-square')->schema([
                     Textarea::make('notes')->rows(6)->columnSpanFull(),
                 ]),
@@ -100,10 +108,31 @@ class CompanyForm
         ]);
     }
 
+    /**
+     * STKLOC codes of the current stock file, e.g. ["001" => "001 · 3,705 items"].
+     *
+     * @return array<string, string>
+     */
+    public static function locationOptions(): array
+    {
+        $feed = app(FeedRepository::class);
+        if (! $feed->available()) {
+            return [];
+        }
+        $out = [];
+        foreach ($feed->facets()['_warehouse'] ?? [] as $code => $n) {
+            $out[(string) $code] = $code.' · '.number_format($n).' items';
+        }
+        ksort($out, SORT_NATURAL);
+
+        return $out;
+    }
+
     /** Drops form-only keys before saving. */
     public static function mutateFields(array $data, ?Company $record): array
     {
         unset($data['effective_fields']);
+        $data['allowed_locations'] = array_values(array_map('strval', (array) ($data['allowed_locations'] ?? []))) ?: null;
 
         return $data;
     }

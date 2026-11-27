@@ -151,6 +151,24 @@ class FeedRepository
             : ['ITCODE' => $r[self::S_CODE], 'STKLOC' => $r[self::S_WAREHOUSE], 'STOCK' => $r[self::S_QTY]];
     }
 
+    /**
+     * Item codes that have a row in the stock file at one of these locations.
+     *
+     * @param  list<string>  $locations
+     * @return array<string, true>
+     */
+    public function codesAt(array $locations): array
+    {
+        $codes = [];
+        foreach ($this->stock() as $r) {
+            if (in_array($r[self::S_WAREHOUSE], $locations, true)) {
+                $codes[(string) $r[self::S_CODE]] = true;
+            }
+        }
+
+        return $codes;
+    }
+
     public function stock(): array
     {
         $this->ensureAvailable();

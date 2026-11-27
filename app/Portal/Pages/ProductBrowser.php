@@ -36,6 +36,12 @@ class ProductBrowser extends Page implements HasTable
         return FieldSet::all(includeSensitive: false);
     }
 
+    /** The company's "Locations" tab: only stock (and products stocked) at these locations. */
+    protected function allowedLocations(): ?array
+    {
+        return Portal::company()?->locationList();
+    }
+
     protected function exportModule(): string
     {
         return 'products_'.Portal::company()->company_code;

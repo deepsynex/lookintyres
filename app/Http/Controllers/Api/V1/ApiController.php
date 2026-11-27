@@ -29,6 +29,31 @@ abstract class ApiController extends Controller
         return FieldSet::all();
     }
 
+    /**
+     * Stock locations this company may see (company "Locations" tab), or null = all.
+     *
+     * @return list<string>|null
+     */
+    protected function locations(Request $request): ?array
+    {
+        return $this->company($request)->locationList();
+    }
+
+    /**
+     * Requested locations (filter[warehouse]) limited to the allowed ones; null = no limit at all.
+     *
+     * @return list<string>|null
+     */
+    protected function effectiveLocations(Request $request, ?array $requested): ?array
+    {
+        $allowed = $this->locations($request);
+        if ($allowed === null) {
+            return $requested;
+        }
+
+        return $requested === null ? $allowed : (array_values(array_intersect($requested, $allowed)) ?: ['__none__']);
+    }
+
     /** API_OUTPUT=raw: rows exactly as in the JSON files. */
     protected function raw(): bool
     {

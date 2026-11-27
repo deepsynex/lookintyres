@@ -35,6 +35,8 @@ class CompanyInfolist
                         ->helperText(fn (Company $r) => $r->last_api_ip ? 'from '.$r->last_api_ip : null),
                     TextEntry::make('contract')->state(fn (Company $r) => ($r->valid_from?->toDateString() ?? '…').' → '.($r->valid_until?->toDateString() ?? 'open'))
                         ->color(fn (Company $r) => $r->isWithinContract() ? 'success' : 'danger'),
+                    TextEntry::make('locations')->label('Stock locations')
+                        ->state(fn (Company $r) => $r->locationList() ? implode(', ', $r->locationList()) : 'All locations'),
                     TextEntry::make('ip_restriction')->label('IP restriction')
                         ->state(fn (Company $r) => $r->ip_restriction ? (implode(', ', $r->allowedIpList()) ?: 'ON (empty list!)') : 'Off'),
                     TextEntry::make('self_service')->label('Self-service')

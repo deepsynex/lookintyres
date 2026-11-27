@@ -40,6 +40,12 @@ trait BrowsesFeed
         return false;
     }
 
+    /** Stock locations this viewer may see, or null = all (customer portal: the company's Locations tab). */
+    protected function allowedLocations(): ?array
+    {
+        return null;
+    }
+
     /** JSON keys this viewer must not see (JSON-key mode). */
     protected function hiddenJsonKeys(): array
     {
@@ -126,6 +132,11 @@ trait BrowsesFeed
         }
         if (filled($wh = $pick('warehouse'))) {
             $f['warehouse'] = is_array($wh) ? implode(',', $wh) : $wh;
+        }
+        if ($allowed = $this->allowedLocations()) {
+            // company "Locations" tab: only stock (and products stocked) at these locations
+            $asked = isset($f['warehouse']) ? explode(',', $f['warehouse']) : $allowed;
+            $f['warehouse'] = implode(',', array_intersect($asked, $allowed) ?: ['__none__']);
         }
         foreach (['price', 'fitting_price', 'special_price', 'cost'] as $num) {
             $min = $filters[$num.'_range']['min'] ?? null;
@@ -286,7 +297,7 @@ trait BrowsesFeed
             $filters[] = $this->rangeFilter('stock_range', 'Stock');
             $filters[] = TernaryFilter::make('in_stock')->label('In stock')->query(fn ($query) => $query);
             $filters[] = SelectFilter::make('warehouse')->label('Warehouse')->multiple()
-                ->options(collect($facets['_warehouse'] ?? [])->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query);
+                ->options(collect($facets['_warehouse'] ?? [])->filter(fn ($n, $w) => ! $this->allowedLocations() || in_array((string) $w, $this->allowedLocations(), true))->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query);
         }
         if ($fields->has('offer')) {
             $filters[] = TernaryFilter::make('has_offer')->label('Has offer')->query(fn ($query) => $query);
