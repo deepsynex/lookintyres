@@ -62,9 +62,6 @@ class EditMyProfile extends EditProfile
                 TextInput::make('last_name')->label('Last Name')->required()->maxLength(100),
 
                 TextInput::make('company_name')->label('Company Name')->required(fn () => $this->isOwner())->maxLength(255)->disabled($company),
-                CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company), $company),
-
-                CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)->disabled($company), $company),
                 Select::make('emirate')->label('Emirates')->options(self::EMIRATES)->required(fn () => $this->isOwner())->native(false)->disabled($company),
 
                 TextInput::make('whatsapp')->label('Whatsapp Number')->tel()->required()->maxLength(30),
@@ -82,12 +79,10 @@ class EditMyProfile extends EditProfile
                     ->dehydrateStateUsing(fn (#[SensitiveParameter] $state): string => Hash::make($state))
                     ->visible(fn (Get $get) => $get('change_password') === 'yes'),
 
-                CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),
-                DatePicker::make('trade_license_expiry')->label('Expiry Date')->required(fn () => $this->isOwner())->native(false)
-                    ->displayFormat('d-M-Y')->disabled($company),
-
                 Radio::make('change_password')->label('Change Your Password?')->options(['no' => 'No', 'yes' => 'Yes'])
                     ->default('no')->inline()->live()->dehydrated(false),
+                Select::make('timezone')->label('Time zone')->options(fn () => UserTime::options())->searchable()
+                    ->placeholder('Default ('.config('app.timezone').')')->rule(Rule::in(array_keys(UserTime::options()))),
 
                 TextInput::make('passwordConfirmation')->label('Confirm New Password')->password()->revealable()
                     ->required(fn (Get $get) => $get('change_password') === 'yes')->dehydrated(false)
@@ -96,8 +91,13 @@ class EditMyProfile extends EditProfile
                     ->required(fn (Get $get) => $get('change_password') === 'yes')->rule('current_password:company')
                     ->dehydrated(false)->visible(fn (Get $get) => $get('change_password') === 'yes'),
 
-                Select::make('timezone')->label('Time zone')->options(fn () => UserTime::options())->searchable()
-                    ->placeholder('Default ('.config('app.timezone').')')->rule(Rule::in(array_keys(UserTime::options()))),
+                // numbers with their certificate upload (upload appears in the same box once the number is entered)
+                CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company), $company),
+                CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)->disabled($company), $company),
+
+                CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),
+                DatePicker::make('trade_license_expiry')->label('Expiry Date')->required(fn () => $this->isOwner())->native(false)
+                    ->displayFormat('d-M-Y')->disabled($company),
             ]),
         ]);
     }
