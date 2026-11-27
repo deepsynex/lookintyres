@@ -43,13 +43,17 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
         return $this->role === 'owner';
     }
 
-    /** Login only works when BOTH the user and its company are active and not deleted. */
+    /**
+     * Login only works when BOTH the user and its company are active and not deleted.
+     * No password check here: an invited user has none yet and must still be able to set one
+     * through the invitation link (a login without a password can never match anyway).
+     */
     public function canAccessPanel(Panel $panel): bool
     {
         $company = $this->company;
 
         return $panel->getId() === 'portal'
-            && $this->is_active && ! $this->trashed() && filled($this->password)
+            && $this->is_active && ! $this->trashed()
             && $company && $company->is_active && ! $company->trashed();
     }
 

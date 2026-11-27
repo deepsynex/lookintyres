@@ -17,9 +17,12 @@ use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
 use App\Support\Changelog;
 use App\Support\PortalInvitation;
 use App\Support\Settings;
+use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -313,4 +316,27 @@ it('does not let a non-owner change the company details on the profile', functio
 it('shows no feed summary on the customer Product browser and keeps Export in the search row', function () {
     $html = portalAs($this->ownerA)->get('/product-browser')->assertOk()->getContent();
     expect($html)->not->toContain('stock rows')->not->toContain('Feed updated')->toContain('Export');
+});
+
+it('lets an invited user (no password yet) set a password from the invitation link and log in', function () {
+    $u = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Deep Patel', 'email' => 'deep@a.test', 'role' => 'owner'])->refresh();
+    expect($u->password)->toBeNull();
+    $token = Password::broker('company_users')->createToken($u);
+
+    Livewire::test(ResetPassword::class, ['email' => 'deep@a.test', 'token' => $token])
+        ->fillForm(['password' => 'Secret123!x', 'passwordConfirmation' => 'Secret123!x'])->call('resetPassword');
+    expect(Hash::check('Secret123!x', $u->refresh()->password))->toBeTrue();
+
+    auth('company')->logout();
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => 'deep@a.test', 'password' => 'Secret123!x'])->call('authenticate')
+        ->assertRedirect(url('/product-browser'));
+});
+
+it('still refuses a login without a password', function () {
+    CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'No Pass', 'email' => 'nopass@a.test', 'role' => 'member']);
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => 'nopass@a.test', 'password' => ''])->call('authenticate')
+        ->assertHasFormErrors();
+    expect(auth('company')->check())->toBeFalse();
 });
