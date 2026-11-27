@@ -18,6 +18,11 @@ class CompanyInfolist
                 Section::make('Company')->columnSpan(2)->columns(2)->schema([
                     TextEntry::make('company_name'),
                     TextEntry::make('company_code')->copyable(),
+                    TextEntry::make('trn')->label('TRN')->copyable()->placeholder('—'),
+                    TextEntry::make('trade_license_number')->label('Trade license number')->placeholder('—'),
+                    TextEntry::make('trade_license_expiry')->label('Trade license expiry')->date('d-M-Y')->placeholder('—')
+                        ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : null),
+                    TextEntry::make('emirate')->placeholder('—'),
                     TextEntry::make('email')->placeholder('—'),
                     TextEntry::make('phone')->placeholder('—'),
                     TextEntry::make('website')->url(fn ($state) => $state)->openUrlInNewTab()->placeholder('—'),

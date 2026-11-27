@@ -249,3 +249,17 @@ it('lists the API fields from the JSON file without a database table', function 
         ->assertCanSeeTableRecords(['ITCODE', 'ITDESC', 'WEBPRICE', 'WAVRG'])
         ->searchTable('price')->assertCanSeeTableRecords(['WEBPRICE'])->assertCanNotSeeTableRecords(['ITCODE']);
 });
+
+it('shows the company details (TRN, trade license, emirate) in the Companies list and view', function () {
+    $c = Company::query()->first();
+    $c->update(['trn' => '105036835400003', 'trade_license_number' => '5033149', 'trade_license_expiry' => '2026-05-26', 'emirate' => 'Ras Al Khaimah']);
+
+    Livewire::actingAs(superAdmin())->test(ListCompanies::class)
+        ->assertTableColumnExists('trn')->assertTableColumnExists('trade_license_number')
+        ->assertTableColumnExists('trade_license_expiry')->assertTableColumnExists('emirate')
+        ->filterTable('emirate', ['Ras Al Khaimah'])->assertCanSeeTableRecords([$c])
+        ->searchTable('105036835400003')->assertCanSeeTableRecords([$c]);
+
+    $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()
+        ->assertSee('105036835400003')->assertSee('5033149')->assertSee('26-May-2026')->assertSee('Ras Al Khaimah');
+});
