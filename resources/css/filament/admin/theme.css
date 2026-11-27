@@ -125,3 +125,16 @@
 .lit-profile .fi-fo-field .fi-select-input {
     @apply ps-0;
 }
+
+/* number + its certificate upload in ONE box (TRN, VAT number, trade license): number left, upload right */
+.lit-profile .lit-doc-pair {
+    @apply items-center gap-x-3 gap-y-2 rounded-xl border border-gray-300 bg-white pe-2 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
+}
+
+.lit-profile .lit-doc-pair .fi-fo-field {
+    @apply border-0 bg-transparent dark:bg-transparent;
+}
+
+.lit-doc-pair .filepond--root {
+    @apply mb-0 text-xs;
+}

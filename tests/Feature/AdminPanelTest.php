@@ -17,10 +17,12 @@ use App\Models\User;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -262,4 +264,21 @@ it('shows the company details (TRN, trade license, emirate) in the Companies lis
 
     $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()
         ->assertSee('105036835400003')->assertSee('VAT-778899')->assertSee('5033149')->assertSee('26-May-2026')->assertSee('Ras Al Khaimah');
+});
+
+it('shows each certificate upload once its number is entered and saves the file privately', function () {
+    Storage::fake('local');
+    $c = Company::query()->first();
+
+    $lw = Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $c->getKey()])
+        ->assertFormFieldHidden('trn_document')->assertFormFieldHidden('vat_document')->assertFormFieldHidden('trade_license_document')
+        ->fillForm(['trn' => '105036835400003', 'vat_number' => 'VAT-1'])
+        ->assertFormFieldVisible('trn_document')->assertFormFieldVisible('vat_document')->assertFormFieldHidden('trade_license_document')
+        ->fillForm(['trn_document' => UploadedFile::fake()->create('trn.pdf', 80, 'application/pdf')])
+        ->call('save')->assertHasNoFormErrors();
+
+    $path = $c->refresh()->trn_document;
+    expect($path)->toStartWith('company-documents/');
+    Storage::disk('local')->assertExists($path);
+    $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()->assertSee('TRN certificate')->assertSee('Download');
 });

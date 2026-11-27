@@ -266,6 +266,7 @@ it('shows Profile in the portal menu instead of Users', function () {
 
 it('shows Edit My Profile and saves the dealer and company details (owner)', function () {
     Filament::setCurrentPanel(Filament::getPanel('portal'));
+    $this->a->update(['trn' => '105036835400003']);
     $html = portalAs($this->ownerA)->get('/profile')->assertOk()->getContent();
     expect($html)->toContain('Edit My Profile')->toContain('Whatsapp Number')->toContain('Trade License Number')
         ->not->toContain('Order details will send to given whatsapp number');

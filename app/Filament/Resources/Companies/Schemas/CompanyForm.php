@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Feed\FeedRepository;
+use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
@@ -44,9 +45,10 @@ class CompanyForm
                                     $fail("A deleted company already uses this code ({$trashed->company_name}). Restore it from the Trash instead.");
                                 }
                             }),
-                        TextInput::make('trn')->label('TRN')->maxLength(30),
-                        TextInput::make('vat_number')->label('VAT number')->maxLength(30),
-                        TextInput::make('trade_license_number')->label('Trade license number')->maxLength(50),
+                        // each certificate upload appears under its number once the number is entered
+                        CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)),
+                        CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT number')->maxLength(30)),
+                        CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade license number')->maxLength(50)),
                         DatePicker::make('trade_license_expiry')->label('Trade license expiry'),
                         Select::make('emirate')->label('Emirate')->options(EditMyProfile::EMIRATES),
                         TextInput::make('website')->url()->maxLength(255),

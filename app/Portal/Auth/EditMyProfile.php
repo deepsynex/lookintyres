@@ -3,6 +3,7 @@
 namespace App\Portal\Auth;
 
 use App\Filament\Auth\EditProfile;
+use App\Filament\Support\CompanyDocuments;
 use App\Models\CompanyUser;
 use App\Support\UserTime;
 use Filament\Actions\Action;
@@ -32,7 +33,7 @@ class EditMyProfile extends EditProfile
         'Umm Al Quwain' => 'Umm Al Quwain', 'Ras Al Khaimah' => 'Ras Al Khaimah', 'Fujairah' => 'Fujairah',
     ];
 
-    private const COMPANY_FIELDS = ['company_name', 'trn', 'trade_license_number', 'trade_license_expiry', 'emirate'];
+    private const COMPANY_FIELDS = ['company_name', 'trn', 'trn_document', 'vat_number', 'vat_document', 'trade_license_number', 'trade_license_expiry', 'trade_license_document', 'emirate'];
 
     public static function getLabel(): string
     {
@@ -61,7 +62,10 @@ class EditMyProfile extends EditProfile
                 TextInput::make('last_name')->label('Last Name')->required()->maxLength(100),
 
                 TextInput::make('company_name')->label('Company Name')->required(fn () => $this->isOwner())->maxLength(255)->disabled($company),
-                TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company),
+                CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company), $company),
+
+                CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)->disabled($company), $company),
+                Select::make('emirate')->label('Emirates')->options(self::EMIRATES)->required(fn () => $this->isOwner())->native(false)->disabled($company),
 
                 TextInput::make('whatsapp')->label('Whatsapp Number')->tel()->required()->maxLength(30),
                 TextInput::make('phone')->label('Phone')->tel()->required()->maxLength(30),
@@ -78,11 +82,10 @@ class EditMyProfile extends EditProfile
                     ->dehydrateStateUsing(fn (#[SensitiveParameter] $state): string => Hash::make($state))
                     ->visible(fn (Get $get) => $get('change_password') === 'yes'),
 
-                TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company),
+                CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),
                 DatePicker::make('trade_license_expiry')->label('Expiry Date')->required(fn () => $this->isOwner())->native(false)
                     ->displayFormat('d-M-Y')->disabled($company),
 
-                Select::make('emirate')->label('Emirates')->options(self::EMIRATES)->required(fn () => $this->isOwner())->native(false)->disabled($company),
                 Radio::make('change_password')->label('Change Your Password?')->options(['no' => 'No', 'yes' => 'Yes'])
                     ->default('no')->inline()->live()->dehydrated(false),
 

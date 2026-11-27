@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Filament\Support\CompanyDocuments;
 use App\Models\Company;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -24,6 +25,9 @@ class CompanyInfolist
                     TextEntry::make('trade_license_expiry')->label('Trade license expiry')->date('d-M-Y')->placeholder('—')
                         ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : null),
                     TextEntry::make('emirate')->placeholder('—'),
+                    CompanyDocuments::entry('trn'),
+                    CompanyDocuments::entry('vat_number'),
+                    CompanyDocuments::entry('trade_license_number'),
                     TextEntry::make('email')->placeholder('—'),
                     TextEntry::make('phone')->placeholder('—'),
                     TextEntry::make('website')->url(fn ($state) => $state)->openUrlInNewTab()->placeholder('—'),
