@@ -114,6 +114,12 @@ class ProductBrowser extends Page implements HasTable
         };
     }
 
+    /** Brand filter: full names (PIRELLI) instead of the file's codes (P). */
+    protected function filterOptionLabel(string $filter, string $value): string
+    {
+        return $filter === 'brand' ? (self::brand($value) ?? $value) : $value;
+    }
+
     public function showsFeedSummary(): bool
     {
         return false;
