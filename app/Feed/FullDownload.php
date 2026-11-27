@@ -53,28 +53,32 @@ class FullDownload
     public function ensureRawForLocations(FeedRepository $repo, array $locations): string
     {
         sort($locations);
-        $path = $this->store->dir($repo->id()).'/full-raw-loc-'.substr(sha1(implode(',', $locations)), 0, 12).'.json.gz';
+        $path = $this->store->dir($repo->id()).'/full-raw-loc2-'.substr(sha1(implode(',', $locations)), 0, 12).'.json.gz';
         if (! is_file($path)) {
             $products = array_intersect_key($repo->products(), $repo->codesAt($locations));
-            $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path);
+            $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path, $locations);
         }
 
         return $path;
     }
 
     /** @param array<string, list<mixed>> $products packed rows  @param array<string, int> $cols */
-    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt, ?string $path = null): string
+    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt, ?string $path = null, ?array $locations = null): string
     {
         $rawIdx = $cols['_raw'] ?? null;
         $names = array_keys(array_filter($cols, fn ($i, $k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_BOTH));
 
-        return $this->write($path ?? $this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $names, $cols) {
+        return $this->write($path ?? $this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $names, $cols, $locations) {
             if ($rawIdx !== null && is_array($row[$rawIdx] ?? null)) {
-                return $row[$rawIdx];
+                $o = $row[$rawIdx];
+            } else {
+                $o = [];
+                foreach ($names as $k) {
+                    $o[$k] = $row[$cols[$k]] ?? null;
+                }
             }
-            $o = [];
-            foreach ($names as $k) {
-                $o[$k] = $row[$cols[$k]] ?? null;
+            if ($locations !== null && array_key_exists('STOCK', $o)) {
+                $o['STOCK'] = FeedRepository::stockAt($row, $cols, $locations); // stock at the company's locations
             }
 
             return $o;

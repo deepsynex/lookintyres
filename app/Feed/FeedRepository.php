@@ -144,6 +144,36 @@ class FeedRepository
         };
     }
 
+    /**
+     * A raw product row for a company limited to stock locations: STOCK becomes the stock at those
+     * locations (from the stock file) instead of the product file's all-location total.
+     *
+     * @param  list<string>|null  $locations  null = all locations (row unchanged)
+     */
+    public function rawProductAt(array $row, ?array $locations): array
+    {
+        $raw = $this->rawProduct($row);
+        if ($locations === null || ! array_key_exists('STOCK', $raw)) {
+            return $raw;
+        }
+        $raw['STOCK'] = self::stockAt($row, $this->columns(), $locations);
+
+        return $raw;
+    }
+
+    /** Sum of the stock file rows of a packed product row at these locations. */
+    public static function stockAt(array $row, array $cols, array $locations): int|float
+    {
+        $total = 0;
+        foreach ((array) ($row[$cols['_stocks'] ?? -1] ?? []) as $s) {
+            if (in_array((string) ($s['warehouse'] ?? ''), $locations, true)) {
+                $total += $s['quantity'] ?? 0;
+            }
+        }
+
+        return $total;
+    }
+
     public static function rawStock(array $r): array
     {
         return is_array($r[self::S_RAW] ?? null)

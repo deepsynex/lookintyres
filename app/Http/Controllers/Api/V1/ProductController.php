@@ -56,7 +56,8 @@ class ProductController extends ApiController
 
         $out = $this->requestedFields($request, $visible);
         if ($this->raw()) {
-            $data = array_values(array_map(fn ($row) => $this->pickRaw($request, $this->feed->rawProduct($row)), $slice));
+            $locations = $this->locations($request);
+            $data = array_values(array_map(fn ($row) => $this->pickRaw($request, $this->feed->rawProductAt($row, $locations)), $slice));
         } else {
             $includeStocks = in_array('stocks', explode(',', (string) $request->query('include')), true) && $out->has('stocks');
             $t = new Transformer($out, $this->feed->columns(), $includeStocks, $query->warehouses());
@@ -96,7 +97,7 @@ class ProductController extends ApiController
         $out = $this->requestedFields($request, $this->fields($request));
 
         return $this->respond($request, [
-            'data' => $this->raw() ? $this->pickRaw($request, $this->feed->rawProduct($row)) : (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
+            'data' => $this->raw() ? $this->pickRaw($request, $this->feed->rawProductAt($row, $locations)) : (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
             'meta' => ['feed_updated_at' => $this->feed->updatedAt()],
         ], $out, 1);
     }

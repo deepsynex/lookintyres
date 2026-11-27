@@ -70,3 +70,17 @@ it('saves the ticked locations from the company Locations tab', function () {
     $c->update(['allowed_locations' => []]);
     expect($c->refresh()->locationList())->toBeNull(); // nothing ticked = all locations
 });
+
+it('shows STOCK at the company locations in product rows and the download', function () {
+    // A1: 4 @001 + 6 @002; the limited company only has 002
+    expect(locApi('products/A1', $this->key)->json('data.STOCK'))->toBe(6)
+        ->and(collect(locApi('products?per_page=100', $this->key)->json('data'))->firstWhere('ITCODE', 'A1')['STOCK'])->toBe(6);
+
+    $file = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()->baseResponse->getFile();
+    $json = json_decode(gzdecode(file_get_contents($file->getPathname())), true);
+    expect(collect($json['data'])->firstWhere('ITCODE', 'A1')['STOCK'])->toBe(6);
+
+    // a company with every location keeps the product file's own STOCK value
+    $fileStock = collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', 'A1')['STOCK'];
+    expect(locApi('products/A1', $this->allKey)->json('data.STOCK'))->toBe($fileStock);
+});
