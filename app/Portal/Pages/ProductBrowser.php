@@ -21,7 +21,7 @@ use Filament\Tables\Contracts\HasTable;
  * Customer portal Product browser, shop style: Code, Description, Size, Unit Price, Origin, Brand,
  * Year, Offer, Order Qty and an Add-to-cart button per row. Values come straight from the product
  * JSON file (ITCODE, ITDESC, CPRICE1 as the unit price, ITORIGIN, ITBRND, ITSCAT, OFFER); the size is read from the
- * description, the brand name from config/brands.php. Quantities are limited to the stock at the
+ * description; the brand is the file's code (ITBRND). Quantities are limited to the stock at the
  * company's locations. Filters, search and the export work as before.
  */
 class ProductBrowser extends Page implements HasTable
@@ -83,7 +83,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make(self::PRICE_KEY)->label('Unit Price')->sortable()->badge()->color('success')
                 ->state(fn (array $record) => self::price($record[self::PRICE_KEY] ?? null))->placeholder('—'), // no price: "—", not an empty badge
             TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
-            TextColumn::make('ITBRND')->label('Brand')->sortable()->formatStateUsing(fn ($state) => self::brand($state))->placeholder('—'),
+            TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
@@ -147,11 +147,6 @@ class ProductBrowser extends Page implements HasTable
         }
 
         return config('api.currency', 'AED').' '.number_format((float) $price, fmod((float) $price, 1.0) == 0.0 ? 0 : 2);
-    }
-
-    public static function brand(?string $code): ?string
-    {
-        return $code === null || $code === '' ? null : (config('brands.'.$code) ?? $code);
     }
 
     /** @return array<int, int> */

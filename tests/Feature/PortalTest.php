@@ -148,7 +148,6 @@ it('shows shop-style product rows and adds an item to the cart', function () {
     expect($order->items()->count())->toBe(1);
 
     expect(ProductBrowser::size('P 255/50R19 107W SC VERDE RFT * 2026'))->toBe('255/50R19')
-        ->and(ProductBrowser::brand('P'))->toBe('PIRELLI')->and(ProductBrowser::brand('ZZZ'))->toBe('ZZZ')
         ->and(ProductBrowser::price(1125))->toBe('AED 1,125')->and(ProductBrowser::price(0))->toBeNull();
 });
 
