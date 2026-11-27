@@ -1,0 +1,73 @@
+<?php
+
+/*
+| Customer cart (portal): one order with status "cart" per company. Fixture: A1 price (CPRICE1)
+| 1125, stock 4@001 + 6@002 = 10; A2 price 410.5, stock 0.
+*/
+
+use App\Models\CompanyUser;
+use App\Models\Order;
+use App\Portal\Pages\Cart;
+use App\Support\Cart as CartService;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    skipWithoutPortal();
+    config(['api.output' => 'raw']);
+    seedApp();
+    useTestFeed();
+    buildTestFeed();
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    [$this->company] = companyWithKey(['company_name' => 'Alpha', 'emirate' => 'Dubai']);
+    $this->owner = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->cart = app(CartService::class);
+});
+
+it('shows the cart lines, totals and a menu badge', function () {
+    $this->cart->add($this->company, 'A1', 2);
+
+    $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
+        ->assertSee('My Cart')->assertSee('#A1')->assertSee('AED 1,125')
+        ->assertSee('Grand total')->assertSee('Place order');
+    expect(Cart::getNavigationBadge())->toBe('1');
+});
+
+it('merges the same item and never goes above the stock', function () {
+    expect($this->cart->add($this->company, 'A1', 6))->toBe(6)
+        ->and($this->cart->add($this->company, 'A1', 6))->toBe(10); // stock 10
+    expect(fn () => $this->cart->add($this->company, 'A2', 1))->toThrow(RuntimeException::class); // no stock
+});
+
+it('changes a quantity and removes a line, keeping the totals right', function () {
+    $this->cart->add($this->company, 'A1', 1);
+    $line = $this->cart->for($this->company)->items()->first();
+
+    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
+        ->call('updateTableColumnState', 'quantity', (string) $line->getKey(), 3);
+    $order = $this->cart->for($this->company)->refresh();
+    expect($order->subtotal)->toBe('3375.00')->and($order->grand_total)->toBe('3375.00'); // no VATPER in the fixture
+
+    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
+        ->callTableAction('delete', $line);
+    expect($this->cart->for($this->company)->refresh()->items()->count())->toBe(0);
+});
+
+it('places the order: number, pending, delivery details; the cart is then empty', function () {
+    $this->cart->add($this->company, 'A1', 2);
+
+    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
+        ->callAction('placeOrder', ['shipping_city' => 'Dubai', 'shipping_address' => 'Al Quoz 3, Warehouse 12', 'payment_method' => 'bank_transfer', 'customer_notes' => 'Morning delivery'])
+        ->assertHasNoActionErrors();
+
+    $order = Order::query()->where('customer_id', $this->company->id)->first();
+    expect($order->order_number)->toBe('ORD-'.now()->year.'-00001')
+        ->and($order->order_status)->toBe('pending')->and($order->payment_status)->toBe('unpaid')
+        ->and($order->shipping_city)->toBe('Dubai')->and($order->grand_total)->toBe('2250.00')
+        ->and($order->order_date)->not->toBeNull()
+        ->and($this->cart->for($this->company))->toBeNull();
+
+    // the next order gets the next number
+    $this->cart->add($this->company, 'A1', 1);
+    expect($this->cart->placeOrder($this->company, ['shipping_city' => 'Dubai'])->order_number)->toBe('ORD-'.now()->year.'-00002');
+});

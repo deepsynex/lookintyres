@@ -5,8 +5,8 @@ namespace App\Portal\Pages;
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
 use App\Filament\Support\BrowsesFeed;
-use App\Models\Order;
 use App\Portal\Portal;
+use App\Support\Cart as CartService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -16,7 +16,6 @@ use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Customer portal Product browser, shop style: Code, Description, Size, Unit Price, Origin, Brand,
@@ -175,47 +174,22 @@ class ProductBrowser extends Page implements HasTable
         return self::price($record[self::PRICE_KEY] ?? null) !== null && $this->stockFor($record) > 0;
     }
 
-    /** Adds the item to the company's open cart (orders.order_status = cart). */
+    /** Adds the chosen quantity to the company's cart (App\Support\Cart). */
     public function addToCart(array $record): void
     {
         $company = Portal::company();
         $code = (string) ($record['ITCODE'] ?? '');
-        $item = $this->feed()->product($code) ? $this->feed()->rawProduct($this->feed()->product($code)) : null;
-        if (! $company || ! $item || ! $this->canOrder($item)) {
-            Notification::make()->warning()->title('This item cannot be ordered right now.')->send();
+        try {
+            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? 1)));
+        } catch (\RuntimeException $e) {
+            Notification::make()->warning()->title($e->getMessage())->send();
 
             return;
         }
-        $qty = min(max(1, (int) ($this->qty[$code] ?? 1)), $this->stockFor($item));
 
-        DB::transaction(function () use ($company, $item, $code, $qty) {
-            $order = Order::query()->firstOrCreate(
-                ['customer_id' => $company->id, 'order_status' => 'cart'],
-                ['order_number' => 'CART-'.$company->id.'-'.now()->format('YmdHis'), 'currency' => config('api.currency', 'AED')],
-            );
-            $line = $order->items()->firstOrNew(['sku' => $code]);
-            $line->fill([
-                'product_name' => $item['ITDESC'] ?? $code,
-                'product_description' => $item['ITDESC'] ?? null,
-                'quantity' => (float) ($line->quantity ?? 0) + $qty,
-                'unit_price' => (float) $item[self::PRICE_KEY],
-                'tax_percent' => (float) ($item['VATPER'] ?? 0),
-                'item_status' => 'active',
-            ]);
-            $line->line_subtotal = round($line->quantity * $line->unit_price, 2);
-            $line->tax_amount = round($line->line_subtotal * $line->tax_percent / 100, 2);
-            $line->line_total = $line->line_subtotal + $line->tax_amount;
-            $line->save();
-
-            $items = $order->items()->get();
-            $order->update([
-                'subtotal' => $items->sum('line_subtotal'),
-                'tax_amount' => $items->sum('tax_amount'),
-                'grand_total' => $items->sum('line_total'),
-            ]);
-        });
-
-        Notification::make()->success()->title("Added {$qty} × #{$code} to your cart")->body($item['ITDESC'] ?? null)->send();
+        Notification::make()->success()->title("#{$code} is in your cart ({$inCart} pcs)")
+            ->actions([Action::make('viewCart')->label('View cart')->url(Cart::getUrl())->button()])
+            ->send();
     }
 
     protected function exportModule(): string
