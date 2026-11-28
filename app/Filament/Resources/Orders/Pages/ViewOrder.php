@@ -8,6 +8,7 @@ use App\Support\CompanyEvents;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
@@ -53,6 +54,8 @@ class ViewOrder extends ViewRecord
                     Select::make('payment_status')->label('Payment status')->required()->native(false)
                         ->options(array_combine(Order::PAYMENT_STATUSES, array_map([Str::class, 'headline'], Order::PAYMENT_STATUSES))),
                     Textarea::make('comment')->label('Comment')->rows(4)->maxLength(2000),
+                    Toggle::make('visible_to_customer')->label('Visible to customer')->default(false)
+                        ->helperText('Show this update on the customer\x27s "My orders" page. Off = internal note.'),
                 ])
                 ->action(function (Order $record, array $data) {
                     $changes = [];
@@ -70,7 +73,7 @@ class ViewOrder extends ViewRecord
 
                     $record->update(['order_status' => $data['order_status'], 'payment_status' => $data['payment_status']]);
                     activity('orders')->performedOn($record)->causedBy(auth('web')->user())->event('updated')
-                        ->withProperties(['status' => $data['order_status'], 'payment_status' => $data['payment_status'], 'changes' => $changes, 'comment' => $comment])
+                        ->withProperties(['status' => $data['order_status'], 'payment_status' => $data['payment_status'], 'changes' => $changes, 'comment' => $comment, 'visible_to_customer' => (bool) ($data['visible_to_customer'] ?? false)])
                         ->log(implode("\n", array_filter([implode(' · ', $changes), $comment])));
 
                     Notification::make()->success()->title('Order updated')->send();

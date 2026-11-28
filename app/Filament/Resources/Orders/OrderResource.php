@@ -169,34 +169,7 @@ class OrderResource extends Resource
                 ]),
             ]),
 
-            Section::make('Items ordered')->schema([
-                RepeatableEntry::make('items')->hiddenLabel()->contained(false)
-                    ->table([
-                        TableColumn::make('Product'),
-                        TableColumn::make('SKU'),
-                        TableColumn::make('Item status'),
-                        TableColumn::make('Price')->alignment('end'),
-                        TableColumn::make('Qty')->alignment('end'),
-                        TableColumn::make('Subtotal')->alignment('end'),
-                        TableColumn::make('Tax amount')->alignment('end'),
-                        TableColumn::make('Tax %')->alignment('end'),
-                        TableColumn::make('Discount')->alignment('end'),
-                        TableColumn::make('Row total')->alignment('end'),
-                    ])
-                    ->schema([
-                        TextEntry::make('product_name')->weight('medium')
-                            ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
-                        TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
-                        TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
-                        TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
-                        TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
-                        TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
-                    ]),
-            ]),
+            self::itemsSection(),
 
             Section::make('Order total')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
@@ -204,33 +177,31 @@ class OrderResource extends Resource
                         TextEntry::make('comments')->hiddenLabel()->html()
                             ->state(fn (Order $r) => self::historyHtml($r)),
                     ]),
-                    Section::make('Order totals')->compact()->schema([
-                        $row('subtotal', 'Subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        $row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        $row('tax_amount', 'Tax (VAT)')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-                        $row('grand_total', 'Grand total')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()->weight('bold')->size('lg'),
-                        $row('total_paid', 'Total paid')->state(fn (Order $r) => self::money($r->totalPaid()))->alignEnd()->weight('bold'),
-                        $row('total_refunded', 'Total refunded')->state(fn (Order $r) => self::money($r->totalRefunded()))->alignEnd()->weight('bold'),
-                        $row('total_due', 'Total due')->state(fn (Order $r) => self::money($r->totalDue()))->alignEnd()->weight('bold')
-                            ->color(fn (Order $r) => $r->totalDue() > 0 ? 'danger' : 'success'),
-                    ]),
+                    Section::make('Order totals')->compact()->schema(self::totalsEntries()),
                 ]),
             ]),
         ]);
     }
 
-    /** Status changes / comments (newest first), ending with "Order placed by …". */
-    private static function historyHtml(Order $order): string
+    /**
+     * Status changes / comments (newest first), ending with "Order placed by …". The customer
+     * sees only comments the admin marked "Visible to customer", signed "Klever".
+     */
+    public static function historyHtml(Order $order, bool $forCustomer = false): string
     {
         $out = [];
         foreach ($order->history()->with('causer')->get() as $a) {
             /** @var Activity $a */
             $p = $a->properties;
+            if ($forCustomer && ! ($p['visible_to_customer'] ?? false)) {
+                continue;
+            }
             $status = $p['status'] ?? null;
+            $by = $forCustomer ? 'Klever' : ($a->causer?->name ?? 'System').(($p['visible_to_customer'] ?? false) ? ' · visible to customer' : '');
             $out[] = '<div class="py-2 border-b border-gray-100 dark:border-white/10">'
                 .'<div class="text-xs text-gray-500">'.e($a->created_at?->format('M j, Y g:i A'))
                 .($status ? ' · <span class="font-medium">'.e(Str::headline($status)).'</span>' : '')
-                .' · by '.e($a->causer?->name ?? 'System').'</div>'
+                .' · by '.e($by).'</div>'
                 .'<div class="text-sm">'.nl2br(e($a->description)).'</div></div>';
         }
         $who = $order->placedBy ? $order->placedBy->name.' ('.$order->placedBy->email.')' : 'the customer';
@@ -238,6 +209,59 @@ class OrderResource extends Resource
             .'<div class="text-sm">Order placed by '.e($who).' in the customer portal</div></div>';
 
         return implode('', $out);
+    }
+
+    /** "Items ordered" table (admin and customer order pages). */
+    public static function itemsSection(): Section
+    {
+        return Section::make('Items ordered')->schema([
+            RepeatableEntry::make('items')->hiddenLabel()->contained(false)
+                ->table([
+                    TableColumn::make('Product'),
+                    TableColumn::make('SKU'),
+                    TableColumn::make('Item status'),
+                    TableColumn::make('Price')->alignment('end'),
+                    TableColumn::make('Qty')->alignment('end'),
+                    TableColumn::make('Subtotal')->alignment('end'),
+                    TableColumn::make('Tax amount')->alignment('end'),
+                    TableColumn::make('Tax %')->alignment('end'),
+                    TableColumn::make('Discount')->alignment('end'),
+                    TableColumn::make('Row total')->alignment('end'),
+                ])
+                ->schema([
+                    TextEntry::make('product_name')->weight('medium')
+                        ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
+                    TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
+                    TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
+                    TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
+                    TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
+                    TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
+                ]),
+        ]);
+    }
+
+    /** Order totals: subtotal … total due (admin and customer order pages). */
+    public static function totalsEntries(): array
+    {
+        return [
+            self::row('subtotal', 'Subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+            self::row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+            self::row('tax_amount', 'Tax (VAT)')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+            self::row('grand_total', 'Grand total')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()->weight('bold')->size('lg'),
+            self::row('total_paid', 'Total paid')->state(fn (Order $r) => self::money($r->totalPaid()))->alignEnd()->weight('bold'),
+            self::row('total_refunded', 'Total refunded')->state(fn (Order $r) => self::money($r->totalRefunded()))->alignEnd()->weight('bold'),
+            self::row('total_due', 'Total due')->state(fn (Order $r) => self::money($r->totalDue()))->alignEnd()->weight('bold')
+                ->color(fn (Order $r) => $r->totalDue() > 0 ? 'danger' : 'success'),
+        ];
+    }
+
+    private static function row(string $name, string $label): TextEntry
+    {
+        return TextEntry::make($name)->label($label)->inlineLabel();
     }
 
     public static function getPages(): array

@@ -83,6 +83,7 @@ it('sorts every column of every portal table and paginates', function (string $c
     'users' => [ManageCompanyUsers::class],
     'my fields' => [MyFields::class],
     'product browser' => [ProductBrowser::class],
+    'my orders' => [\App\Portal\Resources\Orders\Pages\ListOrders::class],
 ]);
 
 it('really reverses the order when sorting', function () {

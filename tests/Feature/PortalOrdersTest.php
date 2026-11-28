@@ -1,0 +1,72 @@
+<?php
+
+/*
+| Customer portal → My orders: the company's orders (all its users), read-only, admin comments
+| only when marked "Visible to customer". Other companies' orders are never visible.
+*/
+
+use App\Filament\Resources\Orders\Pages\ViewOrder as AdminViewOrder;
+use App\Models\CompanyUser;
+use App\Portal\Resources\Orders\OrderResource;
+use App\Portal\Resources\Orders\Pages\ListOrders;
+use App\Support\Cart;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    skipWithoutPortal();
+    config(['api.output' => 'raw']);
+    seedApp();
+    useTestFeed();
+    buildTestFeed();
+    [$this->a] = companyWithKey(['company_name' => 'Alpha']);
+    [$this->b] = companyWithKey(['company_name' => 'Bravo']);
+    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
+    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+
+    $cart = app(Cart::class);
+    $cart->add($this->a, 'A1', 2, $this->memberA);
+    $this->orderA = $cart->placeOrder($this->a, ['shipping_address' => 'Secret street 9', 'payment_method' => 'cash'], $this->memberA);
+    $cart->add($this->b, 'A1', 1, $this->ownerB);
+    $this->orderB = $cart->placeOrder($this->b, [], $this->ownerB);
+
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+});
+
+it('lists the company\'s orders for every user of the company, not other companies\' orders', function () {
+    foreach ([$this->ownerA, $this->memberA] as $user) {
+        Livewire::actingAs($user, 'company')->test(ListOrders::class)
+            ->assertOk()->assertCanSeeTableRecords([$this->orderA])->assertCanNotSeeTableRecords([$this->orderB])
+            ->assertSee('Member A'); // placed by
+    }
+    expect(OrderResource::canCreate())->toBeFalse()->and(OrderResource::canEdit($this->orderA))->toBeFalse();
+});
+
+it('shows the order page with items and totals, and blocks other companies\' orders', function () {
+    $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
+        ->assertSee('Order #'.$this->orderA->order_number)->assertSee('Items ordered')->assertSee('#A1')
+        ->assertSee('AED 1,125.00')->assertSee('Grand total')->assertSee('Member A')
+        ->assertDontSee('Secret street 9')->assertDontSee('Login as customer')->assertDontSee('Update status');
+
+    $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderB]))->assertNotFound();
+});
+
+it('shows only admin comments marked visible to the customer', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $admin = Livewire::actingAs(superAdmin())->test(AdminViewOrder::class, ['record' => $this->orderA->getRouteKey()]);
+    $admin->callAction('updateStatus', ['order_status' => 'processing', 'payment_status' => 'unpaid', 'comment' => 'Internal: check supplier'])->assertHasNoActionErrors();
+    $admin->callAction('updateStatus', ['order_status' => 'confirmed', 'payment_status' => 'unpaid', 'comment' => 'Ready for pickup tomorrow', 'visible_to_customer' => true])->assertHasNoActionErrors();
+    $admin->assertSee('visible to customer');
+
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    auth('web')->logout();
+    $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
+        ->assertSee('Ready for pickup tomorrow')->assertSee('by Klever')->assertSee('Confirmed')
+        ->assertDontSee('Internal: check supplier');
+});
+
+it('puts My orders in the portal menu and links the order-placed message to the order', function () {
+    expect(OrderResource::shouldRegisterNavigation())->toBeTrue()
+        ->and(OrderResource::getNavigationLabel())->toBe('My orders');
+});

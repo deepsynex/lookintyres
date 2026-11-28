@@ -63,7 +63,7 @@ class PortalPanelProvider extends PanelProvider
             ->navigationItems([
                 // "Profile" in the menu instead of "Users" (same page as the avatar menu)
                 NavigationItem::make('Profile')->url(fn () => filament()->getProfileUrl())
-                    ->icon('heroicon-o-user-circle')->sort(7)
+                    ->icon('heroicon-o-user-circle')->sort(8)
                     ->isActiveWhen(fn () => request()->routeIs('filament.portal.auth.profile')),
                 NavigationItem::make('Documentation')->url(fn () => url('/docs'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-book-open')->group('Help')->sort(1),

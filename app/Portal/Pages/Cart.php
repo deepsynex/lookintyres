@@ -149,7 +149,9 @@ class Cart extends Page implements HasTable
                 activity('Portal')->causedBy(Portal::actor())->performedOn($company)->event('order_placed')
                     ->withProperties(['order_number' => $order->order_number, 'total' => $order->grand_total])->log('Placed order '.$order->order_number);
                 Notification::make()->success()->title('Order '.$order->order_number.' placed')
-                    ->body('Total '.ProductBrowser::price($order->grand_total).'. We will contact you to confirm the order.')->persistent()->send();
+                    ->body('Total '.ProductBrowser::price($order->grand_total).'. We will contact you to confirm the order.')->persistent()
+                    ->actions([Action::make('viewOrder')->label('View order')->button()->url(\App\Portal\Resources\Orders\OrderResource::getUrl('view', ['record' => $order]))])
+                    ->send();
             });
     }
 }
