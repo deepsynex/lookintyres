@@ -5,7 +5,6 @@
 | only when marked "Visible to customer". Other companies' orders are never visible.
 */
 
-use App\Filament\Resources\Orders\Pages\ViewOrder as AdminViewOrder;
 use App\Models\CompanyUser;
 use App\Portal\Resources\Orders\OrderResource;
 use App\Portal\Resources\Orders\Pages\ListOrders;
@@ -44,9 +43,11 @@ it('lists the company\'s orders for every user of the company, not other compani
 });
 
 it('shows the order page with items and totals, and blocks other companies\' orders', function () {
+    $this->orderA->update(['internal_notes' => 'Admin-only remark', 'customer_notes' => 'Ring the bell']);
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
         ->assertSee('Order #'.$this->orderA->order_number)->assertSee('Items ordered')->assertSee('#A1')
         ->assertSee('AED 1,125.00')->assertSee('Grand total')->assertSee('Member A')
+        ->assertSee('Ring the bell')->assertDontSee('Admin-only remark')
         ->assertDontSee('Secret street 9')->assertDontSee('Login as customer')->assertDontSee('Update status');
 
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderB]))->assertNotFound();
@@ -54,10 +55,10 @@ it('shows the order page with items and totals, and blocks other companies\' ord
 
 it('shows only admin comments marked visible to the customer', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
-    $admin = Livewire::actingAs(superAdmin())->test(AdminViewOrder::class, ['record' => $this->orderA->getRouteKey()]);
-    $admin->callAction('updateStatus', ['order_status' => 'processing', 'payment_status' => 'unpaid', 'comment' => 'Internal: check supplier'])->assertHasNoActionErrors();
-    $admin->callAction('updateStatus', ['order_status' => 'confirmed', 'payment_status' => 'unpaid', 'comment' => 'Ready for pickup tomorrow', 'visible_to_customer' => true])->assertHasNoActionErrors();
-    $admin->assertSee('visible to customer');
+    $notes = Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $this->orderA]);
+    $notes->set('data.order_status', 'processing')->set('data.comment', 'Internal: check supplier')->call('update')->assertHasNoErrors();
+    $notes->set('data.order_status', 'confirmed')->set('data.comment', 'Ready for pickup tomorrow')->set('data.visible_to_customer', true)->call('update')->assertHasNoErrors();
+    $notes->assertSee('visible to customer');
 
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     auth('web')->logout();

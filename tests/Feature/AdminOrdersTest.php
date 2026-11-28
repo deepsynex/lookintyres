@@ -53,11 +53,17 @@ it('shows the order page without address, delivery or payment details', function
         ->assertDontSee('Shipping address')->assertDontSee('Delivery');
 });
 
-it('updates the status with a comment and shows it in the history', function () {
-    Livewire::actingAs(superAdmin())->test(ViewOrder::class, ['record' => $this->order->getRouteKey()])
-        ->callAction('updateStatus', ['order_status' => 'processing', 'payment_status' => 'paid', 'comment' => 'Fitted at the outlet'])
-        ->assertHasNoActionErrors()
-        ->assertSee('Fitted at the outlet')->assertSee('Status: Pending → Processing');
+it('shows "Notes for this order" on the order page and saves status + comment with Update', function () {
+    $this->actingAs(superAdmin())->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()
+        ->assertSee('Notes for this order')->assertSee('Visible to customer')->assertSee('Comments history')
+        ->assertDontSee('Update status');
+
+    Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $this->order])
+        ->assertSet('data.order_status', 'pending')
+        ->set('data.order_status', 'processing')->set('data.payment_status', 'paid')->set('data.comment', 'Fitted at the outlet')
+        ->call('update')->assertHasNoErrors()->assertDispatched('order-updated')
+        ->assertSee('Fitted at the outlet')->assertSee('Status: Pending → Processing')
+        ->assertSet('data.comment', null); // form cleared for the next note
 
     $order = $this->order->refresh();
     expect($order->order_status)->toBe('processing')->and($order->payment_status)->toBe('paid')
@@ -69,4 +75,30 @@ it('cannot create, edit or delete orders in the admin', function () {
         ->and(OrderResource::canEdit($this->order))->toBeFalse()
         ->and(OrderResource::canDelete($this->order))->toBeFalse()
         ->and(OrderResource::getNavigationBadge())->toBe('1');
+});
+
+it('edits the order information from the Edit button and logs it in the history', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(ViewOrder::class, ['record' => $this->order->getRouteKey()]);
+    $lw->callAction(\Filament\Actions\Testing\TestAction::make('editOrderInfo')->schemaComponent('orderInfo'), [
+        'order_date' => '2026-11-27 09:30',
+        'order_status' => 'confirmed',
+        'payment_status' => 'pending',
+        'customer_notes' => 'Call before delivery',
+        'internal_notes' => 'VIP dealer',
+    ])->assertHasNoActionErrors();
+
+    $order = $this->order->refresh();
+    expect($order->order_status)->toBe('confirmed')->and($order->payment_status)->toBe('pending')
+        ->and($order->customer_notes)->toBe('Call before delivery')->and($order->internal_notes)->toBe('VIP dealer')
+        ->and($order->order_date->format('Y-m-d H:i'))->toBe('2026-11-27 09:30')
+        ->and($order->history)->toHaveCount(1)
+        ->and($order->history->first()->properties['visible_to_customer'])->toBeFalse();
+
+    $lw->assertSee('VIP dealer')->assertDispatched('order-updated');
+    Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $order])
+        ->assertSee('Status: Pending → Confirmed')->assertSet('data.order_status', 'confirmed');
+
+    // nothing changed -> no history entry
+    $lw->callAction(\Filament\Actions\Testing\TestAction::make('editOrderInfo')->schemaComponent('orderInfo'));
+    expect($order->refresh()->history)->toHaveCount(1);
 });

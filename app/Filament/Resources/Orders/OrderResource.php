@@ -8,13 +8,19 @@ use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -148,13 +154,15 @@ class OrderResource extends Resource
         return $schema->columns(1)->components([
             Section::make('Order & account information')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
-                    Section::make(fn (Order $r) => 'Order # '.$r->order_number)->compact()->schema([
+                    Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()
+                        ->headerActions([self::editOrderInfoAction()])->schema([
                         $row('order_date', 'Order date')->dateTime('M j, Y, g:i:s A'),
                         $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
                         $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
                         $row('placed_from', 'Placed from')->state('Customer portal'),
                         $row('currency', 'Currency'),
                         $row('customer_notes', 'Customer notes')->placeholder('—'),
+                        $row('internal_notes', 'Internal notes')->placeholder('—')->helperText('Only admins see this.'),
                     ]),
                     Section::make('Account information')->compact()->schema([
                         $row('placedBy.name', 'Customer name')->placeholder('—'),
@@ -173,9 +181,8 @@ class OrderResource extends Resource
 
             Section::make('Order total')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
-                    Section::make('Comments history')->compact()->schema([
-                        TextEntry::make('comments')->hiddenLabel()->html()
-                            ->state(fn (Order $r) => self::historyHtml($r)),
+                    Section::make('Notes for this order')->compact()->schema([
+                        Livewire::make(OrderNotes::class, fn (Order $r) => ['order' => $r])->key('order-notes'),
                     ]),
                     Section::make('Order totals')->compact()->schema(self::totalsEntries()),
                 ]),
@@ -209,6 +216,54 @@ class OrderResource extends Resource
             .'<div class="text-sm">Order placed by '.e($who).' in the customer portal</div></div>';
 
         return implode('', $out);
+    }
+
+    /**
+     * "Edit" on the Order information box: order date, status, payment status, customer notes and
+     * internal notes. Every change goes into the comments history (internal, not shown to the customer).
+     */
+    public static function editOrderInfoAction(): Action
+    {
+        $labels = ['order_date' => 'Order date', 'order_status' => 'Status', 'payment_status' => 'Payment', 'customer_notes' => 'Customer notes', 'internal_notes' => 'Internal notes'];
+        $show = fn (string $field, mixed $value) => match ($field) {
+            'order_status', 'payment_status' => Str::headline((string) $value),
+            'order_date' => $value ? \Illuminate\Support\Carbon::parse($value)->format('M j, Y g:i A') : '—',
+            default => filled($value) ? '"'.Str::limit((string) $value, 60).'"' : '—',
+        };
+
+        return Action::make('editOrderInfo')->label('Edit')->icon('heroicon-o-pencil-square')->link()
+            ->modalHeading(fn (Order $record) => 'Edit order # '.$record->order_number)->modalSubmitActionLabel('Save')
+            ->fillForm(fn (Order $record) => $record->only(array_keys($labels)))
+            ->schema([
+                DateTimePicker::make('order_date')->label('Order date')->required()->seconds(false),
+                Select::make('order_status')->label('Order status')->required()->native(false)
+                    ->options(array_combine(Order::STATUSES, array_map([Str::class, 'headline'], Order::STATUSES))),
+                Select::make('payment_status')->label('Payment status')->required()->native(false)
+                    ->options(array_combine(Order::PAYMENT_STATUSES, array_map([Str::class, 'headline'], Order::PAYMENT_STATUSES))),
+                Textarea::make('customer_notes')->label('Customer notes')->rows(2)->maxLength(2000)
+                    ->helperText('The customer sees these notes on their order.'),
+                Textarea::make('internal_notes')->label('Internal notes')->rows(3)->maxLength(5000)
+                    ->helperText('Only admins see these notes.'),
+            ])
+            ->action(function (Order $record, array $data, $livewire) use ($labels, $show) {
+                $record->fill(array_intersect_key($data, $labels));
+                $changes = [];
+                foreach (array_keys($record->getDirty()) as $field) {
+                    $changes[] = $labels[$field].': '.$show($field, $record->getOriginal($field)).' → '.$show($field, $record->{$field});
+                }
+                if (! $changes) {
+                    Notification::make()->warning()->title('Nothing changed')->send();
+
+                    return;
+                }
+                $record->save();
+                activity('orders')->performedOn($record)->causedBy(auth('web')->user())->event('edited')
+                    ->withProperties(['status' => $record->order_status, 'changes' => $changes, 'visible_to_customer' => false])
+                    ->log('Order information edited: '.implode(' · ', $changes));
+
+                $livewire->dispatch(OrderNotes::EVENT); // refresh the notes form + history
+                Notification::make()->success()->title('Order information saved')->send();
+            });
     }
 
     /** "Items ordered" table (admin and customer order pages). */
