@@ -91,7 +91,7 @@ class ProductBrowser extends Page implements HasTable
                 ->color(fn ($state) => $state > 0 ? 'success' : 'danger'),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
-                ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? 1)
+                ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? $this->defaultQty($record)) // starts at the maximum available
                 ->updateStateUsing(function ($state, array $record) {
                     $this->qty[$record['ITCODE']] = max(1, (int) $state);
                 })
@@ -177,6 +177,12 @@ class ProductBrowser extends Page implements HasTable
         return max(0, $this->available[(string) ($record['ITCODE'] ?? '')] ?? 0);
     }
 
+    /** Order Qty starts at the highest quantity in the list (the stock at the company's locations). */
+    private function defaultQty(array $record): int
+    {
+        return max(1, min(self::MAX_QTY, $this->stockFor($record)));
+    }
+
     private function canOrder(array $record): bool
     {
         return self::price($record[self::PRICE_KEY] ?? null) !== null && $this->stockFor($record) > 0;
@@ -188,7 +194,7 @@ class ProductBrowser extends Page implements HasTable
         $company = Portal::company();
         $code = (string) ($record['ITCODE'] ?? '');
         try {
-            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? 1)), Portal::user()?->getKey());
+            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? $this->defaultQty($record))), Portal::user()?->getKey());
         } catch (\RuntimeException $e) {
             Notification::make()->warning()->title($e->getMessage())->send();
 
