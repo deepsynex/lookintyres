@@ -282,3 +282,22 @@ it('shows each certificate upload once its number is entered and saves the file 
     Storage::disk('local')->assertExists($path);
     $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()->assertSee('TRN certificate')->assertSee('Download');
 });
+
+it('shows and copies the API key on the company view (Super Admin only, logged)', function () {
+    $c = Company::query()->first();
+    $key = $c->plainApiKey();
+    $show = TestAction::make('showApiKey')->schemaComponent('api_key_prefix', schema: 'infolist');
+    $copy = TestAction::make('copyApiKey')->schemaComponent('api_key_prefix', schema: 'infolist');
+
+    Livewire::actingAs(superAdmin())->test(ViewCompany::class, ['record' => $c->getKey()])
+        ->assertDontSee($key)
+        ->callAction($show)->assertSet('showApiKey', true)->assertSee($key)
+        ->callAction($show)->assertSet('showApiKey', false)->assertDontSee($key)
+        ->callAction($copy)->assertNotified('API key copied');
+
+    expect(Activity::query()->where('event', 'api_key_copied')->exists())->toBeTrue()
+        ->and(Activity::query()->where('event', 'api_key_viewed')->exists())->toBeTrue();
+
+    Livewire::actingAs(staffUser())->test(ViewCompany::class, ['record' => $c->getKey()])
+        ->assertActionHidden($show)->assertActionHidden($copy)->assertDontSee($key);
+});

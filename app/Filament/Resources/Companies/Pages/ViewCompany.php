@@ -13,6 +13,9 @@ class ViewCompany extends ViewRecord
 {
     protected static string $resource = CompanyResource::class;
 
+    /** API key shown in full on the page (Super Admin clicked the eye button). */
+    public bool $showApiKey = false;
+
     protected function getFooterWidgets(): array
     {
         return [CompanyUsageChart::class];

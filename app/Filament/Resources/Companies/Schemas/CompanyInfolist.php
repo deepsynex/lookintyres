@@ -3,12 +3,17 @@
 namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Filament\Support\CompanyDocuments;
+use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Support\CompanyEvents;
+use Filament\Actions\Action;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Js;
 
 class CompanyInfolist
 {
@@ -39,7 +44,29 @@ class CompanyInfolist
                 Section::make('API access')->columnSpan(1)->schema([
                     IconEntry::make('is_active')->label('Active')->boolean(),
                     TextEntry::make('api_key_prefix')->label('API key')->fontFamily('mono')
-                        ->state(fn (Company $r) => $r->maskedKey() ?? 'No key'),
+                        ->state(fn (Company $r, $livewire) => ($livewire->showApiKey ?? false) && Standard::isSuperAdmin()
+                            ? $r->plainApiKey()
+                            : ($r->maskedKey() ?? 'No key'))
+                        ->suffixActions([
+                            // Super Admin only: show the full key here / copy it (both are written to the audit log)
+                            Action::make('showApiKey')->iconButton()
+                                ->icon(fn ($livewire) => ($livewire->showApiKey ?? false) ? 'heroicon-o-eye-slash' : 'heroicon-o-eye')
+                                ->tooltip(fn ($livewire) => ($livewire->showApiKey ?? false) ? 'Hide key' : 'Show key')
+                                ->visible(fn (Company $record) => Standard::isSuperAdmin() && filled($record->api_key_encrypted))
+                                ->action(function ($livewire, Company $record) {
+                                    $livewire->showApiKey = ! ($livewire->showApiKey ?? false);
+                                    if ($livewire->showApiKey) {
+                                        CompanyEvents::log($record, auth('web')->user(), 'api_key_viewed', 'API key viewed (admin)');
+                                    }
+                                }),
+                            Action::make('copyApiKey')->iconButton()->icon('heroicon-o-clipboard-document')->tooltip('Copy key')
+                                ->visible(fn (Company $record) => Standard::isSuperAdmin() && filled($record->api_key_encrypted))
+                                ->action(function ($livewire, Company $record) {
+                                    $livewire->js('window.navigator.clipboard.writeText('.Js::from($record->plainApiKey()).')');
+                                    CompanyEvents::log($record, auth('web')->user(), 'api_key_copied', 'API key copied (admin)');
+                                    Notification::make()->success()->title('API key copied')->send();
+                                }),
+                        ]),
                     TextEntry::make('api_key_generated_at')->label('Key generated')->dateTime('Y-m-d H:i')->placeholder('—'),
                     TextEntry::make('api_key_last_used_at')->label('Last API call')->dateTime('Y-m-d H:i')->placeholder('Never')
                         ->helperText(fn (Company $r) => $r->last_api_ip ? 'from '.$r->last_api_ip : null),
