@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Feed\FeedRepository;
 use App\Models\FeedBuild;
+use App\Support\SchedulerHeartbeat;
 use App\Support\UserTime;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -39,6 +40,12 @@ class FeedHealth extends StatsOverviewWidget
                 ->description(number_format($meta['in_stock_products'] ?? 0).' in stock')->chart($history),
             Stat::make('Stock rows', number_format($meta['stock_rows'] ?? 0))
                 ->description(number_format($meta['orphan_stock_codes'] ?? 0).' orphan codes · '.($meta['skipped_stock_rows'] ?? 0).' skipped · '.($meta['negative_stock_rows'] ?? 0).' negative'),
+            Stat::make('Scheduler last ran', ($sched = SchedulerHeartbeat::lastRun()) ? $sched->diffForHumans() : 'never')
+                ->description(SchedulerHeartbeat::running()
+                    ? 'Cron job OK · feed check '.(($check = SchedulerHeartbeat::lastRun('feed-check')) ? $check->diffForHumans() : 'not yet')
+                    : 'Cron job not running: the feed does not update by itself')
+                ->color(SchedulerHeartbeat::running() ? 'success' : 'danger')
+                ->icon(SchedulerHeartbeat::running() ? 'heroicon-o-check-circle' : 'heroicon-o-exclamation-triangle'),
             Stat::make('Last build', $last ? ucfirst(str_replace('_', ' ', $last->status)) : '—')
                 ->description($rejected ? "$rejected rejected/failed in 7 days" : ($last?->message ? Str::limit($last->message, 60) : ''))
                 ->color(match ($last?->status) {

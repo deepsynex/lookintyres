@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -7,6 +8,9 @@ use Illuminate\Support\Facades\Schedule;
 |   * * * * * cd /home/<account>/item-api && php artisan schedule:run >> /dev/null 2>&1
 | Locally: `composer run dev` runs `php artisan schedule:work`.
 */
+
+// Heartbeat: proves the server's cron job runs (shown as "Scheduler last ran" in /api/v1/health and the dashboard).
+Schedule::call(fn () => SchedulerHeartbeat::beat())->everyMinute()->name('scheduler:heartbeat');
 
 // Feed snapshot every 5 minutes, at :02, :07, :12 … — 2 minutes after the export's 5-minute uploads, so the files
 // are complete. Cheap when nothing changed; identical re-uploads are skipped (content compared).

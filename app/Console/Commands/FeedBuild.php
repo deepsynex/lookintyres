@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Feed\FeedBuilder;
+use App\Support\SchedulerHeartbeat;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -13,6 +14,7 @@ class FeedBuild extends Command
 {
     public function handle(FeedBuilder $builder): int
     {
+        SchedulerHeartbeat::beat('feed-check'); // "Feed check last ran"
         $result = $builder->build((bool) $this->option('force'), (bool) $this->option('accept-drop'));
 
         $line = sprintf('[%s] %s', $result['status'], $result['message']);
