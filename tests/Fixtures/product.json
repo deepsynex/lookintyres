@@ -20,7 +20,8 @@
         "RATIO": "55",
         "DIAMETER": "16",
         "OFFER": "3+1",
-        "CPRICE1": 1125.0
+        "CPRICE1": 1125.0,
+        "ITSCAT": "2026"
     },
     {
         "ITCODE": "A2",
@@ -43,7 +44,8 @@
         "RATIO": "",
         "DIAMETER": "",
         "OFFER": ".",
-        "CPRICE1": 410.5
+        "CPRICE1": 410.5,
+        "ITSCAT": "2015"
     },
     {
         "ITCODE": "A3",
@@ -65,7 +67,8 @@
         "WIDTH": "225",
         "RATIO": "45",
         "DIAMETER": "18",
-        "OFFER": ""
+        "OFFER": "",
+        "ITSCAT": "2014"
     },
     {
         "ITCODE": "A4",
@@ -87,7 +90,8 @@
         "WIDTH": "185",
         "RATIO": "70",
         "DIAMETER": "14",
-        "OFFER": "SALE"
+        "OFFER": "SALE",
+        "ITSCAT": "2016"
     },
     {
         "ITCODE": "A5",
@@ -109,6 +113,7 @@
         "WIDTH": "265",
         "RATIO": "65",
         "DIAMETER": "17",
-        "OFFER": ""
+        "OFFER": "",
+        "ITSCAT": "2020"
     }
 ]

@@ -50,12 +50,19 @@ class FullDownload
      *
      * @param  list<string>  $locations
      */
-    public function ensureRawForLocations(FeedRepository $repo, array $locations): string
+    public function ensureRawForLocations(FeedRepository $repo, ?array $locations, ?int $minYear = null): string
     {
-        sort($locations);
-        $path = $this->store->dir($repo->id()).'/full-raw-loc2-'.substr(sha1(implode(',', $locations)), 0, 12).'.json.gz';
+        if ($locations !== null) {
+            sort($locations);
+        }
+        $key = ($locations === null ? 'all' : implode(',', $locations)).'|'.($minYear ?? 'any');
+        $path = $this->store->dir($repo->id()).'/full-raw-loc2-'.substr(sha1($key), 0, 12).'.json.gz';
         if (! is_file($path)) {
-            $products = array_intersect_key($repo->products(), $repo->codesAt($locations));
+            $products = $locations === null ? $repo->products() : array_intersect_key($repo->products(), $repo->codesAt($locations));
+            if ($minYear !== null) {
+                $yi = $repo->columns()['ITSCAT'] ?? -1;
+                $products = array_filter($products, fn (array $row) => is_numeric($row[$yi] ?? null) && (float) $row[$yi] >= $minYear);
+            }
             $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path, $locations);
         }
 

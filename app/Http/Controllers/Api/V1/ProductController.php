@@ -28,6 +28,7 @@ class ProductController extends ApiController
      * Specials: `filter[in_stock]=1`, `filter[stock][gte]=4`, `filter[warehouse]=002,003`, `filter[size]=205/55R16`.
      *
      * @queryParam filter[brand] string Brand code(s), exactly as in the feed. Example: BR
+     * @queryParam filter[year] string Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020. Example: 2014-2016
      * @queryParam filter[price][gte] number Minimum price (AED). Example: 300
      * @queryParam filter[price][lte] number Maximum price (AED). Example: 1000
      * @queryParam filter[in_stock] boolean Only items with total_stock > 0. Example: 1
@@ -44,6 +45,7 @@ class ProductController extends ApiController
         $this->feed->ensureAvailable();
         $visible = $this->fields($request);
         $query = (new ProductQuery($visible, $this->feed->columns()))
+            ->filter($this->yearFilter())
             ->filter($this->withLocations($request, $this->filterInput($request)))
             ->search($request->query('search'))
             ->sort($request->query('sort'));
@@ -91,6 +93,9 @@ class ProductController extends ApiController
         if ($row && $locations !== null && ! isset($this->feed->codesAt($locations)[$itemCode])) {
             $row = null; // not stocked at this company's locations
         }
+        if ($row && ! $this->yearAllowed($row)) {
+            $row = null; // older than this API version shows
+        }
         if (! $row) {
             throw new ApiException('NOT_FOUND', "Item '$itemCode' was not found in the current feed.", 404);
         }
@@ -132,12 +137,12 @@ class ProductController extends ApiController
         $fields = $this->fields($request);
         $locations = $this->locations($request);
         $path = match (true) {
-            $this->raw() && $locations !== null => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations),
+            $this->raw() && ($locations !== null || $this->minYear() !== null) => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear()),
             $this->raw() => (new FullDownload($store))->ensureRaw($this->feed),
             default => (new FullDownload($store))->ensure($this->feed, $fields),
         };
 
-        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').'"';
+        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());
         $request->attributes->set('fields_returned', $fields->keys());
         $request->attributes->set('response_bytes', filesize($path));

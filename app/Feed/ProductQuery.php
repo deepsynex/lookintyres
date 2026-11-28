@@ -300,6 +300,12 @@ final class ProductQuery
     /** Build one predicate from `value` (scalar = eq/in, array = operator map). */
     private function compile(string $name, string $type, mixed $value, \Closure $get): \Closure
     {
+        // "2014-2016" on a number field = between (inclusive), e.g. filter[year]=2014-2016
+        if (in_array($type, ['number', 'auto'], true) && is_string($value)
+            && preg_match('/^\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*$/', $value, $range)) {
+            $value = ['between' => min((float) $range[1], (float) $range[2]).','.max((float) $range[1], (float) $range[2])];
+        }
+
         // scalar or plain list (filter[brand][]=A&filter[brand][]=B) = any-of; otherwise an operator map
         $ops = is_array($value) && ! array_is_list($value) ? $value : ['in' => $value];
         $allowed = match ($type) {

@@ -37,7 +37,8 @@ return [
 
             // Include these routes even if they did not match the rules above.
             'include' => [
-                // 'users.index', 'POST /new', '/auth/*'
+                // API v2 (products from 2015 onward): only the endpoints that differ from v1
+                'api.v2.products.index', 'api.v2.products.download', 'api.v2.products.show', 'api.v2.stock.index', 'api.v2.stock.show',
             ],
 
             // Exclude these routes even if they matched the rules above.
@@ -234,7 +235,7 @@ return [
             Defaults::RESPONSES_STRATEGIES,
             Strategies\Responses\ResponseCalls::withSettings(
                 only: ['GET *'],
-                except: ['GET api/v1/products/download'],
+                except: ['GET api/v1/products/download', 'GET api/v2/products/download'],
                 // Recommended: disable debug mode in response calls to avoid error stack traces in responses
                 config: [
                     'app.debug' => false,

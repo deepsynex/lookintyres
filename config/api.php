@@ -40,4 +40,10 @@ return [
     // Deprecated endpoints (PLAN §10.1): route name (without "api.v1.") => sunset date + migration guide.
     // Example: 'stock.index' => ['sunset' => '2027-06-01', 'link' => 'https://api.klever.ae/docs#migrate-v2'],
     'deprecations' => [],
+
+    // API v2 (/api/v2/...): same as v1, but only products of this year and newer (year = ITSCAT).
+    // 2015 = "above 2014".
+    'v2' => [
+        'min_year' => (int) env('API_V2_MIN_YEAR', 2015),
+    ],
 ];

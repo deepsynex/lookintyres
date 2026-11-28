@@ -54,6 +54,29 @@ abstract class ApiController extends Controller
         return $requested === null ? $allowed : (array_values(array_intersect($requested, $allowed)) ?: ['__none__']);
     }
 
+    /** Products from this year on only (v2); null = every year (v1). */
+    protected function minYear(): ?int
+    {
+        return null;
+    }
+
+    /** The year limit as a filter for the query engine. */
+    protected function yearFilter(): array
+    {
+        return $this->minYear() === null ? [] : ['year' => ['gte' => $this->minYear()]];
+    }
+
+    /** Is this packed product row within the year limit? (year = ITSCAT) */
+    protected function yearAllowed(?array $row): bool
+    {
+        if ($row === null || $this->minYear() === null) {
+            return $row !== null;
+        }
+        $year = $row[$this->feed->columns()['ITSCAT'] ?? -1] ?? null;
+
+        return is_numeric($year) && (float) $year >= $this->minYear();
+    }
+
     /** API_OUTPUT=raw: rows exactly as in the JSON files. */
     protected function raw(): bool
     {

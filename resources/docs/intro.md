@@ -44,6 +44,7 @@ the current file matches nothing.
 | `description` | `ITDESC` | text |
 | `category`, `group` | `ITCATE`, `ITGRP` | text |
 | `brand` | `ITBRND` | text — use `/filters` for the list of codes |
+| `year` | `ITSCAT` | number — one year (`filter[year]=2026`) or a range (`filter[year]=2014-2016`, `filter[year][between]=2014,2016`, `filter[year][gte]=2020`) |
 | `origin_code`, `origin` | `ITORGN`, `ITORIGIN` | text |
 | `rim_size`, `width`, `ratio`, `diameter` | `ITSIZE`, `WIDTH`, `RATIO`, `DIAMETER` | text |
 | `price`, `fitting_price` | `WEBPRICE`, `FITTPRICE` | number |

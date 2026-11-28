@@ -17,6 +17,7 @@ final class FieldSet
         ['ITCATE', 'category', 'Category', 'string', 'Basic', false, 'Category code.'],
         ['ITGRP', 'group', 'Group', 'string', 'Basic', false, 'Item group, e.g. TYRE.'],
         ['ITBRND', 'brand', 'Brand code', 'string', 'Basic', false, 'Brand code exactly as in the feed (BR, MIC, P…).'],
+        ['ITSCAT', 'year', 'Year', 'number', 'Basic', false, 'Model / production year, e.g. 2026. Range: filter[year]=2014-2016.'],
         ['ITORGN', 'origin_code', 'Origin code', 'string', 'Basic', false, 'Country of origin code, e.g. JP.'],
         ['ITORIGIN', 'origin', 'Origin', 'string', 'Basic', false, 'Country of origin, e.g. JAPAN.'],
         ['ITSIZE', 'rim_size', 'Rim size', 'string', 'Size', false, 'Rim size in inches.'],

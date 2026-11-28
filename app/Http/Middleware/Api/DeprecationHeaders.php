@@ -18,7 +18,7 @@ class DeprecationHeaders
     {
         $response = $next($request);
 
-        $name = str_replace('api.v1.', '', (string) $request->route()?->getName());
+        $name = preg_replace('/^api\.v1\.|^api\./', '', (string) $request->route()?->getName()); // v1: products.index, v2: v2.products.index
         $dep = config('api.deprecations')[$name] ?? null;
         if ($dep) {
             $response->headers->set('Deprecation', 'true');

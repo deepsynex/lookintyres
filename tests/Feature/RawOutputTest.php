@@ -93,3 +93,18 @@ it('rejects keys that are not in the JSON file', function () {
     rawApi('products?filter[NOPE]=1', $this->key)->assertStatus(422);
     rawApi('products?filter[_search]=x', $this->key)->assertStatus(422);
 });
+
+it('filters products by year, one year or a range', function () {
+    // fixture years: A1 2026, A2 2015, A3 2014, A4 2016, A5 2020
+    $codes = fn (string $q) => collect(rawApi('products?per_page=100&'.$q, $this->key)->assertOk()->json('data'))->pluck('ITCODE')->sort()->values()->all();
+
+    expect($codes('filter[year]=2014-2016'))->toBe(['A2', 'A3', 'A4'])
+        ->and($codes('filter[year]=2016-2014'))->toBe(['A2', 'A3', 'A4'])          // order does not matter
+        ->and($codes('filter[year][between]=2014,2016'))->toBe(['A2', 'A3', 'A4'])
+        ->and($codes('filter[year]=2026'))->toBe(['A1'])
+        ->and($codes('filter[year][gte]=2020'))->toBe(['A1', 'A5'])
+        ->and($codes('filter[year][lte]=2014'))->toBe(['A3'])
+        ->and($codes('filter[ITSCAT]=2014-2016'))->toBe(['A2', 'A3', 'A4']);     // by the JSON key too
+
+    rawApi('products?filter[year]=abc', $this->key)->assertStatus(422);
+});

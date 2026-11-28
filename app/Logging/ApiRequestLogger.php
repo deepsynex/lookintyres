@@ -75,7 +75,7 @@ class ApiRequestLogger
             'company_id' => $company?->id,
             'api_key_prefix' => $request->attributes->get('api_key_prefix'),
             'method' => $request->method(),
-            'endpoint' => $request->route()?->getName() ? Str::after($request->route()->getName(), 'api.v1.') : 'unknown',
+            'endpoint' => $request->route()?->getName() ? preg_replace('/^api\.v1\.|^api\./', '', $request->route()->getName()) : 'unknown', // v2 calls: v2.products.index
             'path' => Str::limit('/'.ltrim($request->path(), '/'), 495, ''),
             'query_params' => $query ?: null,
             'filters_used' => $request->attributes->get('filters_used') ?: ($request->query('filter') ?: null),

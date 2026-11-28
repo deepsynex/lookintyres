@@ -111,7 +111,7 @@
                                                             </li>
                                                     <li data-nav-item>
                                 <a href="#products-GETapi-v1-products-download"
-                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Download full catalogue</a>
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">GET api/v1/products/download</a>
                                                             </li>
                                                     <li data-nav-item>
                                 <a href="#products-GETapi-v1-products--itemCode-"
@@ -176,6 +176,38 @@
                                             </ul>
                             </div>
                     <div class="mb-5" data-nav-group>
+                <a href="#products-v2" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Products (v2)</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#products-v2-GETapi-v2-products"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">List products</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#products-v2-GETapi-v2-products-download"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">GET api/v2/products/download</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#products-v2-GETapi-v2-products--itemCode-"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Get one product</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
+                <a href="#stock-v2" data-nav-title
+                   class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">Stock (v2)</a>
+                                    <ul class="mt-1 space-y-0.5">
+                                                    <li data-nav-item>
+                                <a href="#stock-v2-GETapi-v2-stock"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">List stock rows</a>
+                                                            </li>
+                                                    <li data-nav-item>
+                                <a href="#stock-v2-GETapi-v2-stock--itemCode-"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Stock for one item</a>
+                                                            </li>
+                                            </ul>
+                            </div>
+                    <div class="mb-5" data-nav-group>
                 <a href="#api-changelog" data-nav-title
                    class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">API changelog</a>
                                     <ul class="mt-1 space-y-0.5">
@@ -190,7 +222,7 @@
     <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
                     <a href="{{ route("scribe.postman") }}" class="block hover:text-white">↓ Postman collection</a>
                             <a href="{{ route("scribe.openapi") }}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
-                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 26, 2026</p>
+                <p class="pt-1 text-slate-500">API v1.0.0 · Last updated: November 28, 2026</p>
     </div>
 </aside>
 
@@ -264,6 +296,11 @@ the current file matches nothing.</p>
 <td><code>brand</code></td>
 <td><code>ITBRND</code></td>
 <td>text — use <code>/filters</code> for the list of codes</td>
+</tr>
+<tr>
+<td><code>year</code></td>
+<td><code>ITSCAT</code></td>
+<td>number — one year (<code>filter[year]=2026</code>) or a range (<code>filter[year]=2014-2016</code>, <code>filter[year][between]=2014,2016</code>, <code>filter[year][gte]=2020</code>)</td>
 </tr>
 <tr>
 <td><code>origin_code</code>, <code>origin</code></td>
@@ -485,6 +522,18 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2014-2016</code></p>
+        
+                                <input type="text"                    name="filter[year]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
+                   value="2014-2016"
+                   data-component="query" placeholder="filter[year]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
@@ -634,7 +683,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                 </div>
                                     <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
                         <pre><code class="language-bash">curl --request GET \
-    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100" \
+    --get "https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100" \
     --header "X-API-Key: {YOUR_API_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre>                    </div>
@@ -645,6 +694,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
 
 const params = {
     "filter[brand]": "BR",
+    "filter[year]": "2014-2016",
     "filter[price][gte]": "300",
     "filter[price][lte]": "1000",
     "filter[in_stock]": "1",
@@ -683,6 +733,7 @@ $response = $client-&gt;get(
         ],
         'query' =&gt; [
             'filter[brand]' =&gt; 'BR',
+            'filter[year]' =&gt; '2014-2016',
             'filter[price][gte]' =&gt; '300',
             'filter[price][lte]' =&gt; '1000',
             'filter[in_stock]' =&gt; '1',
@@ -705,6 +756,7 @@ import json
 url = 'https://api.hditsolutions.com/api/v1/products'
 params = {
   'filter[brand]': 'BR',
+  'filter[year]': '2014-2016',
   'filter[price][gte]': '300',
   'filter[price][lte]': '1000',
   'filter[in_stock]': '1',
@@ -736,7 +788,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: a98b208e-1060-4902-86dd-2620e3f138c9
+x-request-id: e828f433-e599-4a81-ac58-ffd91610c865
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -784,11 +836,11 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 5,
         &quot;last_page&quot;: 1,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;
     },
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
-        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v1/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
         &quot;prev&quot;: null,
         &quot;next&quot;: null
     }
@@ -820,16 +872,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Download full catalogue</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">GET api/v1/products/download</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/download</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>The whole catalogue (every item exactly as in the product file) as one pre-built gzip file (<code>application/gzip</code>, JSON inside:
-<code>{"data":[…],"meta":{…}}</code>). Same data as <code>/products</code> without paging. <strong>Recommended way to sync everything</strong>
-(the feed updates about every 30 minutes). Send <code>If-None-Match</code> with the previous ETag to get <code>304</code> when unchanged.</p></div>
             
             <form id="form-GETapi-v1-products-download" data-method="GET"
                   data-path="api/v1/products/download"
@@ -963,39 +1012,7 @@ response.json()</code></pre>                    </div>
                             </div>
 
             <div id="example-responses-GETapi-v1-products-download" class="space-y-4">
-                                                            <div>
-                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
-                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
-                                Example response · application/gzip (shown decompressed)
-                            </p>
-                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
-    &quot;data&quot;: [
-        {
-            &quot;ITCODE&quot;: &quot;0036&quot;,
-            &quot;ITCATE&quot;: &quot;2456018&quot;,
-            &quot;ITGRP&quot;: &quot;TYRE&quot;,
-            &quot;ITBRND&quot;: &quot;LFN&quot;,
-            &quot;ITDESC&quot;: &quot;LAUFEN 245/60R18 105T LD01-2024 S&quot;,
-            &quot;STOCK&quot;: 0,
-            &quot;SPRICE&quot;: 270,
-            &quot;WPRICE&quot;: 390,
-            &quot;ITORIGIN&quot;: &quot;KOREA&quot;
-        }
-    ],
-    &quot;meta&quot;: {
-        &quot;total&quot;: 7528,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:10:54+04:00&quot;
-    }
-}</code></pre>
-                        </div>
-                                            <div>
-                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
-                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-sky-400/15 text-sky-300">304</span>
-                                Example response · unchanged since your last download (If-None-Match)
-                            </p>
-                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"><code class="text-slate-400">Empty response</code></pre>
-                        </div>
-                                                </div>
+                                                                </div>
 
             <div id="execution-results-GETapi-v1-products-download" hidden>
                 <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v1-products-download"></span></p>
@@ -1197,7 +1214,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a08d11c0-ed6a-48b5-963c-080d53d23663
+x-request-id: d2d32e45-f88b-45b9-b1b0-7f6a8e271a66
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -1211,7 +1228,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;a08d11c0-ed6a-48b5-963c-080d53d23663&quot;
+        &quot;request_id&quot;: &quot;d2d32e45-f88b-45b9-b1b0-7f6a8e271a66&quot;
     }
 }</code></pre>
                         </div>
@@ -1500,7 +1517,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 916046d7-00b4-41b0-8fbf-2fd7830de756
+x-request-id: 25dc1640-fcc8-4325-800e-5996ffdcd326
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3418,7 +3435,7 @@ access-control-allow-origin: *
         &quot;per_page&quot;: 100,
         &quot;total&quot;: 9467,
         &quot;last_page&quot;: 95,
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;
     },
     &quot;links&quot;: {
         &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v1/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
@@ -3629,7 +3646,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 309af125-d7eb-4744-8e4d-1a5c127bf6ed
+x-request-id: 37825ef8-a771-436f-82ca-becd660e16db
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -3643,7 +3660,7 @@ access-control-allow-origin: *
     &quot;error&quot;: {
         &quot;code&quot;: &quot;NOT_FOUND&quot;,
         &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
-        &quot;request_id&quot;: &quot;309af125-d7eb-4744-8e4d-1a5c127bf6ed&quot;
+        &quot;request_id&quot;: &quot;37825ef8-a771-436f-82ca-becd660e16db&quot;
     }
 }</code></pre>
                         </div>
@@ -3831,7 +3848,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: 0b90e867-b098-4a2a-8c3e-4ff0444f9203
+x-request-id: 8eb285d0-5341-44e4-afe4-d0f2c89e2798
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -6991,7 +7008,7 @@ access-control-allow-origin: *
         }
     },
     &quot;meta&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;,
         &quot;currency&quot;: &quot;AED&quot;
     }
 }</code></pre>
@@ -7178,7 +7195,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a4bcded4-21f6-4d60-a9da-8eeceade005f
+x-request-id: a7b3ccf0-37d1-4fe0-840a-e7a0002335eb
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7191,10 +7208,10 @@ access-control-allow-origin: *
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
         &quot;company&quot;: {
-            &quot;code&quot;: &quot;EXAMPLE-093D06&quot;,
+            &quot;code&quot;: &quot;EXAMPLE-E0D8D4&quot;,
             &quot;name&quot;: &quot;Example Company&quot;
         },
-        &quot;api_key_prefix&quot;: &quot;kl_s564m&quot;,
+        &quot;api_key_prefix&quot;: &quot;kl_tWS1N&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
         &quot;api_version&quot;: &quot;1.0.0&quot;,
@@ -7233,6 +7250,13 @@ access-control-allow-origin: *
                 &quot;type&quot;: &quot;string&quot;,
                 &quot;group&quot;: &quot;Basic&quot;,
                 &quot;description&quot;: &quot;Brand code exactly as in the feed (BR, MIC, P&hellip;).&quot;
+            },
+            {
+                &quot;key&quot;: &quot;year&quot;,
+                &quot;label&quot;: &quot;Year&quot;,
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;group&quot;: &quot;Basic&quot;,
+                &quot;description&quot;: &quot;Model / production year, e.g. 2026. Range: filter[year]=2014-2016.&quot;
             },
             {
                 &quot;key&quot;: &quot;origin_code&quot;,
@@ -7568,7 +7592,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 29ce44cb-ada7-4c94-8ebf-cfa0c940fd1c
+x-request-id: b8ffa6d0-ae1f-44d8-a474-f6c9b5079942
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7764,7 +7788,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
-x-request-id: da734c53-a013-4863-b9d1-e6d7b63b4ace
+x-request-id: 745ee22e-edda-441b-865e-e8ac1eed475b
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -7776,7 +7800,7 @@ access-control-allow-origin: *
                                 </details>
                                                         <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
     &quot;data&quot;: {
-        &quot;feed_updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;,
         &quot;products&quot;: 7528,
         &quot;products_in_stock&quot;: 1909,
         &quot;stock_rows&quot;: 9467,
@@ -7968,7 +7992,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4574e869-ce84-42ce-a8b1-4527132d1d42
+x-request-id: 172004ee-5099-40eb-88c3-c9c135dd03d3
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8168,7 +8192,7 @@ response.json()</code></pre>                    </div>
                                     <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 024b82b7-4dbd-4ff5-9d51-cbcb90dd8e75
+x-request-id: 485841ba-3350-499c-ada3-119c1f1f5058
 x-api-version: 1.0.0
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
@@ -8182,14 +8206,14 @@ access-control-allow-origin: *
     &quot;status&quot;: &quot;degraded&quot;,
     &quot;database&quot;: &quot;ok&quot;,
     &quot;feed&quot;: {
-        &quot;updated_at&quot;: &quot;2026-11-25T13:24:02+04:00&quot;,
-        &quot;age_minutes&quot;: 1200,
+        &quot;updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;,
+        &quot;age_minutes&quot;: 1199,
         &quot;fresh&quot;: false
     },
     &quot;api_version&quot;: &quot;1.0.0&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
-    &quot;time&quot;: &quot;2026-11-26T09:24:45+04:00&quot;
+    &quot;time&quot;: &quot;2026-11-28T10:14:41+04:00&quot;
 }</code></pre>
                         </div>
                                                 </div>
@@ -8201,6 +8225,3267 @@ access-control-allow-origin: *
             <div id="execution-error-GETapi-v1-health" hidden>
                 <p class="text-xs font-medium text-rose-300">Request failed with error</p>
                 <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v1-health">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="products-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products (v2)</h1>
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>, "above 2014"). Every v1 filter
+works, incl. <code>filter[year]=2016-2020</code>.</p></div>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="products-v2-GETapi-v2-products"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List products</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/products</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
+(brand, price, size, …), in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
+Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
+Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.</p></div>
+            
+            <form id="form-GETapi-v2-products" data-method="GET"
+                  data-path="api/v2/products"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v2-products', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v2-products" onclick="tryItOut('GETapi-v2-products');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v2-products" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v2-products" onclick="cancelTryOut('GETapi-v2-products');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Query Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">BR</code></p>
+        
+                                <input type="text"                    name="filter[brand]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="BR"
+                   data-component="query" placeholder="filter[brand]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2014-2016</code></p>
+        
+                                <input type="text"                    name="filter[year]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="2014-2016"
+                   data-component="query" placeholder="filter[year]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">300</code></p>
+        
+                                <input type="number" step="any"                   name="filter[price][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="300"
+                   data-component="query" placeholder="filter[price][gte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1000</code></p>
+        
+                                <input type="number" step="any"                   name="filter[price][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="1000"
+                   data-component="query" placeholder="filter[price][lte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">true</code></p>
+        
+                                <div class="mt-2 flex gap-4 text-sm">
+                <label data-endpoint="GETapi-v2-products" class="hidden items-center gap-1.5">
+                    <input type="radio" name="filter[in_stock]" value="1"
+                           data-endpoint="GETapi-v2-products" data-component="query" class="accent-orange"> <code>true</code>
+                </label>
+                <label data-endpoint="GETapi-v2-products" class="hidden items-center gap-1.5">
+                    <input type="radio" name="filter[in_stock]" value="0"
+                           data-endpoint="GETapi-v2-products" data-component="query" class="accent-orange"> <code>false</code>
+                </label>
+            </div>
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">205/55R16</code></p>
+        
+                                <input type="text"                    name="filter[size]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="205/55R16"
+                   data-component="query" placeholder="filter[size]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002,003</code></p>
+        
+                                <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="002,003"
+                   data-component="query" placeholder="filter[warehouse]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">turanza 205</code></p>
+        
+                                <input type="text"                    name="search" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="turanza 205"
+                   data-component="query" placeholder="search">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">-price,brand</code></p>
+        
+                                <input type="text"                    name="sort" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="-price,brand"
+                   data-component="query" placeholder="sort">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">ITCODE,ITDESC,ITBRND,STOCK</code></p>
+        
+                                <input type="text"                    name="fields" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="ITCODE,ITDESC,ITBRND,STOCK"
+                   data-component="query" placeholder="fields">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="1"
+                   data-component="query" placeholder="page">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
+                   value="100"
+                   data-component="query" placeholder="per_page">
+            </div>
+                                            </div>
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v2-products" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v2-products">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v2-products" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
+    --get "https://api.hditsolutions.com/api/v2/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza+205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100" \
+    --header "X-API-Key: {YOUR_API_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
+    "https://api.hditsolutions.com/api/v2/products"
+);
+
+const params = {
+    "filter[brand]": "BR",
+    "filter[year]": "2014-2016",
+    "filter[price][gte]": "300",
+    "filter[price][lte]": "1000",
+    "filter[in_stock]": "1",
+    "filter[size]": "205/55R16",
+    "filter[warehouse]": "002,003",
+    "search": "turanza 205",
+    "sort": "-price,brand",
+    "fields": "ITCODE,ITDESC,ITBRND,STOCK",
+    "page": "1",
+    "per_page": "100",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-Key": "{YOUR_API_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+$url = 'https://api.hditsolutions.com/api/v2/products';
+$response = $client-&gt;get(
+    $url,
+    [
+        'headers' =&gt; [
+            'X-API-Key' =&gt; '{YOUR_API_KEY}',
+            'Content-Type' =&gt; 'application/json',
+            'Accept' =&gt; 'application/json',
+        ],
+        'query' =&gt; [
+            'filter[brand]' =&gt; 'BR',
+            'filter[year]' =&gt; '2014-2016',
+            'filter[price][gte]' =&gt; '300',
+            'filter[price][lte]' =&gt; '1000',
+            'filter[in_stock]' =&gt; '1',
+            'filter[size]' =&gt; '205/55R16',
+            'filter[warehouse]' =&gt; '002,003',
+            'search' =&gt; 'turanza 205',
+            'sort' =&gt; '-price,brand',
+            'fields' =&gt; 'ITCODE,ITDESC,ITBRND,STOCK',
+            'page' =&gt; '1',
+            'per_page' =&gt; '100',
+        ],
+    ]
+);
+$body = $response-&gt;getBody();
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
+import json
+
+url = 'https://api.hditsolutions.com/api/v2/products'
+params = {
+  'filter[brand]': 'BR',
+  'filter[year]': '2014-2016',
+  'filter[price][gte]': '300',
+  'filter[price][lte]': '1000',
+  'filter[in_stock]': '1',
+  'filter[size]': '205/55R16',
+  'filter[warehouse]': '002,003',
+  'search': 'turanza 205',
+  'sort': '-price,brand',
+  'fields': 'ITCODE,ITDESC,ITBRND,STOCK',
+  'page': '1',
+  'per_page': '100',
+}
+headers = {
+  'X-API-Key': '{YOUR_API_KEY}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+}
+
+response = requests.request('GET', url, headers=headers, params=params)
+response.json()</code></pre>                    </div>
+                            </div>
+
+            <div id="example-responses-GETapi-v2-products" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
+content-type: application/json
+x-request-id: 201e9516-9b12-4a66-b40f-de88ddd7ae1d
+x-api-version: 1.0.0
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: *
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
+    &quot;data&quot;: [
+        {
+            &quot;ITCODE&quot;: &quot;10043&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 AO-2024 S&quot;,
+            &quot;STOCK&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10347&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/60R16 96W TURANZA T005A THAI-2026&quot;,
+            &quot;STOCK&quot;: 4
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13450&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 *-2025&quot;,
+            &quot;STOCK&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13830&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/55R16 91W TURANZA T005 AO-2025 S&quot;,
+            &quot;STOCK&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4310&quot;,
+            &quot;ITBRND&quot;: &quot;BR&quot;,
+            &quot;ITDESC&quot;: &quot;BR 205/65 R16 95H TURANZA T005A JAP-2026&quot;,
+            &quot;STOCK&quot;: 0
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;page&quot;: 1,
+        &quot;per_page&quot;: 100,
+        &quot;total&quot;: 5,
+        &quot;last_page&quot;: 1,
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;
+    },
+    &quot;links&quot;: {
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v2/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v2/products?filter%5Bbrand%5D=BR&amp;filter%5Byear%5D=2014-2016&amp;filter%5Bprice%5D%5Bgte%5D=300&amp;filter%5Bprice%5D%5Blte%5D=1000&amp;filter%5Bin_stock%5D=1&amp;filter%5Bsize%5D=205%2F55R16&amp;filter%5Bwarehouse%5D=002%2C003&amp;search=turanza%20205&amp;sort=-price%2Cbrand&amp;fields=ITCODE%2CITDESC%2CITBRND%2CSTOCK&amp;page=1&amp;per_page=100&quot;,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: null
+    }
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v2-products" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v2-products"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v2-products" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v2-products" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v2-products">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+                                    <section id="products-v2-GETapi-v2-products-download"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">GET api/v2/products/download</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/products/download</code>
+                </div>
+            
+            
+            <form id="form-GETapi-v2-products-download" data-method="GET"
+                  data-path="api/v2/products/download"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v2-products-download', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v2-products-download" onclick="tryItOut('GETapi-v2-products-download');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v2-products-download" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v2-products-download" onclick="cancelTryOut('GETapi-v2-products-download');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products-download"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products-download"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products-download"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v2-products-download" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v2-products-download">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v2-products-download" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
+    --get "https://api.hditsolutions.com/api/v2/products/download" \
+    --header "X-API-Key: {YOUR_API_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
+    "https://api.hditsolutions.com/api/v2/products/download"
+);
+
+const headers = {
+    "X-API-Key": "{YOUR_API_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+$url = 'https://api.hditsolutions.com/api/v2/products/download';
+$response = $client-&gt;get(
+    $url,
+    [
+        'headers' =&gt; [
+            'X-API-Key' =&gt; '{YOUR_API_KEY}',
+            'Content-Type' =&gt; 'application/json',
+            'Accept' =&gt; 'application/json',
+        ],
+    ]
+);
+$body = $response-&gt;getBody();
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
+import json
+
+url = 'https://api.hditsolutions.com/api/v2/products/download'
+headers = {
+  'X-API-Key': '{YOUR_API_KEY}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+}
+
+response = requests.request('GET', url, headers=headers)
+response.json()</code></pre>                    </div>
+                            </div>
+
+            <div id="example-responses-GETapi-v2-products-download" class="space-y-4">
+                                                                </div>
+
+            <div id="execution-results-GETapi-v2-products-download" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v2-products-download"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v2-products-download" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v2-products-download" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v2-products-download">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+                                    <section id="products-v2-GETapi-v2-products--itemCode-"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Get one product</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/products/{itemCode}</code>
+                </div>
+            
+                            <div class="prose-klever mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
+            
+            <form id="form-GETapi-v2-products--itemCode-" data-method="GET"
+                  data-path="api/v2/products/{itemCode}"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v2-products--itemCode-', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v2-products--itemCode-" onclick="tryItOut('GETapi-v2-products--itemCode-');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v2-products--itemCode-" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v2-products--itemCode-" onclick="cancelTryOut('GETapi-v2-products--itemCode-');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products--itemCode-"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">URL Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
+        
+                                <input type="text"                    name="itemCode" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products--itemCode-"
+                   value="/^^"
+                   data-component="url" placeholder="itemCode">
+            </div>
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
+        
+                                <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products--itemCode-"
+                   value="00001"
+                   data-component="url" placeholder="item_code">
+            </div>
+                                            </div>
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v2-products--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v2-products--itemCode-">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v2-products--itemCode-" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
+    --get "https://api.hditsolutions.com/api/v2/products//^^" \
+    --header "X-API-Key: {YOUR_API_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
+    "https://api.hditsolutions.com/api/v2/products//^^"
+);
+
+const headers = {
+    "X-API-Key": "{YOUR_API_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+$url = 'https://api.hditsolutions.com/api/v2/products//^^';
+$response = $client-&gt;get(
+    $url,
+    [
+        'headers' =&gt; [
+            'X-API-Key' =&gt; '{YOUR_API_KEY}',
+            'Content-Type' =&gt; 'application/json',
+            'Accept' =&gt; 'application/json',
+        ],
+    ]
+);
+$body = $response-&gt;getBody();
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
+import json
+
+url = 'https://api.hditsolutions.com/api/v2/products//^^'
+headers = {
+  'X-API-Key': '{YOUR_API_KEY}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+}
+
+response = requests.request('GET', url, headers=headers)
+response.json()</code></pre>                    </div>
+                            </div>
+
+            <div id="example-responses-GETapi-v2-products--itemCode-" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-amber-400/15 text-amber-300">404</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-request-id: fb0f3514-ac7d-445f-8d37-e64ea11845e8
+x-api-version: 1.0.0
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: *
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
+    &quot;error&quot;: {
+        &quot;code&quot;: &quot;NOT_FOUND&quot;,
+        &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
+        &quot;request_id&quot;: &quot;fb0f3514-ac7d-445f-8d37-e64ea11845e8&quot;
+    }
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v2-products--itemCode-" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v2-products--itemCode-"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v2-products--itemCode-" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v2-products--itemCode-" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v2-products--itemCode-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+                                    </div>
+    </section>
+    <section class="mt-16">
+        <h1 id="stock-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock (v2)</h1>
+                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only stock rows of products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>).</p></div>
+        
+        <div class="mt-6 space-y-8">
+                                                                <section id="stock-v2-GETapi-v2-stock"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List stock rows</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/stock</code>
+                </div>
+            
+            
+            <form id="form-GETapi-v2-stock" data-method="GET"
+                  data-path="api/v2/stock"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v2-stock', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v2-stock" onclick="tryItOut('GETapi-v2-stock');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v2-stock" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v2-stock" onclick="cancelTryOut('GETapi-v2-stock');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-stock"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Query Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001,00002</code></p>
+        
+                                <input type="text"                    name="filter[item_code]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="00001,00002"
+                   data-component="query" placeholder="filter[item_code]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002</code></p>
+        
+                                <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="002"
+                   data-component="query" placeholder="filter[warehouse]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="filter[quantity][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="1"
+                   data-component="query" placeholder="filter[quantity][gte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="filter[quantity][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="100"
+                   data-component="query" placeholder="filter[quantity][lte]">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
+        
+                                <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="1"
+                   data-component="query" placeholder="page">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
+        
+                                <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
+                   value="100"
+                   data-component="query" placeholder="per_page">
+            </div>
+                                            </div>
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v2-stock" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v2-stock">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v2-stock" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
+    --get "https://api.hditsolutions.com/api/v2/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100" \
+    --header "X-API-Key: {YOUR_API_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
+    "https://api.hditsolutions.com/api/v2/stock"
+);
+
+const params = {
+    "filter[item_code]": "00001,00002",
+    "filter[warehouse]": "002",
+    "filter[quantity][gte]": "1",
+    "filter[quantity][lte]": "100",
+    "page": "1",
+    "per_page": "100",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-Key": "{YOUR_API_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+$url = 'https://api.hditsolutions.com/api/v2/stock';
+$response = $client-&gt;get(
+    $url,
+    [
+        'headers' =&gt; [
+            'X-API-Key' =&gt; '{YOUR_API_KEY}',
+            'Content-Type' =&gt; 'application/json',
+            'Accept' =&gt; 'application/json',
+        ],
+        'query' =&gt; [
+            'filter[item_code]' =&gt; '00001,00002',
+            'filter[warehouse]' =&gt; '002',
+            'filter[quantity][gte]' =&gt; '1',
+            'filter[quantity][lte]' =&gt; '100',
+            'page' =&gt; '1',
+            'per_page' =&gt; '100',
+        ],
+    ]
+);
+$body = $response-&gt;getBody();
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
+import json
+
+url = 'https://api.hditsolutions.com/api/v2/stock'
+params = {
+  'filter[item_code]': '00001,00002',
+  'filter[warehouse]': '002',
+  'filter[quantity][gte]': '1',
+  'filter[quantity][lte]': '100',
+  'page': '1',
+  'per_page': '100',
+}
+headers = {
+  'X-API-Key': '{YOUR_API_KEY}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+}
+
+response = requests.request('GET', url, headers=headers, params=params)
+response.json()</code></pre>                    </div>
+                            </div>
+
+            <div id="example-responses-GETapi-v2-stock" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-emerald-400/15 text-emerald-300">200</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
+content-type: application/json
+x-request-id: 45f17d70-1ae5-4470-ac66-15226f3bb0c3
+x-api-version: 1.0.0
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: *
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
+    &quot;data&quot;: [
+        {
+            &quot;ITCODE&quot;: &quot;10063&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 805.019,
+            &quot;OPSTK&quot;: 20,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13716&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 820,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13409&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 435,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12452&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 251.41,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12541&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 87.792,
+            &quot;OPSTK&quot;: 5,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12686&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 380,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12665&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 600,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13050&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 531.8269,
+            &quot;OPSTK&quot;: 13,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1752&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 642.255,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;9640&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 191.96,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12349&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 140.2077,
+            &quot;OPSTK&quot;: 31,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5019&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 406.3633,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13374&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 256.76,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1533&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 117.07,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13385&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1050,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12429&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 60.81,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13417&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 579.0913,
+            &quot;OPSTK&quot;: 40,
+            &quot;STOCK&quot;: 8,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12521&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 392.3417,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10553&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 128.59,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13309&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 864.705,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13537&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 912.765,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4834&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 869.26,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12923&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 231.0142,
+            &quot;OPSTK&quot;: 26,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12569&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 325.7325,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12566&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 251.6687,
+            &quot;OPSTK&quot;: 38,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12983&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 398.18,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12790&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 100.745,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13688&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 175,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13591&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 296.88,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13819&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 440,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;3042&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 670,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11288&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 235,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1211&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 200,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13386&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 880,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12242&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 175.3238,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5030&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 175.81,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13012&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 260,
+            &quot;OPSTK&quot;: 11,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12412&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 142.535,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12792&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;007&quot;,
+            &quot;OPRATE&quot;: 126.1932,
+            &quot;OPSTK&quot;: 28,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12626&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 376.19,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12943&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 860,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1426&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1405,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13347&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 142.305,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;5008&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 50,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13598&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 196.36,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12791&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 102.04,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10073&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 116.13,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10337&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 120,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1771&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 313.1238,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11614&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 319.49,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13125&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 537.47,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1139&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 256.298,
+            &quot;OPSTK&quot;: 20,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4064&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 131.75,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12595&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 292.263,
+            &quot;OPSTK&quot;: 10,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12973&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 270,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13216&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 515.625,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1738&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 160.15,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12956&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 855.792,
+            &quot;OPSTK&quot;: 5,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13206&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 390,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 8,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12683&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 313.75,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;4445&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 214.63,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13515&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 340,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13725&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 190,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13240&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 435,
+            &quot;OPSTK&quot;: 26,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12279&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 174.96,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1516&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 155.92,
+            &quot;OPSTK&quot;: 39,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12721&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 297.33,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;9882&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 192.63,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12286&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 332.3624,
+            &quot;OPSTK&quot;: 90,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10367&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 86.21,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11482&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 404.4,
+            &quot;OPSTK&quot;: 23,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13142&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1175.6917,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 4,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12964&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 909.7245,
+            &quot;OPSTK&quot;: 11,
+            &quot;STOCK&quot;: 6,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13440&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 513.95,
+            &quot;OPSTK&quot;: 9,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12230&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 157.765,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12691&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 275,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12266&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 181.515,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10176&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 661.0875,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13228&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 390,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12679&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 247.267,
+            &quot;OPSTK&quot;: 10,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1371&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 215,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 2,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13618&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 196.36,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11528&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 464.0217,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 20,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1248&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 200,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12024&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 573.4952,
+            &quot;OPSTK&quot;: 23,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13711&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 315,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 6,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11224&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1181.25,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;1379&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 201.58,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;10298&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 128.4675,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12294&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;005&quot;,
+            &quot;OPRATE&quot;: 263.89,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12826&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 127.8783,
+            &quot;OPSTK&quot;: 12,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12374&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 63.5163,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13026&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 440,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 1,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12017&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;001&quot;,
+            &quot;OPRATE&quot;: 1100,
+            &quot;OPSTK&quot;: 14,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13183&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 536.3325,
+            &quot;OPSTK&quot;: 8,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12996&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;002&quot;,
+            &quot;OPRATE&quot;: 400.8233,
+            &quot;OPSTK&quot;: 3,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13559&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 728.53,
+            &quot;OPSTK&quot;: 2,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;13653&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;003&quot;,
+            &quot;OPRATE&quot;: 360.62,
+            &quot;OPSTK&quot;: 1,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;12992&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 288.39,
+            &quot;OPSTK&quot;: 6,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        },
+        {
+            &quot;ITCODE&quot;: &quot;11838&quot;,
+            &quot;BATCHNO&quot;: &quot;&quot;,
+            &quot;EXPDATE&quot;: null,
+            &quot;STKLOC&quot;: &quot;004&quot;,
+            &quot;OPRATE&quot;: 80.53,
+            &quot;OPSTK&quot;: 4,
+            &quot;STOCK&quot;: 0,
+            &quot;OPVAL&quot;: 0,
+            &quot;RESVSTK&quot;: 0,
+            &quot;MNSTK&quot;: 0,
+            &quot;SLNO&quot;: 0,
+            &quot;ManfDate&quot;: null,
+            &quot;AGE1&quot;: null,
+            &quot;AGE2&quot;: null,
+            &quot;AGE3&quot;: null,
+            &quot;AGE4&quot;: null,
+            &quot;WTD_AVG&quot;: 0
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;page&quot;: 1,
+        &quot;per_page&quot;: 100,
+        &quot;total&quot;: 9466,
+        &quot;last_page&quot;: 95,
+        &quot;feed_updated_at&quot;: &quot;2026-11-27T14:15:02+04:00&quot;
+    },
+    &quot;links&quot;: {
+        &quot;first&quot;: &quot;https://api.hditsolutions.com/api/v2/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=1&amp;per_page=100&quot;,
+        &quot;last&quot;: &quot;https://api.hditsolutions.com/api/v2/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=95&amp;per_page=100&quot;,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: &quot;https://api.hditsolutions.com/api/v2/stock?filter%5Bitem_code%5D=00001%2C00002&amp;filter%5Bwarehouse%5D=002&amp;filter%5Bquantity%5D%5Bgte%5D=1&amp;filter%5Bquantity%5D%5Blte%5D=100&amp;page=2&amp;per_page=100&quot;
+    }
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v2-stock" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v2-stock"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v2-stock" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v2-stock" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v2-stock">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+                                    <section id="stock-v2-GETapi-v2-stock--itemCode-"
+         class="scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-white/10">
+    <div class="grid lg:grid-cols-2">
+
+        
+        <div class="min-w-0 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
+                            </div>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Stock for one item</h2>
+
+                            <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
+                    <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/stock/{itemCode}</code>
+                </div>
+            
+            
+            <form id="form-GETapi-v2-stock--itemCode-" data-method="GET"
+                  data-path="api/v2/stock/{itemCode}"
+                  data-authed="1"
+                  data-hasfiles="0"
+                  data-isarraybody="0"
+                  autocomplete="off"
+                  onsubmit="event.preventDefault(); executeTryOut('GETapi-v2-stock--itemCode-', this);"
+                  class="mt-6">
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-tryout-GETapi-v2-stock--itemCode-" onclick="tryItOut('GETapi-v2-stock--itemCode-');"
+                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                        <button type="submit" id="btn-executetryout-GETapi-v2-stock--itemCode-" hidden
+                                data-initial-text="Send Request 💥"
+                                data-loading-text="⏱ Sending..."
+                                class="rounded-lg bg-orange px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange/90 disabled:opacity-60">Send Request 💥</button>
+                        <button type="button" id="btn-canceltryout-GETapi-v2-stock--itemCode-" onclick="cancelTryOut('GETapi-v2-stock--itemCode-');" hidden
+                                class="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/20 dark:hover:bg-white/5">Cancel 🛑</button>
+                    </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Headers</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
+        
+                                <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-stock--itemCode-"
+                   value="{YOUR_API_KEY}"
+                   data-component="header" placeholder="X-API-Key">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Content-Type" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Content-Type">
+            </div>
+                                                                                <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
+        
+                                <input type="text"                    name="Accept" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock--itemCode-"
+                   value="application/json"
+                   data-component="header" placeholder="Accept">
+            </div>
+                                            </div>
+                
+                                    <h3 class="mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">URL Parameters</h3>
+                    <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
+        
+                                <input type="text"                    name="itemCode" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock--itemCode-"
+                   value="/^^"
+                   data-component="url" placeholder="itemCode">
+            </div>
+                                                    <div class="py-3">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
+
+            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
+        
+                                <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock--itemCode-"
+                   value="00001"
+                   data-component="url" placeholder="item_code">
+            </div>
+                                            </div>
+                
+                
+                            </form>
+
+                    </div>
+
+        
+        <div id="code-GETapi-v2-stock--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+            <div id="example-requests-GETapi-v2-stock--itemCode-">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
+                                                    <button type="button" role="tab" data-lang-tab="bash"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">cURL</button>
+                                                    <button type="button" role="tab" data-lang-tab="javascript"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">JavaScript</button>
+                                                    <button type="button" role="tab" data-lang-tab="php"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">PHP</button>
+                                                    <button type="button" role="tab" data-lang-tab="python"
+                                    class="whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:text-white">Python</button>
+                                            </div>
+                    <button type="button" data-copy="example-requests-GETapi-v2-stock--itemCode-" class="rounded-md px-2 py-1 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white">Copy</button>
+                </div>
+                                    <div data-lang="bash" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-bash">curl --request GET \
+    --get "https://api.hditsolutions.com/api/v2/stock//^^" \
+    --header "X-API-Key: {YOUR_API_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre>                    </div>
+                                    <div data-lang="javascript" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-javascript">const url = new URL(
+    "https://api.hditsolutions.com/api/v2/stock//^^"
+);
+
+const headers = {
+    "X-API-Key": "{YOUR_API_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre>                    </div>
+                                    <div data-lang="php" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-php">$client = new \GuzzleHttp\Client();
+$url = 'https://api.hditsolutions.com/api/v2/stock//^^';
+$response = $client-&gt;get(
+    $url,
+    [
+        'headers' =&gt; [
+            'X-API-Key' =&gt; '{YOUR_API_KEY}',
+            'Content-Type' =&gt; 'application/json',
+            'Accept' =&gt; 'application/json',
+        ],
+    ]
+);
+$body = $response-&gt;getBody();
+print_r(json_decode((string) $body));</code></pre>                    </div>
+                                    <div data-lang="python" class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-white/10 [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0">
+                        <pre><code class="language-python">import requests
+import json
+
+url = 'https://api.hditsolutions.com/api/v2/stock//^^'
+headers = {
+  'X-API-Key': '{YOUR_API_KEY}',
+  'Content-Type': 'application/json',
+  'Accept': 'application/json'
+}
+
+response = requests.request('GET', url, headers=headers)
+response.json()</code></pre>                    </div>
+                            </div>
+
+            <div id="example-responses-GETapi-v2-stock--itemCode-" class="space-y-4">
+                                                            <div>
+                            <p class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                <span class="rounded-md px-1.5 py-0.5 font-mono font-semibold bg-amber-400/15 text-amber-300">404</span>
+                                Example response
+                            </p>
+                                                            <details class="mt-2 text-xs text-slate-400">
+                                    <summary class="cursor-pointer select-none hover:text-white">Response headers</summary>
+                                    <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-request-id: 29d79516-7323-44a2-8e20-e6d6ac27a616
+x-api-version: 1.0.0
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: SAMEORIGIN
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000; includeSubDomains
+access-control-allow-origin: *
+</code></pre>
+                                </details>
+                                                        <pre class="mt-2 max-h-96 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed ring-1 ring-white/10"> <code class="language-json">{
+    &quot;error&quot;: {
+        &quot;code&quot;: &quot;NOT_FOUND&quot;,
+        &quot;message&quot;: &quot;Unknown endpoint. See /docs.&quot;,
+        &quot;request_id&quot;: &quot;29d79516-7323-44a2-8e20-e6d6ac27a616&quot;
+    }
+}</code></pre>
+                        </div>
+                                                </div>
+
+            <div id="execution-results-GETapi-v2-stock--itemCode-" hidden>
+                <p class="text-xs font-medium text-emerald-300">Received response <span id="execution-response-status-GETapi-v2-stock--itemCode-"></span></p>
+                <pre class="mt-2 max-h-[28rem] overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] leading-relaxed text-slate-100 ring-1 ring-emerald-400/30"><code id="execution-response-content-GETapi-v2-stock--itemCode-" data-empty-response-text="<Empty response>"></code></pre>
+            </div>
+            <div id="execution-error-GETapi-v2-stock--itemCode-" hidden>
+                <p class="text-xs font-medium text-rose-300">Request failed with error</p>
+                <pre class="mt-2 overflow-auto rounded-xl bg-black/30 p-4 font-mono text-[12.5px] text-rose-200 ring-1 ring-rose-400/30"><code id="execution-error-message-GETapi-v2-stock--itemCode-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
@@ -8228,7 +11513,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
             <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v{{ config('api.contract_version') }}</p>
-            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 26, 2026</p>
+            <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.0.0 · Last updated: November 28, 2026</p>
         </footer>
     </div>
 </main>

@@ -47,6 +47,9 @@ class StockController extends ApiController
         $request->attributes->set('filters_used', $f ?: null);
 
         $rows = array_filter($this->feed->stock(), function ($r) use ($codes, $wh, $qty) {
+            if ($this->minYear() !== null && ! $this->yearAllowed($this->feed->product((string) $r[FeedRepository::S_CODE]))) {
+                return false; // older product (or no product) for this API version
+            }
             if ($codes !== null && ! in_array($r[FeedRepository::S_CODE], $codes, true)) {
                 return false;
             }
@@ -101,7 +104,8 @@ class StockController extends ApiController
         $raw = [];
         $locations = $this->locations($request);
         foreach ($this->feed->stock() as $r) {
-            if ($r[FeedRepository::S_CODE] === $itemCode && ($locations === null || in_array($r[FeedRepository::S_WAREHOUSE], $locations, true))) {
+            if ($r[FeedRepository::S_CODE] === $itemCode && ($locations === null || in_array($r[FeedRepository::S_WAREHOUSE], $locations, true))
+                && ($this->minYear() === null || $this->yearAllowed($this->feed->product($itemCode)))) {
                 $stocks[] = ['warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => $r[FeedRepository::S_QTY]];
                 $raw[] = $this->pickRaw($request, FeedRepository::rawStock($r));
             }
