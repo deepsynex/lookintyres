@@ -3,9 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Spatie\Activitylog\Models\Activity;
 
-/** An order (table "orders", from Lookin-Orders_and_Order_Items_Table_Fields.xlsx). */
+/**
+ * An order (table "orders", from Lookin-Orders_and_Order_Items_Table_Fields.xlsx).
+ * customer_id = companies.id; company_user_id = the portal user who placed it.
+ */
 class Order extends Model
 {
     public const STATUSES = ['cart', 'pending', 'confirmed', 'processing', 'completed', 'cancelled'];
@@ -29,5 +35,39 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** The customer company. */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'customer_id')->withTrashed();
+    }
+
+    /** The portal user who placed the order. */
+    public function placedBy(): BelongsTo
+    {
+        return $this->belongsTo(CompanyUser::class, 'company_user_id')->withTrashed();
+    }
+
+    /** Status changes and comments (admin order page "Comments history"), newest first. */
+    public function history(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject')->where('log_name', 'orders')->latest('id');
+    }
+
+    /** Amount paid: the grand total once the payment status is "paid" (or refunded). */
+    public function totalPaid(): float
+    {
+        return in_array($this->payment_status, ['paid', 'refunded'], true) ? (float) $this->grand_total : 0.0;
+    }
+
+    public function totalRefunded(): float
+    {
+        return $this->payment_status === 'refunded' ? (float) $this->grand_total : 0.0;
+    }
+
+    public function totalDue(): float
+    {
+        return in_array($this->payment_status, ['paid', 'refunded'], true) ? 0.0 : (float) $this->grand_total;
     }
 }

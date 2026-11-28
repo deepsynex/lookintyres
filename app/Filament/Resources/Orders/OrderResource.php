@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Filament\Resources\Orders;
+
+use App\Filament\Resources\Companies\CompanyResource;
+use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Orders\Pages\ViewOrder;
+use App\Models\Order;
+use App\Portal\Pages\ProductBrowser;
+use BackedEnum;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Activity;
+use UnitEnum;
+
+/**
+ * Admin → Customers → Orders: orders placed in the customer portal, who placed them and what they
+ * ordered. Read-only except the status / comment update on the order page. The delivery address,
+ * delivery and payment / shipping details are deliberately not shown.
+ */
+class OrderResource extends Resource
+{
+    protected static ?string $model = Order::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Customers';
+
+    protected static ?string $navigationLabel = 'Orders';
+
+    protected static ?string $recordTitleAttribute = 'order_number';
+
+    protected static ?int $navigationSort = 2;
+
+    public static function canCreate(): bool
+    {
+        return false; // orders come from the customer portal
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $n = Order::query()->where('order_status', 'pending')->count();
+
+        return $n > 0 ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pending orders';
+    }
+
+    public static function statusColor(?string $status): string
+    {
+        return match ($status) {
+            'pending' => 'warning',
+            'confirmed', 'processing' => 'info',
+            'completed' => 'success',
+            'cancelled' => 'danger',
+            default => 'gray',
+        };
+    }
+
+    public static function paymentColor(?string $status): string
+    {
+        return match ($status) {
+            'paid' => 'success',
+            'refunded' => 'danger',
+            'pending' => 'warning',
+            default => 'gray',
+        };
+    }
+
+    public static function money(mixed $amount): string
+    {
+        return config('api.currency', 'AED').' '.number_format((float) $amount, 2);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['company', 'placedBy']);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('id', 'desc')
+            ->columns([
+                TextColumn::make('order_number')->label('Order #')->searchable()->sortable()->weight('bold')->fontFamily('mono')->copyable(),
+                TextColumn::make('order_date')->label('Order date')->dateTime('M j, Y, g:i A')->sortable(),
+                TextColumn::make('company.company_name')->label('Company')->searchable()->sortable()
+                    ->url(fn (Order $r) => $r->company ? CompanyResource::getUrl('view', ['record' => $r->company]) : null),
+                TextColumn::make('placedBy.name')->label('Placed by')->searchable()->sortable()->placeholder('—')
+                    ->description(fn (Order $r) => $r->placedBy?->email),
+                TextColumn::make('items_count')->label('Items')->counts('items')->sortable()->alignEnd(),
+                TextColumn::make('grand_total')->label('Grand total')->sortable()->alignEnd()->weight('medium')
+                    ->formatStateUsing(fn ($state) => self::money($state)),
+                TextColumn::make('order_status')->label('Status')->badge()->sortable()
+                    ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
+                TextColumn::make('payment_status')->label('Payment')->badge()->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
+            ])
+            ->filters([
+                SelectFilter::make('order_status')->label('Status')->multiple()
+                    ->options(array_combine(Order::STATUSES, array_map([Str::class, 'headline'], Order::STATUSES))),
+                SelectFilter::make('payment_status')->label('Payment')
+                    ->options(array_combine(Order::PAYMENT_STATUSES, array_map([Str::class, 'headline'], Order::PAYMENT_STATUSES))),
+                SelectFilter::make('customer_id')->label('Company')->relationship('company', 'company_name')->searchable()->preload(),
+                Filter::make('order_date')->schema([DatePicker::make('from'), DatePicker::make('until')])->columns(2)
+                    ->query(fn (Builder $q, array $data) => $q
+                        ->when($data['from'] ?? null, fn ($q, $d) => $q->whereDate('order_date', '>=', $d))
+                        ->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('order_date', '<=', $d)))
+                    ->indicateUsing(fn (array $data) => ($data['from'] ?? null) || ($data['until'] ?? null) ? 'Order date '.($data['from'] ?? '…').' – '.($data['until'] ?? '…') : null),
+            ])
+            ->recordActions([ViewAction::make()->iconButton()])
+            ->recordUrl(fn (Order $r) => self::getUrl('view', ['record' => $r]))
+            ->striped();
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        $row = fn (string $name, string $label) => TextEntry::make($name)->label($label)->inlineLabel();
+
+        return $schema->columns(1)->components([
+            Section::make('Order & account information')->schema([
+                Grid::make(['default' => 1, 'lg' => 2])->schema([
+                    Section::make(fn (Order $r) => 'Order # '.$r->order_number)->compact()->schema([
+                        $row('order_date', 'Order date')->dateTime('M j, Y, g:i:s A'),
+                        $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
+                        $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
+                        $row('placed_from', 'Placed from')->state('Customer portal'),
+                        $row('currency', 'Currency'),
+                        $row('customer_notes', 'Customer notes')->placeholder('—'),
+                    ]),
+                    Section::make('Account information')->compact()->schema([
+                        $row('placedBy.name', 'Customer name')->placeholder('—'),
+                        $row('placedBy.email', 'Email')->placeholder('—')->copyable()
+                            ->url(fn (Order $r) => $r->placedBy ? 'mailto:'.$r->placedBy->email : null),
+                        $row('placedBy.phone', 'Phone')->placeholder('—'),
+                        $row('placedBy.role', 'Role')->placeholder('—')->formatStateUsing(fn ($state) => Str::headline($state)),
+                        $row('company.company_name', 'Company')->color('primary')
+                            ->url(fn (Order $r) => $r->company ? CompanyResource::getUrl('view', ['record' => $r->company]) : null),
+                        $row('company.company_code', 'Company code')->placeholder('—'),
+                    ]),
+                ]),
+            ]),
+
+            Section::make('Items ordered')->schema([
+                RepeatableEntry::make('items')->hiddenLabel()->contained(false)
+                    ->table([
+                        TableColumn::make('Product'),
+                        TableColumn::make('SKU'),
+                        TableColumn::make('Item status'),
+                        TableColumn::make('Price')->alignment('end'),
+                        TableColumn::make('Qty')->alignment('end'),
+                        TableColumn::make('Subtotal')->alignment('end'),
+                        TableColumn::make('Tax amount')->alignment('end'),
+                        TableColumn::make('Tax %')->alignment('end'),
+                        TableColumn::make('Discount')->alignment('end'),
+                        TableColumn::make('Row total')->alignment('end'),
+                    ])
+                    ->schema([
+                        TextEntry::make('product_name')->weight('medium')
+                            ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
+                        TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
+                        TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
+                        TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
+                        TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
+                        TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
+                    ]),
+            ]),
+
+            Section::make('Order total')->schema([
+                Grid::make(['default' => 1, 'lg' => 2])->schema([
+                    Section::make('Comments history')->compact()->schema([
+                        TextEntry::make('comments')->hiddenLabel()->html()
+                            ->state(fn (Order $r) => self::historyHtml($r)),
+                    ]),
+                    Section::make('Order totals')->compact()->schema([
+                        $row('subtotal', 'Subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        $row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        $row('tax_amount', 'Tax (VAT)')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                        $row('grand_total', 'Grand total')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()->weight('bold')->size('lg'),
+                        $row('total_paid', 'Total paid')->state(fn (Order $r) => self::money($r->totalPaid()))->alignEnd()->weight('bold'),
+                        $row('total_refunded', 'Total refunded')->state(fn (Order $r) => self::money($r->totalRefunded()))->alignEnd()->weight('bold'),
+                        $row('total_due', 'Total due')->state(fn (Order $r) => self::money($r->totalDue()))->alignEnd()->weight('bold')
+                            ->color(fn (Order $r) => $r->totalDue() > 0 ? 'danger' : 'success'),
+                    ]),
+                ]),
+            ]),
+        ]);
+    }
+
+    /** Status changes / comments (newest first), ending with "Order placed by …". */
+    private static function historyHtml(Order $order): string
+    {
+        $out = [];
+        foreach ($order->history()->with('causer')->get() as $a) {
+            /** @var Activity $a */
+            $p = $a->properties;
+            $status = $p['status'] ?? null;
+            $out[] = '<div class="py-2 border-b border-gray-100 dark:border-white/10">'
+                .'<div class="text-xs text-gray-500">'.e($a->created_at?->format('M j, Y g:i A'))
+                .($status ? ' · <span class="font-medium">'.e(Str::headline($status)).'</span>' : '')
+                .' · by '.e($a->causer?->name ?? 'System').'</div>'
+                .'<div class="text-sm">'.nl2br(e($a->description)).'</div></div>';
+        }
+        $who = $order->placedBy ? $order->placedBy->name.' ('.$order->placedBy->email.')' : 'the customer';
+        $out[] = '<div class="py-2"><div class="text-xs text-gray-500">'.e($order->order_date?->format('M j, Y g:i A')).' · <span class="font-medium">Pending</span></div>'
+            .'<div class="text-sm">Order placed by '.e($who).' in the customer portal</div></div>';
+
+        return implode('', $out);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListOrders::route('/'),
+            'view' => ViewOrder::route('/{record}'),
+        ];
+    }
+}

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 it('creates the orders and order_items tables with every field from the sheet', function () {
     expect(Schema::getColumnListing('orders'))->toEqualCanonicalizing([
-        'id', 'order_number', 'customer_id', 'order_date', 'order_status', 'payment_status', 'payment_method', 'currency',
+        'id', 'order_number', 'customer_id', 'company_user_id' /* who placed it, added later */, 'order_date', 'order_status', 'payment_status', 'payment_method', 'currency',
         'subtotal', 'discount_amount', 'tax_amount', 'shipping_amount', 'grand_total', 'shipping_address', 'shipping_city',
         'shipping_complete_address', 'customer_notes', 'internal_notes', 'created_at', 'updated_at',
     ])->and(Schema::getColumnListing('order_items'))->toEqualCanonicalizing([

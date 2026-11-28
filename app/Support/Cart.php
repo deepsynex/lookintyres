@@ -151,6 +151,7 @@ final class Cart
             $order = Order::query()->create([
                 'order_number' => sprintf('ORD-%d-%05d', $year, $next),
                 'customer_id' => $company->id,
+                'company_user_id' => $user?->getKey(),
                 'order_date' => now(),
                 'order_status' => 'pending',
                 'payment_status' => 'unpaid',

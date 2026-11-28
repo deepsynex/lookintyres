@@ -62,6 +62,7 @@ it('sorts every column of every admin table and paginates', function (string $cl
     assertEveryColumnSorts(Livewire::actingAs(superAdmin())->test($class, $params), class_basename($class));
 })->with([
     'companies' => [ListCompanies::class],
+    'orders' => [\App\Filament\Resources\Orders\Pages\ListOrders::class],
     'admin users' => [ManageUsers::class],
     'feed builds' => [ListFeedBuilds::class],
     'api logs' => [ListApiRequestLogs::class],
