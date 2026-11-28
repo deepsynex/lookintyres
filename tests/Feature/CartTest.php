@@ -74,7 +74,7 @@ it('places the order: number, pending, delivery details; the cart is then empty'
 });
 
 it('keeps the cart in its own carts table, not in orders', function () {
-    $this->cart->add($this->company, 'A1', 2, $this->owner->id);
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
 
     expect(CartItem::query()->where('customer_id', $this->company->id)->first())
         ->sku->toBe('A1')->company_user_id->toBe($this->owner->id)

@@ -109,7 +109,7 @@ class Cart extends Page implements HasTable
     {
         $company = Portal::company();
 
-        return $company ? app(CartService::class)->available($company, $code) : 0;
+        return $company ? app(CartService::class)->available($company, $code, Portal::user()) : 0;
     }
 
     protected function getHeaderActions(): array
@@ -145,7 +145,7 @@ class Cart extends Page implements HasTable
             ])
             ->action(function (array $data) use ($company) {
                 try {
-                    $order = app(CartService::class)->placeOrder($company, $data);
+                    $order = app(CartService::class)->placeOrder($company, $data, Portal::user());
                 } catch (RuntimeException $e) {
                     Notification::make()->danger()->title('Order not placed')->body($e->getMessage())->send();
 

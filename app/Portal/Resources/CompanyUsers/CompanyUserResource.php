@@ -3,6 +3,7 @@
 namespace App\Portal\Resources\CompanyUsers;
 
 use App\Filament\Exports\CompanyUserExporter;
+use App\Filament\Resources\Companies\RelationManagers\UsersRelationManager;
 use App\Filament\Support\Standard;
 use App\Models\CompanyUser;
 use App\Portal\Portal;
@@ -15,6 +16,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -87,6 +89,11 @@ class CompanyUserResource extends Resource
             Select::make('role')->options(['member' => 'Member', 'owner' => 'Owner'])->default('member')->required()
                 ->disabled(fn (?CompanyUser $record) => $record?->is(Portal::user()))
                 ->helperText('Owners can manage the API key, IP whitelist and users.'),
+            CheckboxList::make('allowed_locations')->label('Stock locations this user sees')
+                ->options(fn () => UsersRelationManager::locationOptions(Portal::company()?->locationList()))
+                ->columns(3)->bulkToggleable()->columnSpanFull()
+                ->dehydrateStateUsing(fn ($state) => CompanyUser::normaliseLocations($state))
+                ->helperText('Tick nothing = all of your company\'s locations.'),
         ]);
     }
 

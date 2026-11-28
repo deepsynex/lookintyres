@@ -102,10 +102,12 @@ class ProductBrowser extends Page implements HasTable
         return FieldSet::sensitiveJsonKeys();
     }
 
-    /** The company's "Locations" tab: only stock (and products stocked) at these locations. */
+    /** The user's locations (within the company's "Locations" tab): only stock (and products stocked) there. */
     protected function allowedLocations(): ?array
     {
-        return Portal::company()?->locationList();
+        $user = Portal::user();
+
+        return $user ? $user->locationList() : Portal::company()?->locationList();
     }
 
     protected function jsonColumns(): array
@@ -235,7 +237,7 @@ class ProductBrowser extends Page implements HasTable
         $company = Portal::company();
         $code = (string) ($record['ITCODE'] ?? '');
         try {
-            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? $this->defaultQty($record))), Portal::user()?->getKey());
+            $inCart = app(CartService::class)->add($company, $code, max(1, (int) ($this->qty[$code] ?? $this->defaultQty($record))), Portal::user());
         } catch (\RuntimeException $e) {
             Notification::make()->warning()->title($e->getMessage())->send();
 

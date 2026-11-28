@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Feed\FeedRepository;
 use App\Models\CartItem;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use Illuminate\Support\Collection;
@@ -44,10 +45,10 @@ final class Cart
         ];
     }
 
-    /** Stock of an item at the company's locations. */
-    public function available(Company $company, string $code): int
+    /** Stock of an item at the user's locations (the company's when no user is given). */
+    public function available(Company $company, string $code, ?CompanyUser $user = null): int
     {
-        $allowed = $company->locationList();
+        $allowed = $user ? $user->locationList() : $company->locationList();
         $total = 0;
         foreach ($this->feed->stock() as $r) {
             if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($r[FeedRepository::S_WAREHOUSE], $allowed, true))) {
@@ -72,18 +73,18 @@ final class Cart
     }
 
     /** Adds $qty of an item (merges with an existing line); returns the quantity now in the cart. */
-    public function add(Company $company, string $code, int $qty, ?int $userId = null): int
+    public function add(Company $company, string $code, int $qty, ?CompanyUser $user = null): int
     {
         $item = $this->item($code);
         $price = $this->price($item);
-        $stock = $this->available($company, $code);
+        $stock = $this->available($company, $code, $user);
         if (! $item || $price === null || $stock <= 0) {
             throw new RuntimeException('This item cannot be ordered right now.');
         }
 
         $line = CartItem::query()->firstOrNew(['customer_id' => $company->id, 'sku' => $code]);
         $line->fill([
-            'company_user_id' => $userId ?? $line->company_user_id,
+            'company_user_id' => $user?->getKey() ?? $line->company_user_id,
             'product_name' => $item['ITDESC'] ?? $code,
             'product_description' => $item['ITDESC'] ?? null,
             'quantity' => min($stock, (int) ($line->quantity ?? 0) + max(1, $qty)),
@@ -115,19 +116,19 @@ final class Cart
      *
      * @param  array{shipping_city?: ?string, shipping_address?: ?string, shipping_complete_address?: ?string, payment_method?: ?string, customer_notes?: ?string}  $data
      */
-    public function placeOrder(Company $company, array $data): Order
+    public function placeOrder(Company $company, array $data, ?CompanyUser $user = null): Order
     {
         $lines = $this->items($company);
         if ($lines->isEmpty()) {
             throw new RuntimeException('Your cart is empty.');
         }
 
-        return DB::transaction(function () use ($company, $lines, $data) {
+        return DB::transaction(function () use ($company, $lines, $data, $user) {
             $rows = [];
             foreach ($lines as $line) {
                 $item = $this->item($line->sku);
                 $price = $this->price($item);
-                $stock = $this->available($company, $line->sku);
+                $stock = $this->available($company, $line->sku, $user);
                 if ($price === null || $stock < (int) $line->quantity) {
                     throw new RuntimeException("#{$line->sku}: only {$stock} available now. Please change the quantity.");
                 }
