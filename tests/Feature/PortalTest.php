@@ -139,7 +139,7 @@ it('shows shop-style product rows and adds an item to the cart', function () {
     config(['api.output' => 'raw']);
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
         ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A2']) // A2 has no stock: hidden on the customer side
-        ->assertTableColumnExists('ITCODE')->assertTableColumnExists('size')->assertTableColumnExists('CPRICE1')
+        ->assertTableColumnExists('ITCODE')->assertTableColumnExists('size')->assertTableColumnExists('unit_price')
         ->assertTableColumnExists('order_qty');
 
     // A1: dealer price 1125, stock 10 (001 + 002) -> 2 into the cart; A2: stock 0 -> cannot be ordered
@@ -153,6 +153,25 @@ it('shows shop-style product rows and adds an item to the cart', function () {
 
     expect(ProductBrowser::size('P 255/50R19 107W SC VERDE RFT * 2026'))->toBe('255/50R19')
         ->and(ProductBrowser::price(1125))->toBe('AED 1,125')->and(ProductBrowser::price(0))->toBeNull();
+});
+
+it('uses SPRICE1 as the unit price when CPRICE1 is 0 or empty', function () {
+    config(['api.output' => 'raw']);
+    expect(ProductBrowser::unitPrice(['CPRICE1' => 1125, 'SPRICE1' => 360]))->toBe(1125.0)
+        ->and(ProductBrowser::unitPrice(['CPRICE1' => 0, 'SPRICE1' => 360]))->toBe(360.0)
+        ->and(ProductBrowser::unitPrice(['CPRICE1' => '', 'SPRICE1' => '360']))->toBe(360.0)
+        ->and(ProductBrowser::unitPrice(['SPRICE1' => 360]))->toBe(360.0)
+        ->and(ProductBrowser::unitPrice(['CPRICE1' => 0, 'SPRICE1' => 0]))->toBeNull()
+        ->and(ProductBrowser::unitPrice(null))->toBeNull();
+
+    // A5 has no CPRICE1, SPRICE1 410 and stock 3: shown at AED 410 and can be ordered at 410
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertCanSeeTableRecords(['A5'])
+        ->assertTableColumnStateSet('unit_price', 'AED 410', 'A5')
+        ->assertTableColumnStateSet('unit_price', 'AED 1,125', 'A1');
+    $lw->set('qty.A5', 1)->call('addToCart', ['ITCODE' => 'A5']);
+    $line = CartItem::query()->where('customer_id', $this->a->id)->where('sku', 'A5')->first();
+    expect($line?->unit_price)->toBe('410.00');
 });
 
 it('exports the product browser with only allowed fields', function () {

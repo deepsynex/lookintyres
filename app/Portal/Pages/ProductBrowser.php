@@ -43,6 +43,40 @@ class ProductBrowser extends Page implements HasTable
     /** The product file key shown as Unit Price and used for the cart. */
     public const PRICE_KEY = 'CPRICE1';
 
+    /** Used when PRICE_KEY is 0 or empty. */
+    public const FALLBACK_PRICE_KEY = 'SPRICE1';
+
+    /**
+     * The dealer unit price of an item (full product row): CPRICE1, or SPRICE1 when CPRICE1 is 0 / empty;
+     * null when neither has a price.
+     */
+    public static function unitPrice(?array $item): ?float
+    {
+        foreach ([self::PRICE_KEY, self::FALLBACK_PRICE_KEY] as $key) {
+            $v = $item[$key] ?? null;
+            if (is_numeric($v) && (float) $v > 0) {
+                return (float) $v;
+            }
+        }
+
+        return null;
+    }
+
+    /** @var array<string, float|null> unit price per item code (per request) */
+    private array $prices = [];
+
+    /** Unit price for a table row (looked up on the full product row: SPRICE1 is not one of the shown keys). */
+    private function priceFor(array $record): ?float
+    {
+        $code = (string) ($record['ITCODE'] ?? '');
+        if (! array_key_exists($code, $this->prices)) {
+            $row = $this->feed()->product($code);
+            $this->prices[$code] = self::unitPrice($row ? $this->feed()->rawProduct($row) : null);
+        }
+
+        return $this->prices[$code];
+    }
+
     /** Upper limit for the Order Qty list (it otherwise goes up to the stock at the company's locations). */
     private const MAX_QTY = 1000;
 
@@ -80,8 +114,8 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITCODE')->label('Code')->sortable()->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono'),
             TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium'),
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),
-            TextColumn::make(self::PRICE_KEY)->label('Unit Price')->sortable()->badge()->color('success')
-                ->state(fn (array $record) => self::price($record[self::PRICE_KEY] ?? null))->placeholder('—'), // no price: "—", not an empty badge
+            TextColumn::make('unit_price')->label('Unit Price')->sortable()->badge()->color('success')
+                ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // CPRICE1, else SPRICE1; none: "—"
             TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
@@ -113,6 +147,7 @@ class ProductBrowser extends Page implements HasTable
             },
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
             'order_qty', 'stock' => fn (array $row) => $this->stockFor($raw($row)),
+            'unit_price' => fn (array $row) => self::unitPrice($raw($row)),
             default => null,
         };
     }
@@ -191,7 +226,7 @@ class ProductBrowser extends Page implements HasTable
 
     private function canOrder(array $record): bool
     {
-        return self::price($record[self::PRICE_KEY] ?? null) !== null && $this->stockFor($record) > 0;
+        return $this->priceFor($record) !== null && $this->stockFor($record) > 0;
     }
 
     /** Adds the chosen quantity to the company's cart (App\Support\Cart). */

@@ -68,9 +68,7 @@ final class Cart
 
     public function price(?array $item): ?float
     {
-        $p = $item[ProductBrowser::PRICE_KEY] ?? null;
-
-        return is_numeric($p) && (float) $p > 0 ? (float) $p : null;
+        return ProductBrowser::unitPrice($item); // CPRICE1, else SPRICE1
     }
 
     /** Adds $qty of an item (merges with an existing line); returns the quantity now in the cart. */
