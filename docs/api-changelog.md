@@ -4,6 +4,10 @@ All notable changes to the **customer API contract** are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 The major version is in the URL (`/api/v1`, `/api/v2`); the full version is sent in the `X-API-Version` header.
 
+## [1.1.1] - 2026-11-28
+### Removed
+- Stock-location limits per account: every API account sees all locations again (products, stock rows, `/filters`, the full download and `STOCK` cover every location).
+
 ## [1.1.0] - 2026-11-28
 ### Added
 - **API v2** (`/api/v2/…`): same endpoints and filters as v1, but only products from **2015 onward** (year = `ITSCAT`) in products, the full download and stock. v1 keeps every product.

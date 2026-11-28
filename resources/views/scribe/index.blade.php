@@ -68,10 +68,6 @@
                                    class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">API versions: v1 and v2</a>
                                                             </li>
                                                     <li data-nav-item>
-                                <a href="#your-stock-locations"
-                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Your stock locations</a>
-                                                            </li>
-                                                    <li data-nav-item>
                                 <a href="#authentication"
                                    class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">Authentication</a>
                                                             </li>
@@ -220,6 +216,10 @@
                    class="block rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-white aria-[current=true]:text-orange">API changelog</a>
                                     <ul class="mt-1 space-y-0.5">
                                                     <li data-nav-item>
+                                <a href="#111-2026-11-28"
+                                   class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">1.1.1 (2026-11-28)</a>
+                                                            </li>
+                                                    <li data-nav-item>
                                 <a href="#110-2026-11-28"
                                    class="block rounded-md px-2 py-1.5 text-tint transition hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:font-medium aria-[current=true]:text-white">1.1.0 (2026-11-28)</a>
                                                             </li>
@@ -234,7 +234,7 @@
     <div class="shrink-0 space-y-1 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
                     <a href="{{ route("scribe.postman") }}" class="block hover:text-white">↓ Postman collection</a>
                             <a href="{{ route("scribe.openapi") }}" class="block hover:text-white">↓ OpenAPI 3 spec</a>
-                <p class="pt-1 text-slate-500">API v1.1.0 · Last updated: November 28, 2026</p>
+                <p class="pt-1 text-slate-500">API v1.1.1 · Last updated: November 28, 2026</p>
     </div>
 </aside>
 
@@ -289,10 +289,6 @@ The feed is refreshed about <strong>every 30 minutes</strong>; every response ca
 </tbody>
 </table>
 <p>In v2 an older product returns <code>404 NOT_FOUND</code>. Example: <code>GET /api/v2/products?filter[brand]=MIC&amp;filter[year]=2016-2020</code>.</p>
-<h2 id="your-stock-locations">Your stock locations</h2>
-<p>If your account is limited to certain stock locations (warehouses), every endpoint shows only products stocked there,
-only those stock rows, and the product's <code>STOCK</code> value is the stock at your locations. Other locations are not visible
-(<code>filter[warehouse]</code> with a location outside your account returns nothing).</p>
 <h2 id="authentication">Authentication</h2>
 <p>Send your API key in the <code>X-API-Key</code> header (or <code>Authorization: Bearer &lt;key&gt;</code>). <strong>Keys are never accepted in the URL</strong> — a request with <code>?api_key=</code> is rejected with <code>400 KEY_IN_URL</code>.
 Your key is issued by Klever — contact support to get it or to have it regenerated. Regenerating stops the old key immediately.</p>
@@ -835,7 +831,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: 746484e1-b017-4971-9b55-672fd53dd653
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -1261,7 +1257,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: 76885e3e-cb01-471d-93a3-4f282ef60924
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -1564,7 +1560,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: 8865d707-a260-46f9-a29c-821648537cac
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -3693,7 +3689,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: 9fa81f02-af6c-4125-80a3-bccc639d30c3
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -3895,7 +3891,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: cc6dbc7e-8c6d-4f0b-875f-3811df48bf7f
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -7242,7 +7238,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: 6a9b34e6-5c61-4869-9556-a164c36c6340
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -7260,7 +7256,7 @@ access-control-allow-origin: *
         &quot;api_key_prefix&quot;: &quot;kl_3Q1tF&quot;,
         &quot;ip_restriction&quot;: false,
         &quot;valid_until&quot;: null,
-        &quot;api_version&quot;: &quot;1.1.0&quot;,
+        &quot;api_version&quot;: &quot;1.1.1&quot;,
         &quot;fields&quot;: [
             {
                 &quot;key&quot;: &quot;item_code&quot;,
@@ -7639,7 +7635,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: f34e9b90-2199-4be9-8a3f-fb7e1d7f442a
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -7835,7 +7831,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: 34f19a93-2fb7-44ad-9242-4fcad93b0d66
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -8039,7 +8035,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: e6fdbc1f-3678-4f9d-b14b-9363a987d37a
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -8084,7 +8080,7 @@ access-control-allow-origin: *
         }
     ],
     &quot;meta&quot;: {
-        &quot;api_version&quot;: &quot;1.1.0&quot;
+        &quot;api_version&quot;: &quot;1.1.1&quot;
     }
 }</code></pre>
                         </div>
@@ -8256,7 +8252,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: 59089749-f7a8-410a-894e-3d013ed0b977
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -8273,7 +8269,7 @@ access-control-allow-origin: *
         &quot;age_minutes&quot;: 1203,
         &quot;fresh&quot;: false
     },
-    &quot;api_version&quot;: &quot;1.1.0&quot;,
+    &quot;api_version&quot;: &quot;1.1.1&quot;,
     &quot;product_version&quot;: &quot;1.0.0&quot;,
     &quot;build&quot;: [],
     &quot;time&quot;: &quot;2026-11-28T10:18:02+04:00&quot;
@@ -8666,7 +8662,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: fdb7ebc9-6797-41db-8353-9ca35c3aac6f
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -9092,7 +9088,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: aecb424c-a167-494f-bb67-e5fc6cae380d
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -9394,7 +9390,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: must-revalidate, private
 content-type: application/json
 x-request-id: bee2eee0-fc7d-4171-894d-a3793b9ac6d9
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -11523,7 +11519,7 @@ response.json()</code></pre>                    </div>
                                     <pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 font-mono text-slate-300"><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-request-id: 7b98a8c0-f78e-49ff-8599-ded05c4d56bf
-x-api-version: 1.1.0
+x-api-version: 1.1.1
 x-content-type-options: nosniff
 referrer-policy: strict-origin-when-cross-origin
 x-frame-options: SAMEORIGIN
@@ -11561,7 +11557,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     </section>
 
                     <article class="prose-klever mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10"><h1 id="api-changelog">API changelog</h1>
-<p>Current API version <strong>1.1.0</strong>, also sent in every response as <code>X-API-Version</code>. Breaking changes only ship in a new major version (a new <code>/v2</code> URL); <code>/v1</code> keeps running for at least 6 months after that.</p>
+<p>Current API version <strong>1.1.1</strong>, also sent in every response as <code>X-API-Version</code>. Breaking changes only ship in a new major version (a new <code>/v2</code> URL); <code>/v1</code> keeps running for at least 6 months after that.</p>
+<h2 id="111-2026-11-28">1.1.1 (2026-11-28)</h2>
+<p><strong>Removed</strong></p>
+<ul>
+<li>Stock-location limits per account: every API account sees all locations again (products, stock rows, <code>/filters</code>, the full download and <code>STOCK</code> cover every location).</li>
+</ul>
 <h2 id="110-2026-11-28">1.1.0 (2026-11-28)</h2>
 <p><strong>Added</strong></p>
 <ul>

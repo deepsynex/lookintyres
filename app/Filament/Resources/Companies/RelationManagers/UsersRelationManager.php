@@ -46,27 +46,14 @@ class UsersRelationManager extends RelationManager
             Select::make('role')->options(['owner' => 'Owner', 'member' => 'Member'])->default('member')->required()
                 ->helperText('Owners can view/copy and regenerate the API key, manage IPs and invite colleagues.'),
             CheckboxList::make('allowed_locations')->label('Stock locations this user sees')
-                ->options(fn () => self::locationOptions($this->getOwnerRecord()->locationList()))
+                ->options(fn () => CompanyForm::locationOptions())
                 ->columns(3)->bulkToggleable()->columnSpanFull()
                 ->dehydrateStateUsing(fn ($state) => CompanyUser::normaliseLocations($state))
-                ->helperText('Tick the stores this user sees in the portal (Product browser, stock, cart). Only the company\'s own locations are listed. Tick nothing = all of the company\'s locations.'),
+                ->helperText('Tick the stores (STKLOC) this user sees in the portal: Product browser, stock and cart. Tick nothing = all locations.'),
             Toggle::make('is_active')->label('Active')->default(true),
             Toggle::make('send_invite')->label('Email an invitation now')->default(true)
                 ->visibleOn('create'),
         ]);
-    }
-
-    /**
-     * Location choices for a user: the company's locations (all locations when the company has none ticked).
-     *
-     * @param  list<string>|null  $companyLocations
-     * @return array<string, string>
-     */
-    public static function locationOptions(?array $companyLocations): array
-    {
-        $all = CompanyForm::locationOptions();
-
-        return $companyLocations === null ? $all : array_intersect_key($all, array_flip($companyLocations));
     }
 
     public function table(Table $table): Table

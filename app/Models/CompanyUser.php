@@ -40,26 +40,15 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
-     * Stock locations (STKLOC) this user sees: the user's own ticks, kept within the company's
-     * locations. No ticks = all of the company's locations. If none of the ticks is still allowed
-     * for the company (its locations changed later), the company's locations apply.
-     * null = every location.
+     * Stock locations (STKLOC) this user sees in the portal; null (nothing ticked) = every location.
      *
      * @return list<string>|null
      */
     public function locationList(): ?array
     {
-        $company = $this->company?->locationList();
         $own = array_values(array_unique(array_filter(array_map('strval', (array) $this->allowed_locations), fn ($l) => $l !== '')));
-        if ($own === []) {
-            return $company;
-        }
-        if ($company === null) {
-            return $own;
-        }
-        $both = array_values(array_intersect($own, $company));
 
-        return $both === [] ? $company : $both;
+        return $own === [] ? null : $own;
     }
 
     /** Form value -> stored value: list of codes, or null when nothing is ticked. */

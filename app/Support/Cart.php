@@ -14,8 +14,8 @@ use RuntimeException;
 
 /**
  * A company's shopping cart = its rows in the "carts" table (one per item). Prices come from the
- * product file (CPRICE1), VAT from VATPER; quantities are limited to the stock at the company's
- * locations. Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
+ * product file (CPRICE1, else SPRICE1), VAT from VATPER; quantities are limited to the stock at the
+ * user's locations. Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
  * pending) and empties the cart.
  */
 final class Cart
@@ -45,10 +45,10 @@ final class Cart
         ];
     }
 
-    /** Stock of an item at the user's locations (the company's when no user is given). */
+    /** Stock of an item at the user's locations (every location when no user is given). */
     public function available(Company $company, string $code, ?CompanyUser $user = null): int
     {
-        $allowed = $user ? $user->locationList() : $company->locationList();
+        $allowed = $user?->locationList();
         $total = 0;
         foreach ($this->feed->stock() as $r) {
             if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($r[FeedRepository::S_WAREHOUSE], $allowed, true))) {

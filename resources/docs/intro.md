@@ -15,12 +15,6 @@ Both versions run side by side with the **same API key** and the same filters, s
 
 In v2 an older product returns `404 NOT_FOUND`. Example: `GET /api/v2/products?filter[brand]=MIC&filter[year]=2016-2020`.
 
-## Your stock locations
-
-If your account is limited to certain stock locations (warehouses), every endpoint shows only products stocked there,
-only those stock rows, and the product's `STOCK` value is the stock at your locations. Other locations are not visible
-(`filter[warehouse]` with a location outside your account returns nothing).
-
 ## Authentication
 
 Send your API key in the `X-API-Key` header (or `Authorization: Bearer <key>`). **Keys are never accepted in the URL** — a request with `?api_key=` is rejected with `400 KEY_IN_URL`.

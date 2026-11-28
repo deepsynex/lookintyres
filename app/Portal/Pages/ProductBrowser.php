@@ -102,12 +102,10 @@ class ProductBrowser extends Page implements HasTable
         return FieldSet::sensitiveJsonKeys();
     }
 
-    /** The user's locations (within the company's "Locations" tab): only stock (and products stocked) there. */
+    /** The signed-in user's locations: only stock (and products stocked) there; null = every location. */
     protected function allowedLocations(): ?array
     {
-        $user = Portal::user();
-
-        return $user ? $user->locationList() : Portal::company()?->locationList();
+        return Portal::user()?->locationList();
     }
 
     protected function jsonColumns(): array

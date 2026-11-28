@@ -30,13 +30,14 @@ abstract class ApiController extends Controller
     }
 
     /**
-     * Stock locations this company may see (company "Locations" tab), or null = all.
+     * Stock locations the API caller may see; null = all. The API is called with the company key and
+     * shows every location (stock locations are set per portal user, not per company).
      *
      * @return list<string>|null
      */
     protected function locations(Request $request): ?array
     {
-        return $this->company($request)->locationList();
+        return null;
     }
 
     /**

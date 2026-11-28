@@ -3,7 +3,7 @@
 namespace App\Portal\Resources\CompanyUsers;
 
 use App\Filament\Exports\CompanyUserExporter;
-use App\Filament\Resources\Companies\RelationManagers\UsersRelationManager;
+use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\CompanyUser;
 use App\Portal\Portal;
@@ -90,10 +90,10 @@ class CompanyUserResource extends Resource
                 ->disabled(fn (?CompanyUser $record) => $record?->is(Portal::user()))
                 ->helperText('Owners can manage the API key, IP whitelist and users.'),
             CheckboxList::make('allowed_locations')->label('Stock locations this user sees')
-                ->options(fn () => UsersRelationManager::locationOptions(Portal::company()?->locationList()))
+                ->options(fn () => CompanyForm::locationOptions())
                 ->columns(3)->bulkToggleable()->columnSpanFull()
                 ->dehydrateStateUsing(fn ($state) => CompanyUser::normaliseLocations($state))
-                ->helperText('Tick nothing = all of your company\'s locations.'),
+                ->helperText('Tick nothing = all locations.'),
         ]);
     }
 

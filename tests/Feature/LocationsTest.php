@@ -1,14 +1,14 @@
 <?php
 
 /*
-| Company "Locations" tab: a company sees only stock (and products stocked) at its ticked
-| locations (STKLOC). Nothing ticked = all locations.
+| Stock locations are set per portal user (see UserLocationsTest), not per company: the API is
+| called with the company key and always shows every location, even for a company that still has
+| an old value in companies.allowed_locations.
 |
 | Fixture stock: A1@001, A1@002, A2@002, A3@003, A5@001, A5@003, ZZ9@004 (orphan).
 */
 
-use App\Filament\Resources\Companies\Pages\CreateCompany;
-use App\Filament\Resources\Companies\Schemas\CompanyForm;
+use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Models\Company;
 use Livewire\Livewire;
 
@@ -17,8 +17,8 @@ beforeEach(function () {
     seedApp();
     useTestFeed();
     buildTestFeed();
-    [$this->limited, $this->key] = companyWithKey(['allowed_locations' => ['002']]);
-    [, $this->allKey] = companyWithKey();
+    [$this->company, $this->key] = companyWithKey();
+    Company::query()->whereKey($this->company->id)->update(['allowed_locations' => json_encode(['002'])]); // old company setting
 });
 
 function locApi(string $uri, string $key)
@@ -26,61 +26,23 @@ function locApi(string $uri, string $key)
     return test()->withHeaders(['X-API-Key' => $key])->getJson('/api/v1/'.ltrim($uri, '/'));
 }
 
-it('lists only products stocked at the company locations', function () {
-    $codes = fn (string $key, string $q = '') => collect(locApi('products?per_page=100'.$q, $key)->assertOk()->json('data'))->pluck('ITCODE')->sort()->values()->all();
+it('shows every location in the API, whatever the company had ticked before', function () {
+    expect(collect(locApi('products?per_page=100', $this->key)->assertOk()->json('data'))->pluck('ITCODE')->sort()->values()->all())
+        ->toBe(['A1', 'A2', 'A3', 'A4', 'A5'])
+        ->and(collect(locApi('stock?per_page=100', $this->key)->json('data'))->pluck('STKLOC')->filter()->unique()->sort()->values()->all())
+        ->toBe(['001', '002', '003', '004'])
+        ->and(collect(locApi('filters', $this->key)->json('data.options.warehouse'))->pluck('value')->all())->toContain('001', '002', '003');
 
-    expect($codes($this->key))->toBe(['A1', 'A2'])
-        ->and($codes($this->allKey))->toBe(['A1', 'A2', 'A3', 'A4', 'A5'])
-        ->and($codes($this->key, '&filter[warehouse]=001'))->toBe([]); // not one of its locations
-});
-
-it('returns only stock rows of the company locations', function () {
-    $rows = locApi('stock?per_page=100', $this->key)->assertOk()->json('data');
-    expect(collect($rows)->pluck('STKLOC')->unique()->values()->all())->toBe(['002'])
-        ->and($rows)->toHaveCount(2);
-
-    expect(locApi('stock/A1', $this->key)->json('data'))->toBe([['ITCODE' => 'A1', 'STKLOC' => '002', 'STOCK' => 6]]);
-    locApi('stock/A3', $this->key)->assertNotFound();
-    locApi('products/A3', $this->key)->assertNotFound();
-    locApi('products/A1', $this->key)->assertOk();
-});
-
-it('offers only the company locations as warehouse filter values', function () {
-    expect(collect(locApi('filters', $this->key)->json('data.options.warehouse'))->pluck('value')->all())->toBe(['002'])
-        ->and(collect(locApi('filters', $this->allKey)->json('data.options.warehouse'))->pluck('value')->all())->toContain('001', '002', '003');
-});
-
-it('limits the full download to products stocked at the company locations', function () {
-    $file = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()->baseResponse->getFile();
-    $json = json_decode(gzdecode(file_get_contents($file->getPathname())), true);
-
-    expect(collect($json['data'])->pluck('ITCODE')->sort()->values()->all())->toBe(['A1', 'A2']);
-});
-
-it('saves the ticked locations from the company Locations tab', function () {
-    expect(CompanyForm::locationOptions())->toHaveKeys(['001', '002', '003', '004']);
-
-    Livewire::actingAs(superAdmin())->test(CreateCompany::class)
-        ->fillForm(['company_name' => 'Store Co', 'company_code' => 'STORE', 'allowed_locations' => ['001', '003']])
-        ->call('create')->assertHasNoFormErrors();
-
-    $c = Company::query()->where('company_code', 'STORE')->first();
-    expect($c->locationList())->toBe(['001', '003']);
-
-    $c->update(['allowed_locations' => []]);
-    expect($c->refresh()->locationList())->toBeNull(); // nothing ticked = all locations
-});
-
-it('shows STOCK at the company locations in product rows and the download', function () {
-    // A1: 4 @001 + 6 @002; the limited company only has 002
-    expect(locApi('products/A1', $this->key)->json('data.STOCK'))->toBe(6)
-        ->and(collect(locApi('products?per_page=100', $this->key)->json('data'))->firstWhere('ITCODE', 'A1')['STOCK'])->toBe(6);
-
-    $file = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()->baseResponse->getFile();
-    $json = json_decode(gzdecode(file_get_contents($file->getPathname())), true);
-    expect(collect($json['data'])->firstWhere('ITCODE', 'A1')['STOCK'])->toBe(6);
-
-    // a company with every location keeps the product file's own STOCK value
+    // the product file's own STOCK value, not a per-location sum
     $fileStock = collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', 'A1')['STOCK'];
-    expect(locApi('products/A1', $this->allKey)->json('data.STOCK'))->toBe($fileStock);
+    expect(locApi('products/A1', $this->key)->json('data.STOCK'))->toBe($fileStock);
+
+    $file = $this->withHeaders(['X-API-Key' => $this->key])->get('/api/v1/products/download')->assertOk()->baseResponse->getFile();
+    $json = json_decode(gzdecode(file_get_contents($file->getPathname())), true);
+    expect(collect($json['data'])->pluck('ITCODE')->sort()->values()->all())->toBe(['A1', 'A2', 'A3', 'A4', 'A5']);
+});
+
+it('has no Locations tab on the company form any more', function () {
+    Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()])
+        ->assertOk()->assertDontSee('Stock locations this company sees');
 });

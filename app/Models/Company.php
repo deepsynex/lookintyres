@@ -34,7 +34,6 @@ class Company extends Model
             'valid_until' => 'date',
             'api_key_generated_at' => 'datetime',
             'api_key_last_used_at' => 'datetime',
-            'allowed_locations' => 'array',
             'trade_license_expiry' => 'date',
         ];
     }
@@ -115,18 +114,6 @@ class Company extends Model
 
         return (! $this->valid_from || $this->valid_from->lte($today))
             && (! $this->valid_until || $this->valid_until->gte($today));
-    }
-
-    /**
-     * Stock locations (STKLOC) this company sees, or null = all locations.
-     *
-     * @return list<string>|null
-     */
-    public function locationList(): ?array
-    {
-        $list = array_values(array_filter(array_map('strval', (array) $this->allowed_locations), fn ($l) => $l !== ''));
-
-        return $list === [] ? null : $list;
     }
 
     /** @return list<string> */
