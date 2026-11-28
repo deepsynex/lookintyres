@@ -174,6 +174,53 @@ class FeedRepository
         return $total;
     }
 
+    /** @var list<string>|null */
+    private ?array $productKeys = null;
+
+    /** @var list<string>|null */
+    private ?array $stockKeys = null;
+
+    /**
+     * Every key of the product file, from ALL rows, in order of first appearance (a key that only
+     * appears in a later row is included too).
+     *
+     * @return list<string>
+     */
+    public function productKeys(): array
+    {
+        if ($this->productKeys === null) {
+            $keys = [];
+            foreach ($this->products() as $row) {
+                foreach ($this->rawProduct($row) as $k => $_) {
+                    $keys[(string) $k] = true;
+                }
+            }
+            $this->productKeys = array_keys($keys);
+        }
+
+        return $this->productKeys;
+    }
+
+    /**
+     * Every key of the stock file, from ALL rows, in order of first appearance.
+     *
+     * @return list<string>
+     */
+    public function stockKeys(): array
+    {
+        if ($this->stockKeys === null) {
+            $keys = [];
+            foreach ($this->stock() as $r) {
+                foreach (self::rawStock($r) as $k => $_) {
+                    $keys[(string) $k] = true;
+                }
+            }
+            $this->stockKeys = array_keys($keys);
+        }
+
+        return $this->stockKeys;
+    }
+
     public static function rawStock(array $r): array
     {
         return is_array($r[self::S_RAW] ?? null)
@@ -229,6 +276,7 @@ class FeedRepository
     public function refresh(): void
     {
         $this->pointer = $this->meta = $this->products = $this->columns = $this->stock = $this->facets = null;
+        $this->productKeys = $this->stockKeys = null;
     }
 
     /**

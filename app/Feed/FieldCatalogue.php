@@ -23,11 +23,20 @@ final class FieldCatalogue
         $feed = app(FeedRepository::class);
         $sample = [];
         if ($feed->available()) {
-            foreach (array_slice($feed->products(), 0, 200, true) as $row) {
+            // every key of the file (all rows); the first non-empty value of each key tells its type
+            $sample = array_fill_keys($feed->productKeys(), null);
+            $open = count($sample);
+            foreach ($feed->products() as $row) {
                 foreach ($feed->rawProduct($row) as $k => $v) {
-                    if (! array_key_exists($k, $sample) || $sample[$k] === null || $sample[$k] === '') {
-                        $sample[(string) $k] = $v; // first non-empty value tells the type
+                    if (($sample[$k] ?? null) === null || $sample[$k] === '') {
+                        $sample[(string) $k] = $v;
+                        if ($v !== null && $v !== '') {
+                            $open--;
+                        }
                     }
+                }
+                if ($open <= 0) {
+                    break;
                 }
             }
         }

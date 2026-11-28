@@ -110,16 +110,10 @@ class FeedStock extends Page implements HasTable
         if (! $feed->available()) {
             return ['ITCODE', 'STKLOC', 'STOCK'];
         }
-        $keys = [];
-        foreach (array_slice($feed->stock(), 0, 200) as $r) {
-            foreach (array_keys(R::rawStock($r)) as $k) {
-                $keys[(string) $k] = true;
-            }
-        }
-
         $hidden = Standard::isSuperAdmin() ? [] : self::COST_KEYS;
 
-        return array_values(array_diff(array_keys($keys), $hidden)) ?: ['ITCODE', 'STKLOC', 'STOCK'];
+        // every key of the stock file, from all rows
+        return array_values(array_diff($feed->stockKeys(), $hidden)) ?: ['ITCODE', 'STKLOC', 'STOCK'];
     }
 
     private function rows(array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection): array

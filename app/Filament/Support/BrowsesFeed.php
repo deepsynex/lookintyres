@@ -63,15 +63,10 @@ trait BrowsesFeed
         if (! $feed->available()) {
             return [];
         }
-        $keys = [];
-        foreach (array_slice($feed->products(), 0, 200, true) as $row) {
-            foreach (array_keys($feed->rawProduct($row)) as $k) {
-                $keys[(string) $k] = true;
-            }
-        }
         $hidden = $this->hiddenJsonKeys();
 
-        return array_values(array_filter(array_keys($keys), fn ($k) => ! in_array($k, $hidden, true)));
+        // every key of the file, from all rows
+        return array_values(array_filter($feed->productKeys(), fn ($k) => ! in_array($k, $hidden, true)));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Feed\FeedBuilder;
 use App\Feed\FeedRepository;
+use App\Feed\FieldCatalogue;
 use App\Feed\SnapshotStore;
 use App\Models\FeedBuild;
 use App\Support\Settings;
@@ -137,4 +138,27 @@ it('skips identical re-uploads (new file date, same content) but rebuilds when t
     touch($builder->productPath(), now()->subMinutes(5)->timestamp);
     clearstatcache();
     expect($builder->build()['status'])->toBe('built');
+});
+
+it('picks up a changed value, a new row and a new key on the next build', function () {
+    $builder = app(FeedBuilder::class);
+    $builder->build(force: true);
+
+    $products = json_decode(file_get_contents($builder->productPath()), true);
+    $products[0]['ITDESC'] = 'CHANGED DESCRIPTION';                       // value changed
+    $products[count($products) - 1]['NEWKEY'] = 'only in the last row';  // new key, last row only
+    $products[] = ['ITCODE' => 'A9', 'ITDESC' => 'BRAND NEW ROW', 'ITBRND' => 'MIC', 'NEWKEY' => 'x']; // new row
+    file_put_contents($builder->productPath(), json_encode($products));
+    touch($builder->productPath(), now()->subMinutes(5)->timestamp);
+    touch($builder->stockPath(), now()->subMinutes(5)->timestamp); // both files settled
+    clearstatcache();
+
+    expect($builder->build()['status'])->toBe('built');
+    $repo = app(FeedRepository::class);
+    $repo->refresh();
+
+    expect($repo->rawProduct($repo->product($products[0]['ITCODE']))['ITDESC'])->toBe('CHANGED DESCRIPTION')
+        ->and($repo->product('A9'))->not->toBeNull()
+        ->and($repo->productKeys())->toContain('NEWKEY')                                  // admin columns, My fields
+        ->and(FieldCatalogue::rows(withShortNamesNotInFile: false))->toHaveKey('NEWKEY');
 });
