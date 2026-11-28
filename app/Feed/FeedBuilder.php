@@ -6,6 +6,7 @@ use App\Models\FeedBuild;
 use App\Support\AdminAlert;
 use App\Support\Settings;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Number;
 use Throwable;
 
 /**
@@ -84,9 +85,12 @@ class FeedBuilder
         clearstatcache();
 
         if (! is_file($pFile) || ! is_file($sFile)) {
-            $missing = implode(', ', array_filter([is_file($pFile) ? null : $pFile, is_file($sFile) ? null : $sFile]));
+            $missing = array_filter([
+                is_file($pFile) ? null : 'the product file '.basename($pFile).' at '.$pFile.' (FEED_PRODUCT_PATH in .env)',
+                is_file($sFile) ? null : 'the stock file '.basename($sFile).' at '.$sFile.' (FEED_STOCK_PATH in .env)',
+            ]);
 
-            return $this->once('missing:'.$missing, 'failed', "Feed file(s) not found: $missing (check FEED_PRODUCT_PATH / FEED_STOCK_PATH in .env)", [], $userId);
+            return $this->once('missing:'.implode('|', $missing), 'failed', 'Feed file not found: '.implode('; ', $missing).'.', [], $userId);
         }
 
         $sig = $this->signature($pFile, $sFile);
@@ -127,8 +131,12 @@ class FeedBuilder
         File::ensureDirectoryExists($work);
         $pCopy = "$work/product.json";
         $sCopy = "$work/stock.json";
-        if (! @copy($pFile, $pCopy) || ! @copy($sFile, $sCopy)) {
-            return $this->record('failed', $sig, 'Could not copy the feed files to the work folder.', [], $userId);
+        foreach (['product' => [$pFile, $pCopy], 'stock' => [$sFile, $sCopy]] as $what => [$from, $to]) {
+            if (! @copy($from, $to)) {
+                $why = error_get_last()['message'] ?? 'unknown error';
+
+                return $this->record('failed', $sig, "Could not copy the $what file ".$this->fileLabel($from).' to the work folder '.$this->fileLabel($work).": $why", [], $userId);
+            }
         }
         clearstatcache();
         if ($this->signature($pFile, $sFile)['key'] !== $sig['key'] || filesize($pCopy) !== $sig['p_size'] || filesize($sCopy) !== $sig['s_size']) {
@@ -137,18 +145,19 @@ class FeedBuilder
 
         try {
             // 3. validate
-            $products = $this->decode($pCopy, 'product');
-            $stock = $this->decode($sCopy, 'stock');
-            $this->requireKeys($products, config('feed.required_product_keys'), 'product');
-            $this->requireKeys($stock, config('feed.required_stock_keys'), 'stock');
+            $products = $this->decode($pCopy, 'product', $pFile);
+            $stock = $this->decode($sCopy, 'stock', $sFile);
+            $this->requireKeys($products, config('feed.required_product_keys'), 'product', $pFile);
+            $this->requireKeys($stock, config('feed.required_stock_keys'), 'stock', $sFile);
 
             $prev = $this->repo->meta();
             $maxDrop = (float) (Settings::get('max_row_drop') ?? config('feed.max_row_drop'));
             if (! $acceptDrop && $prev) {
-                foreach (['product' => [count($products), $prev['product_rows'] ?? 0], 'stock' => [count($stock), $prev['stock_rows_read'] ?? 0]] as $what => [$now, $before]) {
+                foreach (['product' => [count($products), $prev['product_rows'] ?? 0, $pFile], 'stock' => [count($stock), $prev['stock_rows_read'] ?? 0, $sFile]] as $what => [$now, $before, $file]) {
                     if ($before > 0 && $now < $before * (1 - $maxDrop)) {
                         $this->saveState(['rejected' => $sig['key']] + $this->state());
-                        $msg = sprintf('Rejected %s file: %d rows vs %d in the current snapshot (drop > %d%%). Still serving the last good snapshot.', $what, $now, $before, $maxDrop * 100);
+                        $msg = sprintf('Rejected the %s file %s: %s rows vs %s in the current snapshot (drop of %d%%, limit %d%%). Still serving the last good snapshot. Use "Rebuild now" with "accept the drop" if this is correct.',
+                            $what, $this->fileLabel($file), number_format($now), number_format($before), (int) round((1 - $now / $before) * 100), $maxDrop * 100);
                         AdminAlert::send('Feed upload rejected', $msg);
 
                         return $this->record('rejected', $sig, $msg, ['product_rows' => count($products), 'stock_rows' => count($stock)], $userId);
@@ -218,9 +227,11 @@ class FeedBuilder
             return $this->once('invalid:'.$sig['key'], 'skipped', $e->getMessage(), $sig, $userId);
         } catch (Throwable $e) {
             report($e);
-            AdminAlert::send('Feed build failed', $e->getMessage());
+            $msg = sprintf('Build failed while processing %s and %s: %s (%s in %s line %d).',
+                $this->fileLabel($pFile), $this->fileLabel($sFile), $e->getMessage(), class_basename($e), $this->fileLabel($e->getFile()), $e->getLine());
+            AdminAlert::send('Feed build failed', $msg);
 
-            return $this->record('failed', $sig, $e->getMessage(), [], $userId);
+            return $this->record('failed', $sig, $msg, [], $userId);
         }
     }
 
@@ -397,36 +408,94 @@ class FeedBuilder
 
     // ---------------------------------------------------------------------
 
-    private function decode(string $file, string $what): array
+    /**
+     * @param  string  $file  the work copy that is read
+     * @param  string  $original  the uploaded file (named in the messages)
+     */
+    private function decode(string $file, string $what, string $original): array
     {
-        $raw = file_get_contents($file);
+        $raw = (string) file_get_contents($file);
+        $name = "The $what file ".$this->fileLabel($original).' ('.Number::fileSize(strlen($raw)).')';
         $trim = rtrim($raw);
-        if ($trim === '' || ! str_ends_with($trim, ']')) {
-            throw new InvalidFeedException("The $what file is incomplete (no closing ']'); the upload is probably still running.");
+        if ($trim === '') {
+            throw new InvalidFeedException("$name is empty.");
+        }
+        if (! str_ends_with($trim, ']')) {
+            throw new InvalidFeedException("$name is incomplete: it does not end with ']' (it ends with: ".self::snippet(substr($trim, -80)).'). The upload is probably still running.');
         }
         try {
             $data = json_decode($raw, true, 64, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
         } catch (\JsonException $e) {
-            throw new InvalidFeedException("The $what file is not valid JSON: ".$e->getMessage());
+            throw new InvalidFeedException("$name is not valid JSON: ".$e->getMessage().'. '.(self::locateJsonError($raw) ?? 'The exact position could not be found.'));
         }
         if (! is_array($data) || ! array_is_list($data)) {
-            throw new InvalidFeedException("The $what file root must be a JSON array.");
+            throw new InvalidFeedException("$name must be a JSON list of rows ([ {...}, {...} ]); it starts with: ".self::snippet(substr(ltrim($raw), 0, 80)).'.');
         }
         if ($data === []) {
-            throw new InvalidFeedException("The $what file is empty.");
+            throw new InvalidFeedException("$name has no rows ([]).");
         }
 
         return $data;
     }
 
-    private function requireKeys(array $rows, array $keys, string $what): void
+    private function requireKeys(array $rows, array $keys, string $what, string $original): void
     {
+        $first = null;
         foreach (array_slice($rows, 0, 50) as $row) {
             if (is_array($row) && array_diff($keys, array_keys($row)) === []) {
                 return;
             }
+            $first ??= is_array($row) ? $row : null;
         }
-        throw new InvalidFeedException("The $what file is missing required keys: ".implode(', ', $keys).'.');
+        $missing = $first === null ? $keys : array_values(array_diff($keys, array_keys($first)));
+        throw new InvalidFeedException(sprintf(
+            'The %s file %s is missing the required key(s) %s. Keys found in the first row: %s.',
+            $what, $this->fileLabel($original), implode(', ', $missing), $first ? implode(', ', array_keys($first)) : 'none (the rows are not objects)',
+        ));
+    }
+
+    /** "ITMAST.json (feed/ITMAST.json)": file name plus its path (relative to the app when inside it). */
+    private function fileLabel(string $path): string
+    {
+        $base = str_replace('\\', '/', base_path()).'/';
+        $p = str_replace('\\', '/', $path);
+        $rel = str_starts_with($p, $base) ? substr($p, strlen($base)) : $p;
+
+        return $rel === basename($p) ? $rel : basename($p).' ('.$rel.')';
+    }
+
+    /**
+     * Finds the first broken row of a JSON list of flat objects: "Row 1,204 (line 1,205) is broken:
+     * Syntax error. It reads: {...}". Null when the position cannot be found.
+     */
+    public static function locateJsonError(string $raw): ?string
+    {
+        $body = trim($raw);
+        if (! str_starts_with($body, '[')) {
+            return 'The file must start with [ but starts with: '.self::snippet(substr($body, 0, 60)).'.';
+        }
+        $body = substr($body, 1, -1);
+        $start = strpos($raw, '[') + 1;
+        $chunks = preg_split('/\}\s*,\s*\{/', $body, -1, PREG_SPLIT_OFFSET_CAPTURE) ?: [];
+        $last = count($chunks) - 1;
+        foreach ($chunks as $i => [$chunk, $offset]) {
+            $row = ($i > 0 ? '{' : '').$chunk.($i < $last ? '}' : '');
+            json_decode($row, true, 64, JSON_BIGINT_AS_STRING);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $line = substr_count($raw, "\n", 0, $start + $offset) + 1;
+
+                return sprintf('Row %s (line %s) is broken: %s. It reads: %s.', number_format($i + 1), number_format($line), json_last_error_msg(), self::snippet($row));
+            }
+        }
+
+        return null;
+    }
+
+    private static function snippet(string $text, int $max = 160): string
+    {
+        $one = preg_replace('/\s+/', ' ', mb_convert_encoding($text, 'UTF-8', 'UTF-8')) ?? '';
+
+        return '"'.(mb_strlen($one) > $max ? mb_substr($one, 0, $max).'…' : $one).'"';
     }
 
     private function signature(string $p, string $s): array

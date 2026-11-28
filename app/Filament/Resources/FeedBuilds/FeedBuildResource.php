@@ -52,7 +52,8 @@ class FeedBuildResource extends Resource
                 TextColumn::make('product_size')->label('Product file')->formatStateUsing(fn ($state) => $state ? Number::fileSize($state) : null)->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('product_mtime')->label('Product file time')->dateTime('Y-m-d H:i')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('snapshot_id')->label('Snapshot')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('message')->wrap()->limit(80)->tooltip(fn (FeedBuild $r) => $r->message),
+                TextColumn::make('message')->wrap()->limit(200)->tooltip(fn (FeedBuild $r) => $r->message)
+                    ->color(fn (FeedBuild $r) => in_array($r->status, ['failed', 'rejected'], true) ? 'danger' : null),
                 TextColumn::make('triggeredBy.name')->label('By')->placeholder('Scheduler')->toggleable()->visibleFrom('2xl'),
             ])
             ->filters([
@@ -64,6 +65,15 @@ class FeedBuildResource extends Resource
                 Standard::export(FeedBuildExporter::class, 'feed_builds'),
                 self::rebuildAction(),
                 self::rollbackAction(),
+            ])
+            ->recordActions([
+                Action::make('details')->label('Message')->iconButton()->tooltip('Full message')->icon('heroicon-o-document-text')->color('gray')
+                    ->modalHeading(fn (FeedBuild $r) => (FeedBuild::STATUSES[$r->status] ?? $r->status).' · '.$r->created_at?->format('Y-m-d H:i:s'))
+                    ->modalContent(fn (FeedBuild $r) => new \Illuminate\Support\HtmlString(
+                        '<div class="space-y-3 text-sm"><div><span class="font-medium">Product file:</span> '.e($r->product_file ?? '—').' · <span class="font-medium">Stock file:</span> '.e($r->stock_file ?? '—').'</div>'
+                        .'<pre class="whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 font-mono text-xs dark:bg-white/5">'.e($r->message).'</pre></div>'
+                    ))
+                    ->modalSubmitAction(false)->modalCancelActionLabel('Close'),
             ])
             ->toolbarActions([ExportBulkAction::make()->exporter(FeedBuildExporter::class)->label('Export selected')])
             ->defaultSort('created_at', 'desc')

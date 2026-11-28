@@ -162,3 +162,55 @@ it('picks up a changed value, a new row and a new key on the next build', functi
         ->and($repo->productKeys())->toContain('NEWKEY')                                  // admin columns, My fields
         ->and(FieldCatalogue::rows(withShortNamesNotInFile: false))->toHaveKey('NEWKEY');
 });
+
+it('names the file and the exact problem in the build message', function () {
+    buildTestFeed();
+    $dir = storage_path('app/private/feed-test');
+
+    // broken row in a one-row-per-line stock file -> row + line number + the row's text
+    file_put_contents("$dir/stock.json", "[\n{\"ITCODE\":\"A1\",\"STKLOC\":\"001\",\"STOCK\":4},\n{\"ITCODE\":\"A2\",\"STKLOC\":\"002\",\"STOCK\":oops},\n{\"ITCODE\":\"A3\",\"STKLOC\":\"003\",\"STOCK\":1}\n]");
+    $r = buildTestFeed();
+    expect($r['status'])->toBe('skipped')
+        ->and($r['message'])->toContain('The stock file stock.json (storage/app/private/feed-test/stock.json')
+        ->toContain('is not valid JSON')->toContain('Row 2 (line 3) is broken')->toContain('"STOCK":oops');
+
+    // half-uploaded product file -> says which file, its size and how it ends
+    useTestFeed();
+    file_put_contents("$dir/product.json", substr(file_get_contents(base_path('tests/Fixtures/product.json')), 0, 400));
+    $r = buildTestFeed();
+    expect($r['message'])->toContain('The product file product.json (storage/app/private/feed-test/product.json')
+        ->toContain("does not end with ']'")->toContain('it ends with:');
+
+    // missing key -> which key, and the keys that were found
+    useTestFeed();
+    file_put_contents("$dir/stock.json", '[{"ITCODE":"A1","STKLOC":"001","QTY":4}]');
+    $r = buildTestFeed();
+    expect($r['message'])->toContain('The stock file stock.json')
+        ->toContain('missing the required key(s) STOCK')->toContain('Keys found in the first row: ITCODE, STKLOC, QTY');
+
+    // file not there -> which one and which .env setting
+    useTestFeed();
+    unlink("$dir/product.json");
+    $r = buildTestFeed();
+    expect($r['status'])->toBe('failed')
+        ->and($r['message'])->toContain('Feed file not found: the product file product.json')->toContain('FEED_PRODUCT_PATH');
+});
+
+it('finds the broken row in a one-line JSON file too', function () {
+    expect(FeedBuilder::locateJsonError('[{"ITCODE":"A1"},{"ITCODE":"A2",},{"ITCODE":"A3"}]'))
+        ->toContain('Row 2 (line 1) is broken')->toContain('{"ITCODE":"A2",}')
+        ->and(FeedBuilder::locateJsonError('{"ITCODE":"A1"}'))->toContain('must start with [');
+});
+
+it('shows the full build message in a pop-up on the Feed builds page', function () {
+    seedApp();
+    buildTestFeed();
+    file_put_contents(storage_path('app/private/feed-test/stock.json'), '[{"ITCODE":"A1","STKLOC":"001","QTY":4}]');
+    buildTestFeed();
+    $build = FeedBuild::query()->where('status', 'skipped')->latest('id')->firstOrFail();
+
+    \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+    \Livewire\Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds::class)
+        ->mountTableAction('details', $build)
+        ->assertSee('missing the required key(s) STOCK')->assertSee('Keys found in the first row: ITCODE, STKLOC, QTY');
+});
