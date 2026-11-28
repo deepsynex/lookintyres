@@ -16,8 +16,9 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * "Notes for this order" on the admin order page: status, payment status, comment and
- * "Visible to customer", saved with Update; the comments history is listed below the form.
+ * "Notes for this order" on the admin order page: status, comment and "Visible to customer",
+ * saved with Update; the comments history is listed below the form. (Payment status is changed
+ * with "Edit" on the Order information box.)
  */
 class OrderNotes extends Component implements HasSchemas
 {
@@ -33,18 +34,18 @@ class OrderNotes extends Component implements HasSchemas
     public function mount(Order $order): void
     {
         $this->order = $order;
-        $this->form->fill(['order_status' => $order->order_status, 'payment_status' => $order->payment_status, 'visible_to_customer' => false]);
+        $this->form->fill(['order_status' => $order->order_status, 'visible_to_customer' => false]);
     }
 
     public function form(Schema $schema): Schema
     {
         $headline = fn (array $values) => array_combine($values, array_map([Str::class, 'headline'], $values));
 
-        return $schema->statePath('data')->columns(2)->components([
-            Select::make('order_status')->label('Status')->required()->native(false)->options($headline(Order::STATUSES)),
-            Select::make('payment_status')->label('Payment status')->required()->native(false)->options($headline(Order::PAYMENT_STATUSES)),
-            Textarea::make('comment')->label('Comment')->rows(5)->maxLength(2000)->columnSpanFull(),
-            Checkbox::make('visible_to_customer')->label('Visible to customer')->columnSpanFull()
+        return $schema->statePath('data')->components([
+            Select::make('order_status')->label('Status')->required()->native(false)->options($headline(Order::STATUSES))
+                ->extraAttributes(['class' => 'max-w-xs']),
+            Textarea::make('comment')->label('Comment')->rows(5)->maxLength(2000),
+            Checkbox::make('visible_to_customer')->label('Visible to customer')
                 ->helperText('Show this comment on the customer\'s "My orders" page. Unticked = internal note.'),
         ]);
     }
@@ -54,7 +55,7 @@ class OrderNotes extends Component implements HasSchemas
     public function reload(): void
     {
         $this->order->refresh();
-        $this->form->fill(['order_status' => $this->order->order_status, 'payment_status' => $this->order->payment_status, 'comment' => $this->data['comment'] ?? null, 'visible_to_customer' => $this->data['visible_to_customer'] ?? false]);
+        $this->form->fill(['order_status' => $this->order->order_status, 'comment' => $this->data['comment'] ?? null, 'visible_to_customer' => $this->data['visible_to_customer'] ?? false]);
     }
 
     public function update(): void
@@ -63,10 +64,8 @@ class OrderNotes extends Component implements HasSchemas
         $order = $this->order->refresh();
 
         $changes = [];
-        foreach (['order_status' => 'Status', 'payment_status' => 'Payment'] as $field => $label) {
-            if ($order->{$field} !== $data[$field]) {
-                $changes[] = $label.': '.Str::headline($order->{$field}).' → '.Str::headline($data[$field]);
-            }
+        if ($order->order_status !== $data['order_status']) {
+            $changes[] = 'Status: '.Str::headline($order->order_status).' → '.Str::headline($data['order_status']);
         }
         $comment = trim((string) ($data['comment'] ?? ''));
         if (! $changes && $comment === '') {
@@ -75,12 +74,12 @@ class OrderNotes extends Component implements HasSchemas
             return;
         }
 
-        $order->update(['order_status' => $data['order_status'], 'payment_status' => $data['payment_status']]);
+        $order->update(['order_status' => $data['order_status']]);
         activity('orders')->performedOn($order)->causedBy(auth('web')->user())->event('updated')
-            ->withProperties(['status' => $data['order_status'], 'payment_status' => $data['payment_status'], 'changes' => $changes, 'comment' => $comment, 'visible_to_customer' => (bool) ($data['visible_to_customer'] ?? false)])
+            ->withProperties(['status' => $data['order_status'], 'changes' => $changes, 'comment' => $comment, 'visible_to_customer' => (bool) ($data['visible_to_customer'] ?? false)])
             ->log(implode("\n", array_filter([implode(' · ', $changes), $comment])));
 
-        $this->form->fill(['order_status' => $order->order_status, 'payment_status' => $order->payment_status, 'comment' => null, 'visible_to_customer' => false]);
+        $this->form->fill(['order_status' => $order->order_status, 'comment' => null, 'visible_to_customer' => false]);
         $this->dispatch(self::EVENT); // the order page refreshes its status badges
         Notification::make()->success()->title('Order updated')->send();
     }

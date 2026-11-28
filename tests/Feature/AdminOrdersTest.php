@@ -60,14 +60,15 @@ it('shows "Notes for this order" on the order page and saves status + comment wi
 
     Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $this->order])
         ->assertSet('data.order_status', 'pending')
-        ->set('data.order_status', 'processing')->set('data.payment_status', 'paid')->set('data.comment', 'Fitted at the outlet')
+        ->assertSet('data.payment_status', null) // status only: payment is changed with Edit on Order information
+        ->set('data.order_status', 'processing')->set('data.comment', 'Fitted at the outlet')
         ->call('update')->assertHasNoErrors()->assertDispatched('order-updated')
         ->assertSee('Fitted at the outlet')->assertSee('Status: Pending → Processing')
         ->assertSet('data.comment', null); // form cleared for the next note
 
     $order = $this->order->refresh();
-    expect($order->order_status)->toBe('processing')->and($order->payment_status)->toBe('paid')
-        ->and($order->totalDue())->toBe(0.0)->and($order->history)->toHaveCount(1);
+    expect($order->order_status)->toBe('processing')->and($order->payment_status)->toBe('unpaid') // unchanged
+        ->and($order->history)->toHaveCount(1);
 });
 
 it('cannot create, edit or delete orders in the admin', function () {
