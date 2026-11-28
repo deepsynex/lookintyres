@@ -385,3 +385,20 @@ it('hides products without stock on the customer side only', function () {
     Livewire::actingAs(superAdmin())->test(FeedProducts::class)
         ->assertCanSeeTableRecords(['A1', 'A2', 'A3']); // admin still sees every product
 });
+
+it('shows the cart in the top bar and on the Product browser, not in the sidebar', function () {
+    expect(\App\Portal\Pages\Cart::shouldRegisterNavigation())->toBeFalse();
+
+    portalAs($this->ownerA)->get(ProductBrowser::getUrl())->assertOk()
+        ->assertSeeLivewire(\App\Portal\Livewire\CartButton::class);
+
+    Livewire::actingAs($this->ownerA, 'company')->test(\App\Portal\Livewire\CartButton::class)
+        ->assertSee('Cart')->assertDontSee('Cart (1 items)');
+
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertActionVisible('cart')->assertActionHasUrl('cart', \App\Portal\Pages\Cart::getUrl());
+    $lw->call('addToCart', ['ITCODE' => 'A1'])->assertDispatched('cart-updated');
+
+    Livewire::actingAs($this->ownerA, 'company')->test(\App\Portal\Livewire\CartButton::class)
+        ->assertSee('Cart (1 items)');
+});

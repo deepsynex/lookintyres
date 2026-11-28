@@ -69,6 +69,8 @@ class PortalPanelProvider extends PanelProvider
                     ->icon('heroicon-o-book-open')->group('Help')->sort(1),
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
+            // cart icon + count in the top bar, next to the user menu
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => Portal::user() ? Blade::render('@livewire(\App\Portal\Livewire\CartButton::class)') : '')
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
             ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="px-4 py-3 text-center text-xs text-gray-500 dark:text-gray-400">Klever · v{{ config("api.product_version") }} · Support: {{ \App\Support\Settings::get("support_email") }}</div>'))
             ->middleware([

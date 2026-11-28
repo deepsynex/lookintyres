@@ -4,6 +4,7 @@ namespace App\Portal\Pages;
 
 use App\Models\CartItem;
 use App\Portal\Auth\EditMyProfile;
+use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
 use BackedEnum;
@@ -38,18 +39,8 @@ class Cart extends Page implements HasTable
 
     protected static ?int $navigationSort = 6;
 
-    public static function getNavigationBadge(): ?string
-    {
-        $company = Portal::company();
-        $n = $company ? app(CartService::class)->count($company) : 0;
-
-        return $n > 0 ? (string) $n : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'primary';
-    }
+    /** Opened from the cart icon in the top bar (App\Portal\Livewire\CartButton), not the sidebar. */
+    protected static bool $shouldRegisterNavigation = false;
 
     /** @return array{subtotal: float, tax: float, total: float} */
     public function totals(): array
@@ -82,6 +73,7 @@ class Cart extends Page implements HasTable
                     ->updateStateUsing(function ($state, CartItem $record) {
                         app(CartService::class)->setQuantity($record, (int) $state);
                         Notification::make()->success()->title('Quantity updated')->send();
+                        $this->dispatch(CartButton::EVENT);
                     })
                     ->extraAttributes(['class' => 'max-w-24']),
                 TextColumn::make('vat')->label('VAT')->placeholder('—')
@@ -94,7 +86,8 @@ class Cart extends Page implements HasTable
             ->recordActions([
                 DeleteAction::make()->label('Remove')->iconButton()->tooltip('Remove')
                     ->modalHeading('Remove this item from the cart?')
-                    ->using(fn (CartItem $record) => app(CartService::class)->remove($record) ?? true),
+                    ->using(fn (CartItem $record) => app(CartService::class)->remove($record) ?? true)
+                    ->after(fn () => $this->dispatch(CartButton::EVENT)),
             ])
             ->paginated(false)
             ->emptyStateHeading('Your cart is empty')
@@ -121,6 +114,7 @@ class Cart extends Page implements HasTable
                 ->action(function () {
                     app(CartService::class)->clear(Portal::company());
                     Notification::make()->success()->title('Cart emptied')->send();
+                    $this->dispatch(CartButton::EVENT);
                 }),
         ];
     }
@@ -151,6 +145,7 @@ class Cart extends Page implements HasTable
 
                     return;
                 }
+                $this->dispatch(CartButton::EVENT);
                 activity('Portal')->causedBy(Portal::actor())->performedOn($company)->event('order_placed')
                     ->withProperties(['order_number' => $order->order_number, 'total' => $order->grand_total])->log('Placed order '.$order->order_number);
                 Notification::make()->success()->title('Order '.$order->order_number.' placed')

@@ -231,6 +231,21 @@ class ProductBrowser extends Page implements HasTable
         return $this->priceFor($record) !== null && $this->stockFor($record) > 0;
     }
 
+    /** "Cart" button at the top of the page, with the number of lines already in the cart. */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('cart')->label('Cart')->icon('heroicon-o-shopping-cart')->color('primary')
+                ->badge(function () {
+                    $company = Portal::user()?->company;
+                    $n = $company ? app(CartService::class)->count($company) : 0;
+
+                    return $n > 0 ? $n : null;
+                })
+                ->url(fn () => Cart::getUrl()),
+        ];
+    }
+
     /** Adds the chosen quantity to the company's cart (App\Support\Cart). */
     public function addToCart(array $record): void
     {
@@ -244,6 +259,7 @@ class ProductBrowser extends Page implements HasTable
             return;
         }
 
+        $this->dispatch(\App\Portal\Livewire\CartButton::EVENT);
         Notification::make()->success()->title("#{$code} is in your cart ({$inCart} pcs)")
             ->actions([Action::make('viewCart')->label('View cart')->url(Cart::getUrl())->button()])
             ->send();

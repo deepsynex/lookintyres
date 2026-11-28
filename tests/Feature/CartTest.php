@@ -25,13 +25,13 @@ beforeEach(function () {
     $this->cart = app(CartService::class);
 });
 
-it('shows the cart lines, totals and a menu badge', function () {
+it('shows the cart lines, totals and the count on the top-bar cart icon', function () {
     $this->cart->add($this->company, 'A1', 2);
 
     $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
         ->assertSee('My Cart')->assertSee('#A1')->assertSee('AED 1,125')
         ->assertSee('Grand total')->assertSee('Place order');
-    expect(Cart::getNavigationBadge())->toBe('1');
+    Livewire::actingAs($this->owner, 'company')->test(\App\Portal\Livewire\CartButton::class)->assertSee('Cart (1 items)');
 });
 
 it('merges the same item and never goes above the stock', function () {
