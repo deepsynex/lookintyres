@@ -96,6 +96,13 @@ class FeedBuilder
         if (! $force && ($state['built'] ?? null) === $sig['key']) {
             return ['status' => 'unchanged', 'message' => 'No change since the last build.'];
         }
+        // same bytes uploaded again (only the file date changed): nothing to rebuild
+        if (! $force && isset($state['built_hash']) && $sig['p_size'].':'.$sig['s_size'] === ($state['built_sizes'] ?? null)
+            && $this->contentHash($pFile, $sFile) === $state['built_hash']) {
+            $this->saveState(['built' => $sig['key']] + $state);
+
+            return ['status' => 'unchanged', 'message' => 'Same files uploaded again; no change since the last build.'];
+        }
         if (! $force && ($state['rejected'] ?? null) === $sig['key']) {
             return ['status' => 'unchanged', 'message' => 'This upload was already rejected; waiting for a new one.'];
         }
@@ -190,7 +197,7 @@ class FeedBuilder
             $this->store->switchTo($id, $hash);
             $this->store->prune((int) config('feed.keep_snapshots', 2));
             $this->repo->refresh();
-            $this->saveState(['built' => $sig['key']]);
+            $this->saveState(['built' => $sig['key'], 'built_hash' => $this->contentHash($pCopy, $sCopy), 'built_sizes' => $sig['p_size'].':'.$sig['s_size']]);
             @unlink($pCopy);
             @unlink($sCopy);
 
@@ -435,6 +442,12 @@ class FeedBuilder
     private function statePath(): string
     {
         return storage_path('app/private/'.config('feed.work_dir').'/state.json');
+    }
+
+    /** Fingerprint of both files' contents (to spot identical re-uploads). */
+    private function contentHash(string $p, string $s): string
+    {
+        return sha1((string) @hash_file('sha1', $p).'|'.(string) @hash_file('sha1', $s));
     }
 
     private function state(): array

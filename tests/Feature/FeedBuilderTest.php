@@ -116,3 +116,25 @@ it('builds a finished upload on the first run (files untouched for over a minute
 
     expect($builder->build()['status'])->toBe('built'); // no extra wait for the next 5-minute run
 });
+
+it('skips identical re-uploads (new file date, same content) but rebuilds when the content changes', function () {
+    $builder = app(FeedBuilder::class);
+    expect($builder->build(force: true)['status'])->toBe('built');
+
+    // the export uploads the same files again: only the date changes
+    foreach ([$builder->productPath(), $builder->stockPath()] as $file) {
+        touch($file, now()->addMinutes(3)->timestamp);
+    }
+    clearstatcache();
+    expect($builder->build()['status'])->toBe('unchanged')
+        ->and($builder->build()['status'])->toBe('unchanged'); // remembered, no rebuild loop
+
+    // real change in the stock file -> rebuilt once settled
+    $stock = json_decode(file_get_contents($builder->stockPath()), true);
+    $stock[0]['STOCK'] = 99;
+    file_put_contents($builder->stockPath(), json_encode($stock));
+    touch($builder->stockPath(), now()->subMinutes(5)->timestamp);
+    touch($builder->productPath(), now()->subMinutes(5)->timestamp);
+    clearstatcache();
+    expect($builder->build()['status'])->toBe('built');
+});
