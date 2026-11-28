@@ -1,7 +1,25 @@
-The **Klever Item API** gives you read-only access to the tyre catalogue, prices and stock.
+The **Look In Tyres Item API** gives you read-only access to the tyre catalogue, prices and stock.
 The feed is refreshed about **every 30 minutes**; every response carries `feed_updated_at`.
 
-<aside class="notice">Base URL: <code>{BASE_URL}/api/v1</code> · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
+<aside class="notice">Base URLs: <code>{BASE_URL}/api/v1</code> (all products) and <code>{BASE_URL}/api/v2</code> (products from 2015 onward) · All endpoints are <code>GET</code> · Responses are JSON (UTF-8) · Times are Asia/Dubai (+04:00) · Prices are in <b>AED</b>.</aside>
+
+## API versions: v1 and v2
+
+Both versions run side by side with the **same API key** and the same filters, search, sorting, paging and `fields=`.
+
+| | `/api/v1/…` | `/api/v2/…` |
+|---|---|---|
+| Products (`/products`, `/products/{item_code}`, `/products/download`) | every year | only products from **2015 onward** (year = `ITSCAT`) |
+| Stock (`/stock`, `/stock/{item_code}`) | every stock row | only rows of products from 2015 onward |
+| `/filters`, `/me`, `/me/usage`, `/feed/status`, `/changelog`, `/health` | ✓ | same as v1 |
+
+In v2 an older product returns `404 NOT_FOUND`. Example: `GET /api/v2/products?filter[brand]=MIC&filter[year]=2016-2020`.
+
+## Your stock locations
+
+If your account is limited to certain stock locations (warehouses), every endpoint shows only products stocked there,
+only those stock rows, and the product's `STOCK` value is the stock at your locations. Other locations are not visible
+(`filter[warehouse]` with a location outside your account returns nothing).
 
 ## Authentication
 
@@ -70,6 +88,8 @@ Specials: `filter[in_stock]=1`, `filter[stock][gte]=4`, `filter[warehouse]=002,0
 **Several brands, price 500–1000 AED, with an offer**
 `GET /api/v1/products?filter[brand]=BR,MIC&filter[price][between]=500,1000&filter[offer][empty]=false`
 
+`GET /api/v1/products?filter[year]=2014-2016` — products from 2014 to 2016 (any number filter accepts `from-to`, e.g. `filter[CPRICE1]=300-600`)
+
 **Half-hourly sync**
 ```bash
 curl -s -H "X-API-Key: $KEY" -H "If-None-Match: $LAST_ETAG" -D headers.txt \
@@ -97,6 +117,6 @@ Every error has the same shape, and every response has an `X-Request-Id` header 
 
 ## Versioning
 
-The major version is in the URL (`/api/v1`); the full version is in the `X-API-Version` header and `/me`. Additive changes (new fields, filters, endpoints) bump the minor version; breaking changes only ship as a new `/v2`, and `/v1` keeps running for at least 6 months. Deprecated endpoints send `Deprecation`, `Sunset` and `Link` headers. See the [API changelog]({BASE_URL}/api/v1/changelog).
+The major version is in the URL (`/api/v1`, `/api/v2`); the full version is in the `X-API-Version` header and `/me`. Additive changes (new fields, filters, endpoints) bump the minor version. `/v2` shows products from 2015 onward; `/v1` keeps every product and keeps running. Deprecated endpoints send `Deprecation`, `Sunset` and `Link` headers. See the [API changelog]({BASE_URL}/api/v1/changelog).
 
 Support: **{SUPPORT_EMAIL}**

@@ -21,7 +21,7 @@ function api(string $uri, ?string $key = null, array $headers = [])
 
 it('rejects missing, invalid and URL keys with the standard error format', function () {
     api('products')->assertStatus(401)->assertJsonPath('error.code', 'API_KEY_MISSING')
-        ->assertHeader('X-Request-Id')->assertHeader('X-API-Version', '1.0.0');
+        ->assertHeader('X-Request-Id')->assertHeader('X-API-Version', '1.1.0');
     api('products', 'kl_wrong')->assertStatus(401)->assertJsonPath('error.code', 'API_KEY_INVALID');
     $this->getJson('/api/v1/products?api_key='.$this->key)->assertStatus(400)->assertJsonPath('error.code', 'KEY_IN_URL');
 });
@@ -199,7 +199,7 @@ it('logs every call, including rejected ones', function () {
 });
 
 it('reports health publicly', function () {
-    $this->getJson('/api/v1/health')->assertOk()->assertJsonPath('status', 'ok')->assertJsonPath('api_version', '1.0.0');
+    $this->getJson('/api/v1/health')->assertOk()->assertJsonPath('status', 'ok')->assertJsonPath('api_version', '1.1.0');
 });
 
 it('sends deprecation headers for deprecated endpoints', function () {
