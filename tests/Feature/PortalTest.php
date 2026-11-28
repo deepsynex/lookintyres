@@ -3,6 +3,7 @@
 use App\Feed\FeedExport;
 use App\Feed\FieldSet;
 use App\Filament\Auth\ThrottledLogin;
+use App\Filament\Pages\FeedProducts;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\CartItem;
@@ -137,7 +138,7 @@ it('blocks unsafe IP lists', function (array $ips, bool $on) {
 it('shows shop-style product rows and adds an item to the cart', function () {
     config(['api.output' => 'raw']);
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->assertCanSeeTableRecords(['A1', 'A2'])
+        ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A2']) // A2 has no stock: hidden on the customer side
         ->assertTableColumnExists('ITCODE')->assertTableColumnExists('size')->assertTableColumnExists('CPRICE1')
         ->assertTableColumnExists('order_qty');
 
@@ -352,4 +353,16 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
     expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('10.00');
     expect(ProductBrowser::qtyOptions(70))->toHaveCount(70)
         ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70);
+});
+
+it('hides products without stock on the customer side only', function () {
+    config(['api.output' => 'raw']);
+    // A1 stock 10, A2 stock 0, A3 stock -2 (fixture)
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A2', 'A3']);
+    expect($lw->instance()->getTable()->getFilter('in_stock'))->toBeNull(); // no In stock filter needed
+
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Livewire::actingAs(superAdmin())->test(FeedProducts::class)
+        ->assertCanSeeTableRecords(['A1', 'A2', 'A3']); // admin still sees every product
 });

@@ -117,6 +117,12 @@ class ProductBrowser extends Page implements HasTable
         };
     }
 
+    /** Dealers only see products they can order: stock > 0 at their locations. */
+    protected function onlyInStock(): bool
+    {
+        return true;
+    }
+
     public function showsFeedSummary(): bool
     {
         return false;

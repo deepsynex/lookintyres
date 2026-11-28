@@ -40,6 +40,12 @@ trait BrowsesFeed
         return false;
     }
 
+    /** true = only products with stock (> 0 at the viewer's locations); the customer portal hides the rest. */
+    protected function onlyInStock(): bool
+    {
+        return false;
+    }
+
     /** Stock locations this viewer may see, or null = all (customer portal: the company's Locations tab). */
     protected function allowedLocations(): ?array
     {
@@ -162,6 +168,10 @@ trait BrowsesFeed
         }
         if (filled($size = $filters['size']['size'] ?? null)) {
             $f['size'] = $size;
+        }
+
+        if ($this->onlyInStock()) {
+            $f['in_stock'] = '1'; // stock > 0 (at the viewer's locations)
         }
 
         return ['filters' => $f, 'search' => $search ?? $this->getTableSearch()];
@@ -301,7 +311,9 @@ trait BrowsesFeed
         }
         if ($fields->has('total_stock') || $fields->has('stocks')) {
             $filters[] = $this->rangeFilter('stock_range', 'Stock');
-            $filters[] = TernaryFilter::make('in_stock')->label('In stock')->query(fn ($query) => $query);
+            if (! $this->onlyInStock()) {
+                $filters[] = TernaryFilter::make('in_stock')->label('In stock')->query(fn ($query) => $query);
+            }
             $filters[] = SelectFilter::make('warehouse')->label('Warehouse')->multiple()
                 ->options(collect($facets['_warehouse'] ?? [])->filter(fn ($n, $w) => ! $this->allowedLocations() || in_array((string) $w, $this->allowedLocations(), true))->mapWithKeys(fn ($n, $w) => [(string) $w => "$w ($n)"])->all())->query(fn ($query) => $query);
         }
