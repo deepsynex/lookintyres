@@ -43,8 +43,8 @@ class ProductBrowser extends Page implements HasTable
     /** The product file key shown as Unit Price and used for the cart. */
     public const PRICE_KEY = 'CPRICE1';
 
-    /** Highest quantity offered in the Order Qty list. */
-    private const MAX_QTY = 50;
+    /** Upper limit for the Order Qty list (it otherwise goes up to the stock at the company's locations). */
+    private const MAX_QTY = 1000;
 
     /** Chosen quantity per item code (Order Qty column). */
     public array $qty = [];
@@ -86,6 +86,9 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
+            TextColumn::make('stock')->label('Stock')->sortable()->badge()
+                ->state(fn (array $record) => $this->stockFor($record)) // total of the stock file rows at the company's locations
+                ->color(fn ($state) => $state > 0 ? 'success' : 'danger'),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
                 ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? 1)
@@ -109,7 +112,7 @@ class ProductBrowser extends Page implements HasTable
                 return $size && preg_match('#(\d+)/(\d+)Z?R(\d+(?:\.\d)?)#', $size, $m) ? [(int) $m[1], (int) $m[2], (float) $m[3]] : null;
             },
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
-            'order_qty' => fn (array $row) => $this->stockFor($raw($row)),
+            'order_qty', 'stock' => fn (array $row) => $this->stockFor($raw($row)),
             default => null,
         };
     }

@@ -340,3 +340,13 @@ it('still refuses a login without a password', function () {
         ->assertHasFormErrors();
     expect(auth('company')->check())->toBeFalse();
 });
+
+it('shows the total stock and lets the order qty go up to it in the customer Product browser', function () {
+    config(['api.output' => 'raw']);
+    // A1: 4 @001 + 6 @002 = 10
+    Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertTableColumnExists('stock')
+        ->assertTableColumnStateSet('stock', 10, 'A1');
+    expect(ProductBrowser::qtyOptions(70))->toHaveCount(70)
+        ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70);
+});
