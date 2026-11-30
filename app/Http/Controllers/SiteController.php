@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\View\View;
 
-/** Look In Tyres public website: home "/" and "/about". Dealers sign in at /login. */
+/** Look In Tyres public website: home "/", "/about" and "/services". Dealers sign in at /login. */
 class SiteController extends Controller
 {
     public function home(): View
@@ -15,5 +15,10 @@ class SiteController extends Controller
     public function about(): View
     {
         return view('site.about', ['contact' => config('site.contact')]);
+    }
+
+    public function services(): View
+    {
+        return view('site.services', ['contact' => config('site.contact')]);
     }
 }
