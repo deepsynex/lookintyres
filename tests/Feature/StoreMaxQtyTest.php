@@ -2,7 +2,7 @@
 
 /*
 | Max qty per store for a portal user (user form: a box next to each store). The user sees and can
-| order at most that many of an item from that store (more shows as "N+"); empty box = 100.
+| order at most that many of an item from that store (shown as a plain number); empty box = 100.
 |
 | Fixture stock: A1 4 @001 + 6 @002, A5 1 @001 + 2 @003.
 */
@@ -32,7 +32,7 @@ it('caps each store by the user\'s max qty, 100 when empty', function () {
 
     expect($v['stores'])->toBe(['001' => ['qty' => 3, 'more' => true], '002' => ['qty' => 6, 'more' => false], '003' => ['qty' => 100, 'more' => true]])
         ->and($v['total'])->toBe(109)->and($v['more'])->toBeTrue()
-        ->and(VisibleStock::label($v['total'], $v['more']))->toBe('109+');
+        ->and(VisibleStock::label($v['total']))->toBe('109');
 });
 
 it('saves the ticks and the max qty boxes from the admin user form', function () {
@@ -60,12 +60,12 @@ it('uses the max qty in the Product browser stock, the eye pop-up, Order Qty and
     $user = $this->user->refresh();
 
     $lw = Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
-        ->assertTableColumnStateSet('stock', '8+', 'A1')
+        ->assertTableColumnStateSet('stock', '8', 'A1') // no "+"
         ->assertTableColumnStateSet('order_qty', 8, 'A1');
 
     $action = $lw->mountAction(TestAction::make('storeStock')->table('A1'))->instance()->getMountedAction();
     $html = (string) $action->getModalContent();
-    expect($html)->toContain('>2+<')->toContain('>6<')->toContain('>8+<');
+    expect($html)->toContain('>2<')->toContain('>6<')->toContain('>8<')->not->toContain('+');
 
     $cart = app(Cart::class);
     expect($cart->orderable($this->company, 'A1', $user))->toBe(8)

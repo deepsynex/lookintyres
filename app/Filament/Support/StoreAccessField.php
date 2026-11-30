@@ -20,7 +20,7 @@ final class StoreAccessField
     {
         return Section::make('Stock locations this user sees')->compact()->columnSpanFull()
             ->description('Tick the stores (STKLOC) this user sees in the portal: Product browser, stock and cart. Tick nothing = all stores. '
-                .'Max qty = the most of one item the user sees and can order from that store (more shows as "'.CompanyUser::DEFAULT_STORE_MAX.'+"); empty = '.CompanyUser::DEFAULT_STORE_MAX.'.')
+                .'Max qty = the most of one item the user sees and can order from that store; empty = '.CompanyUser::DEFAULT_STORE_MAX.'.')
             ->schema(fn () => [
                 Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])->schema(array_map(
                     fn (string $store, string $label) => Grid::make(['default' => 5])->schema([

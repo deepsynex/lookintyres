@@ -431,9 +431,9 @@ it('ignores a remembered admin page when a dealer logs in on the client login (a
     expect(\App\Http\Responses\LoginResponse::belongsToPanel('https://evil.test/product-browser', 'portal'))->toBeFalse();
 });
 
-it('shows the stock capped at 100+ and the stock per store behind the eye button', function () {
-    expect(\App\Support\VisibleStock::label(6, false))->toBe('6')
-        ->and(\App\Support\VisibleStock::label(100, true))->toBe('100+');
+it('shows the stock as a plain number and the stock per store behind the eye button', function () {
+    expect(\App\Support\VisibleStock::label(6))->toBe('6')
+        ->and(\App\Support\VisibleStock::label(100))->toBe('100'); // no "+"
 
     // A1: 4 @001 + 6 @002
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);

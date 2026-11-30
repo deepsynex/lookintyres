@@ -6,7 +6,7 @@ use App\Models\CompanyUser;
 
 /**
  * Stock as a portal user sees it. Each store counts for at most the user's "max qty" for that
- * store (default 100); a store over its limit shows as "100+". The item's total is the sum of the
+ * store (default 100), shown as a plain number (no "+"). The item's total is the sum of the
  * capped stores, and is also the most the user can order (Order Qty list, cart).
  */
 final class VisibleStock
@@ -32,9 +32,9 @@ final class VisibleStock
         return ['stores' => $stores, 'total' => $total, 'more' => $more];
     }
 
-    /** "6", or "100+" when the real stock is higher than what is shown. */
-    public static function label(int $qty, bool $more): string
+    /** The number shown to the customer, e.g. "40" (no "+", even when the real stock is higher). */
+    public static function label(int $qty): string
     {
-        return $qty.($more ? '+' : '');
+        return (string) $qty;
     }
 }

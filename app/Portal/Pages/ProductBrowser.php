@@ -122,7 +122,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
             TextColumn::make('stock')->label('Stock')->sortable()->badge()
-                ->state(fn (array $record) => $this->stockLabelFor($record)) // capped per store by the user's max qty, e.g. "100+"
+                ->state(fn (array $record) => $this->stockLabelFor($record)) // capped per store by the user's max qty, plain number
                 ->color(fn (array $record) => $this->stockFor($record) > 0 ? 'success' : 'danger')
                 ->icon('heroicon-o-eye')->iconPosition('after')->tooltip('Stock per store')
                 ->action($this->storeStockAction()),
@@ -213,9 +213,9 @@ class ProductBrowser extends Page implements HasTable
                 $rows = '';
                 foreach ($stores as $store => $s) {
                     $rows .= '<tr class="border-b border-gray-100 dark:border-white/10"><td class="py-2 font-mono">'.e($store).'</td>'
-                        .'<td class="py-2 text-end font-medium text-success-600 dark:text-success-400">'.e(VisibleStock::label($s['qty'], $s['more'])).'</td></tr>';
+                        .'<td class="py-2 text-end font-medium text-success-600 dark:text-success-400">'.e(VisibleStock::label($s['qty'])).'</td></tr>';
                 }
-                $total = VisibleStock::label($visible['total'], $visible['more']);
+                $total = VisibleStock::label($visible['total']);
 
                 return new \Illuminate\Support\HtmlString($stores === []
                     ? '<p class="text-sm text-gray-500">No stock at your stores.</p>'
@@ -258,12 +258,12 @@ class ProductBrowser extends Page implements HasTable
         return $this->visibleStock($record)['total'];
     }
 
-    /** "58", or "100+" when a store has more than the user's max qty for it. */
+    /** "58": the stock as this user sees it (each store capped by their max qty). */
     private function stockLabelFor(array $record): string
     {
         $v = $this->visibleStock($record);
 
-        return VisibleStock::label($v['total'], $v['more']);
+        return VisibleStock::label($v['total']);
     }
 
     /** @return array{total: int, more: bool} */
