@@ -123,6 +123,11 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
+            TextColumn::make('stock')->label('Stock')->sortable()->badge()
+                ->state(fn (array $record) => self::stockLabel($this->stockFor($record))) // real number under 100, else "100+"
+                ->color(fn (array $record) => $this->stockFor($record) > 0 ? 'success' : 'danger')
+                ->icon('heroicon-o-eye')->iconPosition('after')->tooltip('Stock per store')
+                ->action($this->storeStockAction()),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
                 ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? $this->defaultQty($record)) // starts at the maximum available
@@ -146,7 +151,7 @@ class ProductBrowser extends Page implements HasTable
                 return $size && preg_match('#(\d+)/(\d+)Z?R(\d+(?:\.\d)?)#', $size, $m) ? [(int) $m[1], (int) $m[2], (float) $m[3]] : null;
             },
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
-            'order_qty' => fn (array $row) => min(self::MAX_QTY, $this->stockFor($raw($row))),
+            'order_qty', 'stock' => fn (array $row) => min(self::MAX_QTY, $this->stockFor($raw($row))),
             'unit_price' => fn (array $row) => self::unitPrice($raw($row)),
             default => null,
         };
@@ -176,6 +181,56 @@ class ProductBrowser extends Page implements HasTable
                 ->disabled(fn (array $record) => ! $this->canOrder($record))
                 ->action(fn (array $record) => $this->addToCart($record)),
         ];
+    }
+
+    /** Stock as customers see it: the real number under 100, otherwise "100+" (never more revealed). */
+    public static function stockLabel(int $stock): string
+    {
+        return $stock >= self::MAX_QTY ? self::MAX_QTY.'+' : (string) max(0, $stock);
+    }
+
+    /**
+     * Stock of an item per store (STKLOC) at the user's locations, e.g. ["001" => 4, "002" => 6].
+     *
+     * @return array<string, int>
+     */
+    public function storeStock(string $code): array
+    {
+        $allowed = $this->allowedLocations();
+        $out = [];
+        foreach ($this->feed()->stock() as $r) {
+            $store = (string) $r[FeedRepository::S_WAREHOUSE];
+            if ((string) $r[FeedRepository::S_CODE] === $code && $store !== '' && ($allowed === null || in_array($store, $allowed, true))) {
+                $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
+            }
+        }
+        ksort($out, SORT_NATURAL);
+
+        return $out;
+    }
+
+    /** Eye button on the Stock column: stock per store, capped like the column. */
+    private function storeStockAction(): Action
+    {
+        return Action::make('storeStock')
+            ->modalHeading(fn (array $record) => '#'.$record['ITCODE'].' · stock per store')
+            ->modalDescription(fn (array $record) => $record['ITDESC'] ?? null)
+            ->modalContent(function (array $record) {
+                $stores = $this->storeStock((string) $record['ITCODE']);
+                $rows = '';
+                foreach ($stores as $store => $qty) {
+                    $rows .= '<tr class="border-b border-gray-100 dark:border-white/10"><td class="py-2 font-mono">'.e($store).'</td>'
+                        .'<td class="py-2 text-end font-medium '.($qty > 0 ? 'text-success-600 dark:text-success-400' : 'text-gray-400').'">'
+                        .e($qty > 0 ? self::stockLabel($qty) : 'Out of stock').'</td></tr>';
+                }
+                $total = self::stockLabel(array_sum(array_map(fn ($q) => max(0, $q), $stores)));
+
+                return new \Illuminate\Support\HtmlString($stores === []
+                    ? '<p class="text-sm text-gray-500">No stock at your stores.</p>'
+                    : '<table class="w-full text-sm"><thead><tr class="text-left text-gray-500"><th class="pb-2">Store</th><th class="pb-2 text-end">Stock</th></tr></thead>'
+                        .'<tbody>'.$rows.'</tbody><tfoot><tr><td class="pt-2 font-semibold">Total</td><td class="pt-2 text-end font-semibold">'.e($total).'</td></tr></tfoot></table>');
+            })
+            ->modalSubmitAction(false)->modalCancelActionLabel('Close')->modalWidth('sm');
     }
 
     /** "255/50R19" from "P 255/50R19 107W SC VERDE RFT * 2026". */

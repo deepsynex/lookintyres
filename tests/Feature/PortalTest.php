@@ -365,7 +365,7 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
     config(['api.output' => 'raw']);
     // A1: 4 @001 + 6 @002 = 10
     Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->assertTableColumnDoesNotExist('stock') // customers don't see the stock number
+        ->assertTableColumnStateSet('stock', '10', 'A1') // under 100: the real number
         ->assertTableColumnStateSet('order_qty', 10, 'A1') // the dropdown starts at the maximum
         ->call('addToCart', ['ITCODE' => 'A1']);
     expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('10.00');
@@ -429,4 +429,31 @@ it('ignores a remembered admin page when a dealer logs in on the client login (a
         ->assertRedirect(url('/admin'));
 
     expect(\App\Http\Responses\LoginResponse::belongsToPanel('https://evil.test/product-browser', 'portal'))->toBeFalse();
+});
+
+it('shows the stock capped at 100+ and the stock per store behind the eye button', function () {
+    expect(ProductBrowser::stockLabel(0))->toBe('0')
+        ->and(ProductBrowser::stockLabel(99))->toBe('99')
+        ->and(ProductBrowser::stockLabel(100))->toBe('100+')
+        ->and(ProductBrowser::stockLabel(254))->toBe('100+');
+
+    // A1: 4 @001 + 6 @002
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);
+    expect($lw->instance()->storeStock('A1'))->toBe(['001' => 4, '002' => 6]);
+
+    // a user limited to store 002 only sees that store
+    $this->ownerA->update(['allowed_locations' => ['002']]);
+    $lw = Livewire::actingAs($this->ownerA->refresh(), 'company')->test(ProductBrowser::class)
+        ->assertTableColumnStateSet('stock', '6', 'A1');
+    expect($lw->instance()->storeStock('A1'))->toBe(['002' => 6]);
+});
+
+it('opens the store stock pop-up from the Stock column', function () {
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->mountAction(\Filament\Actions\Testing\TestAction::make('storeStock')->table('A1'))
+        ->assertActionMounted(\Filament\Actions\Testing\TestAction::make('storeStock')->table('A1'));
+
+    $action = $lw->instance()->getMountedAction();
+    expect($action->getModalHeading())->toBe('#A1 · stock per store')
+        ->and((string) $action->getModalContent())->toContain('001')->toContain('002')->toContain('Total')->toContain('>10<');
 });
