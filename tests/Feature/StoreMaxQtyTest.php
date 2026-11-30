@@ -100,15 +100,18 @@ it('only accepts digits in the max qty box', function () {
     expect($this->user->refresh()->store_max_qty)->toBeNull();
 });
 
-it('shows the stock per store in the Stock column tooltip', function () {
+it('shows the stock per store in the Stock column hover card', function () {
     skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     $this->user->update(['store_max_qty' => ['001' => 2]]);
 
     $lw = Livewire::actingAs($this->user->refresh(), 'company')->test(ProductBrowser::class);
-    $column = $lw->instance()->getTable()->getColumn('stock');
-    $tooltip = fn (string $code) => $column->record(app(\App\Feed\FeedRepository::class)->rawProduct(app(\App\Feed\FeedRepository::class)->product($code)))->getTooltip();
+    $feed = app(\App\Feed\FeedRepository::class);
+    $details = fn (string $code) => $lw->instance()->stockDetails($feed->rawProduct($feed->product($code)));
 
-    expect($tooltip('A1'))->toBe('001: 2 · 002: 6')   // 001 capped at the user's max qty
-        ->and($tooltip('A5'))->toBe('001: 1 · 003: 2');
+    expect($details('A1'))->toBe(['stores' => ['001' => '2', '002' => '6'], 'total' => '8', 'has' => true]) // 001 capped at 2
+        ->and($details('A5')['stores'])->toBe(['001' => '1', '003' => '2']);
+
+    // the card is in the page with the same Store / Stock / Total table as the pop-up
+    $lw->assertSeeHtml('x-teleport="body"')->assertSee('Store')->assertSee('Total');
 });

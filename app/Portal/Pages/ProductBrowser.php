@@ -15,6 +15,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 
@@ -121,10 +122,10 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
-            TextColumn::make('stock')->label('Stock')->sortable()->badge()
+            ViewColumn::make('stock')->label('Stock')->sortable()
                 ->state(fn (array $record) => $this->stockLabelFor($record)) // capped per store by the user's max qty, plain number
-                ->color(fn (array $record) => $this->stockFor($record) > 0 ? 'success' : 'danger')
-                ->icon('heroicon-o-eye')->iconPosition('after')->tooltip(fn (array $record) => $this->storeStockTooltip($record))
+                ->view('portal.columns.stock') // eye badge; hover = stock per store table
+                ->viewData(['details' => fn (array $record) => $this->stockDetails($record)])
                 ->action($this->storeStockAction()),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
@@ -208,19 +209,9 @@ class ProductBrowser extends Page implements HasTable
             ->modalHeading(fn (array $record) => '#'.$record['ITCODE'].' · stock per store')
             ->modalDescription(fn (array $record) => $record['ITDESC'] ?? null)
             ->modalContent(function (array $record) {
-                $visible = VisibleStock::forStores($this->storeStock((string) $record['ITCODE']), Portal::user());
-                $stores = array_filter($visible['stores'], fn ($s) => $s['qty'] > 0); // stores without stock are not listed
-                $rows = '';
-                foreach ($stores as $store => $s) {
-                    $rows .= '<tr class="border-b border-gray-100 dark:border-white/10"><td class="py-2 font-mono">'.e($store).'</td>'
-                        .'<td class="py-2 text-end font-medium text-success-600 dark:text-success-400">'.e(VisibleStock::label($s['qty'])).'</td></tr>';
-                }
-                $total = VisibleStock::label($visible['total']);
+                $details = $this->stockDetails($record); // stores without stock are not listed
 
-                return new \Illuminate\Support\HtmlString($stores === []
-                    ? '<p class="text-sm text-gray-500">No stock at your stores.</p>'
-                    : '<table class="w-full text-sm"><thead><tr class="text-left text-gray-500"><th class="pb-2">Store</th><th class="pb-2 text-end">Stock</th></tr></thead>'
-                        .'<tbody>'.$rows.'</tbody><tfoot><tr><td class="pt-2 font-semibold">Total</td><td class="pt-2 text-end font-semibold">'.e($total).'</td></tr></tfoot></table>');
+                return view('portal.partials.store-stock-table', ['stores' => $details['stores'], 'total' => $details['total']]);
             })
             ->modalSubmitAction(false)->modalCancelActionLabel('Close')->modalWidth('sm');
     }
@@ -267,16 +258,17 @@ class ProductBrowser extends Page implements HasTable
     }
 
     /**
-     * Hover text of the Stock column: stock per store with stock, e.g. "001: 40 · 002: 6".
+     * Stock per store for the hover card and the eye pop-up (only stores with stock), e.g.
+     * ["stores" => ["001" => "40", "002" => "6"], "total" => "46", "has" => true].
+     *
+     * @return array{stores: array<string, string>, total: string, has: bool}
      */
-    private function storeStockTooltip(array $record): string
+    public function stockDetails(array $record): array
     {
-        $stores = array_filter($this->visibleStock($record)['stores'], fn ($s) => $s['qty'] > 0);
-        if ($stores === []) {
-            return 'No stock at your stores';
-        }
+        $v = $this->visibleStock($record);
+        $stores = array_map(fn ($s) => VisibleStock::label($s['qty']), array_filter($v['stores'], fn ($s) => $s['qty'] > 0));
 
-        return implode(' · ', array_map(fn ($store, $s) => $store.': '.VisibleStock::label($s['qty']), array_keys($stores), $stores));
+        return ['stores' => $stores, 'total' => VisibleStock::label($v['total']), 'has' => $v['total'] > 0];
     }
 
     /** @return array{stores: array<string, array{qty: int, more: bool}>, total: int, more: bool} */
