@@ -55,3 +55,28 @@ it('logs v2 calls with their own endpoint name and keeps the key, health and acc
     expect(ApiRequestLog::query()->latest('id')->value('endpoint'))->toBe('v2.products.index');
     api2('v2/nope', $this->key)->assertNotFound();
 });
+
+it('filters v2 products by stock: in stock, a minimum / maximum, a range, per warehouse', function () {
+    // stock: A1 4@001 + 6@002 = 10, A2 0@002, A4 none, A5 1@001 + 2@003 = 3 (A3 is 2014: never in v2)
+    $codes = fn (string $q) => collect(api2('v2/products?per_page=100&'.$q, $this->key)->assertOk()->json('data'))->pluck('ITCODE')->sort()->values()->all();
+
+    expect($codes('filter[in_stock]=1'))->toBe(['A1', 'A5'])
+        ->and($codes('filter[stock][gte]=5'))->toBe(['A1'])
+        ->and($codes('filter[stock][lte]=3'))->toContain('A5')->not->toContain('A1')
+        ->and($codes('filter[stock]=1-5'))->toBe(['A5'])
+        ->and($codes('filter[stock]=10'))->toBe(['A1'])
+        ->and($codes('filter[warehouse]=002&filter[stock][gte]=6'))->toBe(['A1'])   // only store 002 counted
+        ->and($codes('filter[warehouse]=001&filter[stock][gte]=6'))->toBe([]);
+
+    api2('v2/products?filter[stock][gte]=abc', $this->key)->assertStatus(422)->assertJsonPath('error.message', "filter[stock] expects a number, got 'abc'.");
+});
+
+it('documents the stock filter on the v1 and v2 products endpoints', function () {
+    $owner = \App\Models\CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner', 'email' => 'docs-owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $html = $this->actingAs($owner, 'company')->get('/docs')->assertOk()->getContent();
+    foreach (['GETapi-v1-products', 'GETapi-v2-products'] as $id) {
+        $start = strpos($html, 'id="form-'.$id.'"');
+        $section = substr($html, $start, strpos($html, 'id="form-', $start + 10) - $start);
+        expect($section)->toContain('name="filter[stock]"')->toContain('filter[stock][gte]=50');
+    }
+});

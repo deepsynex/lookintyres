@@ -32,6 +32,7 @@ class ProductController extends ApiController
      * @queryParam filter[price][gte] number Minimum price (AED). Example: 300
      * @queryParam filter[price][lte] number Maximum price (AED). Example: 1000
      * @queryParam filter[in_stock] boolean Only items with total_stock > 0. Example: 1
+     * @queryParam filter[stock] string Stock quantity (total_stock): one number, a range from-to, or filter[stock][gte]=50 / filter[stock][lte]=5. With filter[warehouse] only those warehouses are counted. Example: 10-20
      * @queryParam filter[size] string Size shortcut: matches width/ratio/diameter or the description. Example: 205/55R16
      * @queryParam filter[warehouse] string Only stock in these warehouses (total_stock recalculated). Example: 002,003
      * @queryParam search string All words must match description, code, brand or category. Example: turanza 205
