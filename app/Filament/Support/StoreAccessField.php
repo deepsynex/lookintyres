@@ -27,7 +27,6 @@ final class StoreAccessField
                         Checkbox::make("store_access.$store.on")->label($label)->columnSpan(3)->inline(),
                         TextInput::make("store_access.$store.max")->hiddenLabel()->columnSpan(2)
                             ->numeric()->integer()->minValue(1)->maxValue(100000)
-                            ->placeholder('Max '.CompanyUser::DEFAULT_STORE_MAX)->prefix('Max')
                             ->validationAttribute("max qty for store $store"),
                     ]),
                     array_keys(CompanyForm::locationOptions()),

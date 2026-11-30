@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    # Clean addresses on the live site (the code sits one level above public/): a browser asking
+    # for /public/... is sent (301) to the same page without /public; the query string is kept.
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+public(?:/+index\.php)?(?:/+|(?=[\s?]))([^\s?]*) [NC]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
