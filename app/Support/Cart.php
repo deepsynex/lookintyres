@@ -87,7 +87,7 @@ final class Cart
             'company_user_id' => $user?->getKey() ?? $line->company_user_id,
             'product_name' => $item['ITDESC'] ?? $code,
             'product_description' => $item['ITDESC'] ?? null,
-            'quantity' => min($stock, (int) ($line->quantity ?? 0) + max(1, $qty)),
+            'quantity' => min($stock, ProductBrowser::MAX_QTY, (int) ($line->quantity ?? 0) + max(1, $qty)),
             'unit_price' => $price,
             'tax_percent' => (float) ($item['VATPER'] ?? 0),
         ])->save();

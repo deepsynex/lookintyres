@@ -69,7 +69,7 @@ class Cart extends Page implements HasTable
                     ->formatStateUsing(fn ($state) => ProductBrowser::price($state)),
                 TextInputColumn::make('quantity')->label('Qty')->type('number')->sortable()
                     ->state(fn (CartItem $r) => (int) $r->quantity)
-                    ->rules(fn (CartItem $r) => ['required', 'integer', 'min:1', 'max:'.max(1, $this->available($r->sku))])
+                    ->rules(fn (CartItem $r) => ['required', 'integer', 'min:1', 'max:'.max(1, min(ProductBrowser::MAX_QTY, $this->available($r->sku)))])
                     ->updateStateUsing(function ($state, CartItem $record) {
                         app(CartService::class)->setQuantity($record, (int) $state);
                         Notification::make()->success()->title('Quantity updated')->send();

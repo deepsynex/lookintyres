@@ -365,13 +365,14 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
     config(['api.output' => 'raw']);
     // A1: 4 @001 + 6 @002 = 10
     Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->assertTableColumnExists('stock')
-        ->assertTableColumnStateSet('stock', 10, 'A1')
+        ->assertTableColumnDoesNotExist('stock') // customers don't see the stock number
         ->assertTableColumnStateSet('order_qty', 10, 'A1') // the dropdown starts at the maximum
         ->call('addToCart', ['ITCODE' => 'A1']);
     expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('10.00');
     expect(ProductBrowser::qtyOptions(70))->toHaveCount(70)
-        ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70);
+        ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70)       // under 100: the actual stock
+        ->and(ProductBrowser::qtyOptions(100))->toHaveCount(100)
+        ->and(max(ProductBrowser::qtyOptions(250)))->toBe(100);     // over 100: up to 100 only
 });
 
 it('hides products without stock on the customer side only', function () {
