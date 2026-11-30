@@ -24,8 +24,8 @@
 }
 
 /*
- * Icons: Flaticon UIcons (regular rounded), "Uicons by Flaticon" — credited in the site footer as the
- * free licence requires. Only the glyphs used on the site are kept (resources/fonts/…-site.woff2, 2.7 KB),
+ * Icons: Flaticon UIcons (regular rounded). The footer credit was removed at the owner's request: the free
+ * Flaticon licence asks for a "Uicons by Flaticon" credit unless a Premium plan covers it. Only the glyphs used on the site are kept (resources/fonts/…-site.woff2, 2.7 KB),
  * cut from @flaticon/flaticon-uicons 3.3.1 (devDependency); brand icons from its brands font (…brands-site.woff2).
  * To add an icon: add its class + code below (from node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css
  * or css/brands/all.css) and rebuild the subset.

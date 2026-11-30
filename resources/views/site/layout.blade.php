@@ -28,9 +28,9 @@
 
 {{-- ============================== HEADER ============================== --}}
 <header class="sticky top-0 z-50 bg-white shadow-[0_2px_18px_rgb(0_0_0/0.08)]">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+    <div class="mx-auto flex h-[84px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="Look In Tyres — home">
-            <img src="/images/logo.png" alt="Look In Tyres" class="h-11 w-auto lg:h-12">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-[75px] w-auto pt-[3px]">
         </a>
 
         <nav class="hidden items-center gap-8 text-[15px] font-medium text-ink lg:flex" aria-label="Main">
@@ -119,10 +119,7 @@
             </div>
         </div>
 
-        <div class="border-t border-white/10 bg-abyss py-5 text-center text-[15px] text-white/90">
-            © 2025 Look in Tyre. All rights reserved.
-            <span class="mt-1 block text-xs text-white/50">Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener" class="underline hover:text-white">Flaticon</a></span>
-        </div>
+        <div class="border-t border-white/10 bg-abyss py-5 text-center text-[15px] text-white/90">© 2025 Look in Tyre. All rights reserved.</div>
     </div>
     <div class="h-10 bg-orange"></div>
 </footer>
