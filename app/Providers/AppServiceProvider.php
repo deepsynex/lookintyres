@@ -33,6 +33,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Live: build every link from the real domain without /public (the code sits one level above
+        // public/, so a request to /public/... would otherwise keep /public in every link it builds).
+        // Only when APP_URL is this same site (web) or for cron / queue jobs (console), so a wrong
+        // APP_URL can never send visitors to another domain.
+        $root = $this->app->isProduction() ? self::rootUrl((string) config('app.url')) : null;
+        if ($root && ($this->app->runningInConsole() || parse_url($root, PHP_URL_HOST) === request()->getHost())) {
+            \Illuminate\Support\Facades\URL::forceRootUrl($root);
+            \Illuminate\Support\Facades\URL::forceScheme((string) parse_url($root, PHP_URL_SCHEME) ?: 'https');
+        }
+
         /*
          * Standard columns on every business table (PLAN §4.1):
          * is_active, created_by/updated_by/deleted_by, timestamps, soft deletes.
@@ -85,5 +95,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Super Admin bypasses every permission check.
         Gate::before(fn ($user) => method_exists($user, 'hasRole') && $user->hasRole('super_admin') ? true : null);
+    }
+
+    /** APP_URL without a trailing /public ("https://api.hditsolutions.com/public/" -> "https://api.hditsolutions.com"). */
+    public static function rootUrl(string $appUrl): ?string
+    {
+        $url = rtrim(trim($appUrl), '/');
+        $url = (string) preg_replace('#/public$#i', '', $url);
+
+        return filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
     }
 }

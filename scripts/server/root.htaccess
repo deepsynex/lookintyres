@@ -1,0 +1,51 @@
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+   php_value error_log "/home/hdwebsol/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+<IfModule lsapi_module>
+   php_value error_log "/home/hdwebsol/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the "ea-php84" package as the default "PHP" programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php84 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
+
+# Laravel app lives one level up from public/: send all traffic into public/
+# and never serve the code, .env, vendor or storage directly.
+Options -Indexes
+DirectoryIndex index.php
+DirectorySlash Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Clean addresses: never show /public or /index.php. A browser asking for /public/... or
+    # /index.php/... is sent (301) to the same page without it; the query string is kept.
+    # THE_REQUEST is what the browser sent, so the internal rewrite below never loops.
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+public(?:/+index\.php)?(?:/+|(?=[\s?]))([^\s?]*) [NC]
+    RewriteRule ^ /%1 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+index\.php(?:/+|(?=[\s?]))([^\s?]*) [NC]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
+    # Block secrets and internal folders
+    RewriteRule (^|/)\.(env|git) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|scripts|storage|vendor|tests)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|README\.md|php\.ini|\.user\.ini)$ - [F,L]
+
+    # Everything else goes to public/ (its own .htaccess sends it to Laravel)
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
