@@ -34,3 +34,11 @@ it('plays the hero video on the home page (muted, looping, inline, with the phot
         ->assertSee('poster="/images/home/hero-racks.jpg"', false);
     expect(file_exists(public_path('videos/lookintyre.mp4')))->toBeTrue();
 });
+
+it('shows the floating WhatsApp button on the website pages and the customer login', function () {
+    $link = 'https://api.whatsapp.com/send?phone=97165505045&amp;text=I%20am%20contacting%20via%20www.lookintyre.com';
+    foreach (['/', '/about', '/services', '/all-brands', '/contact-us', '/login'] as $page) {
+        $this->get($page)->assertOk()->assertSee($link, false)->assertSee('aria-label="Chat with us on WhatsApp"', false);
+    }
+    $this->get('/admin/login')->assertDontSee('Chat with us on WhatsApp'); // not on the admin side
+});

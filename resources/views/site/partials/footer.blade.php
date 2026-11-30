@@ -58,3 +58,10 @@
     </div>
     <div class="h-10 bg-orange"></div>
 </footer>
+
+{{-- floating WhatsApp button (every website page + the customer login page) --}}
+<a href="https://api.whatsapp.com/send?phone=97165505045&text=I%20am%20contacting%20via%20www.lookintyre.com%20for%20our%20tyre%20business.%20I%20would%20like%20to%20connect%20regarding%20tyre%20availability,%20brands,%20pricing,%20and%20delivery%20support."
+   target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"
+   class="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-6px_rgb(37_211_102/0.6)] ring-4 ring-white/70 transition hover:-translate-y-0.5 hover:scale-105 hover:bg-[#1ebe5b] focus:outline-none focus-visible:ring-[#25D366]/40 sm:bottom-6 sm:right-6 sm:size-16">
+    <i class="fi fi-brands-whatsapp text-[28px] sm:text-[32px]" aria-hidden="true"></i>
+</a>
