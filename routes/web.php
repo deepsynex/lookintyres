@@ -18,6 +18,7 @@ Route::get('exports/{file}', ExportDownloadController::class)
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('about', [SiteController::class, 'about'])->name('about');
 Route::get('services', [SiteController::class, 'services'])->name('services');
+Route::get('products', [SiteController::class, 'products'])->name('products');
 
 // Old /portal links go to the same customer page without /portal (login-as links excluded).
 Route::get('portal/{path?}', fn (Request $request, string $path = '') => redirect('/'.($path === '' ? 'dashboard' : $path).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))

@@ -49,7 +49,7 @@
     {{-- designed background (no photo): deep gradient, tyre-tread band, dotted map, red glows at different depths --}}
     <div aria-hidden="true" class="absolute inset-0 -z-30 bg-linear-to-br from-navy-deep via-navy to-navy-light"></div>
     <div data-hero-bg aria-hidden="true" class="absolute inset-0 -z-20">
-        {{-- tread band + red stripe on the right edge, behind the floating tiles (never behind the headline) --}}
+        {{-- tread band + red stripe on the right edge (never behind the headline) --}}
         <div class="absolute -right-24 inset-y-0 w-44 -skew-x-[18deg] bg-[#2a2a2a] bg-[linear-gradient(135deg,rgb(205_205_205/0.16)_25%,transparent_25%),linear-gradient(225deg,rgb(205_205_205/0.16)_25%,transparent_25%)] bg-size-[22px_22px] sm:-right-10"></div>
         <div class="absolute inset-y-0 right-[60px] w-3 -skew-x-[18deg] bg-orange sm:right-[130px]"></div>
         <div class="absolute inset-y-0 left-0 w-2/3 bg-[radial-gradient(rgb(205_205_205/0.12)_1.2px,transparent_1.6px)] bg-size-[10px_10px] [mask-image:radial-gradient(ellipse_at_30%_40%,black,transparent_70%)]"></div>
@@ -57,7 +57,7 @@
     <div data-depth="-60" aria-hidden="true" class="absolute -right-24 top-10 -z-10 size-[420px] rounded-full bg-orange/30 blur-3xl"></div>
     <div data-depth="-30" aria-hidden="true" class="absolute bottom-0 left-1/3 -z-10 size-72 rounded-full bg-orange/15 blur-3xl"></div>
 
-    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-28 pt-16 sm:px-6 sm:pb-36 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pb-40 lg:pt-24">
+    <div class="mx-auto max-w-7xl px-4 pb-28 pt-16 sm:px-6 sm:pb-36 sm:pt-20 lg:px-8 lg:pb-40 lg:pt-24">
         <div>
             <h1 data-hero-line class="font-heading text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">Serv<span class="text-yellow">ices</span></h1>
             <div data-hero-bar class="mt-5 h-1 w-20 origin-left rounded-full bg-orange"></div>
@@ -73,17 +73,6 @@
             </nav>
         </div>
 
-        {{-- floating glass stack (decorative): three service tiles hovering at different depths --}}
-        <div aria-hidden="true" class="relative mx-auto hidden h-[340px] w-full max-w-[420px] [perspective:1200px] lg:block">
-            @foreach ([['tyre', 'Bulk Tyre Supply', 'left-0 top-6', '0s'], ['truck', 'Fast & Reliable Delivery', 'right-0 top-28', '-2s'], ['portal', 'B2B Ordering Portal', 'left-10 bottom-0', '-4s']] as [$name, $label, $pos, $delay])
-                <div class="absolute {{ $pos }} motion-safe:animate-float" style="animation-delay: {{ $delay }}">
-                    <div class="flex w-64 items-center gap-4 rounded-2xl border border-white/25 bg-white/10 p-4 text-white shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] backdrop-blur-xl [transform:rotateY(-14deg)_rotateX(8deg)]">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-orange shadow-lg shadow-orange/40">{!! $icon($name) !!}</span>
-                        <span class="font-heading text-lg font-semibold leading-tight">{{ $label }}</span>
-                    </div>
-                </div>
-            @endforeach
-        </div>
     </div>
 
     <svg class="absolute inset-x-0 bottom-0 h-16 w-full sm:h-24 lg:h-28" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">

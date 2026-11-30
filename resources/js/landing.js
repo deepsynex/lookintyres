@@ -37,6 +37,39 @@ if (toggle && menu) {
     }));
 }
 
+// ---- tabs (products page): [data-tabs] with [role=tab][aria-controls] + [role=tabpanel] ----
+// Without JS every panel shows; with JS only the selected one. Arrow keys / Home / End move between tabs.
+$$('[data-tabs]').forEach((root) => {
+    const tabs = $$('[role="tab"]', root);
+    const select = (tab, focus = false) => {
+        tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            const panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) {
+                panel.hidden = !on;
+            }
+        });
+        if (focus) {
+            tab.focus();
+        }
+        ScrollTrigger.refresh();
+    };
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', (e) => {
+            const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+            if (next === undefined) {
+                return;
+            }
+            e.preventDefault();
+            select(tabs[(next + tabs.length) % tabs.length], true);
+        });
+    });
+    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0]);
+});
+
 // ---- motion ----
 const mm = gsap.matchMedia();
 

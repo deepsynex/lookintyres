@@ -21,12 +21,4 @@
     --color-ink: #050b20;         /* primary text and headings */
     --color-body: #3b3b3b;        /* body text */
     --color-mist: #cdcdcd;        /* light grey panels */
-
-    /* weightless float for decorative glass tiles (used as motion-safe:animate-float) */
-    --animate-float: float 7s ease-in-out infinite;
-
-    @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-14px); }
-    }
 }
