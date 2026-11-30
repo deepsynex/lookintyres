@@ -13,7 +13,9 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
     <script>
-        var tryItOutBaseUrl = "https://api.hditsolutions.com";
+        // "Try it out" calls the API of the site showing these docs (the key filled in belongs to it);
+        // the code samples keep showing the public address.
+        var tryItOutBaseUrl = @json(rtrim(request()->getSchemeAndHttpHost(), '/'));
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -520,8 +522,8 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -952,8 +954,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products-download"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1119,8 +1121,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-products--itemCode-"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1346,8 +1348,8 @@ Negative quantities are sent as they are.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-stock"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -3551,8 +3553,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-stock--itemCode-"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -3779,8 +3781,8 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-filters"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -7126,8 +7128,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-me"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -7481,8 +7483,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-me-usage"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -7719,8 +7721,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-feed-status"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -7923,8 +7925,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v1-changelog"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -8351,8 +8353,8 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -8783,8 +8785,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products-download"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -8950,8 +8952,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-products--itemCode-"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -9176,8 +9178,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-stock"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -11381,8 +11383,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
         
                                 <input type="text"                    name="X-API-Key" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 auth-value" data-endpoint="GETapi-v2-stock--itemCode-"
-                   value="{YOUR_API_KEY}"
-                   data-component="header" placeholder="X-API-Key">
+               value=""
+                   data-component="header" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -23,7 +23,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 @if($tryItOut['enabled'] ?? true)
     <script>
-        var tryItOutBaseUrl = "{!! $tryItOut['base_url'] ?? $baseUrl !!}";
+        // "Try it out" calls the API of the site showing these docs (the key filled in belongs to it);
+        // the code samples keep showing the public address. (@@json is written into the generated
+        // docs view and runs on each page view.)
+        var tryItOutBaseUrl = @@json(rtrim(request()->getSchemeAndHttpHost(), '/'));
         var useCsrf = Boolean({!! $tryItOut['use_csrf'] ?? null !!});
         var csrfUrl = "{!! $tryItOut['csrf_url'] ?? null !!}";
     </script>

@@ -455,3 +455,19 @@ it('opens the store stock pop-up from the Stock column', function () {
     expect($action->getModalHeading())->toBe('#A1 · stock per store')
         ->and((string) $action->getModalContent())->toContain('001')->toContain('002')->toContain('Total')->toContain('>10<');
 });
+
+it('sends "Try it out" requests to the site showing the docs (so the filled-in key matches)', function () {
+    portalAs($this->ownerA)->get('http://localhost/docs')->assertOk()
+        ->assertSee('var tryItOutBaseUrl = "http:\/\/localhost";', false)
+        ->assertDontSee('var tryItOutBaseUrl = "https://api.hditsolutions.com"', false);
+
+    portalAs($this->ownerA)->get('https://api.hditsolutions.com/docs')->assertOk()
+        ->assertSee('var tryItOutBaseUrl = "https:\/\/api.hditsolutions.com";', false);
+});
+
+it('starts the docs API key boxes empty (a pre-filled "{YOUR_API_KEY}" was sent as the key)', function () {
+    $html = portalAs($this->memberA)->get('/docs')->assertOk()->getContent();
+    expect($html)->not->toContain('value="{YOUR_API_KEY}"')
+        ->and(substr_count($html, 'placeholder="Paste your API key"'))->toBe(substr_count($html, 'name="X-API-Key"'))
+        ->and(substr_count($html, 'name="X-API-Key"'))->toBeGreaterThan(10);
+});

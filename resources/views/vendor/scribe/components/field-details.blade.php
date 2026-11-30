@@ -5,6 +5,8 @@
     $class = trim('hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15 '.($html['class'] ?? ''));
     $radioClass = trim('accent-orange '.($html['class'] ?? ''));
     $description ??= '';
+    // the API key box starts empty (a pre-filled "{YOUR_API_KEY}" would be sent as the key)
+    $isAuth = str_contains($html['class'] ?? '', 'auth-value');
     if ($example !== null && $example !== '' && ! is_array($example)) {
         $exampleAsString = is_bool($example) ? ($example ? 'true' : 'false') : $example;
     }
@@ -59,8 +61,8 @@
         @else
             <input type="{{ $inputType }}" @if($inputType === 'number')step="any"@endif
                    name="{{ $fullName }}" class="{{ $class }}" data-endpoint="{{ $endpointId }}"
-                   value="{!! (isset($example) && (is_string($example) || is_numeric($example))) ? e($example) : '' !!}"
-                   data-component="{{ $component }}" placeholder="{{ $name }}">
+                   value="{!! ! $isAuth && isset($example) && (is_string($example) || is_numeric($example)) ? e($example) : '' !!}"
+                   data-component="{{ $component }}" placeholder="{{ $isAuth ? 'Paste your API key' : $name }}" @if($isAuth) autocomplete="off" spellcheck="false" @endif>
         @endif
     @endif
 </div>
