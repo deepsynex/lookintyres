@@ -42,15 +42,35 @@ class ApiRequestLogsTable
                 TextColumn::make('error_code')->label('Error')->placeholder('—')->toggleable(isToggledHiddenByDefault: true), // also shown under the status
                 TextColumn::make('response_time_ms')->label('ms')->numeric()->sortable(),
                 TextColumn::make('rows_returned')->label('Rows')->numeric()->sortable()->visibleFrom('2xl'),
-                TextColumn::make('ip')->label('IP')->searchable()->fontFamily('mono'),
-                IconColumn::make('ip_allowed')->label('IP ok')->boolean()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('country_code')->visibleFrom('2xl')->label('Country')->placeholder('—')->toggleable()->tooltip(fn (ApiRequestLog $r) => trim($r->country.' '.$r->city)),
-                TextColumn::make('city')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('client_tool')->label('Client')->placeholder('—')->toggleable()->visibleFrom('2xl'),
-                TextColumn::make('browser')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('os')->label('OS')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('device_type')->label('Device')->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('is_bot')->label('Bot')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                // Network & location
+                TextColumn::make('ip')->label('IP')->searchable()->sortable()->fontFamily('mono')->copyable(),
+                IconColumn::make('ip_allowed')->label('IP allowed')->boolean()->sortable()->toggleable(),
+                TextColumn::make('x_forwarded_for')->label('X-Forwarded-For')->fontFamily('mono')->placeholder('—')->limit(30)
+                    ->tooltip(fn (ApiRequestLog $r) => $r->x_forwarded_for)->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('host')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('country')->label('Country')->placeholder('—')->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state, ApiRequestLog $r) => $r->country_code ? "$state ({$r->country_code})" : $state),
+                TextColumn::make('region')->placeholder('—')->sortable()->toggleable(),
+                TextColumn::make('city')->placeholder('—')->sortable()->toggleable(),
+                TextColumn::make('isp')->label('ISP / ASN')->placeholder('—')->limit(30)->sortable()->toggleable()
+                    ->tooltip(fn (ApiRequestLog $r) => $r->isp)
+                    ->description(fn (ApiRequestLog $r) => $r->asn ? 'AS'.$r->asn : null),
+
+                // Client
+                TextColumn::make('client_tool')->label('Client tool')->placeholder('—')->sortable()->toggleable(),
+                TextColumn::make('browser')->placeholder('—')->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state, ApiRequestLog $r) => trim($state.' '.$r->browser_version)),
+                TextColumn::make('os')->label('OS')->placeholder('—')->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state, ApiRequestLog $r) => trim($state.' '.$r->os_version)),
+                TextColumn::make('device_type')->label('Device type')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('is_bot')->label('Is bot')->boolean()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('accept_language')->label('Accept-Language')->placeholder('—')->limit(25)
+                    ->tooltip(fn (ApiRequestLog $r) => $r->accept_language)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('referer')->label('Referer')->placeholder('—')->limit(30)
+                    ->tooltip(fn (ApiRequestLog $r) => $r->referer)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('origin')->label('Origin')->placeholder('—')->limit(30)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('user_agent')->label('User agent')->placeholder('Not sent')->limit(40)
+                    ->tooltip(fn (ApiRequestLog $r) => $r->user_agent ?? 'The caller sent no User-Agent header.')->searchable()->toggleable(),
                 TextColumn::make('api_key_prefix')->label('Key')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('request_id')->label('Request id')->fontFamily('mono')->searchable()->copyable()->toggleable(isToggledHiddenByDefault: true),
             ])))
@@ -71,7 +91,11 @@ class ApiRequestLogsTable
                     ->query(fn (Builder $query, array $data) => $query->when($data['ip'] ?? null, fn ($query, $v) => $query->where('ip', 'like', "%$v%")))
                     ->indicateUsing(fn (array $data) => ($data['ip'] ?? null) ? 'IP ~ '.$data['ip'] : null),
                 SelectFilter::make('country_code')->label('Country')->options($distinct('country_code'))->multiple(),
+                SelectFilter::make('region')->options($distinct('region'))->multiple(),
                 SelectFilter::make('city')->options($distinct('city'))->multiple(),
+                SelectFilter::make('isp')->label('ISP')->options($distinct('isp'))->multiple()->searchable(),
+                TernaryFilter::make('user_agent')->label('User agent')->trueLabel('Sent')->falseLabel('Not sent')
+                    ->queries(true: fn ($q) => $q->whereNotNull('user_agent'), false: fn ($q) => $q->whereNull('user_agent')),
                 SelectFilter::make('browser')->options($distinct('browser'))->multiple(),
                 SelectFilter::make('os')->label('OS')->options($distinct('os'))->multiple(),
                 SelectFilter::make('device_type')->label('Device type')->options($distinct('device_type'))->multiple(),

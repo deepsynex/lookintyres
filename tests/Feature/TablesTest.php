@@ -102,3 +102,21 @@ it('paginates with 25 rows by default and lets users pick 10 to 250', function (
     expect($table->getDefaultPaginationPageOption())->toBe(25)
         ->and($table->getPaginationPageOptions())->toBe([10, 25, 50, 100, 250]);
 });
+
+it('shows the network, location and client fields as API log columns', function () {
+    $withUa = \App\Models\ApiRequestLog::query()->latest('id')->firstOrFail();
+    // logs are append-only (the model refuses edits), so the test data is set in the table directly
+    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $withUa->id)->update(['country' => 'United Arab Emirates', 'country_code' => 'AE', 'region' => 'Dubai', 'city' => 'Dubai', 'isp' => 'Emirates Telecom', 'asn' => 5384,
+        'user_agent' => 'PostmanRuntime/7.39.0', 'client_tool' => 'Postman', 'host' => 'api.hditsolutions.com']);
+    $noUa = \App\Models\ApiRequestLog::query()->whereKeyNot($withUa->id)->firstOrFail();
+    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $noUa->id)->update(['user_agent' => null]);
+
+    Livewire::actingAs(superAdmin())->test(ListApiRequestLogs::class)
+        ->assertCanSeeTableRecords([$withUa])->assertTableColumnStateSet('country', 'United Arab Emirates', $withUa)
+        ->assertTableColumnExists('country')->assertTableColumnExists('region')->assertTableColumnExists('isp')
+        ->assertTableColumnExists('user_agent')->assertTableColumnExists('x_forwarded_for')->assertTableColumnExists('accept_language')
+        ->assertTableColumnExists('referer')->assertTableColumnExists('origin')->assertTableColumnExists('host')
+        ->assertSee('United Arab Emirates (AE)')->assertSee('Emirates Telecom')->assertSee('AS5384')->assertSee('PostmanRuntime/7.39.0')
+        ->assertSee('Not sent')
+        ->filterTable('user_agent', false)->assertCanSeeTableRecords([$noUa])->assertCanNotSeeTableRecords([$withUa]);
+});
