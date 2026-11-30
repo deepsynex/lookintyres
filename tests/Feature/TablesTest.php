@@ -120,3 +120,31 @@ it('shows the network, location and client fields as API log columns', function 
         ->assertSee('Not sent')
         ->filterTable('user_agent', false)->assertCanSeeTableRecords([$noUa])->assertCanNotSeeTableRecords([$withUa]);
 });
+
+it('hides the network, location and client fields from the customer', function () {
+    $log = \App\Models\ApiRequestLog::query()->where('company_id', $this->company->id)->latest('id')->firstOrFail();
+    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $log->id)->update(['ip' => '189.72.177.68', 'country' => 'Brazil', 'user_agent' => 'PostmanRuntime/7.39.0']);
+
+    // customer portal: no such columns, filters or detail sections, and not in the export
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    $portal = Livewire::actingAs($this->owner, 'company')->test(ListUsageLogs::class)
+        ->assertCanSeeTableRecords([$log])
+        ->assertDontSee('189.72.177.68')->assertDontSee('Brazil')->assertDontSee('PostmanRuntime');
+    foreach (['ip', 'country', 'city', 'isp', 'client_tool', 'browser', 'os', 'user_agent', 'referer'] as $col) {
+        expect($portal->instance()->getTable()->getColumn($col)?->isVisible() ?? false)->toBeFalse("column $col visible");
+    }
+    foreach (['ip', 'country_code', 'city', 'browser', 'user_agent', 'ip_allowed'] as $filter) {
+        expect($portal->instance()->getTable()->getFilter($filter))->toBeNull("filter $filter present");
+    }
+    $sections = fn (bool $admin) => collect(\App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource::detail($admin))
+        ->filter(fn ($s) => ! $s->isHidden())->map(fn ($s) => $s->getHeading())->values()->all();
+    expect($sections(false))->toBe(['Request', 'Result'])
+        ->and($sections(true))->toBe(['Request', 'Result', 'Network & location', 'Client']);
+    expect(collect(\App\Filament\Exports\ClientApiRequestLogExporter::getColumns())->map->getName()->all())
+        ->not->toContain('ip')->not->toContain('country')->not->toContain('user_agent')->toContain('endpoint');
+
+    // admin still sees everything
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Livewire::actingAs(superAdmin())->test(ListApiRequestLogs::class)
+        ->assertSee('189.72.177.68')->assertSee('Brazil')->assertSee('PostmanRuntime/7.39.0');
+});

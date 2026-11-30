@@ -51,7 +51,8 @@ class ApiRequestLogResource extends Resource
     }
 
     /** Full-request detail view. */
-    public static function detail(): array
+    /** @param  bool  $admin  false = customer portal: no Network & location / Client sections */
+    public static function detail(bool $admin = true): array
     {
         $json = fn ($state) => is_array($state) ? json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : $state;
 
@@ -76,7 +77,7 @@ class ApiRequestLogResource extends Resource
                 TextEntry::make('snapshot_hash')->label('Snapshot')->fontFamily('mono')->placeholder('—'),
                 TextEntry::make('api_key_prefix')->label('Key prefix')->fontFamily('mono')->placeholder('—'),
             ]),
-            Section::make('Network & location')->columns(4)->schema([
+            Section::make('Network & location')->columns(4)->visible($admin)->schema([
                 TextEntry::make('ip')->fontFamily('mono'),
                 IconEntry::make('ip_allowed')->boolean(),
                 TextEntry::make('x_forwarded_for')->placeholder('—'),
@@ -86,7 +87,7 @@ class ApiRequestLogResource extends Resource
                 TextEntry::make('city')->placeholder('—'),
                 TextEntry::make('isp')->label('ISP / ASN')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->isp.($record->asn ? ' (AS'.$record->asn.')' : '')) ?: null),
             ]),
-            Section::make('Client')->columns(4)->schema([
+            Section::make('Client')->columns(4)->visible($admin)->schema([
                 TextEntry::make('client_tool')->placeholder('—'),
                 TextEntry::make('browser')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->browser.' '.$record->browser_version) ?: null),
                 TextEntry::make('os')->label('OS')->placeholder('—')->state(fn (ApiRequestLog $record) => trim($record->os.' '.$record->os_version) ?: null),
