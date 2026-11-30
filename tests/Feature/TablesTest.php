@@ -63,6 +63,7 @@ it('sorts every column of every admin table and paginates', function (string $cl
 })->with([
     'companies' => [ListCompanies::class],
     'orders' => [\App\Filament\Resources\Orders\Pages\ListOrders::class],
+    'enquiries' => [\App\Filament\Resources\Enquiries\Pages\ManageEnquiries::class],
     'admin users' => [ManageUsers::class],
     'feed builds' => [ListFeedBuilds::class],
     'api logs' => [ListApiRequestLogs::class],
