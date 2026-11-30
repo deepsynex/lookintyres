@@ -6,8 +6,6 @@
 @php
     // Content: lookintyre.com/contact-us (same form and details, new design). Details from config/site.php.
     $phoneHref = 'tel:'.preg_replace('/[^0-9+]/', '', $contact['phone']);
-    $whatsappHref = 'https://api.whatsapp.com/send?phone='.preg_replace('/\D/', '', $contact['whatsapp'] ?? '')
-        .'&text='.rawurlencode('I am contacting via www.lookintyre.com for our tyre business. I would like to connect regarding tyre availability, brands, pricing, and delivery support.');
 
     $glass = 'rounded-3xl border border-white/80 bg-white/70 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-black/5 backdrop-blur-xl';
     $input = 'block w-full rounded-xl border-0 bg-white px-4 py-3 text-[15px] text-ink shadow-sm ring-1 ring-black/10 transition placeholder:text-body/40 focus:outline-none focus:ring-2 focus:ring-orange';
@@ -133,12 +131,6 @@
                         </div>
                     @endforeach
                 </dl>
-
-                @if (! empty($contact['whatsapp']))
-                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener" class="mt-8 inline-flex items-center justify-center gap-3 self-start rounded-full bg-[#25D366] px-6 py-3 font-heading text-lg font-semibold text-white shadow-lg shadow-black/30 transition hover:-translate-y-0.5 hover:brightness-95">
-                        <i class="fi fi-brands-whatsapp text-xl" aria-hidden="true"></i> WhatsApp us
-                    </a>
-                @endif
 
                 <div class="mt-auto pt-9">
                     <p class="font-heading text-lg font-semibold">Follow us</p>

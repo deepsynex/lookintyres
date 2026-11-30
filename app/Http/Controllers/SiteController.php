@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Filament\Support\PhoneField;
-use App\Mail\ContactMessageMail;
+use App\Mail\EnquiryMail;
+use App\Models\Enquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -40,9 +41,10 @@ class SiteController extends Controller
     }
 
     /**
-     * Contact Us form: emails the message to the company inbox (config site.contact.email), with
-     * the visitor as reply-to. Max 5 a minute per visitor (route throttle); bots that fill the
-     * hidden "website" field get the normal thank-you but nothing is sent.
+     * Contact Us form: saves the enquiry in hdweb_enquiry (form_type "contact_us", status 0 = new)
+     * and emails it to the admin (config site.enquiry_email = ENQUIRY_ADMIN_EMAIL) with the customer
+     * as reply-to. Max 5 a minute per visitor (route throttle); bots that fill the hidden "website"
+     * field get the normal thank-you but nothing is saved or sent.
      */
     public function sendContact(Request $request): RedirectResponse
     {
@@ -61,13 +63,24 @@ class SiteController extends Controller
         ], [
             'first_name' => 'first name', 'last_name' => 'last name', 'message' => 'comment',
         ]);
+        // 1. save the enquiry (hdweb_enquiry) — kept even if the email below fails
+        $enquiry = Enquiry::query()->create([
+            'name' => trim($data['first_name'].' '.($data['last_name'] ?? '')),
+            'email' => $data['email'],
+            'number' => $data['phone'] ?? null,
+            'enquiry_for' => 'Contact Us',
+            'message' => $data['message'],
+            'status' => Enquiry::STATUS_NEW,
+            'form_type' => Enquiry::FORM_CONTACT_US,
+        ]);
+
+        // 2. email the admin (ENQUIRY_ADMIN_EMAIL in .env; several = comma-separated)
+        $to = array_values(array_filter(array_map('trim', explode(',', (string) config('site.enquiry_email')))));
         try {
-            Mail::to(config('site.contact.email'))->queue(new ContactMessageMail($data, $request->ip()));
+            Mail::to($to)->queue(new EnquiryMail($enquiry, $request->ip()));
         } catch (Throwable $e) {
             report($e);
-            Log::warning('[contact] message not queued', ['email' => $data['email']]);
-
-            return back()->withInput()->with('contact_error', 'Your message could not be sent right now. Please call or email us instead.');
+            Log::warning('[contact] enquiry saved but the email was not queued', ['enquiry_id' => $enquiry->enquiry_id]);
         }
 
         return redirect()->to(route('contact').'#get-in-touch')
