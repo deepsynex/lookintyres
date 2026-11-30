@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -68,6 +69,9 @@ class AppServiceProvider extends ServiceProvider
             : Password::min(8));
 
         // Record last login (admin + portal); portal logins also go to the activity log (§8.4).
+        // a password reset unlocks an account locked by too many failed logins
+        Event::listen(PasswordReset::class, fn (PasswordReset $e) => \App\Filament\Auth\ThrottledLogin::unlockAccount($e->user->email ?? null));
+
         Event::listen(Login::class, function (Login $e) {
             $user = $e->user;
             if ($user instanceof User || $user instanceof CompanyUser) {
