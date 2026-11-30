@@ -27,20 +27,14 @@
     $glass = 'rounded-3xl border border-white/80 bg-white/60 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.12),0_4px_12px_rgb(0_0_0/0.05),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-black/5 backdrop-blur-xl';
 @endphp
 
-{{-- One line icon per service (24px grid, stroke = currentColor). --}}
+{{-- Icons: Flaticon UIcons (resources/css/landing.css). --}}
 @php
     $icons = [
-        'tyre' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>',
-        'tag' => '<path d="M3 11.2V4.5A1.5 1.5 0 0 1 4.5 3h6.7a1.5 1.5 0 0 1 1 .4l8.4 8.4a1.5 1.5 0 0 1 0 2.1l-6.7 6.7a1.5 1.5 0 0 1-2.1 0L3.4 12.2a1.5 1.5 0 0 1-.4-1Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
-        'truck' => '<path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H14v10H2Z"/><path d="M14 9h4l3 3.5V15h-7Z"/><circle cx="6.5" cy="17" r="2"/><circle cx="17.5" cy="17" r="2"/>',
-        'portal' => '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h4M7 12.5h7"/>',
-        'brands' => '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z"/>',
-        'megaphone' => '<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
-        'shield' => '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
-        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+        'tyre' => 'fi-rr-tire', 'tag' => 'fi-rr-tags', 'truck' => 'fi-rr-shipping-fast', 'portal' => 'fi-rr-laptop-mobile',
+        'brands' => 'fi-rr-award', 'megaphone' => 'fi-rr-megaphone', 'shield' => 'fi-rr-shield-check', 'globe' => 'fi-rr-ship-side',
     ];
-    $icon = fn (string $name, string $class = 'size-6') => '<svg class="'.$class.'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$icons[$name].'</svg>';
-    $check = '<svg class="mt-0.5 size-5 shrink-0 text-orange" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.86-9.86a.75.75 0 0 0-1.22-.88l-3.24 4.5-1.6-1.6a.75.75 0 1 0-1.06 1.06l2.22 2.22a.75.75 0 0 0 1.14-.09l3.76-5.21Z" clip-rule="evenodd"/></svg>';
+    $icon = fn (string $name, string $class = 'text-2xl') => '<i class="fi '.$icons[$name].' '.$class.'" aria-hidden="true"></i>';
+    $check = '<i class="fi fi-rr-check-circle mt-0.5 shrink-0 text-lg text-orange" aria-hidden="true"></i>';
 @endphp
 
 @section('content')
@@ -120,7 +114,7 @@
                                 </ul>
                                 <a href="{{ $register }}" class="mt-8 inline-flex items-center gap-3 self-start rounded-full bg-orange px-7 py-3 font-heading text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:bg-orange-dark">
                                     Register Now for Access
-                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
+                                    <i class="fi fi-rr-arrow-up-right text-sm" aria-hidden="true"></i>
                                 </a>
                             </div>
                             <img src="/images/home/phone.png" alt="" class="pointer-events-none absolute -bottom-10 right-4 hidden w-44 drop-shadow-[0_30px_40px_rgb(0_0_0/0.55)] sm:block lg:w-52" width="306" height="464">
@@ -142,11 +136,11 @@
                                 </div>
                                 <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
                                     <a href="tel:{{ preg_replace('/\s+/', '', $contact['phone']) }}" class="inline-flex items-center justify-center gap-3 rounded-full bg-black px-7 py-3.5 font-heading text-lg font-semibold text-white shadow-lg shadow-black/30 transition hover:-translate-y-0.5 hover:bg-navy-light">
-                                        <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.3 3.6A2 2 0 0 1 4.2 2h3a1.5 1.5 0 0 1 1.5 1.2l.8 3.6a1.5 1.5 0 0 1-.6 1.5L7.2 9.4a14.7 14.7 0 0 0 7.4 7.4l1.1-1.7a1.5 1.5 0 0 1 1.5-.6l3.6.8a1.5 1.5 0 0 1 1.2 1.5v3a2 2 0 0 1-1.6 1.9C10.6 22.7 1.3 13.4 2.3 3.6Z"/></svg>
+                                        <i class="fi fi-rr-phone-call text-xl" aria-hidden="true"></i>
                                         {{ $contact['phone'] }}
                                     </a>
                                     <a href="mailto:{{ $contact['email'] }}?subject=Custom%20import%20%2F%20special%20order" class="inline-flex items-center justify-center gap-3 rounded-full bg-white px-7 py-3.5 font-heading text-lg font-semibold text-ink shadow-lg shadow-black/15 transition hover:-translate-y-0.5">
-                                        <svg class="size-5 text-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m3 6.5 9 6.5 9-6.5"/></svg>
+                                        <i class="fi fi-rr-envelope text-xl text-orange" aria-hidden="true"></i>
                                         {{ $contact['email'] }}
                                     </a>
                                 </div>

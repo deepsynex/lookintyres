@@ -22,3 +22,32 @@
     --color-body: #3b3b3b;        /* body text */
     --color-mist: #cdcdcd;        /* light grey panels */
 }
+
+/*
+ * Icons: Flaticon UIcons (regular rounded), "Uicons by Flaticon" — credited in the site footer as the
+ * free licence requires. Only the glyphs used on the site are kept (resources/fonts/…-site.woff2, 2.7 KB),
+ * cut from @flaticon/flaticon-uicons 3.3.1 (devDependency). To add an icon: add its class + code
+ * below (from node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css) and rebuild the subset.
+ * Use: <i class="fi fi-rr-tire" aria-hidden="true"></i> — size and colour come from text-* classes.
+ */
+@font-face {
+    font-family: 'uicons-site';
+    src: url('../fonts/uicons-regular-rounded-site.woff2') format('woff2');
+    font-display: block;
+}
+.fi { display: inline-flex; line-height: 1; }
+.fi::before { font-family: 'uicons-site'; font-style: normal; font-weight: 400; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-tire::before { content: "\fdb6"; }
+.fi-rr-tags::before { content: "\fd51"; }
+.fi-rr-shipping-fast::before { content: "\fbeb"; }
+.fi-rr-laptop-mobile::before { content: "\f86d"; }
+.fi-rr-award::before { content: "\f1df"; }
+.fi-rr-megaphone::before { content: "\f917"; }
+.fi-rr-shield-check::before { content: "\fbdb"; }
+.fi-rr-ship-side::before { content: "\fbe9"; }
+.fi-rr-brake-warning::before { content: "\f2df"; }
+.fi-rr-car-battery::before { content: "\f359"; }
+.fi-rr-check-circle::before { content: "\f3c4"; }
+.fi-rr-phone-call::before { content: "\fa61"; }
+.fi-rr-envelope::before { content: "\f5de"; }
+.fi-rr-arrow-up-right::before { content: "\f1b4"; }

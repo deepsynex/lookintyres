@@ -119,7 +119,10 @@
             </div>
         </div>
 
-        <div class="border-t border-white/10 bg-abyss py-5 text-center text-[15px] text-white/90">© 2025 Look in Tyre. All rights reserved.</div>
+        <div class="border-t border-white/10 bg-abyss py-5 text-center text-[15px] text-white/90">
+            © 2025 Look in Tyre. All rights reserved.
+            <span class="mt-1 block text-xs text-white/50">Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener" class="underline hover:text-white">Flaticon</a></span>
+        </div>
     </div>
     <div class="h-10 bg-orange"></div>
 </footer>

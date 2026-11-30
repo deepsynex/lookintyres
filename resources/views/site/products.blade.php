@@ -12,11 +12,11 @@
         'nexen' => 'Nexen Tire', 'bfgoodrich' => 'BFGoodrich', 'cooper' => 'Cooper Tires', 'general-tire' => 'General Tire',
         'mastercraft' => 'Mastercraft Tires', 'maxxis' => 'Maxxis', 'roadstone' => 'Roadstone', 'falken' => 'Falken Tires',
     ];
-    // [tab id, label, icon paths (24px, stroke), coming soon?]
+    // [tab id, label, Flaticon UIcon class (resources/css/landing.css), coming soon?]
     $tabs = [
-        ['tyres', 'Tyres', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>', false],
-        ['brakes', 'Brakes', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 6.5v1M17.5 12h-1M12 17.5v-1M6.5 12h1"/><path d="M19.5 6.5a10 10 0 0 1 0 11"/>', true],
-        ['battery', 'Battery', '<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7.5 13h3M9 11.5v3M14 13h3"/>', true],
+        ['tyres', 'Tyres', 'fi-rr-tire', false],
+        ['brakes', 'Brakes', 'fi-rr-brake-warning', true],
+        ['battery', 'Battery', 'fi-rr-car-battery', true],
     ];
 @endphp
 
@@ -59,7 +59,7 @@
                 <button type="button" role="tab" id="tab-{{ $id }}" aria-controls="panel-{{ $id }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" tabindex="{{ $i === 0 ? '0' : '-1' }}"
                     class="group flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-ink transition hover:bg-white sm:flex-row sm:justify-center sm:gap-4 sm:px-5 sm:py-5 aria-selected:bg-orange aria-selected:text-white aria-selected:shadow-lg aria-selected:shadow-orange/30">
                     <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-orange/10 text-orange transition group-aria-selected:bg-white/20 group-aria-selected:text-white sm:size-12">
-                        <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths !!}</svg>
+                        <i class="fi {{ $paths }} text-2xl" aria-hidden="true"></i>
                     </span>
                     <span class="flex flex-col items-center sm:items-start">
                         <span class="font-heading text-base font-bold uppercase tracking-[0.14em] sm:text-xl">{{ $label }}</span>
@@ -91,7 +91,7 @@
                     <div aria-hidden="true" class="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-orange/30 blur-3xl"></div>
                     <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[radial-gradient(rgb(205_205_205/0.12)_1.2px,transparent_1.6px)] bg-size-[9px_9px] [mask-image:radial-gradient(ellipse_at_50%_30%,black,transparent_70%)]"></div>
                     <span class="grid size-16 place-items-center rounded-2xl bg-orange shadow-lg shadow-orange/40">
-                        <svg class="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths !!}</svg>
+                        <i class="fi {{ $paths }} text-3xl" aria-hidden="true"></i>
                     </span>
                     <h2 class="mt-6 font-heading text-3xl font-bold uppercase tracking-[0.14em]">{{ $label }}</h2>
                     <p class="mt-3 font-heading text-xl font-semibold text-yellow">Coming soon</p>
