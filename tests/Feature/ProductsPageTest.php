@@ -2,12 +2,11 @@
 
 /* Public website: /products (content of lookintyre.com/all-brands, new design). */
 
-it('serves the products page with the categories and every tyre brand logo', function () {
+it('serves the products page with the Tyres heading and every tyre brand logo (no Brakes / Battery)', function () {
     $page = $this->get('/products')->assertOk()
         ->assertSee('Our <span class="text-yellow">Products</span>', false)
-        ->assertSee('role="tablist"', false)
-        ->assertSee('id="tab-tyres"', false)->assertSee('id="tab-brakes"', false)->assertSee('id="tab-battery"', false)
-        ->assertSee('Coming soon');
+        ->assertSee('Tyres')->assertSee('20 brands')
+        ->assertDontSee('Brakes')->assertDontSee('Battery')->assertDontSee('Coming soon')->assertDontSee('role="tablist"', false);
 
     foreach (['Matrax', 'Tracmax', 'Bridgestone', 'Windforce', 'Laufenn', 'Dunlop', 'Pirelli', 'Yokohama', 'Continental', 'Hankook',
         'Kumho Tire', 'Goodyear', 'Nexen Tire', 'BFGoodrich', 'Cooper Tires', 'General Tire', 'Mastercraft Tires', 'Maxxis', 'Roadstone', 'Falken Tires'] as $brand) {

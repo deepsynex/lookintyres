@@ -51,8 +51,6 @@
 .fi-rr-megaphone::before { content: "\f917"; }
 .fi-rr-shield-check::before { content: "\fbdb"; }
 .fi-rr-ship-side::before { content: "\fbe9"; }
-.fi-rr-brake-warning::before { content: "\f2df"; }
-.fi-rr-car-battery::before { content: "\f359"; }
 .fi-rr-check-circle::before { content: "\f3c4"; }
 .fi-rr-phone-call::before { content: "\fa61"; }
 .fi-rr-envelope::before { content: "\f5de"; }
