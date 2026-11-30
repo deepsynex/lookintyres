@@ -150,7 +150,12 @@ class ApiRequestLogger
             return [];
         }
 
-        return Cache::remember('geo:'.$ip, 86400, function () use ($ip) {
+        // nothing to look up yet: don't cache an empty answer (it would hide the location for a day)
+        if (! $this->cityReader() && ! $this->asnReader()) {
+            return [];
+        }
+
+        return Cache::remember('geo:'.self::geoVersion().':'.$ip, 86400, function () use ($ip) {
             $out = [];
             try {
                 if ($reader = $this->cityReader()) {
@@ -179,6 +184,36 @@ class ApiRequestLogger
 
             return $out;
         });
+    }
+
+    /**
+     * Where the location data comes from, e.g. "DB-IP" or "MaxMind" (null = no database installed).
+     * The API logs page shows the DB-IP credit when it is DB-IP.
+     */
+    public static function geoSource(): ?string
+    {
+        foreach ([config('api.geoip_database'), config('api.geoip_asn_database')] as $path) {
+            if (! is_file((string) $path)) {
+                continue;
+            }
+            try {
+                $type = (new Reader((string) $path))->metadata()->databaseType;
+            } catch (Throwable) {
+                continue;
+            }
+
+            return str_contains(strtoupper($type), 'DBIP') ? 'DB-IP' : 'MaxMind';
+        }
+
+        return null;
+    }
+
+    /** Changes when a new database is installed, so cached lookups are redone. */
+    private static function geoVersion(): string
+    {
+        $path = (string) config('api.geoip_database');
+
+        return is_file($path) ? (string) filemtime($path) : '0';
     }
 
     private function cityReader(): ?Reader

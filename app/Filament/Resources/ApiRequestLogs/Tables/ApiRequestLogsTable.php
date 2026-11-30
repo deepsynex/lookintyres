@@ -107,6 +107,10 @@ class ApiRequestLogsTable
                 self::range('rows_returned', 'Rows returned'),
             ])))
             ->filtersFormColumns(3)
+            // DB-IP Lite licence (CC BY 4.0): credit where its location data is shown
+            ->description(fn () => $admin && \App\Logging\ApiRequestLogger::geoSource() === 'DB-IP'
+                ? new \Illuminate\Support\HtmlString('<span class="text-xs">IP geolocation by <a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">DB-IP</a></span>')
+                : null)
             ->headerActions([Standard::export($admin ? ApiRequestLogExporter::class : ClientApiRequestLogExporter::class, $admin ? 'api_logs' : 'my_api_logs')])
             ->recordActions([ViewAction::make()->schema(fn () => ApiRequestLogResource::detail($admin))])
             ->toolbarActions([ExportBulkAction::make()->exporter($admin ? ApiRequestLogExporter::class : ClientApiRequestLogExporter::class)->label('Export selected')])

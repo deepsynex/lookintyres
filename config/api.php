@@ -31,9 +31,9 @@ return [
         'per_minute' => 300,
     ],
 
-    // GeoLite2 City database (monthly update, §2).
-    'geoip_database' => storage_path('app/private/geoip/GeoLite2-City.mmdb'),
-    'geoip_asn_database' => storage_path('app/private/geoip/GeoLite2-ASN.mmdb'),
+    // IP geolocation databases for the API logs (DB-IP Lite or MaxMind GeoLite2; `geoip:update`, monthly).
+    'geoip_database' => storage_path('app/private/geoip/city.mmdb'),
+    'geoip_asn_database' => storage_path('app/private/geoip/asn.mmdb'),
 
     'currency' => 'AED',
 
