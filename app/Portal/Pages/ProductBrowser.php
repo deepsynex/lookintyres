@@ -84,7 +84,7 @@ class ProductBrowser extends Page implements HasTable
     /** Chosen quantity per item code (Order Qty column). */
     public array $qty = [];
 
-    /** @var array<string, array{total: int, more: bool}>|null stock per item as this user sees it (per request) */
+    /** @var array<string, array{stores: array<string, array{qty: int, more: bool}>, total: int, more: bool}>|null stock per item as this user sees it (per request) */
     private ?array $available = null;
 
     protected function feedFields(): FieldSet
@@ -124,7 +124,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('stock')->label('Stock')->sortable()->badge()
                 ->state(fn (array $record) => $this->stockLabelFor($record)) // capped per store by the user's max qty, plain number
                 ->color(fn (array $record) => $this->stockFor($record) > 0 ? 'success' : 'danger')
-                ->icon('heroicon-o-eye')->iconPosition('after')->tooltip('Stock per store')
+                ->icon('heroicon-o-eye')->iconPosition('after')->tooltip(fn (array $record) => $this->storeStockTooltip($record))
                 ->action($this->storeStockAction()),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
@@ -266,7 +266,20 @@ class ProductBrowser extends Page implements HasTable
         return VisibleStock::label($v['total']);
     }
 
-    /** @return array{total: int, more: bool} */
+    /**
+     * Hover text of the Stock column: stock per store with stock, e.g. "001: 40 · 002: 6".
+     */
+    private function storeStockTooltip(array $record): string
+    {
+        $stores = array_filter($this->visibleStock($record)['stores'], fn ($s) => $s['qty'] > 0);
+        if ($stores === []) {
+            return 'No stock at your stores';
+        }
+
+        return implode(' · ', array_map(fn ($store, $s) => $store.': '.VisibleStock::label($s['qty']), array_keys($stores), $stores));
+    }
+
+    /** @return array{stores: array<string, array{qty: int, more: bool}>, total: int, more: bool} */
     private function visibleStock(array $record): array
     {
         if ($this->available === null) {
@@ -280,10 +293,14 @@ class ProductBrowser extends Page implements HasTable
                 }
             }
             $user = Portal::user();
-            $this->available = array_map(fn ($stores) => array_intersect_key(VisibleStock::forStores($stores, $user), ['total' => 0, 'more' => 0]), $perStore);
+            $this->available = array_map(function ($stores) use ($user) {
+                ksort($stores, SORT_NATURAL);
+
+                return VisibleStock::forStores($stores, $user);
+            }, $perStore);
         }
 
-        return $this->available[(string) ($record['ITCODE'] ?? '')] ?? ['total' => 0, 'more' => false];
+        return $this->available[(string) ($record['ITCODE'] ?? '')] ?? ['stores' => [], 'total' => 0, 'more' => false];
     }
 
     /** Order Qty starts at the highest quantity in the list. */

@@ -99,3 +99,16 @@ it('only accepts digits in the max qty box', function () {
     }
     expect($this->user->refresh()->store_max_qty)->toBeNull();
 });
+
+it('shows the stock per store in the Stock column tooltip', function () {
+    skipWithoutPortal();
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    $this->user->update(['store_max_qty' => ['001' => 2]]);
+
+    $lw = Livewire::actingAs($this->user->refresh(), 'company')->test(ProductBrowser::class);
+    $column = $lw->instance()->getTable()->getColumn('stock');
+    $tooltip = fn (string $code) => $column->record(app(\App\Feed\FeedRepository::class)->rawProduct(app(\App\Feed\FeedRepository::class)->product($code)))->getTooltip();
+
+    expect($tooltip('A1'))->toBe('001: 2 · 002: 6')   // 001 capped at the user's max qty
+        ->and($tooltip('A5'))->toBe('001: 1 · 003: 2');
+});
