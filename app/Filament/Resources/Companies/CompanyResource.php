@@ -31,6 +31,24 @@ class CompanyResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    /** Website registrations waiting for approval (Company → Approve registration). */
+    public static function getNavigationBadge(): ?string
+    {
+        $n = Company::query()->whereNotNull('registered_at')->where('is_active', false)->count();
+
+        return $n > 0 ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Registrations waiting for approval';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
     protected static ?string $recordTitleAttribute = 'company_name';
 
     public static function form(Schema $schema): Schema

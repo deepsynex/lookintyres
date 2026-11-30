@@ -5,12 +5,15 @@ namespace App\Filament\Resources\Companies;
 use App\Feed\FeedRepository;
 use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Mail\DealerApprovedMail;
 use App\Support\CompanyEvents;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Throwable;
 use Illuminate\Support\HtmlString;
 
 /** Header actions on the Company page (PLAN §8.3 "Extras"). */
@@ -108,6 +111,35 @@ class CompanyActions
     }
 
     /** Admin "Login as" a portal user (support). Signed, 1-minute link; banner + activity log. */
+    /**
+     * A company that registered on the website is inactive until approved: activates the company
+     * and its portal logins, and emails the owner that they can log in now.
+     */
+    public static function approve(): Action
+    {
+        return Action::make('approve')->label('Approve registration')->icon('heroicon-o-check-badge')->color('success')
+            ->visible(fn (Company $record) => $record->isPendingApproval())
+            ->requiresConfirmation()
+            ->modalHeading(fn (Company $record) => 'Approve '.$record->company_name.'?')
+            ->modalDescription('Activates the company and its portal login(s) and emails the owner that they can log in now.')
+            ->action(function (Company $record) {
+                $record->update(['is_active' => true, 'valid_from' => $record->valid_from ?? now()->toDateString()]);
+                $users = $record->users()->get();
+                $users->each->update(['is_active' => true]);
+
+                foreach ($users->where('role', 'owner') as $owner) {
+                    try {
+                        Mail::to($owner->email)->queue(new DealerApprovedMail($owner));
+                    } catch (Throwable $e) {
+                        report($e);
+                    }
+                }
+                CompanyEvents::log($record, auth('web')->user(), 'approved', 'Website registration approved; '.$users->count().' login(s) activated');
+                Notification::make()->success()->title($record->company_name.' approved')
+                    ->body('The owner was emailed that they can log in now.')->send();
+            });
+    }
+
     public static function loginAs(): Action
     {
         return Action::make('loginAs')->label('Login as…')->icon('heroicon-o-user-circle')->color('gray')

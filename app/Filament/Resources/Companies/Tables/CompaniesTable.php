@@ -45,6 +45,8 @@ class CompaniesTable
                 ...Standard::auditColumns(),
             ])
             ->filters([
+                \Filament\Tables\Filters\Filter::make('pending_approval')->label('Pending approval (registered on the website)')->toggle()
+                    ->query(fn ($query) => $query->whereNotNull('registered_at')->where('is_active', false)),
                 ...Standard::filters(),
                 SelectFilter::make('country')->options(CompanyForm::COUNTRIES)->multiple(),
                 SelectFilter::make('emirate')->options(EditMyProfile::EMIRATES)->multiple(),

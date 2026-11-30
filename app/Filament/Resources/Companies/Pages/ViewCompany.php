@@ -24,6 +24,7 @@ class ViewCompany extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            CompanyActions::approve(),
             EditAction::make(),
             CompanyActions::preview(),
             ActionGroup::make([

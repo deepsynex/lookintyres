@@ -31,6 +31,7 @@ class Company extends Model
             'allow_self_manage_ips' => 'boolean',
             'allow_self_regenerate_key' => 'boolean',
             'valid_from' => 'date',
+            'registered_at' => 'datetime',
             'valid_until' => 'date',
             'api_key_generated_at' => 'datetime',
             'api_key_last_used_at' => 'datetime',
@@ -114,6 +115,12 @@ class Company extends Model
 
         return (! $this->valid_from || $this->valid_from->lte($today))
             && (! $this->valid_until || $this->valid_until->gte($today));
+    }
+
+    /** Registered on the website and not approved (activated) by an admin yet. */
+    public function isPendingApproval(): bool
+    {
+        return $this->registered_at !== null && ! $this->is_active;
     }
 
     /** @return list<string> */

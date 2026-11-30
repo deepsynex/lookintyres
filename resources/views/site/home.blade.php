@@ -87,7 +87,7 @@
 <section id="services" class="relative scroll-mt-20 bg-white pb-16">
     <div class="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         @foreach ([
-            ['Find A', 'Dealer', 'Look in hosts a broad range of products of tyres, batteries and lubricants. Use our dealer locator to find authorised Look in near you.', 'Find A Dealer', route('contact'), 'dealer'],
+            ['Find A', 'Dealer', 'Look in hosts a broad range of products of tyres, batteries and lubricants. Use our dealer locator to find authorised Look in near you.', 'Find A Dealer', route('products'), 'dealer'],
             ['Register', 'Now', 'We are committed to providing our customers with exceptional service.', 'Register Now', 'mailto:'.$contact['email'].'?subject=Dealer%20registration', 'register'],
         ] as [$white, $orange, $text, $button, $href, $icon])
             <div data-reveal="tilt">

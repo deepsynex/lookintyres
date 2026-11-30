@@ -2,7 +2,7 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Auth\ThrottledLogin;
+use App\Portal\Auth\DealerLogin;
 use App\Http\Middleware\ApplyUserTimezone;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Pages\Dashboard;
@@ -39,7 +39,7 @@ class PortalPanelProvider extends PanelProvider
             ->path('')
             ->authGuard('company')
             ->authPasswordBroker('company_users')
-            ->login(ThrottledLogin::class)
+            ->login(DealerLogin::class) // website frame: Login + Register (admin keeps ThrottledLogin)
             ->passwordReset()
             ->profile(EditMyProfile::class, isSimple: false) // "Edit My Profile": dealer + company details
             ->brandName('Klever Customer Portal')
@@ -69,6 +69,10 @@ class PortalPanelProvider extends PanelProvider
                     ->icon('heroicon-o-book-open')->group('Help')->sort(1),
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
+            // the customer login page is shown in the website frame: website stylesheet + fonts there only
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">'.app(\Illuminate\Foundation\Vite::class)(['resources/css/landing.css'])->toHtml()), scopes: DealerLogin::class)
+            // ...and always in light mode (the website has no dark design): keep Filament's `dark` class off
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => new \Illuminate\Support\HtmlString('<script>(()=>{const h=document.documentElement,f=()=>h.classList.contains("dark")&&h.classList.remove("dark");f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]});})()</script>'), scopes: DealerLogin::class)
             // cart icon + count in the top bar, next to the user menu
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => Portal::user() ? Blade::render('@livewire(\App\Portal\Livewire\CartButton::class)') : '')
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
