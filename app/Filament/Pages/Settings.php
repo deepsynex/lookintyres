@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Feed\FeedBuilder;
+use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Support\Settings as S;
 use App\Support\UserTime;
@@ -48,7 +49,7 @@ class Settings extends Page
         return $schema->statePath('data')->components([
             Section::make('Customer support')->description('Shown in docs, invitation emails and API error messages.')->columns(3)->schema([
                 TextInput::make('support_email')->email()->required(),
-                TextInput::make('support_phone')->tel(),
+                PhoneField::make('support_phone'),
                 TextInput::make('support_hours')->placeholder('Sun–Thu 9:00–18:00'),
             ]),
             Section::make('Alerts')->columns(2)->schema([

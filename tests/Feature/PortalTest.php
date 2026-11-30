@@ -328,7 +328,7 @@ it('does not let a non-owner change the company details on the profile', functio
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     $before = $this->a->company_name;
     Livewire::actingAs($this->memberA, 'company')->test(EditMyProfile::class)
-        ->fillForm(['first_name' => 'Mem', 'last_name' => 'Ber', 'whatsapp' => '050', 'phone' => '050', 'email' => 'member@a.test', 'company_name' => 'Hacked'])
+        ->fillForm(['first_name' => 'Mem', 'last_name' => 'Ber', 'whatsapp' => '+971 50 111 2222', 'phone' => '050 111 2222', 'email' => 'member@a.test', 'company_name' => 'Hacked'])
         ->call('save')->assertHasNoFormErrors();
     expect($this->a->refresh()->company_name)->toBe($before)->and($this->memberA->refresh()->name)->toBe('Mem Ber');
 });

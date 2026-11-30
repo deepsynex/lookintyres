@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Feed\FeedRepository;
 use App\Filament\Support\CompanyDocuments;
+use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
@@ -47,7 +48,7 @@ class CompanyForm
                         Select::make('emirate')->label('Emirate')->options(EditMyProfile::EMIRATES),
                         TextInput::make('website')->url()->maxLength(255),
                         TextInput::make('email')->email()->maxLength(255),
-                        TextInput::make('phone')->tel()->maxLength(30),
+                        PhoneField::make('phone'),
                         Toggle::make('is_active')->label('Active')->default(true)->inline(false)
                             ->helperText('Inactive companies get 403 on the API and their users cannot log in to the portal.'),
                         // Create only: the key that WILL be saved — copy it while creating (Super Admin only, decision #15)
@@ -76,7 +77,7 @@ class CompanyForm
                     ]),
                     Section::make('Contact person')->columns(3)->schema([
                         TextInput::make('contact_person_name')->label('Name')->maxLength(255),
-                        TextInput::make('contact_person_phone')->label('Phone')->tel()->maxLength(30),
+                        PhoneField::make('contact_person_phone')->label('Phone'),
                         TextInput::make('contact_person_email')->label('Email')->email()->maxLength(255),
                     ]),
                 ]),

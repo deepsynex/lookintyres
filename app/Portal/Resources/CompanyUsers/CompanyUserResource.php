@@ -3,6 +3,7 @@
 namespace App\Portal\Resources\CompanyUsers;
 
 use App\Filament\Exports\CompanyUserExporter;
+use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Filament\Support\StoreAccessField;
 use App\Models\CompanyUser;
@@ -84,7 +85,7 @@ class CompanyUserResource extends Resource
                         $fail('This email cannot be used. Contact Klever support.');
                     }
                 }),
-            TextInput::make('phone')->tel()->maxLength(30),
+            PhoneField::make('phone'),
             Select::make('role')->options(['member' => 'Member', 'owner' => 'Owner'])->default('member')->required()
                 ->disabled(fn (?CompanyUser $record) => $record?->is(Portal::user()))
                 ->helperText('Owners can manage the API key, IP whitelist and users.'),

@@ -4,6 +4,7 @@ namespace App\Portal\Auth;
 
 use App\Filament\Auth\EditProfile;
 use App\Filament\Support\CompanyDocuments;
+use App\Filament\Support\PhoneField;
 use App\Models\CompanyUser;
 use App\Support\UserTime;
 use Filament\Actions\Action;
@@ -64,8 +65,8 @@ class EditMyProfile extends EditProfile
                 TextInput::make('company_name')->label('Company Name')->required(fn () => $this->isOwner())->maxLength(255)->disabled($company),
                 Select::make('emirate')->label('Emirates')->options(self::EMIRATES)->required(fn () => $this->isOwner())->native(false)->disabled($company),
 
-                TextInput::make('whatsapp')->label('Whatsapp Number')->tel()->required()->maxLength(30),
-                TextInput::make('phone')->label('Phone')->tel()->required()->maxLength(30),
+                PhoneField::make('whatsapp')->label('Whatsapp Number')->required(),
+                PhoneField::make('phone')->label('Phone')->required(),
 
                 $this->getEmailFormComponent()->label('Email'),
                 TextInput::make('password_mask')->label('Password')->password()->dehydrated(false)

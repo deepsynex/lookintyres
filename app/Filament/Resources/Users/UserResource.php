@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users;
 use App\Filament\Exports\UserExporter;
 use App\Filament\Imports\UserImporter;
 use App\Filament\Resources\Users\Pages\ManageUsers;
+use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Models\User;
 use BackedEnum;
@@ -61,7 +62,7 @@ class UserResource extends Resource
             TextInput::make('name')->required()->maxLength(255),
             TextInput::make('email')->email()->required()->maxLength(255)
                 ->rule(fn (?User $record) => Rule::unique('users', 'email')->ignore($record?->id)->whereNull('deleted_at')),
-            TextInput::make('phone')->tel()->maxLength(30),
+            PhoneField::make('phone'),
             Select::make('role')->options(['super_admin' => 'Super Admin', 'staff' => 'Staff'])->required()->default('staff')
                 ->afterStateHydrated(fn (Select $c, ?User $record) => $record && $c->state($record->roles->first()?->name ?? 'staff'))
                 ->disabled(fn (?User $record) => $record?->getKey() === auth('web')->id())

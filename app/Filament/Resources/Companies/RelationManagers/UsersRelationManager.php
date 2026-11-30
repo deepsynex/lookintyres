@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Companies\RelationManagers;
 
+use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Filament\Support\StoreAccessField;
 use App\Models\CompanyUser;
@@ -41,7 +42,7 @@ class UsersRelationManager extends RelationManager
                         $fail('A deleted portal user has this email. Restore it from the Trash instead.');
                     }
                 }),
-            TextInput::make('phone')->tel()->maxLength(30),
+            PhoneField::make('phone'),
             Select::make('role')->options(['owner' => 'Owner', 'member' => 'Member'])->default('member')->required()
                 ->helperText('Owners can view/copy and regenerate the API key, manage IPs and invite colleagues.'),
             StoreAccessField::make(),
