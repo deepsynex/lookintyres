@@ -92,7 +92,7 @@ it('renders the branded email (HTML and plain text) with the customer\'s details
 
     expect($mail->render())->toContain('New enquiry from Ahmed Khan')->toContain('ahmed@garage.test')
         ->toContain('+971 50 123 4567')->toContain('Do you have 205/45R17 in stock?')->toContain('Reply to Ahmed Khan')
-        ->toContain('/images/logo.png')->toContain('203.0.113.9');
+        ->toContain('/images/logo.png')->toContain('203.0.113.9'); // preview: web link (sent mail embeds it, see below)
     expect($mail->envelope()->subject)->toStartWith('New enquiry #')->toEndWith('from Ahmed Khan');
 
     $text = view('mail.enquiry-text', ['e' => $mail->enquiry, 'rows' => ['Name' => 'Ahmed Khan'], 'received' => 'now', 'ip' => null])->render();
@@ -111,4 +111,17 @@ it('copies the enquiry to ENQUIRY_ADMIN_CC_EMAIL without repeating the To addres
     Mail::assertQueued(EnquiryMail::class, fn (EnquiryMail $mail) => $mail->hasTo('admin@lookintyre.test')
         && $mail->hasCc('sales@lookintyre.test') && $mail->hasCc('boss@lookintyre.test')
         && ! $mail->hasCc('admin@lookintyre.test'));
+});
+
+it('embeds the logo in the sent email so it shows without loading images from the site', function () use ($valid) {
+    $this->post('/contact-us', $valid());
+    $mailer = (new Illuminate\Mail\MailManager(app()))->mailer('array'); // a real mailer (Mail::fake is on)
+    $mailer->to('admin@lookintyre.test')->sendNow(new EnquiryMail(Enquiry::query()->sole()));
+
+    $sent = $mailer->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+    $inline = collect($sent->getAttachments())->filter(fn ($part) => $part->getDisposition() === 'inline');
+
+    expect($sent->getHtmlBody())->toContain('src="cid:')->not->toContain('/images/logo.png"')
+        ->and($inline)->toHaveCount(1)
+        ->and($inline->first()->getMediaType().'/'.$inline->first()->getMediaSubtype())->toBe('image/png');
 });

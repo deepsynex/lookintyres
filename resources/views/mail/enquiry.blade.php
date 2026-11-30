@@ -24,7 +24,9 @@
                         <td style="padding:22px 28px;background:#ffffff;border-bottom:4px solid {{ $red }};">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                    <td><img src="{{ url('/images/logo.png') }}" alt="Look In Tyres" width="120" style="display:block;height:auto;border:0;"></td>
+                                    {{-- logo embedded in the email (cid:), so it shows in every mail app wherever the
+                                         mail is sent from; the web link is only used for previews --}}
+                                    <td><img src="{{ isset($message) ? $message->embed(public_path('images/logo.png')) : url('/images/logo.png') }}" alt="Look In Tyres" width="120" height="47" style="display:block;width:120px;height:auto;border:0;"></td>
                                     <td align="right" style="font-size:12px;color:#8a8a8a;">Enquiry #{{ $e->enquiry_id }}</td>
                                 </tr>
                             </table>
