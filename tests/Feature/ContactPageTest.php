@@ -92,7 +92,7 @@ it('renders the branded email (HTML and plain text) with the customer\'s details
 
     expect($mail->render())->toContain('New enquiry from Ahmed Khan')->toContain('ahmed@garage.test')
         ->toContain('+971 50 123 4567')->toContain('Do you have 205/45R17 in stock?')->toContain('Reply to Ahmed Khan')
-        ->toContain('/images/logo.png')->toContain('203.0.113.9'); // preview: web link (sent mail embeds it, see below)
+        ->toContain('src="data:image/png;base64,')->toContain('203.0.113.9'); // preview: logo inline; sent mail: cid (see below)
     expect($mail->envelope()->subject)->toStartWith('New enquiry #')->toEndWith('from Ahmed Khan');
 
     $text = view('mail.enquiry-text', ['e' => $mail->enquiry, 'rows' => ['Name' => 'Ahmed Khan'], 'received' => 'now', 'ip' => null])->render();
