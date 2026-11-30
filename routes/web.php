@@ -19,6 +19,8 @@ Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('about', [SiteController::class, 'about'])->name('about');
 Route::get('services', [SiteController::class, 'services'])->name('services');
 Route::get('products', [SiteController::class, 'products'])->name('products');
+Route::get('contact-us', [SiteController::class, 'contact'])->name('contact');
+Route::post('contact-us', [SiteController::class, 'sendContact'])->name('contact.send')->middleware('throttle:5,1');
 
 // Old /portal links go to the same customer page without /portal (login-as links excluded).
 Route::get('portal/{path?}', fn (Request $request, string $path = '') => redirect('/'.($path === '' ? 'dashboard' : $path).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))

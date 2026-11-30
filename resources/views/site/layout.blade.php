@@ -14,7 +14,7 @@
 </head>
 <body class="bg-white font-sans text-body antialiased">
 @php
-    // Look In Tyres public site: shared header + footer (home, about, services, products). $active = current menu item.
+    // Look In Tyres public site: shared header + footer (home, about, services, products, contact). $active = current menu item.
     $contact ??= config('site.contact');
     $active ??= 'home';
     $nav = [
@@ -22,7 +22,7 @@
         'about' => ['About Us', route('about')],
         'services' => ['Services', route('services')],
         'products' => ['Products', route('products')],
-        'contact' => ['Contact Us', '#contact'],
+        'contact' => ['Contact Us', route('contact')],
     ];
 @endphp
 
@@ -86,7 +86,7 @@
             <div data-reveal>
                 <h4 class="font-heading text-xl font-semibold">Quick Links</h4>
                 <ul class="mt-5 space-y-2.5 text-[15px]">
-                    @foreach (['About Us' => route('about'), 'Services' => route('services'), 'Products' => route('products'), 'Contact Us' => '#contact'] as $label => $href)
+                    @foreach (['About Us' => route('about'), 'Services' => route('services'), 'Products' => route('products'), 'Contact Us' => route('contact')] as $label => $href)
                         <li><a href="{{ $href }}" class="group inline-flex items-center gap-3 transition hover:text-orange">
                             <svg class="size-4 text-orange transition group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>{{ $label }}</a></li>
                     @endforeach

@@ -26,10 +26,16 @@
 /*
  * Icons: Flaticon UIcons (regular rounded), "Uicons by Flaticon" — credited in the site footer as the
  * free licence requires. Only the glyphs used on the site are kept (resources/fonts/…-site.woff2, 2.7 KB),
- * cut from @flaticon/flaticon-uicons 3.3.1 (devDependency). To add an icon: add its class + code
- * below (from node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css) and rebuild the subset.
+ * cut from @flaticon/flaticon-uicons 3.3.1 (devDependency); brand icons from its brands font (…brands-site.woff2).
+ * To add an icon: add its class + code below (from node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css
+ * or css/brands/all.css) and rebuild the subset.
  * Use: <i class="fi fi-rr-tire" aria-hidden="true"></i> — size and colour come from text-* classes.
  */
+@font-face {
+    font-family: 'uicons-brands-site';
+    src: url('../fonts/uicons-brands-site.woff2') format('woff2');
+    font-display: block;
+}
 @font-face {
     font-family: 'uicons-site';
     src: url('../fonts/uicons-regular-rounded-site.woff2') format('woff2');
@@ -51,3 +57,13 @@
 .fi-rr-phone-call::before { content: "\fa61"; }
 .fi-rr-envelope::before { content: "\f5de"; }
 .fi-rr-arrow-up-right::before { content: "\f1b4"; }
+.fi-rr-marker::before { content: "\f8fd"; }
+.fi-rr-paper-plane::before { content: "\f9f7"; }
+.fi-rr-user::before { content: "\fea0"; }
+.fi-rr-comment-alt::before { content: "\f4a1"; }
+.fi-brands-whatsapp::before, .fi-brands-facebook::before, .fi-brands-twitter::before, .fi-brands-instagram::before, .fi-brands-linkedin::before { font-family: 'uicons-brands-site'; }
+.fi-brands-whatsapp::before { content: "\f1d2"; }
+.fi-brands-facebook::before { content: "\f14f"; }
+.fi-brands-twitter::before { content: "\f1c1"; }
+.fi-brands-instagram::before { content: "\f16e"; }
+.fi-brands-linkedin::before { content: "\f17b"; }
