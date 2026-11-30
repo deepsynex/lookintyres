@@ -5,7 +5,7 @@
 it('serves the products page with the Tyres heading and every tyre brand logo (no Brakes / Battery)', function () {
     $page = $this->get('/products')->assertOk()
         ->assertSee('Our <span class="text-yellow">Products</span>', false)
-        ->assertSee('Tyres')->assertSee('20 brands')
+        ->assertSee('Tyres')->assertDontSee('20 brands')
         ->assertDontSee('Brakes')->assertDontSee('Battery')->assertDontSee('Coming soon')->assertDontSee('role="tablist"', false);
 
     foreach (['Matrax', 'Tracmax', 'Bridgestone', 'Windforce', 'Laufenn', 'Dunlop', 'Pirelli', 'Yokohama', 'Continental', 'Hankook',

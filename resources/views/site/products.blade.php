@@ -53,7 +53,6 @@
                 <i class="fi fi-rr-tire text-3xl" aria-hidden="true"></i>
             </span>
             <h2 class="font-heading text-2xl font-bold uppercase tracking-[0.14em] text-ink sm:text-3xl">Tyres</h2>
-            <p class="ml-auto pr-2 text-sm font-medium text-body/70 sm:pr-4 sm:text-base">{{ count($brands) }} brands</p>
         </div>
 
         {{-- brand logos --}}
