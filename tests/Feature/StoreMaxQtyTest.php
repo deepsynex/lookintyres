@@ -80,3 +80,22 @@ it('does not list stores without stock in the eye pop-up', function () {
     $html = (string) $lw->mountAction(TestAction::make('storeStock')->table('A1'))->instance()->getMountedAction()->getModalContent();
     expect($html)->toContain('001')->toContain('002')->not->toContain('Out of stock');
 });
+it('only accepts digits in the max qty box', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class]);
+
+    // the box blocks non-digit keys and pastes in the browser
+    $lw->mountAction(TestAction::make('edit')->table($this->user));
+    $schema = $lw->instance()->getSchema($lw->instance()->getMountedActionSchemaName());
+    $box = collect($schema->getFlatFields(withAbsoluteKeys: true))->first(fn ($f) => str_ends_with($f->getName(), 'store_access.001.max'));
+    expect($box)->not->toBeNull()
+        ->and($box->getExtraInputAttributes())->toMatchArray(['inputmode' => 'numeric', 'pattern' => '[0-9]*'])
+        ->and($box->getExtraInputAttributes())->toHaveKey('x-on:keydown')->toHaveKey('x-on:paste');
+
+    // and the server refuses anything that is not a whole number
+    foreach (['abc', '1e3', '2.5', '-4'] as $bad) {
+        Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class])
+            ->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['001' => ['on' => true, 'max' => $bad]]])
+            ->assertHasFormErrors(['store_access.001.max']);
+    }
+    expect($this->user->refresh()->store_max_qty)->toBeNull();
+});

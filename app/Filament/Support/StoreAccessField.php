@@ -16,6 +16,18 @@ use Filament\Schemas\Components\Section;
  */
 final class StoreAccessField
 {
+    /**
+     * Number box that only takes digits: other keys (letters, e, +, -, ., space) are blocked while
+     * typing and a paste that is not a whole number is refused. The server still validates it.
+     */
+    public const DIGITS_ONLY = [
+        'inputmode' => 'numeric',
+        'pattern' => '[0-9]*',
+        'x-on:keydown' => "if (\$event.key.length === 1 && ! \$event.ctrlKey && ! \$event.metaKey && ! /[0-9]/.test(\$event.key)) \$event.preventDefault()",
+        'x-on:paste' => "if (! /^[0-9]+\$/.test((\$event.clipboardData || window.clipboardData).getData('text').trim())) \$event.preventDefault()",
+        'x-on:drop.prevent' => '',
+    ];
+
     public static function make(): Section
     {
         return Section::make('Stock locations this user sees')->compact()->columnSpanFull()
@@ -27,6 +39,7 @@ final class StoreAccessField
                         Checkbox::make("store_access.$store.on")->label($label)->columnSpan(3)->inline(),
                         TextInput::make("store_access.$store.max")->hiddenLabel()->columnSpan(2)
                             ->numeric()->integer()->minValue(1)->maxValue(100000)
+                            ->extraInputAttributes(self::DIGITS_ONLY)
                             ->validationAttribute("max qty for store $store"),
                     ]),
                     array_keys(CompanyForm::locationOptions()),
