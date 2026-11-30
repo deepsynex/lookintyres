@@ -9,6 +9,7 @@ use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use Illuminate\Support\Collection;
+use App\Support\VisibleStock;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -45,18 +46,35 @@ final class Cart
         ];
     }
 
-    /** Stock of an item at the user's locations (every location when no user is given). */
-    public function available(Company $company, string $code, ?CompanyUser $user = null): int
+    /**
+     * Real stock of an item per store at the user's locations (every location without a user).
+     *
+     * @return array<string, int>
+     */
+    public function perStore(Company $company, string $code, ?CompanyUser $user = null): array
     {
         $allowed = $user?->locationList();
-        $total = 0;
+        $out = [];
         foreach ($this->feed->stock() as $r) {
-            if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($r[FeedRepository::S_WAREHOUSE], $allowed, true))) {
-                $total += (int) ($r[FeedRepository::S_QTY] ?? 0);
+            $store = (string) $r[FeedRepository::S_WAREHOUSE];
+            if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($store, $allowed, true))) {
+                $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
 
-        return max(0, $total);
+        return $out;
+    }
+
+    /** Real stock of an item at the user's locations (checked again when the order is placed). */
+    public function available(Company $company, string $code, ?CompanyUser $user = null): int
+    {
+        return max(0, array_sum($this->perStore($company, $code, $user)));
+    }
+
+    /** Most of an item the user may order: their stores, each capped by their max qty (default 100). */
+    public function orderable(Company $company, string $code, ?CompanyUser $user = null): int
+    {
+        return VisibleStock::forStores($this->perStore($company, $code, $user), $user)['total'];
     }
 
     /** The item exactly as in the product file, or null when it is no longer in the feed. */
@@ -77,7 +95,7 @@ final class Cart
     {
         $item = $this->item($code);
         $price = $this->price($item);
-        $stock = $this->available($company, $code, $user);
+        $stock = $this->orderable($company, $code, $user);
         if (! $item || $price === null || $stock <= 0) {
             throw new RuntimeException('This item cannot be ordered right now.');
         }
@@ -87,7 +105,7 @@ final class Cart
             'company_user_id' => $user?->getKey() ?? $line->company_user_id,
             'product_name' => $item['ITDESC'] ?? $code,
             'product_description' => $item['ITDESC'] ?? null,
-            'quantity' => min($stock, ProductBrowser::MAX_QTY, (int) ($line->quantity ?? 0) + max(1, $qty)),
+            'quantity' => min($stock, (int) ($line->quantity ?? 0) + max(1, $qty)),
             'unit_price' => $price,
             'tax_percent' => (float) ($item['VATPER'] ?? 0),
         ])->save();

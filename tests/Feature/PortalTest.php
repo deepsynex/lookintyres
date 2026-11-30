@@ -371,8 +371,8 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
     expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('10.00');
     expect(ProductBrowser::qtyOptions(70))->toHaveCount(70)
         ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70)       // under 100: the actual stock
-        ->and(ProductBrowser::qtyOptions(100))->toHaveCount(100)
-        ->and(max(ProductBrowser::qtyOptions(250)))->toBe(100);     // over 100: up to 100 only
+        ->and(array_values(ProductBrowser::qtyOptions(5)))->toBe([5, 4, 3, 2, 1]) // highest first
+        ->and(ProductBrowser::qtyOptions(0))->toBe([1 => 1]);
 });
 
 it('hides products without stock on the customer side only', function () {
@@ -432,10 +432,8 @@ it('ignores a remembered admin page when a dealer logs in on the client login (a
 });
 
 it('shows the stock capped at 100+ and the stock per store behind the eye button', function () {
-    expect(ProductBrowser::stockLabel(0))->toBe('0')
-        ->and(ProductBrowser::stockLabel(99))->toBe('99')
-        ->and(ProductBrowser::stockLabel(100))->toBe('100+')
-        ->and(ProductBrowser::stockLabel(254))->toBe('100+');
+    expect(\App\Support\VisibleStock::label(6, false))->toBe('6')
+        ->and(\App\Support\VisibleStock::label(100, true))->toBe('100+');
 
     // A1: 4 @001 + 6 @002
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);

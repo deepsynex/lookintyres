@@ -7,6 +7,7 @@ use App\Feed\FieldSet;
 use App\Filament\Support\BrowsesFeed;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
+use App\Support\VisibleStock;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -77,16 +78,13 @@ class ProductBrowser extends Page implements HasTable
         return $this->prices[$code];
     }
 
-    /**
-     * Most a customer can order of one item: the Order Qty list goes up to the stock at their
-     * locations, but never past this (stock above it is not revealed). Also the cart's limit.
-     */
-    public const MAX_QTY = 100;
+    /** Longest Order Qty list (a safety limit; the user's max qty per store normally decides). */
+    public const QTY_LIST_LIMIT = 1000;
 
     /** Chosen quantity per item code (Order Qty column). */
     public array $qty = [];
 
-    /** @var array<string, int>|null stock per item at the company's locations (per request) */
+    /** @var array<string, array{total: int, more: bool}>|null stock per item as this user sees it (per request) */
     private ?array $available = null;
 
     protected function feedFields(): FieldSet
@@ -124,7 +122,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
             TextColumn::make('stock')->label('Stock')->sortable()->badge()
-                ->state(fn (array $record) => self::stockLabel($this->stockFor($record))) // real number under 100, else "100+"
+                ->state(fn (array $record) => $this->stockLabelFor($record)) // capped per store by the user's max qty, e.g. "100+"
                 ->color(fn (array $record) => $this->stockFor($record) > 0 ? 'success' : 'danger')
                 ->icon('heroicon-o-eye')->iconPosition('after')->tooltip('Stock per store')
                 ->action($this->storeStockAction()),
@@ -151,7 +149,7 @@ class ProductBrowser extends Page implements HasTable
                 return $size && preg_match('#(\d+)/(\d+)Z?R(\d+(?:\.\d)?)#', $size, $m) ? [(int) $m[1], (int) $m[2], (float) $m[3]] : null;
             },
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
-            'order_qty', 'stock' => fn (array $row) => min(self::MAX_QTY, $this->stockFor($raw($row))),
+            'order_qty', 'stock' => fn (array $row) => $this->stockFor($raw($row)),
             'unit_price' => fn (array $row) => self::unitPrice($raw($row)),
             default => null,
         };
@@ -183,12 +181,6 @@ class ProductBrowser extends Page implements HasTable
         ];
     }
 
-    /** Stock as customers see it: the real number under 100, otherwise "100+" (never more revealed). */
-    public static function stockLabel(int $stock): string
-    {
-        return $stock >= self::MAX_QTY ? self::MAX_QTY.'+' : (string) max(0, $stock);
-    }
-
     /**
      * Stock of an item per store (STKLOC) at the user's locations, e.g. ["001" => 4, "002" => 6].
      *
@@ -216,14 +208,14 @@ class ProductBrowser extends Page implements HasTable
             ->modalHeading(fn (array $record) => '#'.$record['ITCODE'].' · stock per store')
             ->modalDescription(fn (array $record) => $record['ITDESC'] ?? null)
             ->modalContent(function (array $record) {
-                $stores = $this->storeStock((string) $record['ITCODE']);
+                $visible = VisibleStock::forStores($this->storeStock((string) $record['ITCODE']), Portal::user());
+                $stores = array_filter($visible['stores'], fn ($s) => $s['qty'] > 0); // stores without stock are not listed
                 $rows = '';
-                foreach ($stores as $store => $qty) {
+                foreach ($stores as $store => $s) {
                     $rows .= '<tr class="border-b border-gray-100 dark:border-white/10"><td class="py-2 font-mono">'.e($store).'</td>'
-                        .'<td class="py-2 text-end font-medium '.($qty > 0 ? 'text-success-600 dark:text-success-400' : 'text-gray-400').'">'
-                        .e($qty > 0 ? self::stockLabel($qty) : 'Out of stock').'</td></tr>';
+                        .'<td class="py-2 text-end font-medium text-success-600 dark:text-success-400">'.e(VisibleStock::label($s['qty'], $s['more'])).'</td></tr>';
                 }
-                $total = self::stockLabel(array_sum(array_map(fn ($q) => max(0, $q), $stores)));
+                $total = VisibleStock::label($visible['total'], $visible['more']);
 
                 return new \Illuminate\Support\HtmlString($stores === []
                     ? '<p class="text-sm text-gray-500">No stock at your stores.</p>'
@@ -251,32 +243,53 @@ class ProductBrowser extends Page implements HasTable
     /** @return array<int, int> */
     public static function qtyOptions(int $stock): array
     {
-        $max = max(1, min(self::MAX_QTY, $stock));
+        $max = max(1, min(self::QTY_LIST_LIMIT, $stock));
 
-        return array_combine(range(1, $max), range(1, $max));
+        // highest first: the list opens at the most the user can order (e.g. 58, 57 … 1)
+        return array_combine(range($max, 1), range($max, 1));
     }
 
-    /** Stock of an item at the company's locations (stock file). */
+    /**
+     * Stock of an item as this user sees it: per store at their locations, each store capped by
+     * their max qty for it (default 100), summed. Also the most they can order.
+     */
     private function stockFor(array $record): int
     {
-        if ($this->available === null) {
-            $this->available = [];
-            $allowed = $this->allowedLocations();
-            foreach ($this->feed()->stock() as $r) {
-                if ($allowed === null || in_array($r[FeedRepository::S_WAREHOUSE], $allowed, true)) {
-                    $code = (string) $r[FeedRepository::S_CODE];
-                    $this->available[$code] = ($this->available[$code] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
-                }
-            }
-        }
-
-        return max(0, $this->available[(string) ($record['ITCODE'] ?? '')] ?? 0);
+        return $this->visibleStock($record)['total'];
     }
 
-    /** Order Qty starts at the highest quantity in the list (the stock at the user's locations, at most 100). */
+    /** "58", or "100+" when a store has more than the user's max qty for it. */
+    private function stockLabelFor(array $record): string
+    {
+        $v = $this->visibleStock($record);
+
+        return VisibleStock::label($v['total'], $v['more']);
+    }
+
+    /** @return array{total: int, more: bool} */
+    private function visibleStock(array $record): array
+    {
+        if ($this->available === null) {
+            $perStore = [];
+            $allowed = $this->allowedLocations();
+            foreach ($this->feed()->stock() as $r) {
+                $store = (string) $r[FeedRepository::S_WAREHOUSE];
+                if ($allowed === null || in_array($store, $allowed, true)) {
+                    $code = (string) $r[FeedRepository::S_CODE];
+                    $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
+                }
+            }
+            $user = Portal::user();
+            $this->available = array_map(fn ($stores) => array_intersect_key(VisibleStock::forStores($stores, $user), ['total' => 0, 'more' => 0]), $perStore);
+        }
+
+        return $this->available[(string) ($record['ITCODE'] ?? '')] ?? ['total' => 0, 'more' => false];
+    }
+
+    /** Order Qty starts at the highest quantity in the list. */
     private function defaultQty(array $record): int
     {
-        return max(1, min(self::MAX_QTY, $this->stockFor($record)));
+        return max(1, min(self::QTY_LIST_LIMIT, $this->stockFor($record)));
     }
 
     private function canOrder(array $record): bool

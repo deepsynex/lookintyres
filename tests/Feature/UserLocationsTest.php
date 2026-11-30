@@ -36,10 +36,10 @@ it('uses only the user\'s own ticked locations', function () {
 it('saves the locations from the admin user form, listing every location', function () {
     $lw = fn () => Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class]);
 
-    $lw()->callAction(TestAction::make('edit')->table($this->user), ['allowed_locations' => ['003']])->assertHasNoFormErrors();
+    $lw()->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['003' => ['on' => true]]])->assertHasNoFormErrors();
     expect($this->user->refresh()->allowed_locations)->toBe(['003']);
 
-    $lw()->callAction(TestAction::make('edit')->table($this->user), ['allowed_locations' => []])->assertHasNoFormErrors();
+    $lw()->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['003' => ['on' => false]]])->assertHasNoFormErrors();
     expect($this->user->refresh()->allowed_locations)->toBeNull();
 });
 

@@ -81,8 +81,8 @@ it('keeps the cart in its own carts table, not in orders', function () {
         ->and(Order::query()->count())->toBe(0); // nothing in orders until the order is placed
 });
 
-it('never puts more than 100 of one item in the cart, even with more stock', function () {
-    // A1 has 10 in stock in the fixture: rebuild the feed with 250 of it
+it('caps each store at 100 in the cart, even with more stock', function () {
+    // A1 has 4 @001 + 6 @002 in the fixture: rebuild the feed with 250 @001
     $stock = json_decode(file_get_contents(base_path('tests/Fixtures/stock.json')), true);
     $stock[0]['STOCK'] = 250;
     file_put_contents(storage_path('app/private/feed-test/stock.json'), json_encode($stock));
@@ -90,6 +90,7 @@ it('never puts more than 100 of one item in the cart, even with more stock', fun
     $cart = app(CartService::class);
     expect($cart->available($this->company, 'A1'))->toBe(256);
 
-    expect($cart->add($this->company, 'A1', 80))->toBe(80)
-        ->and($cart->add($this->company, 'A1', 80))->toBe(100); // capped at 100, not 160
+    expect($cart->orderable($this->company, 'A1'))->toBe(106) // 001: 100 (of 250) + 002: 6
+        ->and($cart->add($this->company, 'A1', 80))->toBe(80)
+        ->and($cart->add($this->company, 'A1', 80))->toBe(106); // capped, not 160
 });

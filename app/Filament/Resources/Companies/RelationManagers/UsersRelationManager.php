@@ -2,14 +2,13 @@
 
 namespace App\Filament\Resources\Companies\RelationManagers;
 
-use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
+use App\Filament\Support\StoreAccessField;
 use App\Models\CompanyUser;
 use App\Support\PortalInvitation;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -45,11 +44,7 @@ class UsersRelationManager extends RelationManager
             TextInput::make('phone')->tel()->maxLength(30),
             Select::make('role')->options(['owner' => 'Owner', 'member' => 'Member'])->default('member')->required()
                 ->helperText('Owners can view/copy and regenerate the API key, manage IPs and invite colleagues.'),
-            CheckboxList::make('allowed_locations')->label('Stock locations this user sees')
-                ->options(fn () => CompanyForm::locationOptions())
-                ->columns(3)->bulkToggleable()->columnSpanFull()
-                ->dehydrateStateUsing(fn ($state) => CompanyUser::normaliseLocations($state))
-                ->helperText('Tick the stores (STKLOC) this user sees in the portal: Product browser, stock and cart. Tick nothing = all locations.'),
+            StoreAccessField::make(),
             Toggle::make('is_active')->label('Active')->default(true),
             Toggle::make('send_invite')->label('Email an invitation now')->default(true)
                 ->visibleOn('create'),
