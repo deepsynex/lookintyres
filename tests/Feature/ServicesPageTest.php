@@ -26,3 +26,11 @@ it('links Services in the menu and footer to the new page and marks it active', 
     $this->get('/')->assertSee('href="'.route('services').'"', false)->assertDontSee('#services"', false);
     $this->get('/services')->assertSee('aria-current="page" class="relative py-6 text-orange', false);
 });
+
+it('plays the hero video on the home page (muted, looping, inline, with the photo as poster)', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('<source src="/videos/lookintyre.mp4" type="video/mp4">', false)
+        ->assertSee('autoplay muted loop playsinline', false)
+        ->assertSee('poster="/images/home/hero-racks.jpg"', false);
+    expect(file_exists(public_path('videos/lookintyre.mp4')))->toBeTrue();
+});

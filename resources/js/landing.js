@@ -37,6 +37,14 @@ if (toggle && menu) {
     }));
 }
 
+// ---- hero video: no autoplay for "reduce motion" visitors (they see the poster photo) ----
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $$('video[data-hero-video]').forEach((v) => {
+        v.removeAttribute('autoplay');
+        v.pause();
+    });
+}
+
 // ---- motion ----
 const mm = gsap.matchMedia();
 

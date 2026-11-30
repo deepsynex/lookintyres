@@ -3,8 +3,13 @@
 @section('content')
 {{-- ============================== HERO ============================== --}}
 <section class="relative isolate overflow-hidden bg-navy">
+    {{-- background video: muted (browsers only autoplay muted video), looping, inline on iPhone; the
+         photo shows while it loads, and stays (video paused) for "reduce motion" visitors --}}
     <div data-hero-bg class="absolute inset-0 -z-20">
-        <img src="/images/home/hero-racks.jpg" alt="" class="size-full object-cover">
+        <video data-hero-video autoplay muted loop playsinline preload="auto" poster="/images/home/hero-racks.jpg"
+               class="size-full object-cover" aria-hidden="true" tabindex="-1" disablepictureinpicture>
+            <source src="/videos/lookintyre.mp4" type="video/mp4">
+        </video>
     </div>
     <div class="absolute inset-0 -z-10 bg-black/40"></div>
 
