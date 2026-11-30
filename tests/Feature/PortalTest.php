@@ -402,3 +402,30 @@ it('shows the cart in the top bar and on the Product browser, not in the sidebar
     Livewire::actingAs($this->ownerA, 'company')->test(\App\Portal\Livewire\CartButton::class)
         ->assertSee('Cart (1 items)');
 });
+
+it('ignores a remembered admin page when a dealer logs in on the client login (and vice versa)', function () {
+    // the browser opened an /admin page earlier, then the dealer logs in on /login
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+    session(['url.intended' => url('/admin/companies')]);
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => 'owner@a.test', 'password' => 'Secret123!'])->call('authenticate')
+        ->assertRedirect(url('/product-browser'));
+
+    // a remembered portal page still works for the dealer
+    auth('company')->logout();
+    session(['url.intended' => url('/docs')]);
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => 'owner@a.test', 'password' => 'Secret123!'])->call('authenticate')
+        ->assertRedirect(url('/docs'));
+
+    // an admin with a remembered portal page goes to the admin dashboard
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $admin = superAdmin();
+    $admin->forceFill(['password' => 'AdminPass123!'])->save();
+    session(['url.intended' => url('/product-browser')]);
+    Livewire::test(ThrottledLogin::class)
+        ->fillForm(['email' => $admin->email, 'password' => 'AdminPass123!'])->call('authenticate')
+        ->assertRedirect(url('/admin'));
+
+    expect(\App\Http\Responses\LoginResponse::belongsToPanel('https://evil.test/product-browser', 'portal'))->toBeFalse();
+});
