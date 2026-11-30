@@ -67,10 +67,10 @@ class DealerLogin extends ThrottledLogin
                 ->rule(fn () => Rule::unique('company_users', 'email')->whereNull('deleted_at'))
                 ->validationMessages(['unique' => 'This email is already registered. Log in, or use "Forgot password?".']),
             TextInput::make('password')->label('Password')->password()->revealable()->required()->minLength(8)->maxLength(100),
-            // numbers with their certificate upload (as on the Profile page; upload appears once the number is typed)
-            CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)),
-            CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)),
-            CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required()->maxLength(50)),
+            // numbers, each with its certificate upload (image / PDF) right below it
+            CompanyDocuments::stacked(TextInput::make('trn')->label('TRN')->maxLength(30)),
+            CompanyDocuments::stacked(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)),
+            CompanyDocuments::stacked(TextInput::make('trade_license_number')->label('Trade License Number')->required()->maxLength(50)),
             DatePicker::make('trade_license_expiry')->label('Expiry Date')->required()->native(false)->displayFormat('d-M-Y')
                 ->rule(fn () => function (string $attr, $value, Closure $fail) {
                     if ($value && now()->startOfDay()->gt($value)) {

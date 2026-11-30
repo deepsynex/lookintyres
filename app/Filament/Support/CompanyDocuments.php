@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,6 +41,15 @@ final class CompanyDocuments
             $number->live(onBlur: true)
                 ->columnSpan(fn (Get $get) => $hasNumber($get) ? ['default' => 1, 'sm' => 3] : 'full'),
             self::upload($numberField, $disabled)->columnSpan(['default' => 1, 'sm' => 2]),
+        ]);
+    }
+
+    /** The number field with its upload right below it, always shown (website Register form). */
+    public static function stacked(TextInput $number): Group
+    {
+        return Group::make([
+            $number,
+            self::upload($number->getName())->visible(true)->extraAttributes(['class' => 'mt-2']),
         ]);
     }
 
