@@ -74,10 +74,12 @@ class SiteController extends Controller
             'form_type' => Enquiry::FORM_CONTACT_US,
         ]);
 
-        // 2. email the admin (ENQUIRY_ADMIN_EMAIL in .env; several = comma-separated)
-        $to = array_values(array_filter(array_map('trim', explode(',', (string) config('site.enquiry_email')))));
+        // 2. email the admin (ENQUIRY_ADMIN_EMAIL in .env; several = comma-separated) + CC
+        $list = fn (?string $value) => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $value)))));
+        $to = $list(config('site.enquiry_email'));
+        $cc = array_values(array_diff($list(config('site.enquiry_cc')), $to)); // CC (ENQUIRY_ADMIN_CC_EMAIL), not repeating To
         try {
-            Mail::to($to)->queue(new EnquiryMail($enquiry, $request->ip()));
+            Mail::to($to)->cc($cc)->queue(new EnquiryMail($enquiry, $request->ip()));
         } catch (Throwable $e) {
             report($e);
             Log::warning('[contact] enquiry saved but the email was not queued', ['enquiry_id' => $enquiry->enquiry_id]);

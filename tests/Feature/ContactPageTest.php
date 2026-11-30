@@ -103,3 +103,12 @@ it('links Contact Us in the menu, footer and "Find A Dealer" to the new page', f
     $this->get('/')->assertSee('href="'.route('contact').'"', false)->assertDontSee('href="#contact"', false);
     $this->get('/contact-us')->assertSee('aria-current="page" class="relative py-6 text-orange', false);
 });
+
+it('copies the enquiry to ENQUIRY_ADMIN_CC_EMAIL without repeating the To address', function () use ($valid) {
+    config(['site.enquiry_email' => 'admin@lookintyre.test', 'site.enquiry_cc' => 'admin@lookintyre.test, sales@lookintyre.test , boss@lookintyre.test']);
+    $this->post('/contact-us', $valid())->assertRedirect();
+
+    Mail::assertQueued(EnquiryMail::class, fn (EnquiryMail $mail) => $mail->hasTo('admin@lookintyre.test')
+        && $mail->hasCc('sales@lookintyre.test') && $mail->hasCc('boss@lookintyre.test')
+        && ! $mail->hasCc('admin@lookintyre.test'));
+});
