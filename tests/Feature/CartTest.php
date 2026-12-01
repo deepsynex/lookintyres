@@ -8,7 +8,10 @@
 use App\Models\CartItem;
 use App\Models\CompanyUser;
 use App\Models\Order;
+use App\Portal\Livewire\CartButton;
 use App\Portal\Pages\Cart;
+use App\Portal\Pages\Checkout;
+use App\Portal\Resources\Orders\OrderResource;
 use App\Support\Cart as CartService;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -30,8 +33,8 @@ it('shows the cart lines, totals and the count on the top-bar cart icon', functi
 
     $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
         ->assertSee('My Cart')->assertSee('#A1')->assertSee('AED 1,125')
-        ->assertSee('Grand total')->assertSee('Place order');
-    Livewire::actingAs($this->owner, 'company')->test(\App\Portal\Livewire\CartButton::class)->assertSee('Cart (1 items)');
+        ->assertSee('Grand total')->assertSee('Proceed to checkout');
+    Livewire::actingAs($this->owner, 'company')->test(CartButton::class)->assertSee('Cart (1 items)');
 });
 
 it('merges the same item and never goes above the stock', function () {
@@ -56,14 +59,30 @@ it('changes a quantity and removes a line, keeping the totals right', function (
 it('places the order: number, pending, delivery details; the cart is then empty', function () {
     $this->cart->add($this->company, 'A1', 2);
 
-    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
-        ->callAction('placeOrder', ['shipping_city' => 'Dubai', 'shipping_address' => 'Al Quoz 3, Warehouse 12', 'payment_method' => 'bank_transfer', 'customer_notes' => 'Morning delivery'])
-        ->assertHasNoActionErrors();
+    // Cart -> Proceed to checkout
+    Livewire::actingAs($this->owner, 'company')->test(Cart::class)->assertSee('Proceed to checkout')->assertSee(Checkout::getUrl());
+
+    // the form starts with the dealer's details; "Your order" lists the lines and totals
+    $lw = Livewire::actingAs($this->owner, 'company')->test(Checkout::class)
+        ->assertSchemaStateSet(['delivery_first_name' => 'Owner', 'delivery_last_name' => 'A', 'delivery_company' => 'Alpha', 'shipping_city' => 'Dubai', 'delivery_email' => 'owner@a.test'])
+        ->assertSee('Delivery Details')->assertSee('Additional information')->assertSee('Your order')
+        ->assertSee('MIC 205/55R16 91V PILOT SPORT 5')->assertSee('Items Total (Excl. VAT)')->assertSee('AED 2,250')->assertSee('Place order');
+
+    // required fields
+    $lw->fillForm(['delivery_mobile' => '', 'shipping_address' => ''])->call('placeOrder')->assertHasFormErrors(['delivery_mobile', 'shipping_address']);
+    expect(Order::query()->count())->toBe(0);
+
+    $lw->fillForm(['delivery_first_name' => 'Hetal', 'delivery_last_name' => 'Patel', 'delivery_company' => 'DSP Trade Hub FZ LLC', 'delivery_mobile' => '+971501234567',
+        'shipping_city' => 'Dubai', 'delivery_email' => 'info@dsp.test', 'shipping_address' => 'Al Quoz 3', 'shipping_complete_address' => 'Warehouse 12', 'customer_notes' => 'Morning delivery'])
+        ->call('placeOrder')->assertHasNoFormErrors()
+        ->assertRedirect(OrderResource::getUrl('view', ['record' => Order::query()->first()]));
 
     $order = Order::query()->where('customer_id', $this->company->id)->first();
     expect($order->order_number)->toBe('ORD-'.now()->year.'-00001')
         ->and($order->order_status)->toBe('pending')->and($order->payment_status)->toBe('unpaid')
         ->and($order->shipping_city)->toBe('Dubai')->and($order->grand_total)->toBe('2250.00')
+        ->and($order->only(['delivery_first_name', 'delivery_last_name', 'delivery_company', 'delivery_mobile', 'delivery_email', 'shipping_address', 'shipping_complete_address', 'customer_notes']))
+        ->toBe(['delivery_first_name' => 'Hetal', 'delivery_last_name' => 'Patel', 'delivery_company' => 'DSP Trade Hub FZ LLC', 'delivery_mobile' => '+971501234567', 'delivery_email' => 'info@dsp.test', 'shipping_address' => 'Al Quoz 3', 'shipping_complete_address' => 'Warehouse 12', 'customer_notes' => 'Morning delivery'])
         ->and($order->order_date)->not->toBeNull()
         ->and($order->items)->toHaveCount(1)->and($order->items[0]->sku)->toBe('A1')
         ->and($this->cart->count($this->company))->toBe(0); // cart emptied
@@ -93,4 +112,8 @@ it('caps each store at 100 in the cart, even with more stock', function () {
     expect($cart->orderable($this->company, 'A1'))->toBe(106) // 001: 100 (of 250) + 002: 6
         ->and($cart->add($this->company, 'A1', 80))->toBe(80)
         ->and($cart->add($this->company, 'A1', 80))->toBe(106); // capped, not 160
+});
+
+it('sends an empty cart from the checkout back to the cart', function () {
+    Livewire::actingAs($this->owner, 'company')->test(Checkout::class)->assertRedirect(Cart::getUrl());
 });

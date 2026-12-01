@@ -3,16 +3,12 @@
 namespace App\Portal\Pages;
 
 use App\Models\CartItem;
-use App\Portal\Auth\EditMyProfile;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -22,9 +18,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use RuntimeException;
 
-/** Customer cart: change quantities, remove lines, see the totals, place the order. */
+/** Customer cart: change quantities, remove lines, see the totals, then Proceed to checkout (Checkout page). */
 class Cart extends Page implements HasTable
 {
     use InteractsWithTable;
@@ -117,41 +112,5 @@ class Cart extends Page implements HasTable
                     $this->dispatch(CartButton::EVENT);
                 }),
         ];
-    }
-
-    public function placeOrderAction(): Action
-    {
-        $company = Portal::company();
-
-        return Action::make('placeOrder')->label('Place order')->icon('heroicon-o-arrow-up-right')->iconPosition('after')
-            ->color('primary')->size('lg')
-            ->visible(fn () => $this->hasItems())
-            ->modalHeading('Place order')->modalSubmitActionLabel('Place order')
-            ->modalDescription(fn () => 'Total to pay: '.ProductBrowser::price($this->totals()['total']).' (incl. VAT).')
-            ->fillForm(fn () => ['shipping_city' => $company?->emirate, 'payment_method' => 'bank_transfer'])
-            ->schema([
-                Select::make('shipping_city')->label('Delivery emirate')->options(EditMyProfile::EMIRATES)->required(),
-                TextInput::make('shipping_address')->label('Delivery address')->required()->maxLength(255),
-                Textarea::make('shipping_complete_address')->label('Complete address (building, area, landmark)')->rows(2),
-                Select::make('payment_method')->label('Payment method')->required()
-                    ->options(['bank_transfer' => 'Bank transfer', 'cash' => 'Cash on delivery']),
-                Textarea::make('customer_notes')->label('Notes / instructions')->rows(2),
-            ])
-            ->action(function (array $data) use ($company) {
-                try {
-                    $order = app(CartService::class)->placeOrder($company, $data, Portal::user());
-                } catch (RuntimeException $e) {
-                    Notification::make()->danger()->title('Order not placed')->body($e->getMessage())->send();
-
-                    return;
-                }
-                $this->dispatch(CartButton::EVENT);
-                activity('Portal')->causedBy(Portal::actor())->performedOn($company)->event('order_placed')
-                    ->withProperties(['order_number' => $order->order_number, 'total' => $order->grand_total])->log('Placed order '.$order->order_number);
-                Notification::make()->success()->title('Order '.$order->order_number.' placed')
-                    ->body('Total '.ProductBrowser::price($order->grand_total).'. We will contact you to confirm the order.')->persistent()
-                    ->actions([Action::make('viewOrder')->label('View order')->button()->url(\App\Portal\Resources\Orders\OrderResource::getUrl('view', ['record' => $order]))])
-                    ->send();
-            });
     }
 }

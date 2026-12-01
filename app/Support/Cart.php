@@ -9,7 +9,6 @@ use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use Illuminate\Support\Collection;
-use App\Support\VisibleStock;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -132,7 +131,7 @@ final class Cart
      * Turns the cart into an order: current prices from the feed, stock re-checked, order number,
      * status "pending"; the cart is emptied.
      *
-     * @param  array{shipping_city?: ?string, shipping_address?: ?string, shipping_complete_address?: ?string, payment_method?: ?string, customer_notes?: ?string}  $data
+     * @param  array{shipping_city?: ?string, shipping_address?: ?string, shipping_complete_address?: ?string, payment_method?: ?string, customer_notes?: ?string, delivery_first_name?: ?string, delivery_last_name?: ?string, delivery_company?: ?string, delivery_mobile?: ?string, delivery_email?: ?string}  $data
      */
     public function placeOrder(Company $company, array $data, ?CompanyUser $user = null): Order
     {
@@ -184,6 +183,12 @@ final class Cart
                 'shipping_address' => $data['shipping_address'] ?? null,
                 'shipping_complete_address' => $data['shipping_complete_address'] ?? null,
                 'customer_notes' => $data['customer_notes'] ?? null,
+                // checkout "Delivery Details": who receives the order
+                'delivery_first_name' => $data['delivery_first_name'] ?? null,
+                'delivery_last_name' => $data['delivery_last_name'] ?? null,
+                'delivery_company' => $data['delivery_company'] ?? null,
+                'delivery_mobile' => $data['delivery_mobile'] ?? null,
+                'delivery_email' => $data['delivery_email'] ?? null,
             ]);
             $order->items()->createMany($rows);
             $this->clear($company);

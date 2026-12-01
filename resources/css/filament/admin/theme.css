@@ -151,3 +151,8 @@
 .lit-pb-filters .fi-ta-filters .fi-select-input-placeholder {
     @apply truncate;
 }
+
+/* checkout: section headings like the mock-up ("Delivery Details", "Additional information") */
+.lit-checkout .fi-section-header-heading {
+    @apply text-xl font-medium;
+}

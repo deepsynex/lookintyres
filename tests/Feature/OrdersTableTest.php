@@ -11,6 +11,8 @@ it('creates the orders and order_items tables with every field from the sheet', 
         'id', 'order_number', 'customer_id', 'company_user_id' /* who placed it, added later */, 'order_date', 'order_status', 'payment_status', 'payment_method', 'currency',
         'subtotal', 'discount_amount', 'tax_amount', 'shipping_amount', 'grand_total', 'shipping_address', 'shipping_city',
         'shipping_complete_address', 'customer_notes', 'internal_notes', 'created_at', 'updated_at',
+        // checkout "Delivery Details", added later
+        'delivery_first_name', 'delivery_last_name', 'delivery_company', 'delivery_mobile', 'delivery_email',
     ])->and(Schema::getColumnListing('order_items'))->toEqualCanonicalizing([
         'id', 'order_id', 'product_id', 'sku', 'product_name', 'product_description', 'quantity', 'unit_price',
         'discount_percent', 'discount_amount', 'tax_percent', 'tax_amount', 'line_subtotal', 'line_total',
