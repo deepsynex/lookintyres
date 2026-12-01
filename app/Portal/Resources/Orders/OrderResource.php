@@ -9,6 +9,7 @@ use App\Portal\Resources\Orders\Pages\ListOrders;
 use App\Portal\Resources\Orders\Pages\ViewOrder;
 use BackedEnum;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -16,6 +17,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,23 +76,40 @@ class OrderResource extends Resource
 
         return $table
             ->defaultSort('id', 'desc')
+            // Order No, Order Date, Location, Total (AED), Status, Action (the eye opens the order)
             ->columns([
-                TextColumn::make('order_number')->label('Order #')->searchable()->sortable()->weight('bold')->fontFamily('mono'),
-                TextColumn::make('order_date')->label('Order date')->dateTime('M j, Y, g:i A')->sortable(),
-                TextColumn::make('placedBy.name')->label('Placed by')->placeholder('—')->sortable(),
-                TextColumn::make('items_count')->label('Items')->counts('items')->sortable()->alignEnd(),
-                TextColumn::make('grand_total')->label('Grand total')->sortable()->alignEnd()->weight('medium')
-                    ->formatStateUsing(fn ($state) => AdminOrders::money($state)),
+                TextColumn::make('order_number')->label('Order No')->sortable()->weight('bold')->fontFamily('mono'),
+                TextColumn::make('order_date')->label('Order Date')->dateTime('M j, Y, g:i A')->sortable(),
+                TextColumn::make('shipping_city')->label('Location')->placeholder('—')->sortable(),
+                TextColumn::make('grand_total')->label('Total ('.config('api.currency', 'AED').')')->sortable()->weight('medium')
+                    ->formatStateUsing(fn ($state) => number_format((float) $state, 2)),
                 TextColumn::make('order_status')->label('Status')->badge()->sortable()
                     ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => AdminOrders::statusColor($state)),
-                TextColumn::make('payment_status')->label('Payment')->badge()->sortable()
-                    ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => AdminOrders::paymentColor($state)),
             ])
+            ->recordActionsColumnLabel('Action')
+            // one bar above the table: invoice (order) number, Location (delivery city), Status
             ->filters([
-                SelectFilter::make('order_status')->label('Status')->multiple()->options($headline(array_values(array_diff(Order::STATUSES, ['cart'])))),
-                SelectFilter::make('payment_status')->label('Payment')->options($headline(Order::PAYMENT_STATUSES)),
+                Filter::make('invoice')->label('Invoice')->columnSpan(['default' => 1, 'sm' => 2])
+                    ->schema([
+                        TextInput::make('invoice')->hiddenLabel()->placeholder('Enter Invoice Number')
+                            ->prefixIcon('heroicon-m-magnifying-glass')->prefixIconColor('primary')
+                            ->maxLength(50)->live(onBlur: true)
+                            ->extraInputAttributes(['x-on:keydown.enter.prevent' => '$el.blur()']), // Enter applies it too
+                    ])
+                    ->query(fn (Builder $query, array $data) => $query->when(trim((string) ($data['invoice'] ?? '')), fn (Builder $q, string $v) => $q->where('order_number', 'like', '%'.addcslashes($v, '%_\\').'%')))
+                    ->indicateUsing(fn (array $data) => filled($data['invoice'] ?? null) ? 'Invoice: '.$data['invoice'] : null),
+                SelectFilter::make('shipping_city')->label('Location')->placeholder('Location')->native(false)
+                    ->options(fn () => Order::query()->where('customer_id', Portal::companyId())->whereNotNull('shipping_city')->where('shipping_city', '!=', '')
+                        ->distinct()->orderBy('shipping_city')->pluck('shipping_city', 'shipping_city')->all())
+                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()),
+                SelectFilter::make('order_status')->label('Status')->placeholder('Status')->native(false)
+                    ->options($headline(array_values(array_diff(Order::STATUSES, ['cart']))))
+                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()),
             ])
-            ->recordActions([ViewAction::make()->iconButton()])
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6])
+            ->deferFilters(false)
+            ->recordActions([ViewAction::make()->iconButton()->tooltip('View order')])
             ->recordUrl(fn (Order $r) => self::getUrl('view', ['record' => $r]))
             ->emptyStateHeading('No orders yet')
             ->emptyStateDescription('Orders you place from your cart appear here.')

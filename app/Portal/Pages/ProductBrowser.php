@@ -151,6 +151,7 @@ class ProductBrowser extends Page implements HasTable
                     $this->qty[$record['ITCODE']] = max(1, (int) $state);
                 })
                 ->selectablePlaceholder(false)
+                ->extraAttributes(['class' => 'lit-qty']) // narrow dropdown (theme.css)
                 ->disabled(fn (array $record) => ! $this->canOrder($record)),
         ];
     }

@@ -239,3 +239,9 @@
 .dark .lit-ag-card::before {
     background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), transparent);
 }
+
+/* Shop: Order Qty dropdown only as wide as its numbers */
+/* (Filament gives select columns min-w-48) */
+.fi-ta-select.lit-qty {
+    @apply w-24 min-w-24 max-w-24;
+}

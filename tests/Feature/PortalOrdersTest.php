@@ -5,6 +5,7 @@
 | only when marked "Visible to customer". Other companies' orders are never visible.
 */
 
+use App\Filament\Resources\Orders\OrderNotes;
 use App\Models\CompanyUser;
 use App\Portal\Resources\Orders\OrderResource;
 use App\Portal\Resources\Orders\Pages\ListOrders;
@@ -37,7 +38,7 @@ it('lists the company\'s orders for every user of the company, not other compani
     foreach ([$this->ownerA, $this->memberA] as $user) {
         Livewire::actingAs($user, 'company')->test(ListOrders::class)
             ->assertOk()->assertCanSeeTableRecords([$this->orderA])->assertCanNotSeeTableRecords([$this->orderB])
-            ->assertSee('Member A'); // placed by
+            ->assertSeeInOrder(['Order No', 'Order Date', 'Location', 'Total (AED)', 'Status', 'Action']);
     }
     expect(OrderResource::canCreate())->toBeFalse()->and(OrderResource::canEdit($this->orderA))->toBeFalse();
 });
@@ -55,7 +56,7 @@ it('shows the order page with items and totals, and blocks other companies\' ord
 
 it('shows only admin comments marked visible to the customer', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
-    $notes = Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $this->orderA]);
+    $notes = Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $this->orderA]);
     $notes->set('data.order_status', 'processing')->set('data.comment', 'Internal: check supplier')->call('update')->assertHasNoErrors();
     $notes->set('data.order_status', 'confirmed')->set('data.comment', 'Ready for pickup tomorrow')->set('data.visible_to_customer', true)->call('update')->assertHasNoErrors();
     $notes->assertSee('visible to customer');
@@ -70,4 +71,30 @@ it('shows only admin comments marked visible to the customer', function () {
 it('puts Sales orders in the portal menu and links the order-placed message to the order', function () {
     expect(OrderResource::shouldRegisterNavigation())->toBeTrue()
         ->and(OrderResource::getNavigationLabel())->toBe('Sales orders');
+});
+
+it('filters Sales orders by invoice number, location and status', function () {
+    $cart = app(Cart::class);
+    $cart->add($this->a, 'A1', 1, $this->ownerA);
+    $second = $cart->placeOrder($this->a, ['shipping_city' => 'Sharjah'], $this->ownerA);
+    $second->update(['order_status' => 'completed']);
+    $this->orderA->update(['shipping_city' => 'Dubai']);
+
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ListOrders::class)
+        ->assertSee('Enter Invoice Number')
+        ->assertCanSeeTableRecords([$this->orderA, $second]);
+    $table = $lw->instance()->getTable();
+    expect($table->getFilter('shipping_city')->getPlaceholder())->toBe('Location')
+        ->and($table->getFilter('order_status')->getPlaceholder())->toBe('Status')
+        ->and($table->getFilter('payment_status'))->toBeNull()
+        ->and($table->isSearchable())->toBeFalse() // the invoice box is the search
+        // only this company's cities
+        ->and($table->getFilter('shipping_city')->getOptions())->toBe(['Dubai' => 'Dubai', 'Sharjah' => 'Sharjah']);
+
+    $lw->filterTable('invoice', ['invoice' => substr($second->order_number, -5)])
+        ->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$this->orderA])
+        ->resetTableFilters()
+        ->filterTable('shipping_city', 'Dubai')->assertCanSeeTableRecords([$this->orderA])->assertCanNotSeeTableRecords([$second])
+        ->resetTableFilters()
+        ->filterTable('order_status', 'completed')->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$this->orderA, $this->orderB]);
 });
