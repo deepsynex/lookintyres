@@ -277,7 +277,12 @@ final class ProductQuery
                 return true;
             }
 
-            return $canDesc && str_contains(strtoupper(str_replace(' ', '', (string) ($r[$desc] ?? ''))), $needle);
+            $text = strtoupper(str_replace(' ', '', (string) ($r[$desc] ?? '')));
+
+            // 205/55R16 also finds 205/55ZR16 in the description, not 205/55R16.5 (spaces are removed, so "R16 91W" reads "R1691W")
+            return $canDesc && ($dims
+                ? (bool) preg_match('#(?<!\d)'.preg_quote($dims[0], '#').'/'.preg_quote($dims[1], '#').'Z?R'.preg_quote($dims[2], '#').'(?!\.\d)#', $text)
+                : str_contains($text, $needle));
         };
     }
 

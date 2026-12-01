@@ -7,6 +7,7 @@ use App\Feed\FeedExport;
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
 use App\Feed\ProductQuery;
+use App\Feed\SizeSearch;
 use App\Feed\Transformer;
 use App\Jobs\ExportFeedJob;
 use Filament\Actions\Action;
@@ -182,6 +183,14 @@ trait BrowsesFeed
 
         // the table search box and/or a "keyword" filter (customer portal filter bar): every word must match
         $search = trim(($search ?? $this->getTableSearch() ?? '').' '.($filters['keyword']['keyword'] ?? ''));
+        // a tyre size typed any way (205/55R16, 205-, 205 5516, 2055516 ...) matches that exact size
+        if ($search !== '' && ! isset($f['size'])) {
+            [$size, $rest] = SizeSearch::split($search);
+            if ($size !== null) {
+                $f['size'] = $size;
+                $search = $rest;
+            }
+        }
 
         return ['filters' => $f, 'search' => $search !== '' ? $search : null];
     }

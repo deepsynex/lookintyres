@@ -535,3 +535,20 @@ it('starts the docs API key boxes empty (a pre-filled "{YOUR_API_KEY}" was sent 
         ->and(substr_count($html, 'placeholder="Paste your API key"'))->toBe(substr_count($html, 'name="X-API-Key"'))
         ->and(substr_count($html, 'name="X-API-Key"'))->toBeGreaterThan(10);
 });
+
+it('finds a size in the Shop keyword box however it is typed', function (string $typed) {
+    config(['api.output' => 'raw']);
+    // fixture: A1 MIC 205/55R16 (in stock), A5 P 265/65R17 (in stock)
+    Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->filterTable('keyword', ['keyword' => $typed])
+        ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A5']);
+})->with(['205/55R16', '205\55\16', '205\5516', '205 5516', '2055516', '20555R16', '205/55/16 mic']);
+
+it('combines a size with other words and finds nothing for a size with a wrong brand', function () {
+    config(['api.output' => 'raw']);
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);
+    expect($lw->instance()->feedQueryInput(['keyword' => ['keyword' => '205\55\16 pilot']])['filters']['size'])->toBe('205/55R16')
+        ->and($lw->instance()->feedQueryInput(['keyword' => ['keyword' => '205\55\16 pilot']])['search'])->toBe('pilot');
+    $lw->filterTable('keyword', ['keyword' => '265 6517 scorpion'])->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1'])
+        ->filterTable('keyword', ['keyword' => '205/55R16 scorpion'])->assertCanNotSeeTableRecords(['A1', 'A5']);
+});
