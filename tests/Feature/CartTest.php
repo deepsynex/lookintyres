@@ -32,8 +32,9 @@ it('shows the cart lines, totals and the count on the top-bar cart icon', functi
     $this->cart->add($this->company, 'A1', 2);
 
     $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
-        ->assertSee('My Cart')->assertSee('#A1')->assertSee('AED 1,125')
-        ->assertSee('Grand total')->assertSee('Proceed to checkout');
+        ->assertSee('My Cart')->assertSee('MIC 205/55R16 91V PILOT SPORT 5')->assertSee('Location : ', false)->assertSee('001, 002')
+        ->assertSee('Price : AED 1,125', false)->assertSee('AED 2,250')->assertSee('Update Cart')
+        ->assertSee('Cart Totals')->assertSee('Items Total (Excl. VAT)')->assertSee('Grand Total (Incl.Tax)')->assertSee('Proceed to Checkout');
     Livewire::actingAs($this->owner, 'company')->test(CartButton::class)->assertSee('Cart (1 items)');
 });
 
@@ -47,20 +48,29 @@ it('changes a quantity and removes a line, keeping the totals right', function (
     $this->cart->add($this->company, 'A1', 1);
     $line = $this->cart->items($this->company)->first();
 
-    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
-        ->call('updateTableColumnState', 'quantity', (string) $line->getKey(), 3);
+    $lw = Livewire::actingAs($this->owner, 'company')->test(Cart::class)->assertSet('qty', [$line->id => 1]);
+
+    // the stepper alone saves nothing; Update Cart does
+    $lw->set('qty.'.$line->id, 3);
+    expect($this->cart->totals($this->company)['subtotal'])->toBe(1125.0);
+    $lw->call('updateCart')->assertNotified('Cart updated')->assertSee('AED 3,375');
     expect($this->cart->totals($this->company))->toBe(['subtotal' => 3375.0, 'tax' => 0.0, 'total' => 3375.0]); // no VATPER in the fixture
 
-    Livewire::actingAs($this->owner, 'company')->test(Cart::class)
-        ->callTableAction('delete', $line);
+    // never above the stock the user may order (10) or below 1
+    $lw->set('qty.'.$line->id, 11)->call('updateCart')->assertNotified('Quantity not saved');
+    $lw->set('qty.'.$line->id, 0)->call('updateCart')->assertNotified('Quantity not saved');
+    expect((int) $line->fresh()->quantity)->toBe(3);
+
+    $lw->call('removeLine', $line->id)->assertNotified('Item removed')->assertSee('Your cart is empty');
     expect($this->cart->count($this->company))->toBe(0);
 });
 
 it('places the order: number, pending, delivery details; the cart is then empty', function () {
     $this->cart->add($this->company, 'A1', 2);
 
-    // Cart -> Proceed to checkout
-    Livewire::actingAs($this->owner, 'company')->test(Cart::class)->assertSee('Proceed to checkout')->assertSee(Checkout::getUrl());
+    // Cart -> Proceed to Checkout (a changed quantity is saved on the way)
+    $line = $this->cart->items($this->company)->first();
+    Livewire::actingAs($this->owner, 'company')->test(Cart::class)->set('qty.'.$line->id, 2)->call('proceedToCheckout')->assertRedirect(Checkout::getUrl());
 
     // the form starts with the dealer's details; "Your order" lists the lines and totals
     $lw = Livewire::actingAs($this->owner, 'company')->test(Checkout::class)

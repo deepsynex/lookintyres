@@ -2,28 +2,24 @@
 
 namespace App\Portal\Pages;
 
+use App\Feed\FeedRepository;
 use App\Models\CartItem;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
+use App\Support\VisibleStock;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\TextInputColumn;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
-/** Customer cart: change quantities, remove lines, see the totals, then Proceed to checkout (Checkout page). */
-class Cart extends Page implements HasTable
+/**
+ * Customer cart: one row per line (name, location, unit price, − qty + stepper, line price, remove),
+ * "Update Cart" saves the quantities, and the Cart Totals card leads to the Checkout page.
+ */
+class Cart extends Page
 {
-    use InteractsWithTable;
-
     protected string $view = 'portal.pages.cart';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
@@ -37,12 +33,89 @@ class Cart extends Page implements HasTable
     /** Opened from the cart icon in the top bar (App\Portal\Livewire\CartButton), not the sidebar. */
     protected static bool $shouldRegisterNavigation = false;
 
-    /** @return array{subtotal: float, tax: float, total: float} */
+    /** Quantities in the steppers, by cart line id; saved by Update Cart (or Proceed to Checkout). */
+    public array $qty = [];
+
+    public function mount(): void
+    {
+        $this->resetQuantities();
+    }
+
+    private function resetQuantities(): void
+    {
+        $company = Portal::company();
+        $this->qty = $company ? app(CartService::class)->items($company)->mapWithKeys(fn (CartItem $i) => [$i->id => (int) $i->quantity])->all() : [];
+    }
+
+    /**
+     * The cart lines for the view, with the most the user may order and the stores holding stock.
+     *
+     * @return list<array{id: int, name: string, sku: string, location: string, unit: float, max: int, saved: int}>
+     */
+    public function lines(): array
+    {
+        $company = Portal::company();
+        if (! $company) {
+            return [];
+        }
+        $items = app(CartService::class)->items($company);
+        $stock = $this->stockFor($items->pluck('sku')->map(fn ($s) => (string) $s)->all());
+
+        return $items->map(function (CartItem $i) use ($stock) {
+            $v = $stock[(string) $i->sku] ?? ['stores' => [], 'total' => 0];
+
+            return [
+                'id' => (int) $i->id,
+                'name' => (string) ($i->product_name ?: '#'.$i->sku),
+                'sku' => (string) $i->sku,
+                'location' => implode(', ', array_keys(array_filter($v['stores'], fn ($s) => $s['qty'] > 0))),
+                'unit' => (float) $i->unit_price,
+                'max' => max(1, $v['total'], (int) $i->quantity),
+                'saved' => (int) $i->quantity,
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * Stock per store for the cart's items at the user's locations, each store capped by their
+     * max qty (one pass over the stock file).
+     *
+     * @param  list<string>  $codes
+     * @return array<string, array{stores: array<string, array{qty: int, more: bool}>, total: int, more: bool}>
+     */
+    private function stockFor(array $codes): array
+    {
+        if ($codes === []) {
+            return [];
+        }
+        $user = Portal::user();
+        $allowed = $user?->locationList();
+        $wanted = array_flip($codes);
+        $perStore = [];
+        foreach (app(FeedRepository::class)->stock() as $r) {
+            $code = (string) $r[FeedRepository::S_CODE];
+            $store = (string) $r[FeedRepository::S_WAREHOUSE];
+            if (isset($wanted[$code]) && $store !== '' && ($allowed === null || in_array($store, $allowed, true))) {
+                $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
+            }
+        }
+
+        return array_map(function (array $stores) use ($user) {
+            ksort($stores, SORT_NATURAL);
+
+            return VisibleStock::forStores($stores, $user);
+        }, $perStore);
+    }
+
+    /** @return array{subtotal: float, tax: float, total: float, vat_label: string} */
     public function totals(): array
     {
         $company = Portal::company();
+        if (! $company) {
+            return ['subtotal' => 0, 'tax' => 0, 'total' => 0, 'vat_label' => 'VAT'];
+        }
 
-        return $company ? app(CartService::class)->totals($company) : ['subtotal' => 0, 'tax' => 0, 'total' => 0];
+        return app(CartService::class)->totals($company) + ['vat_label' => app(CartService::class)->vatLabel($company)];
     }
 
     public function hasItems(): bool
@@ -52,52 +125,66 @@ class Cart extends Page implements HasTable
         return $company && app(CartService::class)->count($company) > 0;
     }
 
-    public function table(Table $table): Table
+    /** Update Cart: saves every changed quantity (1 … the most the user may order). */
+    public function updateCart(): void
     {
-        return $table
-            ->query(fn (): Builder => CartItem::query()->where('customer_id', Portal::company()?->id ?? 0))
-            ->columns([
-                TextColumn::make('sku')->label('Code')->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono')->sortable(),
-                TextColumn::make('product_name')->label('Description')->wrap()->weight('medium')->sortable(),
-                TextColumn::make('size')->label('Size')->state(fn (CartItem $r) => ProductBrowser::size($r->product_name))->placeholder('—'),
-                TextColumn::make('unit_price')->label('Unit Price')->badge()->color('success')->sortable()
-                    ->formatStateUsing(fn ($state) => ProductBrowser::price($state)),
-                TextInputColumn::make('quantity')->label('Qty')->type('number')->sortable()
-                    ->state(fn (CartItem $r) => (int) $r->quantity)
-                    ->rules(fn (CartItem $r) => ['required', 'integer', 'min:1', 'max:'.max(1, $this->available($r->sku))])
-                    ->updateStateUsing(function ($state, CartItem $record) {
-                        app(CartService::class)->setQuantity($record, (int) $state);
-                        Notification::make()->success()->title('Quantity updated')->send();
-                        $this->dispatch(CartButton::EVENT);
-                    })
-                    ->extraAttributes(['class' => 'max-w-24']),
-                TextColumn::make('vat')->label('VAT')->placeholder('—')
-                    ->state(fn (CartItem $r) => ProductBrowser::price($r->taxAmount()) ? ProductBrowser::price($r->taxAmount()).' ('.rtrim(rtrim(number_format((float) $r->tax_percent, 2), '0'), '.').'%)' : null)
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw('quantity * unit_price * tax_percent '.($direction === 'desc' ? 'desc' : 'asc'))),
-                TextColumn::make('total')->label('Total')->weight('bold')
-                    ->state(fn (CartItem $r) => ProductBrowser::price($r->total()))
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw('quantity * unit_price * (100 + tax_percent) '.($direction === 'desc' ? 'desc' : 'asc'))),
-            ])
-            ->recordActions([
-                DeleteAction::make()->label('Remove')->iconButton()->tooltip('Remove')
-                    ->modalHeading('Remove this item from the cart?')
-                    ->using(fn (CartItem $record) => app(CartService::class)->remove($record) ?? true)
-                    ->after(fn () => $this->dispatch(CartButton::EVENT)),
-            ])
-            ->paginated(false)
-            ->emptyStateHeading('Your cart is empty')
-            ->emptyStateDescription('Add products from the Shop.')
-            ->emptyStateIcon('heroicon-o-shopping-cart')
-            ->emptyStateActions([
-                Action::make('browse')->label('Go to Shop')->url(ProductBrowser::getUrl())->icon('heroicon-o-cube'),
-            ]);
+        if ($this->saveQuantities()) {
+            Notification::make()->success()->title('Cart updated')->send();
+        }
     }
 
-    private function available(string $code): int
+    /** Proceed to Checkout: unsaved quantities are saved first. */
+    public function proceedToCheckout(): void
+    {
+        if ($this->saveQuantities(quiet: true)) {
+            $this->redirect(Checkout::getUrl());
+        }
+    }
+
+    private function saveQuantities(bool $quiet = false): bool
     {
         $company = Portal::company();
+        if (! $company) {
+            return false;
+        }
+        $lines = collect($this->lines())->keyBy('id');
+        $cart = app(CartService::class);
+        $changed = false;
+        foreach ($cart->items($company) as $item) {
+            $line = $lines[$item->id] ?? null;
+            $want = (int) ($this->qty[$item->id] ?? $item->quantity);
+            $max = $line['max'] ?? 1;
+            if ($want < 1 || $want > $max) {
+                Notification::make()->danger()->title('Quantity not saved')
+                    ->body(($line['name'] ?? '#'.$item->sku).': choose 1 to '.$max.'.')->send();
+                $this->qty[$item->id] = min(max(1, $want), $max);
 
-        return $company ? app(CartService::class)->orderable($company, $code, Portal::user()) : 0;
+                return false;
+            }
+            if ($want !== (int) $item->quantity) {
+                $cart->setQuantity($item, $want);
+                $changed = true;
+            }
+        }
+        $this->resetQuantities();
+        if ($changed) {
+            $this->dispatch(CartButton::EVENT);
+        }
+
+        return true;
+    }
+
+    public function removeLine(int $id): void
+    {
+        $company = Portal::company();
+        $line = $company ? CartItem::query()->where('customer_id', $company->id)->find($id) : null;
+        if (! $line) {
+            return;
+        }
+        app(CartService::class)->remove($line);
+        unset($this->qty[$id]);
+        Notification::make()->success()->title('Item removed')->send();
+        $this->dispatch(CartButton::EVENT);
     }
 
     protected function getHeaderActions(): array
@@ -108,6 +195,7 @@ class Cart extends Page implements HasTable
                 ->visible(fn () => $this->hasItems())
                 ->action(function () {
                     app(CartService::class)->clear(Portal::company());
+                    $this->qty = [];
                     Notification::make()->success()->title('Cart emptied')->send();
                     $this->dispatch(CartButton::EVENT);
                 }),

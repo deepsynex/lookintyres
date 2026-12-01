@@ -45,6 +45,14 @@ final class Cart
         ];
     }
 
+    /** "VAT(5%)" when every line has the same rate, else "VAT". */
+    public function vatLabel(Company $company): string
+    {
+        $rates = $this->items($company)->map(fn (CartItem $i) => rtrim(rtrim(number_format((float) $i->tax_percent, 2), '0'), '.'))->unique();
+
+        return $rates->count() === 1 ? 'VAT('.$rates->first().'%)' : 'VAT';
+    }
+
     /**
      * Real stock of an item per store at the user's locations (every location without a user).
      *

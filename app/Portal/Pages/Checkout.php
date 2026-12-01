@@ -95,10 +95,11 @@ class Checkout extends Page
     public function summary(): array
     {
         $company = Portal::company();
-        $t = $company ? app(CartService::class)->totals($company) : ['subtotal' => 0, 'tax' => 0, 'total' => 0];
-        $rates = $this->items()->map(fn (CartItem $i) => rtrim(rtrim(number_format((float) $i->tax_percent, 2), '0'), '.'))->unique();
+        if (! $company) {
+            return ['subtotal' => 0, 'tax' => 0, 'total' => 0, 'vat_label' => 'VAT'];
+        }
 
-        return $t + ['vat_label' => $rates->count() === 1 ? 'VAT('.$rates->first().'%)' : 'VAT'];
+        return app(CartService::class)->totals($company) + ['vat_label' => app(CartService::class)->vatLabel($company)];
     }
 
     public static function money(float|int|string|null $amount): string
