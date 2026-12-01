@@ -4,8 +4,7 @@
  * Markup hooks (any page):
  *   data-hero-line / data-hero-bar  headline lines float up, then the orange bar draws in
  *   data-hero-bg                    hero photo drifts slower than the page (parallax)
- *   data-reveal                     floats up into view; siblings in the same section follow 0.1s apart
- *   data-reveal="tilt"              same, with a soft 3D tilt (cards, glass panels)
+ *   data-reveal                     no effect any more: every section shows at page load, nothing appears on scroll
  *   data-depth="-50"                background layer drifting on scroll (negative = deeper / slower)
  *
  * Rules:
@@ -60,27 +59,6 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
             yPercent: 10,
             ease: 'none',
             scrollTrigger: { trigger: bg, start: 'top top', end: 'bottom top', scrub: true },
-        });
-    });
-
-    // reveals: per section, in document order, dropping in like dominoes
-    $$('section, footer').forEach((section) => {
-        const items = $$('[data-reveal]', section).filter((el) => el.closest('section, footer') === section);
-        if (!items.length) {
-            return;
-        }
-        items.forEach((el, i) => {
-            const tilt = el.dataset.reveal === 'tilt';
-            gsap.from(el, {
-                y: tilt ? 60 : 36,
-                rotateX: tilt ? 8 : 0,
-                transformPerspective: 1100,
-                opacity: 0,
-                duration: tilt ? 0.95 : 0.8,
-                delay: (i % 6) * 0.1,
-                ease: 'power3.out',
-                scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-            });
         });
     });
 
