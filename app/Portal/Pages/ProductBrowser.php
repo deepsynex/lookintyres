@@ -42,6 +42,15 @@ class ProductBrowser extends Page implements HasTable
 
     protected string $view = 'filament.pages.feed-browser';
 
+    /** The item just added to the cart (shown in the "Added to cart" pop-up). */
+    public ?string $addedName = null;
+
+    /** @return list<string> views added to the page (inside its root) */
+    public function extraViews(): array
+    {
+        return ['portal.partials.added-to-cart'];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
     protected static ?string $navigationLabel = 'Shop';
@@ -420,9 +429,10 @@ class ProductBrowser extends Page implements HasTable
         }
 
         $this->dispatch(CartButton::EVENT);
-        Notification::make()->success()->title("#{$code} is in your cart ({$inCart} pcs)")
-            ->actions([Action::make('viewCart')->label('View cart')->url(Cart::getUrl())->button()])
-            ->send();
+        // pop-up in the middle of the screen: Proceed to cart / Continue shopping
+        $row = $this->feed()->product($code);
+        $this->addedName = trim((string) ($row ? ($this->feed()->rawProduct($row)['ITDESC'] ?? '') : '')) ?: '#'.$code;
+        $this->dispatch('open-modal', id: 'added-to-cart');
     }
 
     protected function exportModule(): string

@@ -12,4 +12,9 @@
     @endif
 
     {{ $this->table }}
+
+    {{-- page-specific extras, e.g. the Shop's "Added to cart" pop-up --}}
+    @foreach (method_exists($this, 'extraViews') ? $this->extraViews() : [] as $extraView)
+        @include($extraView)
+    @endforeach
 </x-filament-panels::page>

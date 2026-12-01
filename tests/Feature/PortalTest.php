@@ -458,7 +458,11 @@ it('shows the cart in the top bar and on the Product browser, not in the sidebar
 
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
         ->assertActionVisible('cart')->assertActionHasUrl('cart', Cart::getUrl());
-    $lw->call('addToCart', ['ITCODE' => 'A1'])->assertDispatched('cart-updated');
+    $lw->call('addToCart', ['ITCODE' => 'A1'])->assertDispatched('cart-updated')
+        // "Added to cart" pop-up: the item name, Proceed to cart / Continue shopping
+        ->assertDispatched('open-modal', id: 'added-to-cart')
+        ->assertSet('addedName', 'MIC 205/55R16 91V PILOT SPORT 5')
+        ->assertSee('Proceed to cart')->assertSee('Continue shopping')->assertSee('href="'.Cart::getUrl().'"', false);
 
     Livewire::actingAs($this->ownerA, 'company')->test(CartButton::class)
         ->assertSee('Cart (1 items)');
