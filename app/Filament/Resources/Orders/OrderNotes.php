@@ -46,7 +46,7 @@ class OrderNotes extends Component implements HasSchemas
                 ->extraAttributes(['class' => 'max-w-xs']),
             Textarea::make('comment')->label('Comment')->rows(5)->maxLength(2000),
             Checkbox::make('visible_to_customer')->label('Visible to customer')
-                ->helperText('Show this comment on the customer\'s "My orders" page. Unticked = internal note.'),
+                ->helperText('Show this comment on the customer\'s "Sales orders" page. Unticked = internal note.'),
         ]);
     }
 

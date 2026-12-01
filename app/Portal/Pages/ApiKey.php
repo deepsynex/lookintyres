@@ -24,7 +24,7 @@ class ApiKey extends Page
 
     protected static ?string $title = 'API key';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     public ?string $revealed = null;
 

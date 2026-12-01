@@ -36,7 +36,7 @@ class IpWhitelist extends Page
 
     protected static ?string $title = 'IP whitelist';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     public ?array $data = [];
 

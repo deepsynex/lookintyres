@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Customer portal → My orders: the company's orders (all its users), read-only, admin comments
+| Customer portal → Sales orders: the company's orders (all its users), read-only, admin comments
 | only when marked "Visible to customer". Other companies' orders are never visible.
 */
 
@@ -67,7 +67,7 @@ it('shows only admin comments marked visible to the customer', function () {
         ->assertDontSee('Internal: check supplier');
 });
 
-it('puts My orders in the portal menu and links the order-placed message to the order', function () {
+it('puts Sales orders in the portal menu and links the order-placed message to the order', function () {
     expect(OrderResource::shouldRegisterNavigation())->toBeTrue()
-        ->and(OrderResource::getNavigationLabel())->toBe('My orders');
+        ->and(OrderResource::getNavigationLabel())->toBe('Sales orders');
 });

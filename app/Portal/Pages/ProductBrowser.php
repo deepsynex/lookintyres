@@ -44,11 +44,11 @@ class ProductBrowser extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
-    protected static ?string $navigationLabel = 'Product browser';
+    protected static ?string $navigationLabel = 'Shop';
 
-    protected static ?string $title = 'Product browser';
+    protected static ?string $title = 'Shop';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1; // sidebar: Dashboard, Shop, Sales orders, Profile, then the API pages
 
     /** The product file key shown as Unit Price and used for the cart. */
     public const PRICE_KEY = 'CPRICE1';

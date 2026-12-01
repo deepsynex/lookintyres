@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Customer portal → My orders: the company's orders (every user of the company sees them, like
+ * Customer portal → Sales orders: the company's orders (every user of the company sees them, like
  * the shared cart). Read-only; admin comments appear only when marked "Visible to customer".
  */
 class OrderResource extends Resource
@@ -34,13 +34,13 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static ?string $navigationLabel = 'My orders';
+    protected static ?string $navigationLabel = 'Sales orders';
 
     protected static ?string $modelLabel = 'order';
 
     protected static ?string $recordTitleAttribute = 'order_number';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
     public static function getEloquentQuery(): Builder
     {

@@ -40,7 +40,7 @@ class MyFields extends Page implements HasTable
 
     protected static ?string $title = 'My fields';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     /** Filtered + sorted rows (the export uses the same list, so it follows the table). */
     private function rows(?array $filters = null, ?string $sortColumn = null, ?string $sortDirection = null): array

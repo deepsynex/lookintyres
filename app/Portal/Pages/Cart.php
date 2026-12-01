@@ -91,10 +91,10 @@ class Cart extends Page implements HasTable
             ])
             ->paginated(false)
             ->emptyStateHeading('Your cart is empty')
-            ->emptyStateDescription('Add products from the Product browser.')
+            ->emptyStateDescription('Add products from the Shop.')
             ->emptyStateIcon('heroicon-o-shopping-cart')
             ->emptyStateActions([
-                Action::make('browse')->label('Go to Product browser')->url(ProductBrowser::getUrl())->icon('heroicon-o-cube'),
+                Action::make('browse')->label('Go to Shop')->url(ProductBrowser::getUrl())->icon('heroicon-o-cube'),
             ]);
     }
 
