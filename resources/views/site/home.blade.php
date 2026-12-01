@@ -88,7 +88,7 @@
     <div class="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         @foreach ([
             ['Find A', 'Dealer', 'Look in hosts a broad range of products of tyres, batteries and lubricants. Use our dealer locator to find authorised Look in near you.', 'Find A Dealer', route('products'), 'dealer'],
-            ['Register', 'Now', 'We are committed to providing our customers with exceptional service.', 'Register Now', 'mailto:'.$contact['email'].'?subject=Dealer%20registration', 'register'],
+            ['Register', 'Now', 'We are committed to providing our customers with exceptional service.', 'Register Now', '/register', 'register'],
         ] as [$white, $orange, $text, $button, $href, $icon])
             <div data-reveal="tilt">
                 <article class="relative isolate flex h-full min-h-[230px] overflow-hidden rounded-2xl bg-linear-to-br from-navy-light via-navy to-navy-deep shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)]">

@@ -14,6 +14,7 @@ use App\Mail\DealerRegisteredMail;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Portal\Auth\DealerLogin;
+use App\Portal\Auth\DealerRegister;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -38,14 +39,24 @@ function registration(array $override = []): array
     ], $override);
 }
 
-it('shows Login and Register in the website frame on the customer login page only', function () {
-    $page = $this->get('/login')->assertOk();
-    expect($page->getContent())->toMatch('#landing[^"]*\.css#'); // website stylesheet (built file or dev server)
-    $page
+it('shows Login on /login and the registration form on its own /register page, both in the website frame', function () {
+    $login = $this->get('/login')->assertOk();
+    expect($login->getContent())->toMatch('#landing[^"]*\.css#'); // website stylesheet (built file or dev server)
+    $login
         ->assertSee('Dealer <span class="text-yellow">Portal</span>', false)
-        ->assertSee('Login')->assertSee('Register')->assertSee('Forgot password?')
-        ->assertSee('Trade License Number')->assertSee('VAT Number')->assertSee('Whatsapp Number')->assertSee('Private seller')
+        ->assertSee('Login')->assertSee('Forgot password?')->assertSee('href="'.url('/register').'"', false)
+        ->assertDontSee('Trade License Number')
         ->assertSee('Quick Links'); // website footer
+
+    $register = $this->get('/register')->assertOk();
+    expect($register->getContent())->toMatch('#landing[^"]*\.css#');
+    $register
+        ->assertSee('Register')->assertSee('href="'.url('/login').'"', false)
+        ->assertSee('Trade License Number')->assertSee('VAT Number')->assertSee('Whatsapp Number')->assertSee('Private seller')
+        ->assertDontSee('Forgot password?')
+        ->assertSee('Quick Links');
+    expect(Filament::getPanel('portal')->getRegistrationRouteAction())->toBe(DealerRegister::class)
+        ->and(Filament::getPanel('admin')->hasRegistration())->toBeFalse();
 
     // the admin login keeps its own page
     expect(Filament::getPanel('admin')->getLoginRouteAction())->toBe(ThrottledLogin::class)
@@ -54,11 +65,11 @@ it('shows Login and Register in the website frame on the customer login page onl
 
 it('registers a dealer as inactive, saves the documents and emails the admin', function () {
     Storage::fake('local');
-    Livewire::test(DealerLogin::class)
-        ->fillForm(registration(), 'registerForm')
-        ->set('registerData.trn_document', [UploadedFile::fake()->create('trn.pdf', 120, 'application/pdf')])
-        ->set('registerData.trade_license_document', [UploadedFile::fake()->image('licence.jpg')])
-        ->call('register')->assertHasNoFormErrors([], 'registerForm')
+    Livewire::test(DealerRegister::class)
+        ->fillForm(registration())
+        ->set('data.trn_document', [UploadedFile::fake()->create('trn.pdf', 120, 'application/pdf')])
+        ->set('data.trade_license_document', [UploadedFile::fake()->image('licence.jpg')])
+        ->call('register')->assertHasNoFormErrors()
         ->assertSet('registered', true)->assertNotified('Thank you for registering!');
 
     $company = Company::query()->where('company_name', 'Tyres Vision LLC')->sole();
@@ -83,17 +94,17 @@ it('registers a dealer as inactive, saves the documents and emails the admin', f
 it('refuses a registered email, an expired licence and missing required fields', function () {
     CompanyUser::query()->create(['company_id' => companyWithKey()[0]->id, 'name' => 'X', 'email' => 'taken@a.test', 'role' => 'owner', 'password' => 'Secret123!']);
 
-    Livewire::test(DealerLogin::class)
-        ->fillForm(registration(['email' => 'taken@a.test', 'trade_license_expiry' => now()->subDay()->toDateString(), 'company_name' => '', 'whatsapp' => 'abc']), 'registerForm')
+    Livewire::test(DealerRegister::class)
+        ->fillForm(registration(['email' => 'taken@a.test', 'trade_license_expiry' => now()->subDay()->toDateString(), 'company_name' => '', 'whatsapp' => 'abc']))
         ->call('register')
-        ->assertHasFormErrors(['email', 'trade_license_expiry', 'company_name', 'whatsapp'], 'registerForm');
+        ->assertHasFormErrors(['email', 'trade_license_expiry', 'company_name', 'whatsapp']);
 
     expect(Company::query()->where('company_name', 'Tyres Vision LLC')->exists())->toBeFalse();
     Mail::assertNothingQueued();
 });
 
 it('tells a waiting dealer that the account is pending, and logs them in once approved', function () {
-    Livewire::test(DealerLogin::class)->fillForm(registration(), 'registerForm')->call('register');
+    Livewire::test(DealerRegister::class)->fillForm(registration())->call('register');
     $company = Company::query()->where('company_name', 'Tyres Vision LLC')->sole();
 
     Livewire::test(DealerLogin::class)->fillForm(['email' => 'parth@tyresvision.test', 'password' => 'Secret123!'])->call('authenticate')
@@ -122,7 +133,7 @@ it('tells a waiting dealer that the account is pending, and logs them in once ap
 });
 
 it('renders the admin and customer registration emails', function () {
-    Livewire::test(DealerLogin::class)->fillForm(registration(), 'registerForm')->call('register');
+    Livewire::test(DealerRegister::class)->fillForm(registration())->call('register');
     $company = Company::query()->where('company_name', 'Tyres Vision LLC')->sole();
     $user = $company->users()->sole();
 

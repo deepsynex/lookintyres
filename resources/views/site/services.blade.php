@@ -20,7 +20,6 @@
         'Mid-range' => ['Hankook', 'Kumho', 'Yokohama', 'Nexen', 'Laufenn'],
         'Budget' => ['Matrax', 'Tracmax', 'Windforce'],
     ];
-    $register = 'mailto:'.$contact['email'].'?subject=Dealer%20portal%20access';
     $slug = fn (string $title) => \Illuminate\Support\Str::slug($title);
 
     // glass card: translucent white, soft layered shadow, light top edge
@@ -112,7 +111,7 @@
                                         <li class="flex gap-3">{!! $check !!}<span>{{ $b }}</span></li>
                                     @endforeach
                                 </ul>
-                                <a href="{{ $register }}" class="mt-8 inline-flex items-center gap-3 self-start rounded-full bg-orange px-7 py-3 font-heading text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:bg-orange-dark">
+                                <a href="/register" class="mt-8 inline-flex items-center gap-3 self-start rounded-full bg-orange px-7 py-3 font-heading text-lg font-semibold text-white shadow-lg shadow-orange/30 transition hover:bg-orange-dark">
                                     Register Now for Access
                                     <i class="fi fi-rr-arrow-up-right text-sm" aria-hidden="true"></i>
                                 </a>

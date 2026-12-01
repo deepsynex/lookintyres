@@ -1,10 +1,11 @@
-{{-- Customer portal /login (App\Portal\Auth\DealerLogin) inside the website frame: Filament's base page
+{{-- Customer portal /login and /register (App\Portal\Auth\DealerLogin, DealerRegister) inside the website frame: Filament's base page
      (its styles, scripts, notifications) + the website header, a hero and the website footer. The website
      stylesheet is added to <head> by a render hook scoped to DealerLogin (PortalPanelProvider). --}}
 @php($livewire ??= null)
+@php($isRegister = $livewire instanceof \App\Portal\Auth\DealerRegister)
 <x-filament-panels::layout.base :livewire="$livewire" class="site-auth w-full bg-white font-sans text-body antialiased">
     <div class="w-full min-h-screen bg-white">
-    @include('site.partials.header', ['active' => 'login'])
+    @include('site.partials.header', ['active' => $isRegister ? 'register' : 'login'])
 
     <main>
         {{-- hero --}}
@@ -20,7 +21,7 @@
             <div class="mx-auto max-w-7xl px-4 pb-36 pt-14 sm:px-6 sm:pb-40 sm:pt-16 lg:px-8">
                 <h1 class="font-heading text-5xl font-bold tracking-tight text-white sm:text-6xl">Dealer <span class="text-yellow">Portal</span></h1>
                 <div class="mt-5 h-1 w-20 rounded-full bg-orange"></div>
-                <p class="mt-5 text-lg text-white/85">Log in to see stock and prices, or register for a dealer account.</p>
+                <p class="mt-5 text-lg text-white/85">{{ $isRegister ? 'Register for a dealer account. We check your details and email you once it is active.' : 'Log in to see stock and prices and to place orders.' }}</p>
             </div>
 
             <svg class="absolute inset-x-0 bottom-0 h-16 w-full sm:h-24 lg:h-28" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">

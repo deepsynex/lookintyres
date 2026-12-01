@@ -2,8 +2,9 @@
 
 namespace App\Providers\Filament;
 
-use App\Portal\Auth\DealerLogin;
 use App\Http\Middleware\ApplyUserTimezone;
+use App\Portal\Auth\DealerLogin;
+use App\Portal\Auth\DealerRegister;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Pages\Dashboard;
 use App\Portal\Portal;
@@ -21,9 +22,11 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -39,7 +42,8 @@ class PortalPanelProvider extends PanelProvider
             ->path('')
             ->authGuard('company')
             ->authPasswordBroker('company_users')
-            ->login(DealerLogin::class) // website frame: Login + Register (admin keeps ThrottledLogin)
+            ->login(DealerLogin::class) // website frame (admin keeps ThrottledLogin)
+            ->registration(DealerRegister::class) // /register, website frame; accounts wait for admin approval
             ->passwordReset()
             ->profile(EditMyProfile::class, isSimple: false) // "Edit My Profile": dealer + company details
             ->brandName('Klever Customer Portal')
@@ -70,9 +74,9 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
             // the customer login page is shown in the website frame: website stylesheet + fonts there only
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new \Illuminate\Support\HtmlString('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">'.app(\Illuminate\Foundation\Vite::class)(['resources/css/landing.css'])->toHtml()), scopes: DealerLogin::class)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">'.app(Vite::class)(['resources/css/landing.css'])->toHtml()), scopes: [DealerLogin::class, DealerRegister::class])
             // ...and always in light mode (the website has no dark design): keep Filament's `dark` class off
-            ->renderHook(PanelsRenderHook::BODY_START, fn () => new \Illuminate\Support\HtmlString('<script>(()=>{const h=document.documentElement,f=()=>h.classList.contains("dark")&&h.classList.remove("dark");f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]});})()</script>'), scopes: DealerLogin::class)
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => new HtmlString('<script>(()=>{const h=document.documentElement,f=()=>h.classList.contains("dark")&&h.classList.remove("dark");f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]});})()</script>'), scopes: [DealerLogin::class, DealerRegister::class])
             // cart icon + count in the top bar, next to the user menu
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => Portal::user() ? Blade::render('@livewire(\App\Portal\Livewire\CartButton::class)') : '')
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
