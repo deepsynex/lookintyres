@@ -11,6 +11,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 /** Calls today / 7 / 30 days, error rate, average response time (PLAN §7). */
 class ApiStats extends StatsOverviewWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     use InteractsWithPageFilters;
 
     protected static ?int $sort = 1;

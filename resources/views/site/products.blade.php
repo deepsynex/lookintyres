@@ -60,7 +60,7 @@
             @foreach ($brands as $file => $name)
                 <li data-reveal="tilt">
                     <div class="group flex h-32 items-center justify-center rounded-3xl bg-white p-6 shadow-[0_20px_40px_-16px_rgb(0_0_0/0.14)] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_32px_56px_-18px_rgb(223_0_36/0.35)] hover:ring-orange/30 sm:h-36">
-                        <img src="/images/brands/{{ $file }}.png" alt="{{ $name }}" title="{{ $name }}" loading="lazy" class="max-h-14 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105 sm:max-h-16">
+                        <img src="/images/brands/{{ $file }}.png" alt="{{ $name }}" title="{{ $name }}" class="max-h-14 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105 sm:max-h-16">
                     </div>
                 </li>
             @endforeach

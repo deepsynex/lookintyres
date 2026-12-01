@@ -17,7 +17,7 @@ class OrderCards extends Widget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static bool $isLazy = false; // first thing on the page: render with it, no placeholder
+    protected static ?bool $isLazyLoaded = false; // first thing on the page: render with it, no placeholder
 
     /** @return array{value: float, qty: float, orders: int, saved: float} */
     public static function totals(int $companyId): array

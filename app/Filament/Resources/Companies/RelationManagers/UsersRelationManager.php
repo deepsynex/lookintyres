@@ -25,6 +25,8 @@ use Illuminate\Validation\Rule;
 /** Company page → Users tab: customer portal logins (PLAN §8.4 "How accounts are created"). */
 class UsersRelationManager extends RelationManager
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     protected static string $relationship = 'users';
 
     protected static ?string $title = 'Portal users';

@@ -553,3 +553,11 @@ it('combines a size with other words and finds nothing for a size with a wrong b
     $lw->filterTable('keyword', ['keyword' => '265 6517 scorpion'])->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1'])
         ->filterTable('keyword', ['keyword' => '205/55R16 scorpion'])->assertCanNotSeeTableRecords(['A1', 'A5']);
 });
+
+it('loads every dashboard widget and relation tab with the page (no lazy placeholders)', function () {
+    // every widget / relation manager file under app/, turned into its class name
+    $classes = collect(glob(app_path('{Filament,Portal}/{Widgets,Resources/*/RelationManagers}/*.php'), GLOB_BRACE))
+        ->map(fn (string $file) => 'App'.str_replace('/', '\\', substr(realpath($file), strlen(realpath(app_path())), -4)));
+    expect($classes->count())->toBeGreaterThan(8);
+    $classes->each(fn (string $class) => expect($class::isLazyLoaded())->toBeFalse($class.' is lazy'));
+});

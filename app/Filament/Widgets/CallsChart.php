@@ -8,6 +8,8 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class CallsChart extends ChartWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     use InteractsWithPageFilters;
 
     protected static ?int $sort = 2;

@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 /** Feed health: last build, age, item counts, rejected uploads (PLAN §7, §8.3). */
 class FeedHealth extends StatsOverviewWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     protected static ?int $sort = 0;
 
     protected ?string $pollingInterval = '60s';

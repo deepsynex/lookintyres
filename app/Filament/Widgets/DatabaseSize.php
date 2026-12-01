@@ -10,6 +10,8 @@ use Illuminate\Support\Number;
 /** Database size vs. the configured host quota; warns at 70% (PLAN §7). */
 class DatabaseSize extends StatsOverviewWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     protected static ?int $sort = 5;
 
     protected ?string $pollingInterval = null;

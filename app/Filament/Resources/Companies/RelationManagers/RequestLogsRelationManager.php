@@ -9,6 +9,8 @@ use Filament\Tables\Table;
 /** Company page → Usage tab: this company's API calls (read-only). */
 class RequestLogsRelationManager extends RelationManager
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     protected static string $relationship = 'requestLogs';
 
     protected static ?string $title = 'API usage';

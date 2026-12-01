@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
 
 class UsageStats extends StatsOverviewWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     use InteractsWithPageFilters;
 
     protected static ?int $sort = 1;

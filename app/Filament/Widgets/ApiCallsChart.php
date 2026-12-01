@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  */
 abstract class ApiCallsChart extends ChartWidget
 {
+    protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
+
     use InteractsWithPageTable;
 
     protected int|string|array $columnSpan = 'full';
