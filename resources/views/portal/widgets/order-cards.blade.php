@@ -1,15 +1,11 @@
 {{-- Customer dashboard, top of the page: Order value, Order qty, Sales order, Sales enquiry, You saved.
-     "Antigravity" look: frosted glass cards floating over soft brand glows, layered shadows, a red base
+     "Antigravity" look: frosted glass cards with layered shadows, a red base
      strip, staggered float-in and a gentle lift on hover (theme.css .lit-ag-*; no motion for reduced-motion). --}}
 @php
     $icons = ['heroicon-o-banknotes', 'heroicon-o-cube', 'heroicon-o-clipboard-document-list'];
 @endphp
 <x-filament-widgets::widget>
     <div class="lit-ag relative isolate">
-        {{-- depth: blurred glows far behind the cards --}}
-        <div aria-hidden="true" class="pointer-events-none absolute -left-10 -top-10 -z-10 size-72 rounded-full bg-primary-500/15 blur-3xl dark:bg-primary-500/10"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 right-1/4 -z-10 size-80 rounded-full bg-rose-300/25 blur-3xl dark:bg-rose-500/10"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -right-8 top-0 -z-10 size-56 rounded-full bg-gray-300/40 blur-3xl dark:bg-white/5"></div>
 
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($cards as $i => [$label, $value])
