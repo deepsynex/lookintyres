@@ -104,7 +104,7 @@ trait BrowsesFeed
         $fields = $this->feedFields();
         $feed = $this->feed();
 
-        return $table
+        return $this->configureFeedTable($table
             ->records(fn (?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage) => $this->feedRecords($filters ?? [], $search, $sortColumn, $sortDirection, (int) $page, (int) $recordsPerPage))
             ->columns($this->usesJsonKeys() ? $this->jsonColumns() : $this->feedColumns($fields))
             ->filters($feed->available() ? $this->feedFilters($fields) : [])
@@ -116,7 +116,13 @@ trait BrowsesFeed
             ->emptyStateHeading($feed->available() ? 'No items match these filters' : 'The feed has not been built yet')
             ->headerActions($this->exportInToolbar() ? [] : [$this->feedExportAction()])
             ->toolbarActions($this->exportInToolbar() ? [$this->feedExportAction()] : [])
-            ->recordActions($this->feedRecordActions());
+            ->recordActions($this->feedRecordActions()));
+    }
+
+    /** Last say on the table (the customer portal puts its filter bar above the table). */
+    protected function configureFeedTable(Table $table): Table
+    {
+        return $table;
     }
 
     /** Translate table state into the API's filter array. */
@@ -126,7 +132,7 @@ trait BrowsesFeed
         $f = [];
         $pick = fn (string $name, string $key = 'values') => $filters[$name][$key] ?? ($filters[$name]['value'] ?? null);
 
-        foreach (['brand', 'origin', 'origin_code', 'rim_size', 'width', 'ratio', 'diameter', 'offer', 'category', 'group'] as $name) {
+        foreach (['brand', 'origin', 'origin_code', 'rim_size', 'width', 'ratio', 'diameter', 'offer', 'category', 'group', 'year'] as $name) {
             $v = $pick($name);
             if (filled($v)) {
                 $f[$name] = is_array($v) ? implode(',', $v) : $v;
@@ -174,7 +180,10 @@ trait BrowsesFeed
             $f['in_stock'] = '1'; // stock > 0 (at the viewer's locations)
         }
 
-        return ['filters' => $f, 'search' => $search ?? $this->getTableSearch()];
+        // the table search box and/or a "keyword" filter (customer portal filter bar): every word must match
+        $search = trim(($search ?? $this->getTableSearch() ?? '').' '.($filters['keyword']['keyword'] ?? ''));
+
+        return ['filters' => $f, 'search' => $search !== '' ? $search : null];
     }
 
     protected function feedRecords(array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection, int $page, int $perPage): LengthAwarePaginator

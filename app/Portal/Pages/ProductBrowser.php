@@ -5,11 +5,14 @@ namespace App\Portal\Pages;
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
 use App\Filament\Support\BrowsesFeed;
+use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
 use App\Support\VisibleStock;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -18,6 +21,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
 
 /**
  * Customer portal Product browser, shop style: Code, Description, Size, Unit Price, Origin, Brand,
@@ -160,6 +168,83 @@ class ProductBrowser extends Page implements HasTable
     protected function onlyInStock(): bool
     {
         return true;
+    }
+
+    /**
+     * One filter bar above the table: keyword (applied on Tab / Enter / leaving the box),
+     * With/Without Offer, Brand, Year, Origin. The lists only hold values of products this user can see.
+     */
+    protected function feedFilters(FieldSet $fields): array
+    {
+        $noLabel = fn (Select $field) => $field->hiddenLabel();
+
+        return [
+            Filter::make('keyword')->label('Keyword')->columnSpan(['default' => 1, 'sm' => 2, 'xl' => 1])
+                ->schema([
+                    TextInput::make('keyword')->hiddenLabel()->placeholder('Enter your keyword and press Tab key')
+                        ->prefixIcon('heroicon-m-magnifying-glass')->prefixIconColor('primary')
+                        ->maxLength(100)->live(onBlur: true)
+                        ->extraInputAttributes(['x-on:keydown.enter.prevent' => '$el.blur()']), // Enter applies it too
+                ])
+                ->query(fn ($query) => $query)
+                ->indicateUsing(fn (array $data) => filled($data['keyword'] ?? null) ? 'Keyword: '.$data['keyword'] : null),
+            TernaryFilter::make('has_offer')->label('Offer')->placeholder('With/Without Offer')
+                ->trueLabel('With Offer')->falseLabel('Without Offer')->native(false)
+                ->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+            SelectFilter::make('brand')->label('Brand')->placeholder('All Brands')->native(false)->searchable()
+                ->options(fn () => $this->filterValues('ITBRND'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+            SelectFilter::make('year')->label('Year')->placeholder('All Year')->native(false)
+                ->options(fn () => $this->filterValues('ITSCAT'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+            SelectFilter::make('origin')->label('Origin')->placeholder('All Origin')->native(false)->searchable()
+                ->options(fn () => $this->filterValues('ITORIGIN'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+        ];
+    }
+
+    protected function configureFeedTable(Table $table): Table
+    {
+        return $table->searchable(false) // the keyword box in the filter bar is the search
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 5]) // one row on wide screens (widths: theme.css .lit-pb-filters)
+            ->extraAttributes(['class' => 'lit-pb-filters']);
+    }
+
+    /** @var array<string, array<string, string>>|null filter list values per JSON key (per request) */
+    private ?array $filterValues = null;
+
+    /**
+     * Values of a product key (ITBRND, ITSCAT, ITORIGIN) over the products this user can see
+     * (stock > 0 at their locations): brands and origins A-Z, years newest first.
+     *
+     * @return array<string, string>
+     */
+    public function filterValues(string $key): array
+    {
+        if ($this->filterValues === null) {
+            $this->visibleStock([]); // builds the stock per item
+            $this->filterValues = ['ITBRND' => [], 'ITSCAT' => [], 'ITORIGIN' => []];
+            foreach ($this->available ?? [] as $code => $stock) {
+                $row = $stock['total'] > 0 ? $this->feed()->product((string) $code) : null;
+                if (! $row) {
+                    continue;
+                }
+                $raw = $this->feed()->rawProduct($row);
+                foreach (['ITBRND', 'ITORIGIN'] as $k) {
+                    $v = trim((string) ($raw[$k] ?? ''));
+                    if ($v !== '') {
+                        $this->filterValues[$k][$v] = $v;
+                    }
+                }
+                $year = rtrim(trim((string) ($raw['ITSCAT'] ?? '')), '.');
+                if (ctype_digit($year)) {
+                    $this->filterValues['ITSCAT'][$year] = $year;
+                }
+            }
+            uksort($this->filterValues['ITBRND'], 'strnatcasecmp');
+            uksort($this->filterValues['ITORIGIN'], 'strnatcasecmp');
+            krsort($this->filterValues['ITSCAT'], SORT_NUMERIC);
+        }
+
+        return $this->filterValues[$key] ?? [];
     }
 
     public function showsFeedSummary(): bool
@@ -334,7 +419,7 @@ class ProductBrowser extends Page implements HasTable
             return;
         }
 
-        $this->dispatch(\App\Portal\Livewire\CartButton::EVENT);
+        $this->dispatch(CartButton::EVENT);
         Notification::make()->success()->title("#{$code} is in your cart ({$inCart} pcs)")
             ->actions([Action::make('viewCart')->label('View cart')->url(Cart::getUrl())->button()])
             ->send();
