@@ -156,3 +156,86 @@
 .lit-checkout .fi-section-header-heading {
     @apply text-xl font-medium;
 }
+
+/* ---- customer dashboard order cards: "antigravity" glass cards (resources/views/portal/widgets/order-cards) ---- */
+.lit-ag {
+    perspective: 1400px;
+}
+
+.lit-ag-card {
+    @apply relative flex min-h-40 flex-col overflow-hidden rounded-2xl border border-white/80 bg-linear-to-br from-white/85 via-[#FFF5F5]/80 to-[#FDE8E8]/70 p-5 pb-6 ring-1 ring-black/5 backdrop-blur-xl dark:border-white/10 dark:from-white/10 dark:via-white/5 dark:to-primary-500/5 dark:ring-white/10;
+    box-shadow:
+        0 24px 48px -18px rgb(223 0 36 / 0.22),
+        0 6px 16px -6px rgb(0 0 0 / 0.08),
+        inset 0 1px 0 rgb(255 255 255 / 0.9);
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: lit-ag-float-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; /* backwards: the hover lift still works afterwards */
+    animation-delay: var(--ag-delay, 0s);
+}
+
+/* red base strip (the design's red bottom edge), slightly glowing */
+.lit-ag-card::after {
+    content: '';
+    @apply absolute inset-x-0 bottom-0 h-[5px] bg-linear-to-r from-[#FF0000] via-[#DF0024] to-[#FF0000];
+    box-shadow: 0 -4px 14px rgb(255 0 0 / 0.35);
+}
+
+/* glass sheen across the top */
+.lit-ag-card::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/60 to-transparent dark:from-white/5;
+}
+
+.lit-ag-card:hover {
+    transform: translateY(-6px) rotateX(4deg);
+}
+
+.lit-ag-title {
+    @apply relative text-base font-semibold uppercase tracking-wide text-gray-950 dark:text-white;
+}
+
+.lit-ag-value {
+    @apply relative mt-auto pt-8 text-2xl font-bold tabular-nums text-gray-800 dark:text-gray-100;
+}
+
+.lit-ag-icon {
+    @apply relative grid size-10 shrink-0 place-items-center rounded-xl bg-white/80 text-primary-600 shadow-[0_8px_18px_-8px_rgb(223_0_36/0.5)] ring-1 ring-primary-600/10 dark:bg-white/10 dark:text-primary-400;
+    transform: translateZ(24px);
+}
+
+.lit-ag-wa {
+    transition: transform 0.25s ease;
+}
+
+.lit-ag-wa:hover {
+    transform: scale(1.12);
+}
+
+@keyframes lit-ag-float-in {
+    from {
+        opacity: 0;
+        transform: translateY(28px) rotateX(10deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lit-ag-card,
+    .lit-ag-wa {
+        animation: none;
+        transition: none;
+    }
+
+    .lit-ag-card:hover,
+    .lit-ag-wa:hover {
+        transform: none;
+    }
+}
+
+.dark .lit-ag-card::before {
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), transparent);
+}
