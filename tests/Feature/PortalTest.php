@@ -4,22 +4,30 @@ use App\Feed\FeedExport;
 use App\Feed\FieldSet;
 use App\Filament\Auth\ThrottledLogin;
 use App\Filament\Pages\FeedProducts;
+use App\Http\Responses\LoginResponse;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\CartItem;
 use App\Models\CompanyUser;
+use App\Models\Order;
 use App\Notifications\PortalResetPassword;
 use App\Portal\Auth\EditMyProfile;
+use App\Portal\Livewire\CartButton;
 use App\Portal\Pages\ApiKey;
+use App\Portal\Pages\Cart;
 use App\Portal\Pages\IpWhitelist;
 use App\Portal\Pages\ProductBrowser;
 use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
 use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
+use App\Portal\Widgets\OrderCards;
 use App\Support\Changelog;
 use App\Support\PortalInvitation;
 use App\Support\Settings;
+use App\Support\VisibleStock;
+use Filament\Actions\Testing\TestAction;
 use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
+use Filament\Tables\Enums\FiltersLayout;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -293,6 +301,25 @@ it('sends a dealer to the Products page after login; admins to their dashboard',
     expect(session('url.intended'))->toEndWith('/product-browser');
 });
 
+it('shows the order cards at the top of the customer dashboard', function () {
+    $make = fn (int $company, string $status, float $total, float $discount, int $qty, string $n) => Order::query()
+        ->create(['order_number' => $n, 'customer_id' => $company, 'order_status' => $status, 'grand_total' => $total, 'discount_amount' => $discount])
+        ->items()->create(['sku' => 'A1', 'quantity' => $qty, 'unit_price' => 1, 'line_total' => $total]);
+    $make($this->a->id, 'pending', 1000, 50, 4, 'O-1');
+    $make($this->a->id, 'completed', 250.5, 0, 2, 'O-2');
+    $make($this->a->id, 'cancelled', 999, 99, 9, 'O-3'); // not counted
+    $make($this->a->id, 'cart', 999, 99, 9, 'O-4');      // not counted
+    $make($this->b->id, 'pending', 777, 7, 7, 'O-5');    // another company
+
+    expect(OrderCards::totals($this->a->id))->toBe(['value' => 1250.5, 'orders' => 2, 'saved' => 50.0, 'qty' => 6.0]);
+
+    $html = portalAs($this->ownerA)->get('/dashboard')->assertOk()
+        ->assertSeeInOrder(['Order Value', 'AED 1,250.50', 'Order Qty', 'Sales Order', 'Sales Enquiry', 'DXB: 04-2263333', 'SHJ: 06-5505045', 'info@lookintyre.com', 'You Saved', 'AED 50'])
+        ->assertSee('https://wa.me/97142263333', false)->getContent();
+    // the cards come before the date range
+    expect(strpos($html, 'Order Value'))->toBeLessThan(strpos($html, 'tableFilters') ?: strpos($html, '>From<') ?: PHP_INT_MAX);
+});
+
 it('shows Profile in the portal menu instead of Users', function () {
     portalAs($this->ownerA)->get('/dashboard')->assertOk()
         ->assertSee('href="'.url('/profile').'"', false)
@@ -375,6 +402,39 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
         ->and(ProductBrowser::qtyOptions(0))->toBe([1 => 1]);
 });
 
+it('filters the customer Product browser by keyword, offer, brand, year and origin', function () {
+    config(['api.output' => 'raw']);
+    // in stock for Alpha: A1 (MIC, FRANCE, 2026, offer 3+1) and A5 (P, ITALY, 2020, no offer)
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertCanSeeTableRecords(['A1', 'A5'])
+        ->assertSee('Enter your keyword and press Tab key');
+    $table = $lw->instance()->getTable();
+    expect(array_map(fn ($name) => $table->getFilter($name)->getPlaceholder(), ['has_offer', 'brand', 'year', 'origin']))
+        ->toBe(['With/Without Offer', 'All Brands', 'All Year', 'All Origin'])
+        ->and($table->getFiltersLayout())->toBe(FiltersLayout::AboveContent)
+        ->and($table->isSearchable())->toBeFalse(); // the keyword box is the search
+
+    // the lists only hold what this user can see (A2 BR / JAPAN has no stock)
+    expect($lw->instance()->filterValues('ITBRND'))->toBe(['MIC' => 'MIC', 'P' => 'P'])
+        ->and(array_values($lw->instance()->filterValues('ITSCAT')))->toBe(['2026', '2020']) // newest first
+        ->and($lw->instance()->filterValues('ITORIGIN'))->toBe(['FRANCE' => 'FRANCE', 'ITALY' => 'ITALY'])
+        ->and($lw->instance()->getTable()->getFilter('in_stock'))->toBeNull();
+
+    $lw->filterTable('has_offer', true)->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A5'])
+        ->filterTable('has_offer', false)->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1'])
+        ->resetTableFilters()
+        ->filterTable('brand', 'P')->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1'])
+        ->resetTableFilters()
+        ->filterTable('year', '2026')->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A5'])
+        ->resetTableFilters()
+        ->filterTable('origin', 'ITALY')->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1'])
+        ->resetTableFilters()
+        ->filterTable('keyword', ['keyword' => 'a5'])->assertCanSeeTableRecords(['A5'])->assertCanNotSeeTableRecords(['A1']);
+
+    // still only in-stock products: A2 (BR, 2015) never shows
+    $lw->resetTableFilters()->filterTable('brand', 'BR')->assertCanNotSeeTableRecords(['A2', 'A3']);
+});
+
 it('hides products without stock on the customer side only', function () {
     config(['api.output' => 'raw']);
     // A1 stock 10, A2 stock 0, A3 stock -2 (fixture)
@@ -388,19 +448,19 @@ it('hides products without stock on the customer side only', function () {
 });
 
 it('shows the cart in the top bar and on the Product browser, not in the sidebar', function () {
-    expect(\App\Portal\Pages\Cart::shouldRegisterNavigation())->toBeFalse();
+    expect(Cart::shouldRegisterNavigation())->toBeFalse();
 
     portalAs($this->ownerA)->get(ProductBrowser::getUrl())->assertOk()
-        ->assertSeeLivewire(\App\Portal\Livewire\CartButton::class);
+        ->assertSeeLivewire(CartButton::class);
 
-    Livewire::actingAs($this->ownerA, 'company')->test(\App\Portal\Livewire\CartButton::class)
+    Livewire::actingAs($this->ownerA, 'company')->test(CartButton::class)
         ->assertSee('Cart')->assertDontSee('Cart (1 items)');
 
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->assertActionVisible('cart')->assertActionHasUrl('cart', \App\Portal\Pages\Cart::getUrl());
+        ->assertActionVisible('cart')->assertActionHasUrl('cart', Cart::getUrl());
     $lw->call('addToCart', ['ITCODE' => 'A1'])->assertDispatched('cart-updated');
 
-    Livewire::actingAs($this->ownerA, 'company')->test(\App\Portal\Livewire\CartButton::class)
+    Livewire::actingAs($this->ownerA, 'company')->test(CartButton::class)
         ->assertSee('Cart (1 items)');
 });
 
@@ -428,12 +488,12 @@ it('ignores a remembered admin page when a dealer logs in on the client login (a
         ->fillForm(['email' => $admin->email, 'password' => 'AdminPass123!'])->call('authenticate')
         ->assertRedirect(url('/admin'));
 
-    expect(\App\Http\Responses\LoginResponse::belongsToPanel('https://evil.test/product-browser', 'portal'))->toBeFalse();
+    expect(LoginResponse::belongsToPanel('https://evil.test/product-browser', 'portal'))->toBeFalse();
 });
 
 it('shows the stock as a plain number and the stock per store behind the eye button', function () {
-    expect(\App\Support\VisibleStock::label(6))->toBe('6')
-        ->and(\App\Support\VisibleStock::label(100))->toBe('100'); // no "+"
+    expect(VisibleStock::label(6))->toBe('6')
+        ->and(VisibleStock::label(100))->toBe('100'); // no "+"
 
     // A1: 4 @001 + 6 @002
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);
@@ -448,8 +508,8 @@ it('shows the stock as a plain number and the stock per store behind the eye but
 
 it('opens the store stock pop-up from the Stock column', function () {
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->mountAction(\Filament\Actions\Testing\TestAction::make('storeStock')->table('A1'))
-        ->assertActionMounted(\Filament\Actions\Testing\TestAction::make('storeStock')->table('A1'));
+        ->mountAction(TestAction::make('storeStock')->table('A1'))
+        ->assertActionMounted(TestAction::make('storeStock')->table('A1'));
 
     $action = $lw->instance()->getMountedAction();
     expect($action->getModalHeading())->toBe('#A1 · stock per store')
