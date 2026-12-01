@@ -272,13 +272,14 @@ it('only shows the API docs to signed-in users; guests go to the client login', 
 });
 
 it('serves the About Us page with the shared header and footer', function () {
-    $this->get('/about')->assertOk()
+    $this->get('/about-us')->assertOk()
         ->assertSee('Driving Performance. Building Trust.')
         ->assertSeeText('Our Mission')->assertSeeText('Our Vision')->assertSeeText('Our Values')
         ->assertSee('Mutual Respect')->assertSee('Partner With Us')
         ->assertSee('aria-current="page"', false)
         ->assertSee(config('site.contact.email'));
-    $this->get('/')->assertSee('href="'.url('/about').'"', false);
+    $this->get('/')->assertSee('href="'.url('/about-us').'"', false);
+    $this->get('/about')->assertRedirect('/about-us')->assertStatus(301); // old address
 });
 
 it('lists the JSON keys of the product file on My fields', function () {

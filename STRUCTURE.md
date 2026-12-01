@@ -5,7 +5,7 @@ Laravel 13 · PHP 8.4 · MySQL · Filament 5 · Tailwind CSS 4 (Vite) · Scribe 
 
 | Part | Address | Main code |
 |---|---|---|
-| Public website | `/`, `/about` | `app/Http/Controllers/SiteController.php`, `resources/views/site/` |
+| Public website | `/`, `/about-us` | `app/Http/Controllers/SiteController.php`, `resources/views/site/` |
 | Customer portal | `/login`, `/dashboard`, `/product-browser`, `/cart`, `/profile` | `app/Portal/` |
 | Admin panel | `/admin/login`, `/admin` | `app/Filament/` |
 | REST API v1 | `/api/v1/...` (header `X-API-Key`) | `app/Http/Controllers/Api/V1/` |
@@ -270,7 +270,7 @@ Listed: 292 files tracked in git (generated from `git ls-files`). Not listed: `v
 | `Controller.php` | Base controller |
 | `ExportDownloadController.php` | Signed download links for background exports (7 days) |
 | `PortalImpersonationController.php` | Admin “Login as” a portal user and back |
-| `SiteController.php` | Public website: home (/) and about (/about) |
+| `SiteController.php` | Public website: home (/) and about (/about-us; /about redirects) |
 
 ### `app/Http/Controllers/Api/`
 
@@ -729,7 +729,7 @@ Listed: 292 files tracked in git (generated from `git ls-files`). Not listed: `v
 |---|---|
 | `api.php` | API routes: /api/v1/... (key, rate limit, logging middleware) |
 | `console.php` | Scheduler: feed build (5 min), queue, alerts, usage, backups, clean-ups |
-| `web.php` | Website routes (/, /about), old /portal redirects, login-as, exports, docs prefill |
+| `web.php` | Website routes (/, /about-us), old /portal redirects, login-as, exports, docs prefill |
 
 ## `scripts/` — Helper scripts
 

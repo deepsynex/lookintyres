@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
 
-/** Look In Tyres public website: home "/", "/about", "/services", "/all-brands" (products) and "/contact-us". Dealers sign in at /login. */
+/** Look In Tyres public website: home "/", "/about-us", "/services", "/all-brands" (products) and "/contact-us". Dealers sign in at /login. */
 class SiteController extends Controller
 {
     public function home(): View

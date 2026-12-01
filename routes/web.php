@@ -13,10 +13,11 @@ Route::get('exports/{file}', ExportDownloadController::class)
     ->where('file', '[A-Za-z0-9_\-\.]+')
     ->name('exports.download');
 
-// Public website: home "/" and "/about". Customers use the site root (/login, /dashboard, /api-key ...);
+// Public website: home "/" and "/about-us". Customers use the site root (/login, /dashboard, /api-key ...);
 // the admin panel is at /admin.
 Route::get('/', [SiteController::class, 'home'])->name('home');
-Route::get('about', [SiteController::class, 'about'])->name('about');
+Route::get('about-us', [SiteController::class, 'about'])->name('about');
+Route::redirect('about', '/about-us', 301); // old address
 Route::get('services', [SiteController::class, 'services'])->name('services');
 Route::get('all-brands', [SiteController::class, 'products'])->name('products'); // same address as the old site
 Route::redirect('products', '/all-brands', 301);
