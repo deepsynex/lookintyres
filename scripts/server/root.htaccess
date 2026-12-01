@@ -36,6 +36,10 @@ DirectorySlash Off
     RewriteCond %{THE_REQUEST} ^[A-Z]+\s/+index\.php(?:/+|(?=[\s?]))([^\s?]*) [NC]
     RewriteRule ^ /%1 [R=301,L,NE]
 
+    # The API docs' own files (Try it out script, styles) live in public/vendor/scribe. Send them
+    # there before the block below, which is for the app's vendor/ folder up here, not public/vendor.
+    RewriteRule ^vendor/scribe/(.+)$ public/vendor/scribe/$1 [L]
+
     # Block secrets and internal folders
     RewriteRule (^|/)\.(env|git) - [F,L]
     RewriteRule ^(app|bootstrap|config|database|resources|routes|scripts|storage|vendor|tests)(/|$) - [F,L]
