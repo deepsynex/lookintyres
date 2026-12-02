@@ -69,6 +69,7 @@ function companyWithKey(array $attrs = []): array
     $c = Company::query()->create(array_merge([
         'company_name' => 'Test Co '.uniqid(),
         'company_code' => 'T'.strtoupper(substr(uniqid(), -6)),
+        'api_enabled' => true, // API clients: API access on (admin → company → API access)
     ], $attrs));
     $key = $c->generateApiKey();
 

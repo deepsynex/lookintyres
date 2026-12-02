@@ -180,7 +180,7 @@ it('shows a copyable key while creating and saves exactly that key', function ()
     $shown = $lw->get('data.new_api_key');
     expect(Company::isValidApiKeyFormat($shown))->toBeTrue();
 
-    $lw->fillForm(['company_name' => 'Copy Co', 'company_code' => 'COPYCO'])
+    $lw->fillForm(['company_name' => 'Copy Co', 'company_code' => 'COPYCO', 'api_enabled' => true])
         ->call('create')->assertHasNoFormErrors()
         ->assertNotified('Company created — this is its API key');
 
@@ -191,7 +191,7 @@ it('shows a copyable key while creating and saves exactly that key', function ()
 
 it('replaces a tampered key from the create form with a fresh valid one', function () {
     Livewire::actingAs(superAdmin())->test(CreateCompany::class)
-        ->fillForm(['company_name' => 'Tamper Co', 'company_code' => 'TAMPER', 'new_api_key' => 'kl_short'])
+        ->fillForm(['company_name' => 'Tamper Co', 'company_code' => 'TAMPER', 'api_enabled' => true, 'new_api_key' => 'kl_short'])
         ->call('create')->assertHasNoFormErrors()
         ->assertNotified('Company created — a new API key was generated');
 
@@ -300,4 +300,28 @@ it('shows and copies the API key on the company view (Super Admin only, logged)'
 
     Livewire::actingAs(staffUser())->test(ViewCompany::class, ['record' => $c->getKey()])
         ->assertActionHidden($show)->assertActionHidden($copy)->assertDontSee($key);
+});
+
+it('switches API access per company: settings only when on, the API refuses the key when off', function () {
+    // create: off by default, so the API settings and the key field stay hidden until it is switched on
+    $lw = Livewire::actingAs(superAdmin())->test(CreateCompany::class)
+        ->assertFormSet(['api_enabled' => false])
+        ->assertFormFieldIsHidden('ip_restriction')->assertFormFieldIsHidden('valid_until')->assertFormFieldIsHidden('new_api_key')
+        ->fillForm(['api_enabled' => true])
+        ->assertFormFieldIsVisible('ip_restriction')->assertFormFieldIsVisible('valid_until')->assertFormFieldIsVisible('new_api_key')
+        ->fillForm(['company_name' => 'Shop Only', 'company_code' => 'SHOPONLY', 'api_enabled' => false])
+        ->call('create')->assertHasNoFormErrors()->assertNotified('Company created');
+
+    $c = Company::query()->where('company_code', 'SHOPONLY')->first();
+    expect($c->api_enabled)->toBeFalse()->and($c->plainApiKey())->not->toBeNull(); // a key exists for later
+    $this->withHeaders(['X-API-Key' => $c->plainApiKey()])->getJson('/api/v1/me')
+        ->assertStatus(403)->assertJsonPath('error.code', 'API_DISABLED');
+
+    // edit: switching it on shows the settings and opens the API
+    Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $c->getKey()])
+        ->assertFormFieldIsHidden('allowed_ips')
+        ->fillForm(['api_enabled' => true])->assertFormFieldIsVisible('allowed_ips')
+        ->call('save')->assertHasNoFormErrors();
+    expect($c->refresh()->api_enabled)->toBeTrue();
+    $this->withHeaders(['X-API-Key' => $c->plainApiKey()])->getJson('/api/v1/me')->assertOk();
 });

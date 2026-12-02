@@ -30,7 +30,7 @@ class ApiKey extends Page
 
     public static function canAccess(): bool
     {
-        return Portal::isOwner();
+        return Portal::isOwner() && Portal::apiEnabled();
     }
 
     public function revealAction(): Action

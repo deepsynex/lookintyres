@@ -18,6 +18,12 @@ class UsageStats extends StatsOverviewWidget
 
     protected static ?int $sort = 1;
 
+    /** Only for companies with API access (admin → company → API access). */
+    public static function canView(): bool
+    {
+        return Portal::apiEnabled();
+    }
+
     protected ?string $pollingInterval = '60s';
 
     private function report(array $range): UsageReport

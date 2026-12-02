@@ -27,6 +27,7 @@ class Company extends Model
     protected function casts(): array
     {
         return [
+            'api_enabled' => 'boolean',
             'ip_restriction' => 'boolean',
             'allow_self_manage_ips' => 'boolean',
             'allow_self_regenerate_key' => 'boolean',
@@ -108,6 +109,12 @@ class Company extends Model
     }
 
     // ---- validity / IP ----------------------------------------------------
+
+    /** API access switched on by an admin (company form → API access). */
+    public function hasApiAccess(): bool
+    {
+        return (bool) $this->api_enabled;
+    }
 
     public function isWithinContract(): bool
     {

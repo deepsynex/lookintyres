@@ -37,6 +37,12 @@ class Portal
         return (bool) self::user()?->isOwner();
     }
 
+    /** The company has API access: the portal shows the API pages, docs and usage widgets only then. */
+    public static function apiEnabled(): bool
+    {
+        return (bool) self::user()?->company?->api_enabled;
+    }
+
     public static function impersonating(): bool
     {
         return session()->has('impersonated_by');

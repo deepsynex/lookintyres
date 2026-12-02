@@ -40,7 +40,7 @@ Route::redirect('api-changelog', '/docs#api-changelog', 301);
 // API docs: pre-fill "Try it out" for logged-in portal owners (key never baked into the static docs).
 Route::middleware('web')->get('docs/prefill.js', function () {
     $user = auth('company')->user();
-    $key = $user instanceof CompanyUser && $user->isOwner() && $user->company?->is_active && ! $user->company->trashed()
+    $key = $user instanceof CompanyUser && $user->isOwner() && $user->company?->is_active && ! $user->company->trashed() && $user->company->hasApiAccess()
         ? $user->company->plainApiKey() : null;
     $js = $key
         ? 'document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("input.auth-value").forEach(i=>{i.value='.json_encode($key).'})});'

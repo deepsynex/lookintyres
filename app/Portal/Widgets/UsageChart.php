@@ -15,6 +15,12 @@ class UsageChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
+    /** Only for companies with API access (admin → company → API access). */
+    public static function canView(): bool
+    {
+        return Portal::apiEnabled();
+    }
+
     protected int|string|array $columnSpan = 'full';
 
     protected ?string $heading = 'Your API calls per day';

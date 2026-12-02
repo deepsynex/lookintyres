@@ -57,7 +57,7 @@ class CompanyForm
                             ->readOnly()->copyable(copyMessage: 'API key copied')
                             ->extraInputAttributes(['class' => 'font-mono'])
                             ->helperText('Copy it now if you need to hand it over. After saving it can be viewed again with “View / copy key”, and the company owner can copy it in the portal.')
-                            ->visible(fn (string $operation) => $operation === 'create' && Standard::isSuperAdmin())
+                            ->visible(fn (string $operation, Get $get) => $operation === 'create' && Standard::isSuperAdmin() && $get('api_enabled'))
                             ->columnSpanFull(),
                         // numbers with their certificate upload, last (the upload appears in the same box once the number is entered)
                         CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)),
@@ -82,7 +82,10 @@ class CompanyForm
                     ]),
                 ]),
                 Tab::make('API access')->icon('heroicon-o-key')->schema([
-                    Grid::make(2)->schema([
+                    // Off: the API refuses this company's key and its portal shows no API pages, docs or usage widgets
+                    Toggle::make('api_enabled')->label('Enable API access')->default(false)->live()->inline(false)
+                        ->helperText('On: the API settings appear below, and the company sees its API key, IP whitelist, fields, usage & logs and the docs in the portal. Off: no API for this company; its portal shows only the shop and orders.'),
+                    Grid::make(2)->visible(fn (Get $get) => (bool) $get('api_enabled'))->schema([
                         DatePicker::make('valid_from')->label('Contract valid from'),
                         DatePicker::make('valid_until')->label('Contract valid until')->afterOrEqual('valid_from'),
                         Toggle::make('ip_restriction')->label('Restrict API calls to whitelisted IPs')->live()->inline(false),

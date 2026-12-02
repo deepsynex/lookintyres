@@ -42,6 +42,12 @@ class MyFields extends Page implements HasTable
 
     protected static ?int $navigationSort = 6;
 
+    /** Only for companies with API access (admin → company → API access). */
+    public static function canAccess(): bool
+    {
+        return Portal::apiEnabled();
+    }
+
     /** Filtered + sorted rows (the export uses the same list, so it follows the table). */
     private function rows(?array $filters = null, ?string $sortColumn = null, ?string $sortDirection = null): array
     {

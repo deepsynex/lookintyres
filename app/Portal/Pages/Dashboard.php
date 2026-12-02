@@ -2,6 +2,7 @@
 
 namespace App\Portal\Pages;
 
+use App\Portal\Portal;
 use App\Portal\Widgets\OrderCards;
 use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -35,7 +36,8 @@ class Dashboard extends BaseDashboard
     {
         return $schema->components([
             Grid::make(1)->schema(fn (): array => $this->getWidgetsSchemaComponents([OrderCards::class])),
-            $this->getFiltersFormContentComponent(),
+            // the date range belongs to the API usage widgets: only with API access
+            $this->getFiltersFormContentComponent()->visible(fn () => Portal::apiEnabled()),
             $this->getWidgetsContentComponent(),
         ]);
     }

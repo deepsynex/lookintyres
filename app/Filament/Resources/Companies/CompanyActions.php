@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Companies;
 
 use App\Feed\FeedRepository;
 use App\Filament\Support\Standard;
-use App\Models\Company;
 use App\Mail\DealerApprovedMail;
+use App\Models\Company;
 use App\Support\CompanyEvents;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -13,8 +13,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
-use Throwable;
 use Illuminate\Support\HtmlString;
+use Throwable;
 
 /** Header actions on the Company page (PLAN §8.3 "Extras"). */
 class CompanyActions
@@ -24,6 +24,7 @@ class CompanyActions
         return Action::make('generateKey')
             ->label(fn (Company $record) => $record->api_key_hash ? 'Regenerate key' : 'Generate key')
             ->icon('heroicon-o-arrow-path')->color('warning')
+            ->visible(fn (Company $record) => $record->hasApiAccess())
             ->requiresConfirmation()
             ->modalHeading('Generate a new API key?')
             ->modalDescription('The old key stops working immediately. The company owners and the admin are emailed.')
@@ -61,7 +62,7 @@ class CompanyActions
     public static function viewKey(): Action
     {
         return Action::make('viewKey')->label('View / copy key')->icon('heroicon-o-eye')->color('gray')
-            ->visible(fn (Company $record) => Standard::isSuperAdmin() && $record->api_key_encrypted)
+            ->visible(fn (Company $record) => Standard::isSuperAdmin() && $record->api_key_encrypted && $record->hasApiAccess())
             ->modalHeading('API key')
             ->modalSubmitAction(false)->modalCancelActionLabel('Close')
             ->modalContent(function (Company $record) {
@@ -74,6 +75,7 @@ class CompanyActions
     public static function testIp(): Action
     {
         return Action::make('testIp')->label('Test an IP')->icon('heroicon-o-shield-check')->color('gray')
+            ->visible(fn (Company $record) => $record->hasApiAccess())
             ->schema([TextInput::make('ip')->label('IP address')->required()->default(fn () => request()->ip())])
             ->action(function (Company $record, array $data) {
                 $ip = trim($data['ip']);
@@ -94,6 +96,7 @@ class CompanyActions
     public static function preview(): Action
     {
         return Action::make('preview')->label('Preview response')->icon('heroicon-o-code-bracket')->color('gray')
+            ->visible(fn (Company $record) => $record->hasApiAccess())
             ->modalHeading(fn (Company $record) => 'GET /api/v1/products?per_page=3 as '.$record->company_name)
             ->modalWidth('4xl')->modalSubmitAction(false)->modalCancelActionLabel('Close')
             ->modalContent(function (Company $record) {

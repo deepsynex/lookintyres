@@ -70,7 +70,8 @@ class PortalPanelProvider extends PanelProvider
                     ->icon('heroicon-o-user-circle')->sort(3)
                     ->isActiveWhen(fn () => request()->routeIs('filament.portal.auth.profile')),
                 NavigationItem::make('Documentation')->url(fn () => url('/docs'), shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-book-open')->group('Help')->sort(1),
+                    ->icon('heroicon-o-book-open')->group('Help')->sort(1)
+                    ->visible(fn () => Portal::apiEnabled()), // API docs: only with API access
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
             // the customer login page is shown in the website frame: website stylesheet + fonts there only

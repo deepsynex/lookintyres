@@ -28,6 +28,12 @@ class UsageLogResource extends Resource
 
     protected static ?int $navigationSort = 7;
 
+    /** Only for companies with API access (admin → company → API access). */
+    public static function canAccess(): bool
+    {
+        return Portal::apiEnabled();
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->where('company_id', Portal::companyId());

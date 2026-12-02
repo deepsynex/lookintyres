@@ -15,11 +15,16 @@ use App\Portal\Auth\EditMyProfile;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Pages\ApiKey;
 use App\Portal\Pages\Cart;
+use App\Portal\Pages\Dashboard;
 use App\Portal\Pages\IpWhitelist;
+use App\Portal\Pages\MyFields;
 use App\Portal\Pages\ProductBrowser;
 use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
 use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
+use App\Portal\Resources\UsageLogs\UsageLogResource;
 use App\Portal\Widgets\OrderCards;
+use App\Portal\Widgets\UsageChart;
+use App\Portal\Widgets\UsageStats;
 use App\Support\Changelog;
 use App\Support\PortalInvitation;
 use App\Support\Settings;
@@ -560,4 +565,28 @@ it('loads every dashboard widget and relation tab with the page (no lazy placeho
         ->map(fn (string $file) => 'App'.str_replace('/', '\\', substr(realpath($file), strlen(realpath(app_path())), -4)));
     expect($classes->count())->toBeGreaterThan(8);
     $classes->each(fn (string $class) => expect($class::isLazyLoaded())->toBeFalse($class.' is lazy'));
+});
+
+it('hides every API page, the docs and the usage widgets from a company without API access', function () {
+    // (with API access the menu has them: see the next test; one request per test, the menu is built once)
+    $this->a->update(['api_enabled' => false]);
+    portalAs($this->ownerA->refresh())->get(Dashboard::getUrl())->assertOk()
+        ->assertSee('Sales orders')->assertSee('Shop')
+        ->assertDontSee('API key')->assertDontSee('IP whitelist')->assertDontSee('My fields')->assertDontSee('API usage')->assertDontSee('Documentation');
+    foreach ([ApiKey::getUrl(), IpWhitelist::getUrl(), MyFields::getUrl(), UsageLogResource::getUrl()] as $url) {
+        $this->get($url)->assertForbidden();
+    }
+    $this->get('/docs')->assertForbidden();
+    expect(UsageStats::canView())->toBeFalse()->and(UsageChart::canView())->toBeFalse()
+        ->and(OrderCards::canView())->toBeTrue();
+    $this->get('/docs/prefill.js')->assertDontSee($this->keyA);
+
+    // the API refuses the key too
+    $this->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertStatus(403)->assertJsonPath('error.code', 'API_DISABLED');
+});
+it('shows the API pages, the docs link and the usage widgets to a company with API access', function () {
+    portalAs($this->ownerA)->get(Dashboard::getUrl())->assertOk()
+        ->assertSee('API key')->assertSee('IP whitelist')->assertSee('My fields')->assertSee('API usage &amp; logs', false)->assertSee('Documentation');
+    expect(UsageStats::canView())->toBeTrue()->and(UsageChart::canView())->toBeTrue();
+    $this->get('/docs')->assertOk();
 });

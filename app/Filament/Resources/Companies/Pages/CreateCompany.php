@@ -32,6 +32,12 @@ class CreateCompany extends CreateRecord
         $record = $this->record;
         $plain = $record->setApiKey($this->shownKey ?? Company::newApiKey());
 
+        if (! $record->hasApiAccess()) {
+            Notification::make()->success()->title('Company created')->body('API access is off: turn it on in the API access tab when the company needs the API.')->send();
+
+            return;
+        }
+
         CompanyActions::keyNotification($plain, $plain === $this->shownKey
             ? 'Company created — this is its API key'
             : 'Company created — a new API key was generated')->send();

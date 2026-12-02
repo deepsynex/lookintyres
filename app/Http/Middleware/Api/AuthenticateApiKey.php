@@ -37,6 +37,9 @@ class AuthenticateApiKey
         if ($company->trashed() || ! $company->is_active) {
             throw new ApiException('ACCOUNT_INACTIVE', 'This account is inactive. Contact '.Settings::get('support_email').'.', 403);
         }
+        if (! $company->hasApiAccess()) {
+            throw new ApiException('API_DISABLED', 'API access is not enabled for this account. Contact '.Settings::get('support_email').'.', 403);
+        }
         if (! $company->isWithinContract()) {
             throw new ApiException('CONTRACT_EXPIRED', 'This account is outside its contract period. Contact '.Settings::get('support_email').'.', 403);
         }
