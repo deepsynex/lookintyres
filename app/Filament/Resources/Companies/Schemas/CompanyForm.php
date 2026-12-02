@@ -83,8 +83,14 @@ class CompanyForm
                 ]),
                 Tab::make('API access')->icon('heroicon-o-key')->schema([
                     // Off: the API refuses this company's key and its portal shows no API pages, docs or usage widgets
-                    Toggle::make('api_enabled')->label('Enable API access')->default(false)->live()->inline(false)
-                        ->helperText('On: the API settings appear below, and the company sees its API key, IP whitelist, fields, usage & logs and the docs in the portal. Off: no API for this company; its portal shows only the shop and orders.'),
+                    Toggle::make('api_enabled')->label('Enable API access')->live()->inline(false)
+                        // before the database update (no api_enabled column) every company has API access: shown on, locked, not saved
+                        ->default(fn () => ! Company::hasApiColumn())
+                        ->formatStateUsing(fn ($state) => Company::hasApiColumn() ? (bool) $state : true)
+                        ->disabled(fn () => ! Company::hasApiColumn())->dehydrated(fn () => Company::hasApiColumn())
+                        ->helperText(fn () => Company::hasApiColumn()
+                            ? 'On: the API settings appear below, and the company sees its API key, IP whitelist, fields, usage & logs and the docs in the portal. Off: no API for this company; its portal shows only the shop and orders.'
+                            : 'Available after the database update. Until then every company has API access.'),
                     Grid::make(2)->visible(fn (Get $get) => (bool) $get('api_enabled'))->schema([
                         DatePicker::make('valid_from')->label('Contract valid from'),
                         DatePicker::make('valid_until')->label('Contract valid until')->afterOrEqual('valid_from'),

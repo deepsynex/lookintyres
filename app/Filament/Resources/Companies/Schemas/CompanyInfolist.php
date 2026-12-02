@@ -43,7 +43,7 @@ class CompanyInfolist
                 ]),
                 Section::make('API access')->columnSpan(1)->schema([
                     IconEntry::make('is_active')->label('Active')->boolean(),
-                    IconEntry::make('api_enabled')->label('API access')->boolean(),
+                    IconEntry::make('api_enabled')->label('API access')->boolean()->state(fn (Company $r) => $r->hasApiAccess()),
                     TextEntry::make('api_key_prefix')->label('API key')->fontFamily('mono')
                         ->state(fn (Company $r, $livewire) => ($livewire->showApiKey ?? false) && Standard::isSuperAdmin()
                             ? $r->plainApiKey()

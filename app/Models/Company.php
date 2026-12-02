@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\IpUtils;
 
@@ -110,10 +111,22 @@ class Company extends Model
 
     // ---- validity / IP ----------------------------------------------------
 
-    /** API access switched on by an admin (company form → API access). */
+    /** null = not checked yet in this request (tests may set it). */
+    public static ?bool $apiColumn = null;
+
+    /**
+     * The "API access" switch is stored in companies.api_enabled. Until that column exists (database
+     * not updated yet) every company keeps API access and the switch cannot be saved.
+     */
+    public static function hasApiColumn(): bool
+    {
+        return static::$apiColumn ??= Schema::hasColumn('companies', 'api_enabled');
+    }
+
+    /** API access switched on by an admin (company form → API access); always on before the database update. */
     public function hasApiAccess(): bool
     {
-        return (bool) $this->api_enabled;
+        return ! static::hasApiColumn() || (bool) $this->api_enabled;
     }
 
     public function isWithinContract(): bool
