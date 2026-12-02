@@ -325,26 +325,3 @@ it('switches API access per company: settings only when on, the API refuses the 
     expect($c->refresh()->api_enabled)->toBeTrue();
     $this->withHeaders(['X-API-Key' => $c->plainApiKey()])->getJson('/api/v1/me')->assertOk();
 });
-
-it('keeps API access for everyone before the database update (no api_enabled column yet)', function () {
-    Company::$apiColumn = false; // live database not updated yet
-    try {
-        [$c, $key] = companyWithKey(['company_name' => 'Old Co']);
-        $c->forceFill(['api_enabled' => false])->saveQuietly(); // would be "off" once the column counts
-        expect($c->refresh()->hasApiAccess())->toBeTrue();
-        $this->withHeaders(['X-API-Key' => $key])->getJson('/api/v1/me')->assertOk();
-
-        // the switch shows on and locked; nothing is saved to the missing column
-        Livewire::actingAs(superAdmin())->test(CreateCompany::class)
-            ->assertFormSet(['api_enabled' => true])->assertFormFieldIsDisabled('api_enabled')
-            ->assertFormFieldIsVisible('ip_restriction')->assertFormFieldIsVisible('new_api_key')
-            ->fillForm(['company_name' => 'New Co', 'company_code' => 'NEWCO'])
-            ->call('create')->assertHasNoFormErrors()->assertNotified('Company created — this is its API key');
-        expect(Company::query()->where('company_code', 'NEWCO')->first()->getRawOriginal('api_enabled'))->toBe(0); // column default, not written
-        Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $c->getKey()])
-            ->assertFormSet(['api_enabled' => true])->assertFormFieldIsVisible('allowed_ips')
-            ->call('save')->assertHasNoFormErrors();
-    } finally {
-        Company::$apiColumn = null;
-    }
-});

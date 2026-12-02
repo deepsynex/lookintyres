@@ -32,7 +32,7 @@ class CompaniesTable
                 TextColumn::make('emirate')->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('city')->searchable()->sortable()->toggleable(),
                 TextColumn::make('country')->sortable()->toggleable()->visibleFrom('2xl'),
-                IconColumn::make('api_enabled')->label('API')->boolean()->state(fn (Company $r) => $r->hasApiAccess())->sortable(Company::hasApiColumn())->toggleable(),
+                IconColumn::make('api_enabled')->label('API')->boolean()->sortable()->toggleable(),
                 TextColumn::make('api_key_prefix')->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
                 IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visibleFrom('2xl'),
                 TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')
@@ -61,7 +61,7 @@ class CompaniesTable
                     default => $query,
                 }),
                 SelectFilter::make('city')->options(fn () => Company::query()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city', 'city'))->multiple(),
-                TernaryFilter::make('api_enabled')->label('API access')->visible(fn () => Company::hasApiColumn()), // needs the database update
+                TernaryFilter::make('api_enabled')->label('API access'),
                 TernaryFilter::make('ip_restriction')->label('IP restriction'),
                 SelectFilter::make('contract')->label('Contract')->options([
                     'valid' => 'Valid', 'expired' => 'Expired', 'expiring' => 'Expiring in 30 days',
