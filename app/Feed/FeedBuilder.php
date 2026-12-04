@@ -212,8 +212,9 @@ class FeedBuilder
 
             $ms = (int) ((hrtime(true) - $started) / 1e6);
 
-            // 7. copy into the products / stocks tables (never fails the build)
-            $dbNote = $this->copyToDatabase();
+            // 7. copy into the products / stocks tables (never fails the build):
+            //    manual build (force) = every row and field, automatic = only the listed fields
+            $dbNote = $this->copyToDatabase(full: $force);
 
             // 8. record
             return $this->record('built', $sig, sprintf('Built %s: %d products, %d stock rows.', $id, $built['counts']['product_rows'], $built['counts']['stock_rows']).$dbNote, [
@@ -395,7 +396,7 @@ class FeedBuilder
         $meta = $this->store->readJson($previous, 'meta');
         $this->store->switchTo($previous, $meta['hash'] ?? substr(sha1($previous), 0, 16));
         $this->repo->refresh();
-        $dbNote = $this->copyToDatabase();
+        $dbNote = $this->copyToDatabase(full: true);
 
         $build = FeedBuild::query()->create([
             'status' => 'rolled_back',
@@ -555,16 +556,14 @@ class FeedBuilder
      * Copy the live snapshot into the products / stocks tables. A failure is reported and noted in
      * the build message, but the snapshot keeps serving: the API never depends on this copy.
      */
-    private function copyToDatabase(): string
+    private function copyToDatabase(bool $full): string
     {
         $sync = app(FeedDatabaseSync::class);
         if (! $sync->ready()) {
             return ''; // tables not created yet (migration not run)
         }
         try {
-            $r = $sync->sync();
-
-            return sprintf(' Database copy: %d products, %d stock rows.', $r['products'], $r['stocks']);
+            return ' '.$sync->summary($sync->sync($full));
         } catch (Throwable $e) {
             report($e);
 

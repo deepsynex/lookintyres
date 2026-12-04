@@ -44,6 +44,12 @@ return [
         '.' => ['OFFER'],   // "." only in OFFER
     ],
 
+    // Database copy (products / stocks tables): an automatic build (scheduler) only updates these
+    // product fields of products already in the table, plus the stock rows; new products are added
+    // in full. A manual build (Admin → Feed builds → Rebuild now, feed:build --force) copies every
+    // row and field and removes products that left the feed.
+    'auto_db_fields' => ['STOCK', 'SPRICE', 'SPRICE1', 'WPRICE', 'CPRICE', 'CPRICE1'],
+
     // Alert when the feed is older than this many minutes (§11).
     'stale_after_minutes' => 90,
 
