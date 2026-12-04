@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Append-only feed build history (PLAN §3.1 step 7). */
 class FeedBuild extends Model
 {
+    use TracksActor;
+
     public const UPDATED_AT = null;
 
     public const STATUSES = ['built' => 'Built', 'skipped' => 'Skipped', 'rejected' => 'Rejected', 'failed' => 'Failed', 'rolled_back' => 'Rolled back'];

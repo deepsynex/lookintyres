@@ -43,6 +43,25 @@ function buildTestFeed(): array
     return $r;
 }
 
+/** Write the test files and let the next automatic (scheduler) build pick them up. */
+function autoBuild(?array $products = null, ?array $stock = null): array
+{
+    $b = app(FeedBuilder::class);
+    if ($products !== null) {
+        file_put_contents($b->productPath(), json_encode($products));
+    }
+    if ($stock !== null) {
+        file_put_contents($b->stockPath(), json_encode($stock));
+    }
+    touch($b->productPath(), now()->subMinutes(5)->timestamp);
+    touch($b->stockPath(), now()->subMinutes(5)->timestamp);
+    clearstatcache();
+    $r = $b->build(); // no force = the scheduler's build
+    app(FeedRepository::class)->refresh();
+
+    return $r;
+}
+
 function seedApp(): void
 {
     (new DatabaseSeeder)->run();

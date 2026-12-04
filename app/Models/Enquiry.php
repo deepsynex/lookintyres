@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Enquiry extends Model
 {
+    use TracksActor;
+
     public const STATUS_NEW = 0;
 
     public const FORM_CONTACT_US = 'contact_us';

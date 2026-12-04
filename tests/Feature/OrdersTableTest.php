@@ -13,10 +13,11 @@ it('creates the orders and order_items tables with every field from the sheet', 
         'shipping_complete_address', 'customer_notes', 'internal_notes', 'created_at', 'updated_at',
         // checkout "Delivery Details", added later
         'delivery_first_name', 'delivery_last_name', 'delivery_company', 'delivery_mobile', 'delivery_email',
+        'created_by', 'updated_by', // admin id / -1 automatic / null customer, added later
     ])->and(Schema::getColumnListing('order_items'))->toEqualCanonicalizing([
         'id', 'order_id', 'product_id', 'sku', 'product_name', 'product_description', 'quantity', 'unit_price',
         'discount_percent', 'discount_amount', 'tax_percent', 'tax_amount', 'line_subtotal', 'line_total',
-        'warehouse_id', 'item_status', 'created_at', 'updated_at',
+        'warehouse_id', 'item_status', 'created_at', 'updated_at', 'created_by', 'updated_by',
     ]);
 });
 

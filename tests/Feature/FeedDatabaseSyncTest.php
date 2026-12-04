@@ -108,25 +108,6 @@ it('copies the current snapshot with feed:sync-db', function () {
     expect(Product::query()->count())->toBe(5)->and(Stock::query()->count())->toBe(7);
 });
 
-/** Write the test files and let the next automatic (scheduler) build pick them up. */
-function autoBuild(?array $products = null, ?array $stock = null): array
-{
-    $b = app(FeedBuilder::class);
-    if ($products !== null) {
-        file_put_contents($b->productPath(), json_encode($products));
-    }
-    if ($stock !== null) {
-        file_put_contents($b->stockPath(), json_encode($stock));
-    }
-    touch($b->productPath(), now()->subMinutes(5)->timestamp);
-    touch($b->stockPath(), now()->subMinutes(5)->timestamp);
-    clearstatcache();
-    $r = $b->build(); // no force = the scheduler's build
-    app(FeedRepository::class)->refresh();
-
-    return $r;
-}
-
 it('updates only STOCK and the prices on an automatic build, and everything on a manual build', function () {
     buildTestFeed(); // manual: full copy
     $file = json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true);

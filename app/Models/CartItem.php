@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** One line of a customer's shopping cart (table "carts"). Totals are worked out from quantity, price and VAT. */
 class CartItem extends Model
 {
+    use TracksActor;
+
     protected $table = 'carts';
 
     protected $guarded = ['id'];

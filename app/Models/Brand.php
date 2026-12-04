@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
 /** A tyre brand: the code used in the feed (ITBRND, e.g. "BR") and its full name ("BRIDGESTONE"). */
 class Brand extends Model
 {
+    use TracksActor;
+
     protected $fillable = ['code', 'name'];
 
     /** @var array<string, string>|null code => name, loaded once per request */

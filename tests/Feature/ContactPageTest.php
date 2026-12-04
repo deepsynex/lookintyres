@@ -33,6 +33,7 @@ it('creates the hdweb_enquiry table exactly as specified', function () {
     expect(Schema::getColumnListing('hdweb_enquiry'))->toEqualCanonicalizing([
         'enquiry_id', 'name', 'email', 'number', 'enquiry_for', 'message', 'status', 'created_at', 'updated_at',
         'form_type', 'model', 'make', 'year', 'spec', 'current_insurance', 'vehicle', 'tyre_size', 'city',
+        'created_by', 'updated_by', // added later (null = website visitor, else the admin who changed it)
     ])->and(collect(Schema::getIndexes('hdweb_enquiry'))->pluck('name')->all())
         ->toContain('idx_hdweb_email', 'idx_hdweb_status', 'idx_hdweb_created_at', 'idx_hdweb_form_type');
 });

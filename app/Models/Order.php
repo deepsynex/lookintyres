@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,8 @@ use Spatie\Activitylog\Models\Activity;
  */
 class Order extends Model
 {
+    use TracksActor;
+
     public const STATUSES = ['cart', 'pending', 'confirmed', 'processing', 'completed', 'cancelled'];
 
     public const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'refunded'];

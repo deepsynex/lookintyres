@@ -2,6 +2,7 @@
 
 namespace App\Feed;
 
+use App\Support\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -68,6 +69,8 @@ class FeedDatabaseSync
         $now = now()->toDateTimeString();
         $totalIdx = $this->repo->columns()['_total'] ?? null;
         $fields = $full ? [] : array_values(array_unique((array) config('feed.auto_db_fields', [])));
+        // created_by / updated_by: the admin who pressed Rebuild, or -1 = automatic (once the columns exist)
+        $by = Schema::hasColumn('products', 'created_by') ? ['created_by' => Actor::id(), 'updated_by' => Actor::id()] : [];
 
         // code => [raw row exactly as in the file, stock total]
         $feed = [];
@@ -78,9 +81,12 @@ class FeedDatabaseSync
         $insert = []; // full rows (upsert by code)
         $update = []; // field-update rows (upsert by code, only the listed columns)
         $updateColumns = ['data', 'stock_total', 'synced_at', 'updated_at'];
+        if ($by) {
+            $updateColumns[] = 'updated_by';
+        }
         if ($full) {
             foreach ($feed as $code => [$raw, $total]) {
-                $insert[] = self::productRow($code, $raw, $total, $snapshot, $now);
+                $insert[] = self::productRow($code, $raw, $total, $snapshot, $now) + $by;
             }
         } else {
             foreach ($fields as $f) {
@@ -91,7 +97,7 @@ class FeedDatabaseSync
             $existing = DB::table('products')->get(['code', 'data', 'stock_total'])->keyBy('code')->all();
             foreach ($feed as $code => [$raw, $total]) {
                 if (! isset($existing[$code])) {
-                    $insert[] = self::productRow($code, $raw, $total, $snapshot, $now); // new product: in full
+                    $insert[] = self::productRow($code, $raw, $total, $snapshot, $now) + $by; // new product: in full
 
                     continue;
                 }
@@ -106,7 +112,7 @@ class FeedDatabaseSync
                 if ($new === $old && (float) $existing[$code]->stock_total == (float) $total) {
                     continue;
                 }
-                $row = self::productRow($code, $new, $total, $snapshot, $now);
+                $row = self::productRow($code, $new, $total, $snapshot, $now) + $by;
                 $update[] = array_intersect_key($row, array_flip(['code', ...$updateColumns]));
             }
         }
@@ -124,13 +130,13 @@ class FeedDatabaseSync
                 'data' => json_encode($raw, self::JSON),
                 'snapshot_id' => $snapshot,
                 'synced_at' => $now,
-            ];
+            ] + $by;
         }
 
-        $fullColumns = array_values(array_diff(array_keys($insert[0] ?? []), ['code', 'created_at']));
+        $fullColumns = array_values(array_diff(array_keys($insert[0] ?? []), ['code', 'created_at', 'created_by']));
         $removed = 0;
 
-        DB::transaction(function () use ($full, $insert, $update, $fullColumns, $updateColumns, &$stockRows, $snapshot, &$removed) {
+        DB::transaction(function () use ($full, $insert, $update, $fullColumns, $updateColumns, &$stockRows, $snapshot, $by, &$removed) {
             foreach (array_chunk($insert, self::CHUNK) as $chunk) {
                 DB::table('products')->upsert($chunk, ['code'], $fullColumns);
             }
@@ -145,7 +151,7 @@ class FeedDatabaseSync
             // stores: add codes seen for the first time (name filled in by an admin), then link each row
             $now = now();
             $codes = array_values(array_unique(array_column($stockRows, 'location')));
-            DB::table('locations')->insertOrIgnore(array_map(fn ($c) => ['code' => $c, 'created_at' => $now, 'updated_at' => $now], $codes));
+            DB::table('locations')->insertOrIgnore(array_map(fn ($c) => ['code' => $c, 'created_at' => $now, 'updated_at' => $now] + $by, $codes));
             $locationIds = DB::table('locations')->pluck('id', 'code')->all();
             foreach ($stockRows as &$r) {
                 $r['location_id'] = $locationIds[$r['location']] ?? null;

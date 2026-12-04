@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
+use App\Filament\Support\Standard;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use BackedEnum;
@@ -14,10 +15,10 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Notifications\Notification;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Livewire;
@@ -30,6 +31,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
@@ -129,6 +131,7 @@ class OrderResource extends Resource
                     ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
                 TextColumn::make('payment_status')->label('Payment')->badge()->sortable()->toggleable()
                     ->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
+                ...Standard::actorColumns(),
             ])
             ->filters([
                 SelectFilter::make('order_status')->label('Status')->multiple()
@@ -156,14 +159,14 @@ class OrderResource extends Resource
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()
                         ->headerActions([self::editOrderInfoAction()])->schema([
-                        $row('order_date', 'Order date')->dateTime('M j, Y, g:i:s A'),
-                        $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
-                        $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
-                        $row('placed_from', 'Placed from')->state('Customer portal'),
-                        $row('currency', 'Currency'),
-                        $row('customer_notes', 'Customer notes')->placeholder('—'),
-                        $row('internal_notes', 'Internal notes')->placeholder('—')->helperText('Only admins see this.'),
-                    ]),
+                            $row('order_date', 'Order date')->dateTime('M j, Y, g:i:s A'),
+                            $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
+                            $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
+                            $row('placed_from', 'Placed from')->state('Customer portal'),
+                            $row('currency', 'Currency'),
+                            $row('customer_notes', 'Customer notes')->placeholder('—'),
+                            $row('internal_notes', 'Internal notes')->placeholder('—')->helperText('Only admins see this.'),
+                        ]),
                     Section::make('Account information')->compact()->schema([
                         $row('placedBy.name', 'Customer name')->placeholder('—'),
                         $row('placedBy.email', 'Email')->placeholder('—')->copyable()
@@ -227,7 +230,7 @@ class OrderResource extends Resource
         $labels = ['order_date' => 'Order date', 'order_status' => 'Status', 'payment_status' => 'Payment', 'customer_notes' => 'Customer notes', 'internal_notes' => 'Internal notes'];
         $show = fn (string $field, mixed $value) => match ($field) {
             'order_status', 'payment_status' => Str::headline((string) $value),
-            'order_date' => $value ? \Illuminate\Support\Carbon::parse($value)->format('M j, Y g:i A') : '—',
+            'order_date' => $value ? Carbon::parse($value)->format('M j, Y g:i A') : '—',
             default => filled($value) ? '"'.Str::limit((string) $value, 60).'"' : '—',
         };
 

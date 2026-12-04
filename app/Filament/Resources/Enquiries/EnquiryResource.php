@@ -85,6 +85,7 @@ class EnquiryResource extends Resource
                 TextColumn::make('enquiry_for')->label('Enquiry for')->badge()->color('gray')->toggleable()->placeholder('—'),
                 TextColumn::make('form_type')->label('Form')->formatStateUsing(fn ($state) => self::formLabel($state))->toggleable(isToggledHiddenByDefault: true)->sortable(),
                 SelectColumn::make('status')->options(self::STATUSES)->selectablePlaceholder(false)->sortable(),
+                ...Standard::actorColumns(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(self::STATUSES)->multiple(),
@@ -118,7 +119,9 @@ class EnquiryResource extends Resource
             TextEntry::make('number')->label('Phone')->placeholder('—')->copyable(),
             TextEntry::make('enquiry_for')->label('Enquiry for')->placeholder('—'),
             TextEntry::make('status')->badge()->formatStateUsing(fn ($state) => self::STATUSES[$state] ?? $state)
-                ->color(fn ($state) => match ((int) $state) { 0 => 'warning', 1 => 'info', default => 'success' }),
+                ->color(fn ($state) => match ((int) $state) {
+                    0 => 'warning', 1 => 'info', default => 'success'
+                }),
             $optional('city', 'City'),
             $optional('vehicle', 'Vehicle'),
             $optional('make', 'Make'),

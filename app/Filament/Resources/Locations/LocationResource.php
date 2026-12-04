@@ -66,6 +66,7 @@ class LocationResource extends Resource
                 TextColumn::make('stocks_count')->label('Stock rows')->numeric()->sortable(),
                 TextColumn::make('stocks_sum_quantity')->label('Total stock')->numeric(decimalPlaces: 0)->sortable()->placeholder('0'),
                 TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                ...Standard::actorColumns(),
             ])
             ->recordActions([
                 EditAction::make()->iconButton()->tooltip('Edit'),

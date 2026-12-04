@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\Brand;
+use App\Support\Actor;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 /**
@@ -24,17 +26,18 @@ class BrandSeeder extends Seeder
         }
 
         $now = now();
+        $by = Schema::hasColumn('brands', 'created_by') ? ['created_by' => Actor::id(), 'updated_by' => Actor::id()] : []; // -1 = automatic
         $rows = [];
         foreach ($list as $code => $name) {
             $code = trim((string) $code);
             $name = trim((string) $name);
             if ($code !== '' && $name !== '') {
-                $rows[] = ['code' => $code, 'name' => $name, 'created_at' => $now, 'updated_at' => $now];
+                $rows[] = ['code' => $code, 'name' => $name, 'created_at' => $now, 'updated_at' => $now] + $by;
             }
         }
 
         foreach (array_chunk($rows, 200) as $chunk) {
-            DB::table('brands')->upsert($chunk, ['code'], ['name', 'updated_at']);
+            DB::table('brands')->upsert($chunk, ['code'], $by ? ['name', 'updated_at', 'updated_by'] : ['name', 'updated_at']);
         }
         Brand::flushMap();
     }

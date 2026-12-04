@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Models\User;
+use App\Support\Actor;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -62,6 +63,22 @@ class Standard
             TextColumn::make('updater.name')->label('Updated by')->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('deleted_at')->label('Deleted')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+        ];
+    }
+
+    /**
+     * Created by / Updated by for tables with App\Models\Concerns\TracksActor: the admin's name,
+     * "Automatic" (-1: feed build, scheduler) or "—" (customer / website). Hidden by default.
+     */
+    public static function actorColumns(): array
+    {
+        return [
+            TextColumn::make('created_by')->label('Created by')->placeholder('—')
+                ->formatStateUsing(fn ($state) => Actor::label($state))
+                ->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('updated_by')->label('Updated by')->placeholder('—')
+                ->formatStateUsing(fn ($state) => Actor::label($state))
+                ->toggleable(isToggledHiddenByDefault: true),
         ];
     }
 

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksActor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** One line of an order (table "order_items", from Lookin-Orders_and_Order_Items_Table_Fields.xlsx). */
 class OrderItem extends Model
 {
+    use TracksActor;
+
     public const STATUSES = ['active', 'cancelled', 'fulfilled'];
 
     protected $guarded = ['id'];

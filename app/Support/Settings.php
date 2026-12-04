@@ -56,7 +56,7 @@ class Settings
     public static function set(array $values): void
     {
         foreach ($values as $key => $value) {
-            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value, 'updated_by' => auth('web')->id()]);
+            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         }
         self::flush();
     }
