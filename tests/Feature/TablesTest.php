@@ -1,24 +1,30 @@
 <?php
 
+use App\Filament\Exports\ClientApiRequestLogExporter;
 use App\Filament\Pages\ApiFields;
 use App\Filament\Pages\FeedProducts;
-use App\Filament\Pages\FeedStock;
 use App\Filament\Resources\Activities\Pages\ListActivities;
+use App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource;
 use App\Filament\Resources\ApiRequestLogs\Pages\ListApiRequestLogs;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
 use App\Filament\Resources\Companies\RelationManagers\RequestLogsRelationManager;
 use App\Filament\Resources\Companies\RelationManagers\UsersRelationManager;
+use App\Filament\Resources\Enquiries\Pages\ManageEnquiries;
 use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
+use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Users\Pages\ManageUsers;
+use App\Models\ApiRequestLog;
 use App\Models\Company;
 use App\Models\CompanyUser;
+use App\Models\Product;
 use App\Portal\Pages\MyFields;
 use App\Portal\Pages\ProductBrowser;
 use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
 use App\Portal\Resources\UsageLogs\Pages\ListUsageLogs;
 use App\Support\Settings;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 /*
@@ -62,14 +68,13 @@ it('sorts every column of every admin table and paginates', function (string $cl
     assertEveryColumnSorts(Livewire::actingAs(superAdmin())->test($class, $params), class_basename($class));
 })->with([
     'companies' => [ListCompanies::class],
-    'orders' => [\App\Filament\Resources\Orders\Pages\ListOrders::class],
-    'enquiries' => [\App\Filament\Resources\Enquiries\Pages\ManageEnquiries::class],
+    'orders' => [ListOrders::class],
+    'enquiries' => [ManageEnquiries::class],
     'admin users' => [ManageUsers::class],
     'feed builds' => [ListFeedBuilds::class],
     'api logs' => [ListApiRequestLogs::class],
     'activity log' => [ListActivities::class],
     'feed products' => [FeedProducts::class],
-    'feed stock' => [FeedStock::class],
     'api fields' => [ApiFields::class],
     'company → portal users' => [UsersRelationManager::class, true],
     'company → API usage' => [RequestLogsRelationManager::class, true],
@@ -84,7 +89,7 @@ it('sorts every column of every portal table and paginates', function (string $c
     'users' => [ManageCompanyUsers::class],
     'my fields' => [MyFields::class],
     'product browser' => [ProductBrowser::class],
-    'my orders' => [\App\Portal\Resources\Orders\Pages\ListOrders::class],
+    'my orders' => [App\Portal\Resources\Orders\Pages\ListOrders::class],
 ]);
 
 it('really reverses the order when sorting', function () {
@@ -93,9 +98,12 @@ it('really reverses the order when sorting', function () {
         ->sortTable('company_name')->assertCanSeeTableRecords([$alpha, $this->company], inOrder: true)
         ->sortTable('company_name', 'desc')->assertCanSeeTableRecords([$this->company, $alpha], inOrder: true);
 
-    Livewire::actingAs(superAdmin())->test(FeedStock::class)
-        ->sortTable('STOCK')->assertCanSeeTableRecords(['A3@003', 'A2@002'], inOrder: true)   // -2 before 0
-        ->sortTable('STOCK', 'desc')->assertCanSeeTableRecords(['ZZ9@004', 'A1@002'], inOrder: true); // 7 before 6
+    // feed products: stock per store (A1 4 @001 + 6 @002, A5 1 @001 + 2 @003)
+    $p = fn (string $code) => Product::query()->where('code', $code)->firstOrFail();
+    Livewire::actingAs(superAdmin())->test(FeedProducts::class)
+        ->filterTable('store', ['001'])
+        ->sortTable('store_001')->assertCanSeeTableRecords([$p('A5'), $p('A1')], inOrder: true)  // 1 before 4
+        ->sortTable('store_001', 'desc')->assertCanSeeTableRecords([$p('A1'), $p('A5')], inOrder: true);
 });
 
 it('paginates with 25 rows by default and lets users pick 10 to 250', function () {
@@ -105,12 +113,12 @@ it('paginates with 25 rows by default and lets users pick 10 to 250', function (
 });
 
 it('shows the network, location and client fields as API log columns', function () {
-    $withUa = \App\Models\ApiRequestLog::query()->latest('id')->firstOrFail();
+    $withUa = ApiRequestLog::query()->latest('id')->firstOrFail();
     // logs are append-only (the model refuses edits), so the test data is set in the table directly
-    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $withUa->id)->update(['country' => 'United Arab Emirates', 'country_code' => 'AE', 'region' => 'Dubai', 'city' => 'Dubai', 'isp' => 'Emirates Telecom', 'asn' => 5384,
+    DB::table('api_request_logs')->where('id', $withUa->id)->update(['country' => 'United Arab Emirates', 'country_code' => 'AE', 'region' => 'Dubai', 'city' => 'Dubai', 'isp' => 'Emirates Telecom', 'asn' => 5384,
         'user_agent' => 'PostmanRuntime/7.39.0', 'client_tool' => 'Postman', 'host' => 'api.hditsolutions.com']);
-    $noUa = \App\Models\ApiRequestLog::query()->whereKeyNot($withUa->id)->firstOrFail();
-    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $noUa->id)->update(['user_agent' => null]);
+    $noUa = ApiRequestLog::query()->whereKeyNot($withUa->id)->firstOrFail();
+    DB::table('api_request_logs')->where('id', $noUa->id)->update(['user_agent' => null]);
 
     Livewire::actingAs(superAdmin())->test(ListApiRequestLogs::class)
         ->assertCanSeeTableRecords([$withUa])->assertTableColumnStateSet('country', 'United Arab Emirates', $withUa)
@@ -123,8 +131,8 @@ it('shows the network, location and client fields as API log columns', function 
 });
 
 it('hides the network, location and client fields from the customer', function () {
-    $log = \App\Models\ApiRequestLog::query()->where('company_id', $this->company->id)->latest('id')->firstOrFail();
-    \Illuminate\Support\Facades\DB::table('api_request_logs')->where('id', $log->id)->update(['ip' => '189.72.177.68', 'country' => 'Brazil', 'user_agent' => 'PostmanRuntime/7.39.0']);
+    $log = ApiRequestLog::query()->where('company_id', $this->company->id)->latest('id')->firstOrFail();
+    DB::table('api_request_logs')->where('id', $log->id)->update(['ip' => '189.72.177.68', 'country' => 'Brazil', 'user_agent' => 'PostmanRuntime/7.39.0']);
 
     // customer portal: no such columns, filters or detail sections, and not in the export
     Filament::setCurrentPanel(Filament::getPanel('portal'));
@@ -137,11 +145,11 @@ it('hides the network, location and client fields from the customer', function (
     foreach (['ip', 'country_code', 'city', 'browser', 'user_agent', 'ip_allowed'] as $filter) {
         expect($portal->instance()->getTable()->getFilter($filter))->toBeNull("filter $filter present");
     }
-    $sections = fn (bool $admin) => collect(\App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource::detail($admin))
+    $sections = fn (bool $admin) => collect(ApiRequestLogResource::detail($admin))
         ->filter(fn ($s) => ! $s->isHidden())->map(fn ($s) => $s->getHeading())->values()->all();
     expect($sections(false))->toBe(['Request', 'Result'])
         ->and($sections(true))->toBe(['Request', 'Result', 'Network & location', 'Client']);
-    expect(collect(\App\Filament\Exports\ClientApiRequestLogExporter::getColumns())->map->getName()->all())
+    expect(collect(ClientApiRequestLogExporter::getColumns())->map->getName()->all())
         ->not->toContain('ip')->not->toContain('country')->not->toContain('user_agent')->toContain('endpoint');
 
     // admin still sees everything

@@ -13,6 +13,8 @@ use App\Mail\CompanyNoticeMail;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\FeedBuild;
+use App\Models\Location;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
@@ -39,7 +41,7 @@ it('renders every admin page for a Super Admin', function (string $url) {
     $this->actingAs(superAdmin())->get(str_replace('{company}', (string) $company->id, $url))->assertOk();
 })->with([
     '/admin', '/admin/companies', '/admin/companies/create', '/admin/companies/{company}', '/admin/companies/{company}/edit',
-    '/admin/users', '/admin/api-fields', '/admin/feed-products', '/admin/feed-stock',
+    '/admin/users', '/admin/api-fields', '/admin/feed-products',
     '/admin/feed-builds', '/admin/api-request-logs', '/admin/activities', '/admin/settings', '/admin/profile',
 ]);
 
@@ -54,7 +56,7 @@ it('keeps Staff out of users and settings, and hides keys and cost fields', func
         ->assertActionHidden('viewKey');
 
     Livewire::actingAs($staff)->test(FeedProducts::class)
-        ->assertCanSeeTableRecords(['A1'])
+        ->assertCanSeeTableRecords([Product::query()->where('code', 'A1')->firstOrFail()])
         ->assertTableColumnExists('ITCODE')->assertTableColumnExists('ITDESC')   // headers = JSON keys
         ->assertTableColumnDoesNotExist('WAVRG')
         ->assertTableColumnDoesNotExist('SPRICE');
@@ -141,14 +143,30 @@ it('builds the feed from the Feed Builds page', function () {
     expect(FeedBuild::query()->where('status', 'built')->whereNotNull('triggered_by')->exists())->toBeTrue();
 });
 
-it('filters the feed browser with the API engine', function () {
+it('filters and searches the feed browser (database copy)', function () {
+    $p = fn (string ...$codes) => Product::query()->whereIn('code', $codes)->get();
     Livewire::actingAs(superAdmin())->test(FeedProducts::class)
         ->filterTable('brand', ['BR'])
-        ->assertCanSeeTableRecords(['A2', 'A3'])
-        ->assertCanNotSeeTableRecords(['A1', 'A4'])
+        ->assertCanSeeTableRecords($p('A2', 'A3'))
+        ->assertCanNotSeeTableRecords($p('A1', 'A4'))
         ->searchTable('POTENZA')
-        ->assertCanSeeTableRecords(['A3'])
-        ->assertCanNotSeeTableRecords(['A2']);
+        ->assertCanSeeTableRecords($p('A3'))
+        ->assertCanNotSeeTableRecords($p('A2'));
+});
+
+it('shows the stock per store after STOCK, headed with the store name', function () {
+    Location::query()->where('code', '001')->update(['name' => 'MAIN WAREHOUSE']);
+    Location::flushMap();
+    $lw = Livewire::actingAs(superAdmin())->test(FeedProducts::class);
+    $names = array_keys($lw->instance()->getTable()->getColumns());
+    $at = array_search('STOCK', $names, true);
+    expect(array_slice($names, $at + 1, 4))->toBe(['store_001', 'store_002', 'store_003', 'store_004'])
+        ->and($lw->instance()->getTable()->getColumn('store_001')->getLabel())->toBe('001 · MAIN WAREHOUSE');
+
+    $a1 = Product::query()->where('code', 'A1')->firstOrFail();
+    $lw->assertTableColumnStateSet('store_001', 4, $a1)
+        ->assertTableColumnStateSet('store_002', 6, $a1)
+        ->assertTableColumnStateSet('store_003', null, $a1);
 });
 
 it('seeds reference data only: no demo company, no demo users, no known passwords', function () {

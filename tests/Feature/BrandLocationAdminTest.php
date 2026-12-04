@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Location;
 use App\Models\Stock;
 use App\Support\Settings;
+use Database\Seeders\LocationSeeder;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
@@ -61,11 +62,27 @@ it('edits and deletes a brand', function () {
 
 // ---- Locations --------------------------------------------------------
 
+it('loads the 17 stores of the ERP list with their names', function () {
+    expect(Location::query()->count())->toBe(17)
+        ->and(Location::nameFor('001'))->toBe('MAIN WAREHOUSE IND#10')
+        ->and(Location::nameFor('SA'))->toBe('NEW STORE SAJJA A-18')
+        ->and(Location::query()->distinct()->pluck('created_by')->all())->toBe([-1]);
+
+    // loading the list again only refreshes the names
+    Location::query()->where('code', '002')->update(['name' => 'Old name', 'is_active' => false]);
+    (new LocationSeeder)->run();
+    $store = Location::query()->where('code', '002')->first();
+    expect($store->name)->toBe('WAREHOUSE H 19')->and($store->is_active)->toBeFalse()
+        ->and(Location::query()->count())->toBe(17);
+});
+
 it('adds each store of the stock file to locations and links the stock rows', function () {
+    Location::query()->where('code', '004')->delete(); // a store that is not in the list yet
     useTestFeed();
     buildTestFeed();
 
-    expect(Location::query()->orderBy('code')->pluck('code')->all())->toBe(['001', '002', '003', '004'])
+    expect(Location::query()->where('code', '004')->value('name'))->toBeNull()   // added, no name yet
+        ->and(Location::query()->count())->toBe(17)
         ->and(Stock::query()->whereNull('location_id')->count())->toBe(0);
 
     $store = Location::query()->where('code', '002')->firstOrFail();
@@ -86,21 +103,24 @@ it('keeps store names and ids when the feed is built again', function () {
     expect(buildTestFeed()['status'])->toBe('built');
 
     expect(Location::query()->where('code', '001')->value('name'))->toBe('Main Store')
-        ->and(Location::query()->count())->toBe(4)
+        ->and(Location::query()->count())->toBe(17)
         ->and(Stock::query()->where('location', '001')->pluck('location_id')->unique()->all())->toBe([$store->id])
-        ->and(Location::label('001'))->toBe('001 · Main Store')
-        ->and(Location::label('002'))->toBe('002');
+        ->and(Location::label('001'))->toBe('001 · Main Store');
+    Location::query()->where('code', '002')->update(['name' => null]);
+    Location::flushMap();
+    expect(Location::label('002'))->toBe('002');
 });
 
 it('lists, adds, renames and deletes locations in the admin', function () {
+    Location::query()->where('code', '004')->delete();
     useTestFeed();
-    buildTestFeed();
+    buildTestFeed(); // 004 comes back without a name
     $this->actingAs(superAdmin())->get('/admin/locations')->assertOk()->assertSee('No name yet');
 
     $lw = Livewire::actingAs(superAdmin())->test(ManageLocations::class);
-    $lw->callAction('create', ['code' => ' 009 ', 'name' => 'Warehouse Nine'])->assertHasNoActionErrors();
+    $lw->callAction('create', ['code' => ' X99 ', 'name' => 'Warehouse Nine'])->assertHasNoActionErrors();
     $lw->callAction('create', ['code' => '001', 'name' => 'Copy'])->assertHasActionErrors(['code' => 'unique']);
-    expect(Location::query()->where('code', '009')->value('name'))->toBe('Warehouse Nine');
+    expect(Location::query()->where('code', 'X99')->value('name'))->toBe('Warehouse Nine');
 
     $store = Location::query()->where('code', '001')->firstOrFail();
     Livewire::actingAs(superAdmin())->test(ManageLocations::class)

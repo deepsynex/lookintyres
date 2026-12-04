@@ -11,6 +11,7 @@ use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\CompanyUser;
 use App\Models\Order;
+use App\Models\Product;
 use App\Notifications\PortalResetPassword;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Livewire\CartButton;
@@ -452,7 +453,7 @@ it('hides products without stock on the customer side only', function () {
 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Livewire::actingAs(superAdmin())->test(FeedProducts::class)
-        ->assertCanSeeTableRecords(['A1', 'A2', 'A3']); // admin still sees every product
+        ->assertCanSeeTableRecords(Product::query()->whereIn('code', ['A1', 'A2', 'A3'])->get()); // admin still sees every product
 });
 
 it('shows the cart in the top bar and on the Product browser, not in the sidebar', function () {
