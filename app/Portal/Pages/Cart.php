@@ -3,6 +3,7 @@
 namespace App\Portal\Pages;
 
 use App\Feed\FeedRepository;
+use App\Feed\ShopFeed;
 use App\Models\Brand;
 use App\Models\CartItem;
 use App\Portal\Livewire\CartButton;
@@ -91,12 +92,12 @@ class Cart extends Page
         }
         $user = Portal::user();
         $allowed = $user?->locationList();
-        $feed = app(FeedRepository::class);
+        $feed = ShopFeed::repo(); // database tables, like the Shop
         // brands switched off in the admin: no stock (the line shows as unavailable)
         $codes = array_values(array_filter($codes, fn ($c) => ! (($row = $feed->product((string) $c)) && Brand::isDisabled($feed->rawProduct($row)['ITBRND'] ?? null))));
         $wanted = array_flip($codes);
         $perStore = [];
-        foreach (app(FeedRepository::class)->stock() as $r) {
+        foreach ($feed->stock() as $r) {
             $code = (string) $r[FeedRepository::S_CODE];
             $store = (string) $r[FeedRepository::S_WAREHOUSE];
             if (isset($wanted[$code]) && $store !== '' && ($allowed === null || in_array($store, $allowed, true))) {

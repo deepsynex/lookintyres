@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Exceptions\ApiException;
+use App\Feed\DatabaseFeed;
 use App\Feed\FeedExport;
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
@@ -421,7 +422,7 @@ trait BrowsesFeed
             ->modalHeading('Export products')
             ->modalDescription(function () {
                 $in = $this->feedQueryInput();
-                $n = number_format(FeedExport::count($this->feedFields(), $in['filters'], $in['search']));
+                $n = number_format(FeedExport::count($this->feedFields(), $in['filters'], $in['search'], $this->feedSource()));
                 $labels = $this->feedFilterLabels();
 
                 return $labels ? "Exporting $n records with filters: ".implode(', ', $labels).'.' : "No filter applied: exporting ALL $n records.";
@@ -446,9 +447,10 @@ trait BrowsesFeed
                     'columns' => $data['columns'], 'format' => $data['format'], 'module' => $this->exportModule(),
                     'user' => $this->exportUser()?->email ?? '', 'filter_labels' => $this->feedFilterLabels(),
                     'raw' => $this->usesJsonKeys(),
+                    'source' => $this->feedSource(),
                 ];
                 $fields = $this->feedFields();
-                $n = FeedExport::count($fields, $in['filters'], $in['search']);
+                $n = FeedExport::count($fields, $in['filters'], $in['search'], $this->feedSource());
                 $this->logFeedExport($spec, $n);
 
                 if ($n > FeedExport::SYNC_LIMIT) {
@@ -460,6 +462,12 @@ trait BrowsesFeed
 
                 return response()->download(FeedExport::write($fields, $spec))->deleteFileAfterSend();
             });
+    }
+
+    /** "database" when this page reads the database tables (DatabaseFeed), for the export. */
+    protected function feedSource(): ?string
+    {
+        return $this->feed() instanceof DatabaseFeed ? 'database' : null;
     }
 
     protected function exportUser(): ?Model

@@ -21,6 +21,7 @@ return [
     // Private working folders (never web-accessible).
     'work_dir' => 'feed-work',
     'cache_dir' => 'feed-cache',
+    'db_cache_dir' => 'feed-db-cache', // the Shop's files built from the database tables (DatabaseFeed)
 
     // A file is only used once its size + mtime stayed unchanged this long (§3.1 step 2).
     'stable_seconds' => (int) env('FEED_STABLE_SECONDS', 60),

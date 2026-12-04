@@ -4,8 +4,10 @@ namespace App\Portal\Pages;
 
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
+use App\Feed\ShopFeed;
 use App\Filament\Support\BrowsesFeed;
 use App\Models\Brand;
+use App\Models\Location;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
@@ -122,10 +124,43 @@ class ProductBrowser extends Page implements HasTable
         return FieldSet::sensitiveJsonKeys();
     }
 
-    /** The signed-in user's locations: only stock (and products stocked) there; null = every location. */
+    /** Products and stock come from the database tables (App\Feed\ShopFeed), like the cart and checkout. */
+    protected function feed(): FeedRepository
+    {
+        return $this->shopFeed ??= ShopFeed::repo();
+    }
+
+    private ?FeedRepository $shopFeed = null;
+
+    /**
+     * The signed-in user's locations: only stock (and products stocked) there; null = every location.
+     * The Location filter narrows it to one store.
+     */
     protected function allowedLocations(): ?array
     {
-        return Portal::user()?->locationList();
+        $list = Portal::user()?->locationList();
+        $picked = $this->tableFilters['location']['value'] ?? null;
+        if (! filled($picked)) {
+            return $list;
+        }
+
+        return $list === null || in_array((string) $picked, $list, true) ? [(string) $picked] : ['__none__'];
+    }
+
+    /**
+     * Location filter: the stores this user may see (their own stores, else every store in the feed),
+     * without disabled ones, shown with their names.
+     *
+     * @return array<string, string>
+     */
+    public function locationOptions(): array
+    {
+        $codes = Portal::user()?->locationList()
+            ?? array_map('strval', array_keys($this->feed()->available() ? ($this->feed()->facets()['_warehouse'] ?? []) : []));
+        $codes = array_values(array_diff($codes, ['__none__'], Location::disabledCodes()));
+        natsort($codes);
+
+        return collect($codes)->mapWithKeys(fn ($c) => [$c => Location::label($c)])->all();
     }
 
     /** Brands switched off in Admin → Feed → Brands are not shown to customers. */
@@ -209,6 +244,8 @@ class ProductBrowser extends Page implements HasTable
             TernaryFilter::make('has_offer')->label('Offer')->placeholder('With/Without Offer')
                 ->trueLabel('With Offer')->falseLabel('Without Offer')->native(false)
                 ->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+            SelectFilter::make('location')->label('Location')->placeholder('All Locations')->native(false)->searchable()
+                ->options(fn () => $this->locationOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
             SelectFilter::make('brand')->label('Brand')->placeholder('All Brands')->native(false)->searchable()
                 ->options(fn () => $this->brandOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
             SelectFilter::make('year')->label('Year')->placeholder('All Year')->native(false)
@@ -222,7 +259,7 @@ class ProductBrowser extends Page implements HasTable
     {
         return $table->searchable(false) // the keyword box in the filter bar is the search
             ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 5]) // one row on wide screens (widths: theme.css .lit-pb-filters)
+            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6]) // one row on wide screens (widths: theme.css .lit-pb-filters)
             ->extraAttributes(['class' => 'lit-pb-filters']);
     }
 

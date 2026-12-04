@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Feed\DatabaseFeed;
+use App\Feed\DatabaseSnapshotStore;
 use App\Feed\FeedRepository;
+use App\Feed\ShopFeed;
 use App\Feed\SnapshotStore;
+use App\Filament\Auth\ThrottledLogin;
 use App\Http\Responses\LoginResponse;
 use App\Models\CompanyUser;
 use App\Models\User;
+use App\Support\Cart;
 use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
 use Filament\Tables\Columns\IconColumn;
@@ -18,6 +23,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SnapshotStore::class);
         $this->app->singleton(FeedRepository::class);
+        // customer Shop / cart / checkout: products and stock from the database tables
+        $this->app->singleton(DatabaseSnapshotStore::class);
+        $this->app->singleton(DatabaseFeed::class);
+        $this->app->when(Cart::class)->needs(FeedRepository::class)->give(fn () => ShopFeed::repo());
         // after login: dealers land on Products, admins on their dashboard
         $this->app->bind(\Filament\Auth\Http\Responses\Contracts\LoginResponse::class, LoginResponse::class);
     }
@@ -39,8 +49,8 @@ class AppServiceProvider extends ServiceProvider
         // APP_URL can never send visitors to another domain.
         $root = $this->app->isProduction() ? self::rootUrl((string) config('app.url')) : null;
         if ($root && ($this->app->runningInConsole() || parse_url($root, PHP_URL_HOST) === request()->getHost())) {
-            \Illuminate\Support\Facades\URL::forceRootUrl($root);
-            \Illuminate\Support\Facades\URL::forceScheme((string) parse_url($root, PHP_URL_SCHEME) ?: 'https');
+            URL::forceRootUrl($root);
+            URL::forceScheme((string) parse_url($root, PHP_URL_SCHEME) ?: 'https');
         }
 
         /*
@@ -80,7 +90,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Record last login (admin + portal); portal logins also go to the activity log (§8.4).
         // a password reset unlocks an account locked by too many failed logins
-        Event::listen(PasswordReset::class, fn (PasswordReset $e) => \App\Filament\Auth\ThrottledLogin::unlockAccount($e->user->email ?? null));
+        Event::listen(PasswordReset::class, fn (PasswordReset $e) => ThrottledLogin::unlockAccount($e->user->email ?? null));
 
         Event::listen(Login::class, function (Login $e) {
             $user = $e->user;

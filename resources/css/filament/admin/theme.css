@@ -142,7 +142,7 @@
 /* customer Product browser filter bar: keyword | With/Without Offer | Brand | Year | Origin in one row */
 @media (min-width: 80rem) {
     .lit-pb-filters .fi-ta-filters > .fi-grid {
-        --cols-xl: minmax(0, 2.2fr) minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+        --cols-xl: minmax(0, 2.2fr) minmax(0, 1.35fr) minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) !important; /* keyword, offer, location, brand, year, origin */
         @apply gap-4;
     }
 }

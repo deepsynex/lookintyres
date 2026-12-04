@@ -1,5 +1,6 @@
 <?php
 
+use App\Feed\DatabaseFeed;
 use App\Feed\FeedBuilder;
 use App\Feed\FeedRepository;
 use App\Models\Company;
@@ -25,8 +26,9 @@ function useTestFeed(?string $product = null, ?string $stock = null): void
         'feed.stock_path' => 'feed-test/stock.json',
         'feed.work_dir' => 'feed-work-test',
         'feed.cache_dir' => 'feed-cache-test',
+        'feed.db_cache_dir' => 'feed-db-cache-test',
     ]);
-    foreach (['feed-test', 'feed-work-test', 'feed-cache-test'] as $d) {
+    foreach (['feed-test', 'feed-work-test', 'feed-cache-test', 'feed-db-cache-test'] as $d) {
         File::deleteDirectory(storage_path("app/private/$d"));
     }
     File::ensureDirectoryExists(storage_path('app/private/feed-test'));
@@ -39,6 +41,7 @@ function buildTestFeed(): array
 {
     $r = app(FeedBuilder::class)->build(force: true);
     app(FeedRepository::class)->refresh();
+    app(DatabaseFeed::class)->refresh();
 
     return $r;
 }

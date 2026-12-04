@@ -563,7 +563,16 @@ class FeedBuilder
             return ''; // tables not created yet (migration not run)
         }
         try {
-            return ' '.$sync->summary($sync->sync($full));
+            $note = ' '.$sync->summary($sync->sync($full));
+            try {
+                $db = app(DatabaseFeed::class);
+                $db->refresh();
+                $db->warm(); // the Shop's files for the new data, so customers do not wait for them
+            } catch (Throwable $e) {
+                report($e);
+            }
+
+            return $note;
         } catch (Throwable $e) {
             report($e);
 

@@ -24,7 +24,7 @@ class FeedExport
      */
     public static function write(FieldSet $fields, array $spec): string
     {
-        $repo = app(FeedRepository::class);
+        $repo = self::repo($spec['source'] ?? null);
         $cols = $repo->columns();
         $query = (new ProductQuery($fields, $cols))
             ->filter($spec['filters'] ?? [])
@@ -92,10 +92,16 @@ class FeedExport
     }
 
     /** Count for the "Exporting N records with filters…" dialog. */
-    public static function count(FieldSet $fields, array $filters, ?string $search): int
+    public static function count(FieldSet $fields, array $filters, ?string $search, ?string $source = null): int
     {
-        $repo = app(FeedRepository::class);
+        $repo = self::repo($source);
 
         return count((new ProductQuery($fields, $repo->columns()))->filter($filters)->search($search)->run($repo->products()));
+    }
+
+    /** "database" = the database tables (customer Shop), otherwise the FTP-file snapshot. */
+    private static function repo(?string $source): FeedRepository
+    {
+        return $source === 'database' ? ShopFeed::repo() : app(FeedRepository::class);
     }
 }
