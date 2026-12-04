@@ -15,11 +15,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /** Company page → Users tab: customer portal logins (PLAN §8.4 "How accounts are created"). */
@@ -92,9 +94,37 @@ class UsersRelationManager extends RelationManager
                         PortalInvitation::send($record);
                         Notification::make()->success()->title("Invitation sent to {$record->email}")->send();
                     }),
+                self::setPasswordAction(),
                 ...Standard::recordActions(view: false),
             ])
             ->toolbarActions(Standard::bulkActions())
             ->modifyQueryUsing(fn ($query) => $query->withoutGlobalScopes([SoftDeletingScope::class]));
+    }
+
+    /**
+     * Set a new password for a portal user. Saved passwords are stored as a one-way hash and can
+     * never be shown; the new one is visible (eye icon) and copyable here until the form is saved.
+     * The user's other sessions end (AuthenticateSession) because the password hash changes.
+     */
+    public static function setPasswordAction(): Action
+    {
+        return Action::make('setPassword')->label('Change password')
+            ->icon('heroicon-o-key')->color('gray')->iconButton()->tooltip('Change password')
+            ->visible(fn (CompanyUser $r) => ! $r->trashed())
+            ->modalHeading(fn (CompanyUser $r) => "Change password: {$r->name}")
+            ->modalDescription('Saved passwords cannot be shown (they are stored with one-way encryption). Type or generate a new one, copy it and give it to the user.')
+            ->modalSubmitActionLabel('Save password')
+            ->schema([
+                TextInput::make('password')->label('New password')
+                    ->password()->revealable()->copyable(copyMessage: 'Password copied')
+                    ->required()->minLength(8)->maxLength(100)
+                    ->suffixAction(Action::make('generate')->icon('heroicon-o-sparkles')->tooltip('Generate a password')
+                        ->action(fn (Set $set) => $set('password', Str::password(12, symbols: false)))),
+            ])
+            ->action(function (CompanyUser $record, array $data) {
+                $record->forceFill(['password' => $data['password']])->save();
+                Notification::make()->success()->title("Password changed for {$record->email}")
+                    ->body('Give the new password to the user. It cannot be shown again.')->send();
+            });
     }
 }
