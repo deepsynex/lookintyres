@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * `php artisan feed:sync-db`.
  *
  * Products are upserted by code (ids stay the same between builds) and codes that left the feed are
- * deleted; stock rows are replaced. Everything runs in one transaction: readers see the old copy or
+ * deleted; stock rows are replaced and linked to their store (locations, new codes added). Everything runs in one transaction: readers see the old copy or
  * the new one, never half of each.
  */
 class FeedDatabaseSync
@@ -25,7 +25,7 @@ class FeedDatabaseSync
     /** False until the tables exist (code deployed before the migration ran): the sync is skipped. */
     public function ready(): bool
     {
-        return Schema::hasTable('products') && Schema::hasTable('stocks');
+        return Schema::hasTable('products') && Schema::hasTable('stocks') && Schema::hasTable('locations');
     }
 
     /**
@@ -88,12 +88,22 @@ class FeedDatabaseSync
         $update = array_values(array_diff(array_keys($productRows[0] ?? ['code' => 1]), ['code', 'created_at']));
         $removed = 0;
 
-        DB::transaction(function () use ($productRows, $stockRows, $update, $snapshot, &$removed) {
+        DB::transaction(function () use ($productRows, &$stockRows, $update, $snapshot, &$removed) {
             foreach (array_chunk($productRows, self::CHUNK) as $chunk) {
                 DB::table('products')->upsert($chunk, ['code'], $update);
             }
             // codes no longer in the feed
             $removed = DB::table('products')->where(fn ($q) => $q->whereNull('snapshot_id')->orWhere('snapshot_id', '!=', $snapshot))->delete();
+
+            // stores: add codes seen for the first time (name filled in by an admin), then link each row
+            $now = now();
+            $codes = array_values(array_unique(array_column($stockRows, 'location')));
+            DB::table('locations')->insertOrIgnore(array_map(fn ($c) => ['code' => $c, 'created_at' => $now, 'updated_at' => $now], $codes));
+            $locationIds = DB::table('locations')->pluck('id', 'code')->all();
+            foreach ($stockRows as &$r) {
+                $r['location_id'] = $locationIds[$r['location']] ?? null;
+            }
+            unset($r);
 
             DB::table('stocks')->delete();
             foreach (array_chunk($stockRows, self::CHUNK) as $chunk) {

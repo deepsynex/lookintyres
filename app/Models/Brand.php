@@ -13,6 +13,13 @@ class Brand extends Model
     /** @var array<string, string>|null code => name, loaded once per request */
     private static ?array $map = null;
 
+    protected static function booted(): void
+    {
+        // the Shop reads the cached list: forget it after every change made in the admin
+        static::saved(fn () => self::flushMap());
+        static::deleted(fn () => self::flushMap());
+    }
+
     /**
      * Every brand as code => full name. Empty while the brands table does not exist yet (the codes
      * are then shown as they are).

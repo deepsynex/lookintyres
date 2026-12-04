@@ -24,6 +24,12 @@ class Stock extends Model
         ];
     }
 
+    /** The store (locations row). Named store() because `location` is the code column. */
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id');
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_code', 'code');
