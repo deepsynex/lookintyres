@@ -7,6 +7,7 @@ use App\Models\Location;
 use App\Models\Stock;
 use App\Support\Settings;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -111,4 +112,14 @@ it('lists, adds, renames and deletes locations in the admin', function () {
         ->callAction(TestAction::make('delete')->table($store));
     expect(Location::query()->whereKey($store->id)->exists())->toBeFalse()
         ->and(Stock::query()->where('location', '001')->whereNotNull('location_id')->count())->toBe(0); // unlinked, not deleted
+});
+
+it('hides the Brands and Locations pages until their tables exist', function () {
+    Schema::table('stocks', fn ($t) => $t->dropConstrainedForeignId('location_id'));
+    Schema::drop('locations');
+    Schema::drop('brands');
+
+    $this->actingAs(superAdmin())->get('/admin/brands')->assertForbidden();
+    $this->actingAs(superAdmin())->get('/admin/locations')->assertForbidden();
+    $this->actingAs(superAdmin())->get('/admin')->assertOk()->assertDontSee('/admin/brands')->assertDontSee('/admin/locations');
 });

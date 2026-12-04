@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Schema as DbSchema;
 use UnitEnum;
 
 /**
@@ -33,6 +34,12 @@ class LocationResource extends Resource
     protected static ?int $navigationSort = 5;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    /** Hidden until the database update has created the table. */
+    public static function canViewAny(): bool
+    {
+        return DbSchema::hasTable('locations');
+    }
 
     public static function form(Schema $schema): Schema
     {
