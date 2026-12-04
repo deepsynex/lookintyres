@@ -212,8 +212,11 @@ class FeedBuilder
 
             $ms = (int) ((hrtime(true) - $started) / 1e6);
 
-            // 7. record
-            return $this->record('built', $sig, sprintf('Built %s: %d products, %d stock rows.', $id, $built['counts']['product_rows'], $built['counts']['stock_rows']), [
+            // 7. copy into the products / stocks tables (never fails the build)
+            $dbNote = $this->copyToDatabase();
+
+            // 8. record
+            return $this->record('built', $sig, sprintf('Built %s: %d products, %d stock rows.', $id, $built['counts']['product_rows'], $built['counts']['stock_rows']).$dbNote, [
                 'snapshot_id' => $id,
                 'snapshot_hash' => $hash,
                 'product_rows' => $built['counts']['product_rows'],
@@ -392,6 +395,7 @@ class FeedBuilder
         $meta = $this->store->readJson($previous, 'meta');
         $this->store->switchTo($previous, $meta['hash'] ?? substr(sha1($previous), 0, 16));
         $this->repo->refresh();
+        $dbNote = $this->copyToDatabase();
 
         $build = FeedBuild::query()->create([
             'status' => 'rolled_back',
@@ -399,7 +403,7 @@ class FeedBuilder
             'snapshot_hash' => $meta['hash'] ?? null,
             'product_rows' => $meta['product_rows'] ?? null,
             'stock_rows' => $meta['stock_rows'] ?? null,
-            'message' => "Rolled back from $current to $previous.",
+            'message' => "Rolled back from $current to $previous.".$dbNote,
             'triggered_by' => $userId,
         ]);
 
@@ -545,6 +549,27 @@ class FeedBuilder
         }
 
         return $this->record($status, $sig, $message, [], $userId);
+    }
+
+    /**
+     * Copy the live snapshot into the products / stocks tables. A failure is reported and noted in
+     * the build message, but the snapshot keeps serving: the API never depends on this copy.
+     */
+    private function copyToDatabase(): string
+    {
+        $sync = app(FeedDatabaseSync::class);
+        if (! $sync->ready()) {
+            return ''; // tables not created yet (migration not run)
+        }
+        try {
+            $r = $sync->sync();
+
+            return sprintf(' Database copy: %d products, %d stock rows.', $r['products'], $r['stocks']);
+        } catch (Throwable $e) {
+            report($e);
+
+            return ' Database copy failed (the API is not affected): '.mb_substr($e->getMessage(), 0, 300);
+        }
     }
 
     private function record(string $status, array $sig, string $message, array $extra, ?int $userId): array
