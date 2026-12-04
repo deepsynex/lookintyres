@@ -5,6 +5,7 @@ namespace App\Portal\Pages;
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
 use App\Filament\Support\BrowsesFeed;
+use App\Models\Brand;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
@@ -31,7 +32,7 @@ use Filament\Tables\Table;
  * Customer portal Product browser, shop style: Code, Description, Size, Unit Price, Origin, Brand,
  * Year, Offer, Order Qty and an Add-to-cart button per row. Values come straight from the product
  * JSON file (ITCODE, ITDESC, CPRICE1 as the unit price, ITORIGIN, ITBRND, ITSCAT, OFFER); the size is read from the
- * description; the brand is the file's code (ITBRND). Quantities are limited to the stock at the
+ * description; the brand code (ITBRND) is shown with its full name from the brands table. Quantities are limited to the stock at the
  * company's locations. Filters, search and the export work as before.
  */
 class ProductBrowser extends Page implements HasTable
@@ -136,7 +137,8 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('unit_price')->label('Unit Price')->sortable()->badge()->color('success')
                 ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // CPRICE1, else SPRICE1; none: "—"
             TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
-            TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—'), // brand code, as in the file
+            // full brand name from the brands table (the code as in the file when it is not in the list)
+            TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => Brand::label($state)),
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
             TextColumn::make('OFFER')->label('Offer')->sortable()->placeholder('—'),
             ViewColumn::make('stock')->label('Stock')->sortable()
@@ -202,7 +204,7 @@ class ProductBrowser extends Page implements HasTable
                 ->trueLabel('With Offer')->falseLabel('Without Offer')->native(false)
                 ->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
             SelectFilter::make('brand')->label('Brand')->placeholder('All Brands')->native(false)->searchable()
-                ->options(fn () => $this->filterValues('ITBRND'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+                ->options(fn () => $this->brandOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
             SelectFilter::make('year')->label('Year')->placeholder('All Year')->native(false)
                 ->options(fn () => $this->filterValues('ITSCAT'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
             SelectFilter::make('origin')->label('Origin')->placeholder('All Origin')->native(false)->searchable()
@@ -220,6 +222,27 @@ class ProductBrowser extends Page implements HasTable
 
     /** @var array<string, array<string, string>>|null filter list values per JSON key (per request) */
     private ?array $filterValues = null;
+
+    /**
+     * Brand dropdown: one option per full brand name, A-Z. Codes sharing a name (CL and CON are both
+     * CONTINENTAL) become one option whose value lists them all ("CL,CON" = any of them).
+     *
+     * @return array<string, string>
+     */
+    public function brandOptions(): array
+    {
+        $byName = [];
+        foreach ($this->filterValues('ITBRND') as $code) {
+            $byName[mb_strtoupper(Brand::label($code))][] = $code;
+        }
+        $options = [];
+        foreach ($byName as $codes) {
+            $options[implode(',', $codes)] = Brand::label($codes[0]);
+        }
+        natcasesort($options);
+
+        return $options;
+    }
 
     /**
      * Values of a product key (ITBRND, ITSCAT, ITORIGIN) over the products this user can see

@@ -7,6 +7,8 @@
 use App\Models\Brand;
 use Database\Seeders\BrandSeeder;
 
+beforeEach(fn () => Brand::flushMap());
+
 it('loads every brand from the brand list with its code', function () {
     $list = json_decode(file_get_contents(database_path(BrandSeeder::FILE)), true);
 

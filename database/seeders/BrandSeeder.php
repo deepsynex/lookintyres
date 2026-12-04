@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Brand;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -35,5 +36,6 @@ class BrandSeeder extends Seeder
         foreach (array_chunk($rows, 200) as $chunk) {
             DB::table('brands')->upsert($chunk, ['code'], ['name', 'updated_at']);
         }
+        Brand::flushMap();
     }
 }

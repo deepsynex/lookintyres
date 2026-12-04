@@ -7,6 +7,7 @@ use App\Filament\Pages\FeedProducts;
 use App\Http\Responses\LoginResponse;
 use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
+use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\CompanyUser;
 use App\Models\Order;
@@ -422,6 +423,7 @@ it('filters the customer Product browser by keyword, offer, brand, year and orig
 
     // the lists only hold what this user can see (A2 BR / JAPAN has no stock)
     expect($lw->instance()->filterValues('ITBRND'))->toBe(['MIC' => 'MIC', 'P' => 'P'])
+        ->and($lw->instance()->brandOptions())->toBe(['MIC' => 'MICHELIN', 'P' => 'PIRELLI']) // full names, A-Z
         ->and(array_values($lw->instance()->filterValues('ITSCAT')))->toBe(['2026', '2020']) // newest first
         ->and($lw->instance()->filterValues('ITORIGIN'))->toBe(['FRANCE' => 'FRANCE', 'ITALY' => 'ITALY'])
         ->and($lw->instance()->getTable()->getFilter('in_stock'))->toBeNull();
@@ -589,4 +591,22 @@ it('shows the API pages, the docs link and the usage widgets to a company with A
         ->assertSee('API key')->assertSee('IP whitelist')->assertSee('My fields')->assertSee('API usage &amp; logs', false)->assertSee('Documentation');
     expect(UsageStats::canView())->toBeTrue()->and(UsageChart::canView())->toBeTrue();
     $this->get('/docs')->assertOk();
+});
+
+it('shows full brand names in the Shop column and dropdown, one option per name', function () {
+    config(['api.output' => 'raw']);
+    Brand::flushMap();
+    $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
+        ->assertTableColumnFormattedStateSet('ITBRND', 'MICHELIN', 'A1')
+        ->assertTableColumnFormattedStateSet('ITBRND', 'PIRELLI', 'A5');
+
+    // two codes with the same name are one option that finds both; a code not in the list shows as it is
+    Brand::query()->where('code', 'P')->update(['name' => 'MICHELIN']);
+    Brand::query()->where('code', 'MIC')->delete();
+    Brand::query()->create(['code' => 'MIC', 'name' => 'Michelin']);
+    Brand::flushMap();
+    expect($lw->instance()->brandOptions())->toBe(['MIC,P' => 'Michelin'])
+        ->and(Brand::label('NEWCODE'))->toBe('NEWCODE');
+    $lw->filterTable('brand', 'MIC,P')->assertCanSeeTableRecords(['A1', 'A5']);
+    Brand::flushMap();
 });
