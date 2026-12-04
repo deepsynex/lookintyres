@@ -128,6 +128,12 @@ class ProductBrowser extends Page implements HasTable
         return Portal::user()?->locationList();
     }
 
+    /** Brands switched off in Admin → Feed → Brands are not shown to customers. */
+    protected function hiddenBrands(): array
+    {
+        return Brand::disabledCodes();
+    }
+
     protected function jsonColumns(): array
     {
         return [
@@ -261,6 +267,9 @@ class ProductBrowser extends Page implements HasTable
                     continue;
                 }
                 $raw = $this->feed()->rawProduct($row);
+                if (Brand::isDisabled($raw['ITBRND'] ?? null)) {
+                    continue; // hidden brand: not in the lists either
+                }
                 foreach (['ITBRND', 'ITORIGIN'] as $k) {
                     $v = trim((string) ($raw[$k] ?? ''));
                     if ($v !== '') {

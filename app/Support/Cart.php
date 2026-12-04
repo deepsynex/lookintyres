@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Feed\FeedRepository;
+use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\Company;
 use App\Models\CompanyUser;
@@ -62,6 +63,9 @@ final class Cart
     {
         $allowed = $user?->locationList();
         $out = [];
+        if (Brand::isDisabled($this->brandOf($code))) {
+            return $out; // brand switched off in the admin: cannot be ordered
+        }
         foreach ($this->feed->stock() as $r) {
             $store = (string) $r[FeedRepository::S_WAREHOUSE];
             if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($store, $allowed, true))) {
@@ -70,6 +74,13 @@ final class Cart
         }
 
         return $out;
+    }
+
+    private function brandOf(string $code): ?string
+    {
+        $row = $this->feed->product($code);
+
+        return $row === null ? null : ($this->feed->rawProduct($row)['ITBRND'] ?? null);
     }
 
     /** Real stock of an item at the user's locations (checked again when the order is placed). */

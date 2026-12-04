@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Brands;
 
 use App\Filament\Resources\Brands\Pages\ManageBrands;
+use App\Filament\Support\EnableSwitch;
 use App\Filament\Support\Standard;
 use App\Models\Brand;
 use BackedEnum;
@@ -51,6 +52,7 @@ class BrandResource extends Resource
             TextInput::make('name')->label('Full name')->required()->maxLength(100)
                 ->helperText('Shown to customers in the Shop, e.g. BRIDGESTONE.')
                 ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : trim($state)),
+            EnableSwitch::field("this brand's products are"),
         ]);
     }
 
@@ -61,6 +63,7 @@ class BrandResource extends Resource
             ->columns([
                 TextColumn::make('code')->label('Code')->fontFamily('mono')->searchable()->sortable(),
                 TextColumn::make('name')->label('Full name')->searchable()->sortable(),
+                EnableSwitch::column(),
                 TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(),
                 ...Standard::actorColumns(),
             ])
@@ -69,7 +72,8 @@ class BrandResource extends Resource
                 DeleteAction::make()->iconButton()->tooltip('Delete')
                     ->modalDescription('Products with this code will show the code instead of a brand name.'),
             ])
-            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
+            ->filters([EnableSwitch::filter()])
+            ->toolbarActions([BulkActionGroup::make([...EnableSwitch::bulkActions(), DeleteBulkAction::make()])]);
     }
 
     public static function getPages(): array

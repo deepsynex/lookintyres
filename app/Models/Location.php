@@ -17,6 +17,8 @@ class Location extends Model
 
     protected $guarded = [];
 
+    protected $casts = ['is_active' => 'boolean'];
+
     /** @var array<string, string|null>|null code => name, per request */
     private static ?array $map = null;
 
@@ -42,6 +44,7 @@ class Location extends Model
     public static function flushMap(): void
     {
         self::$map = null;
+        self::$disabled = null;
     }
 
     public static function nameFor(?string $code): ?string
@@ -55,5 +58,26 @@ class Location extends Model
         $name = self::nameFor($code);
 
         return $name === null ? $code : $code.' · '.$name;
+    }
+
+    /** @var list<string>|null codes switched off in the admin, per request */
+    private static ?array $disabled = null;
+
+    /**
+     * Codes switched off in Admin → Feed → Locations: hidden from customers (Shop, cart, checkout).
+     * Empty before the column exists.
+     *
+     * @return list<string>
+     */
+    public static function disabledCodes(): array
+    {
+        return self::$disabled ??= Schema::hasColumn('locations', 'is_active')
+            ? static::query()->where('is_active', false)->pluck('code')->map(fn ($c) => (string) $c)->all()
+            : [];
+    }
+
+    public static function isDisabled(?string $code): bool
+    {
+        return $code !== null && in_array(trim($code), self::disabledCodes(), true);
     }
 }

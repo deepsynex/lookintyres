@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Feed\FeedRepository;
 use App\Models\Concerns\HasAudit;
 use App\Notifications\PortalResetPassword;
 use Filament\Models\Contracts\FilamentUser;
@@ -51,8 +52,17 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
     public function locationList(): ?array
     {
         $own = array_values(array_unique(array_filter(array_map('strval', (array) $this->allowed_locations), fn ($l) => $l !== '')));
+        $off = Location::disabledCodes(); // stores switched off in Admin → Feed → Locations
+        if ($off === []) {
+            return $own === [] ? null : $own;
+        }
+        if ($own === []) {
+            // "all stores" = every store in the feed except the disabled ones
+            $own = array_map('strval', array_keys(app(FeedRepository::class)->available() ? (app(FeedRepository::class)->facets()['_warehouse'] ?? []) : []));
+        }
+        $list = array_values(array_diff($own, $off));
 
-        return $own === [] ? null : $own;
+        return $list === [] ? ['__none__'] : $list; // every store disabled: nothing (a code no stock has)
     }
 
     /** Max qty per store when none is set for that store (Stock column, Order Qty, cart). */

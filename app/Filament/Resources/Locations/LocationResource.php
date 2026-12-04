@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Locations;
 
 use App\Filament\Resources\Locations\Pages\ManageLocations;
+use App\Filament\Support\EnableSwitch;
 use App\Filament\Support\Standard;
 use App\Models\Location;
 use BackedEnum;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -51,6 +53,7 @@ class LocationResource extends Resource
                 ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : trim($state)),
             TextInput::make('name')->label('Store name')->required()->maxLength(100)
                 ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : trim($state)),
+            EnableSwitch::field("this store's stock is"),
         ]);
     }
 
@@ -63,11 +66,14 @@ class LocationResource extends Resource
                 TextColumn::make('code')->label('Code')->fontFamily('mono')->searchable()->sortable(),
                 TextColumn::make('name')->label('Store name')->searchable()->sortable()
                     ->placeholder('No name yet')->color(fn ($state) => $state ? null : 'warning'),
+                EnableSwitch::column(),
                 TextColumn::make('stocks_count')->label('Stock rows')->numeric()->sortable(),
                 TextColumn::make('stocks_sum_quantity')->label('Total stock')->numeric(decimalPlaces: 0)->sortable()->placeholder('0'),
                 TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 ...Standard::actorColumns(),
             ])
+            ->filters([EnableSwitch::filter()])
+            ->toolbarActions([BulkActionGroup::make(EnableSwitch::bulkActions())])
             ->recordActions([
                 EditAction::make()->iconButton()->tooltip('Edit'),
                 DeleteAction::make()->iconButton()->tooltip('Delete')

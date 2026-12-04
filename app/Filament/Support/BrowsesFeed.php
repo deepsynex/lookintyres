@@ -53,6 +53,12 @@ trait BrowsesFeed
         return null;
     }
 
+    /** Brand codes (ITBRND) this viewer must not see (customer portal: brands switched off in the admin). */
+    protected function hiddenBrands(): array
+    {
+        return [];
+    }
+
     /** JSON keys this viewer must not see (JSON-key mode). */
     protected function hiddenJsonKeys(): array
     {
@@ -210,6 +216,10 @@ trait BrowsesFeed
                 ->search($input['search'])
                 ->sort($sortColumn && ! $custom ? ($sortDirection === 'desc' ? '-' : '').$sortColumn : null);
             $rows = $query->run($feed->products());
+            if (($hide = $this->hiddenBrands()) && ($bi = $feed->columns()['ITBRND'] ?? null) !== null) {
+                $hide = array_flip($hide);
+                $rows = array_filter($rows, fn (array $r) => ! isset($hide[trim((string) ($r[$bi] ?? ''))]));
+            }
             if ($custom) {
                 // a column the page sorts itself (e.g. a value computed from the row); empty values last
                 $dir = $sortDirection === 'desc' ? -1 : 1;
