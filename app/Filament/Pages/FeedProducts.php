@@ -21,6 +21,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -122,7 +123,8 @@ class FeedProducts extends Page implements HasTable
                 'ITCODE' => $col->fontFamily('mono'),
                 'ITDESC' => $col->wrap()->weight('medium'),
                 'ITBRND' => $col->formatStateUsing(fn ($state) => Brand::label($state))->description(fn (Product $r) => Brand::nameFor($r->brand_code) ? $r->brand_code : null),
-                'STOCK' => $col->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')),
+                'STOCK' => $col->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray'))
+                    ->tooltip(fn (Product $r) => self::stockTooltip($r, $stores)), // opens above the badge
                 default => null,
             };
             $cols[] = $col;
@@ -142,6 +144,29 @@ class FeedProducts extends Page implements HasTable
      *
      * @param  list<string>  $stores
      */
+    /**
+     * Hover text for STOCK: each store that has stock for the item (name and quantity), from the
+     * store columns already loaded with the row.
+     *
+     * @param  list<string>  $stores
+     */
+    public static function stockTooltip(Product $r, array $stores): HtmlString
+    {
+        $lines = [];
+        foreach ($stores as $code) {
+            $qty = $r->getAttribute(Product::storeColumn($code));
+            if ($qty !== null && (float) $qty != 0) {
+                $name = Location::nameFor($code);
+                $lines[] = '<div class="flex justify-between gap-4"><span><span class="font-mono font-semibold">'.e($code).'</span>'
+                    .($name ? ' '.e($name) : '').'</span><span class="font-semibold">'.e((string) ((float) $qty + 0)).'</span></div>';
+            }
+        }
+
+        return new HtmlString($lines === []
+            ? 'No stock at any store'
+            : '<div class="space-y-0.5 text-start"><div class="mb-1 text-xs opacity-70">Stock per store</div>'.implode('', $lines).'</div>');
+    }
+
     private function storeColumns(array $stores): array
     {
         $off = Location::disabledCodes();

@@ -167,6 +167,11 @@ it('shows the stock per store after STOCK, headed with the store name', function
     $lw->assertTableColumnStateSet('store_001', 4, $a1)
         ->assertTableColumnStateSet('store_002', 6, $a1)
         ->assertTableColumnStateSet('store_003', null, $a1);
+
+    // hovering STOCK lists the stores that have stock (name + quantity)
+    $tip = (string) FeedProducts::stockTooltip($lw->instance()->getTableRecords()->firstWhere('code', 'A1'), ['001', '002', '003', '004']);
+    expect($tip)->toContain('001', 'MAIN WAREHOUSE', '>4<', '002', '>6<')->not->toContain('003');
+    expect((string) FeedProducts::stockTooltip($lw->instance()->getTableRecords()->firstWhere('code', 'A2'), ['001', '002']))->toBe('No stock at any store');
 });
 
 it('seeds reference data only: no demo company, no demo users, no known passwords', function () {
