@@ -5,12 +5,15 @@
 | shop's order view, without the address / delivery / payment & shipping blocks).
 */
 
+use App\Filament\Resources\Orders\OrderNotes;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\CompanyUser;
+use App\Models\Location;
 use App\Models\Order;
 use App\Support\Cart;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -58,7 +61,7 @@ it('shows "Notes for this order" on the order page and saves status + comment wi
         ->assertSee('Notes for this order')->assertSee('Visible to customer')->assertSee('Comments history')
         ->assertDontSee('Update status');
 
-    Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $this->order])
+    Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $this->order])
         ->assertSet('data.order_status', 'pending')
         ->assertSet('data.payment_status', null) // status only: payment is changed with Edit on Order information
         ->set('data.order_status', 'processing')->set('data.comment', 'Fitted at the outlet')
@@ -80,7 +83,7 @@ it('cannot create, edit or delete orders in the admin', function () {
 
 it('edits the order information from the Edit button and logs it in the history', function () {
     $lw = Livewire::actingAs(superAdmin())->test(ViewOrder::class, ['record' => $this->order->getRouteKey()]);
-    $lw->callAction(\Filament\Actions\Testing\TestAction::make('editOrderInfo')->schemaComponent('orderInfo'), [
+    $lw->callAction(TestAction::make('editOrderInfo')->schemaComponent('orderInfo'), [
         'order_date' => '2026-11-27 09:30',
         'order_status' => 'confirmed',
         'payment_status' => 'pending',
@@ -96,10 +99,27 @@ it('edits the order information from the Edit button and logs it in the history'
         ->and($order->history->first()->properties['visible_to_customer'])->toBeFalse();
 
     $lw->assertSee('VIP dealer')->assertDispatched('order-updated');
-    Livewire::actingAs(superAdmin())->test(\App\Filament\Resources\Orders\OrderNotes::class, ['order' => $order])
+    Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $order])
         ->assertSee('Status: Pending → Confirmed')->assertSet('data.order_status', 'confirmed');
 
     // nothing changed -> no history entry
-    $lw->callAction(\Filament\Actions\Testing\TestAction::make('editOrderInfo')->schemaComponent('orderInfo'));
+    $lw->callAction(TestAction::make('editOrderInfo')->schemaComponent('orderInfo'));
     expect($order->refresh()->history)->toHaveCount(1);
+});
+
+it('shows on the order page which stores hold the ordered stock', function () {
+    $alloc = json_decode($this->order->items->first()->stock_allocation, true);
+    expect($alloc)->not->toBeEmpty();
+    $store = (string) array_key_first($alloc);
+
+    $this->actingAs(superAdmin())->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()
+        ->assertSee('Store (stock held)')->assertSee(Location::nameFor($store) ?? $store)->assertSee('Held until completed or cancelled');
+
+    $this->order->update(['order_status' => 'completed']);
+    $this->actingAs(superAdmin())->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()
+        ->assertSee('Released')->assertDontSee('Held until completed or cancelled');
+
+    // the customer's order page does not show the stores
+    $this->actingAs($this->user, 'company')->get(App\Portal\Resources\Orders\OrderResource::getUrl('view', ['record' => $this->order], panel: 'portal'))
+        ->assertOk()->assertDontSee('Store (stock held)');
 });

@@ -7,8 +7,11 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Support\Standard;
 use App\Models\CompanyUser;
+use App\Models\Location;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Portal\Pages\ProductBrowser;
+use App\Support\ReservedStock;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -181,7 +184,7 @@ class OrderResource extends Resource
                 ]),
             ]),
 
-            self::itemsSection(),
+            self::itemsSection(showStores: true),
 
             Section::make('Order total')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
@@ -275,13 +278,14 @@ class OrderResource extends Resource
     }
 
     /** "Items ordered" table (admin and customer order pages). */
-    public static function itemsSection(): Section
+    public static function itemsSection(bool $showStores = false): Section
     {
         return Section::make('Items ordered')->schema([
             RepeatableEntry::make('items')->hiddenLabel()->contained(false)
-                ->table([
+                ->table(array_values(array_filter([
                     TableColumn::make('Product'),
                     TableColumn::make('SKU'),
+                    $showStores ? TableColumn::make('Store (stock held)') : null,
                     TableColumn::make('Item status'),
                     TableColumn::make('Price')->alignment('end'),
                     TableColumn::make('Qty')->alignment('end'),
@@ -290,11 +294,13 @@ class OrderResource extends Resource
                     TableColumn::make('Tax %')->alignment('end'),
                     TableColumn::make('Discount')->alignment('end'),
                     TableColumn::make('Row total')->alignment('end'),
-                ])
-                ->schema([
+                ])))
+                ->schema(array_values(array_filter([
                     TextEntry::make('product_name')->weight('medium')
                         ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
                     TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
+                    $showStores ? TextEntry::make('stock_allocation')->html()
+                        ->state(fn (OrderItem $record) => self::storesHtml($record)) : null,
                     TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
                     TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
@@ -303,8 +309,29 @@ class OrderResource extends Resource
                     TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
                     TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
-                ]),
+                ]))),
         ]);
+    }
+
+    /**
+     * The stores an order line's quantity was taken from (order_items.stock_allocation), e.g.
+     * "001 · MAIN WAREHOUSE IND#10 × 4", and whether that stock is still held: yes while the order is
+     * pending / confirmed / processing and the line is active (App\Support\ReservedStock).
+     */
+    public static function storesHtml(OrderItem $item): string
+    {
+        $alloc = json_decode((string) ($item->stock_allocation ?? ''), true) ?: [];
+        $held = in_array($item->order?->order_status, ReservedStock::OPEN, true) && $item->item_status === 'active';
+        $lines = [];
+        foreach ($alloc as $store => $qty) {
+            $lines[] = '<div class="whitespace-nowrap"><span class="font-mono font-semibold">'.e((string) $store).'</span>'
+                .(($name = Location::nameFor((string) $store)) ? ' '.e($name) : '').' × <span class="font-semibold">'.e((string) $qty).'</span></div>';
+        }
+        $note = $held
+            ? '<span class="text-xs font-medium text-warning-600 dark:text-warning-400">Held until completed or cancelled</span>'
+            : '<span class="text-xs text-gray-500">Released</span>';
+
+        return ($lines === [] ? '<div class="text-xs text-gray-500">Not recorded (taken from the first stores: 001, 002 …)</div>' : implode('', $lines)).$note;
     }
 
     /** Order totals: subtotal … total due (admin and customer order pages). */
