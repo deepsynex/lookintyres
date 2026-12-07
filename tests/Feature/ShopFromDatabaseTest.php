@@ -84,3 +84,15 @@ it('uses the FTP snapshot until the database holds products', function () {
 it('shows the Location filter in the Shop filter bar', function () {
     shopAs($this->user)->assertSee('All Locations')->assertSee('001 · MAIN WAREHOUSE IND#10');
 });
+
+it('lists only brands, years and origins stocked at the picked location', function () {
+    $lw = shopAs($this->user);
+    expect(array_values($lw->instance()->filterValues('ITBRND')))->toContain('MIC', 'P');
+
+    $lw->filterTable('location', '002'); // only A1 (MIC) has stock at 002
+    expect(array_values($lw->instance()->filterValues('ITBRND')))->toBe(['MIC']);
+    $lw->assertSee('MICHELIN')->assertDontSee('PIRELLI');
+
+    $lw->filterTable('location', '003'); // only A5 (P)
+    expect(array_values($lw->instance()->filterValues('ITBRND')))->toBe(['P']);
+});
