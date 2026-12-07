@@ -54,6 +54,12 @@ trait BrowsesFeed
         return null;
     }
 
+    /** Item codes (ITCODE) this viewer must not see (customer portal: all its stock held by open orders). */
+    protected function hiddenCodes(): array
+    {
+        return [];
+    }
+
     /** Brand codes (ITBRND) this viewer must not see (customer portal: brands switched off in the admin). */
     protected function hiddenBrands(): array
     {
@@ -220,6 +226,10 @@ trait BrowsesFeed
             if (($hide = $this->hiddenBrands()) && ($bi = $feed->columns()['ITBRND'] ?? null) !== null) {
                 $hide = array_flip($hide);
                 $rows = array_filter($rows, fn (array $r) => ! isset($hide[trim((string) ($r[$bi] ?? ''))]));
+            }
+            if (($drop = $this->hiddenCodes()) && ($ci = $feed->columns()['ITCODE'] ?? null) !== null) {
+                $drop = array_flip($drop);
+                $rows = array_filter($rows, fn (array $r) => ! isset($drop[(string) ($r[$ci] ?? '')]));
             }
             if ($custom) {
                 // a column the page sorts itself (e.g. a value computed from the row); empty values last

@@ -80,3 +80,7 @@ it('uses the FTP snapshot until the database holds products', function () {
     expect(ShopFeed::repo())->not->toBeInstanceOf(DatabaseFeed::class);
     shopAs($this->user)->assertCanSeeTableRecords(['A1']);
 });
+
+it('shows the Location filter in the Shop filter bar', function () {
+    shopAs($this->user)->assertSee('All Locations')->assertSee('001 · MAIN WAREHOUSE IND#10');
+});

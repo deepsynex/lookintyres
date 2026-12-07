@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\TracksActor;
+use App\Support\ReservedStock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,11 @@ class OrderItem extends Model
     public const STATUSES = ['active', 'cancelled', 'fulfilled'];
 
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        ReservedStock::watch(static::class);
+    }
 
     protected function casts(): array
     {

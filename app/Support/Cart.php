@@ -16,7 +16,7 @@ use RuntimeException;
 /**
  * A company's shopping cart = its rows in the "carts" table (one per item). Prices come from the
  * product file (CPRICE1, else SPRICE1), VAT from VATPER; quantities are limited to the stock at the
- * user's locations. Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
+ * user's locations, less what open orders hold (ReservedStock). Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
  * pending) and empties the cart.
  */
 final class Cart
@@ -55,7 +55,8 @@ final class Cart
     }
 
     /**
-     * Real stock of an item per store at the user's locations (every location without a user).
+     * Stock of an item per store at the user's locations (every location without a user), less the
+     * quantity held by open orders.
      *
      * @return array<string, int>
      */
@@ -67,13 +68,14 @@ final class Cart
             return $out; // brand switched off in the admin: cannot be ordered
         }
         foreach ($this->feed->stock() as $r) {
-            $store = (string) $r[FeedRepository::S_WAREHOUSE];
-            if ((string) $r[FeedRepository::S_CODE] === $code && ($allowed === null || in_array($store, $allowed, true))) {
+            if ((string) $r[FeedRepository::S_CODE] === $code) {
+                $store = (string) $r[FeedRepository::S_WAREHOUSE];
                 $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
+        $out = ReservedStock::apply($code, $out); // minus open (pending / confirmed / processing) orders
 
-        return $out;
+        return $allowed === null ? $out : array_intersect_key($out, array_flip($allowed));
     }
 
     private function brandOf(string $code): ?string
@@ -164,7 +166,8 @@ final class Cart
             foreach ($lines as $line) {
                 $item = $this->item($line->sku);
                 $price = $this->price($item);
-                $stock = $this->available($company, $line->sku, $user);
+                $perStore = $this->perStore($company, $line->sku, $user);
+                $stock = max(0, array_sum($perStore));
                 if ($price === null || $stock < (int) $line->quantity) {
                     throw new RuntimeException("#{$line->sku}: only {$stock} available now. Please change the quantity.");
                 }
@@ -178,6 +181,11 @@ final class Cart
                     'tax_percent' => $tax, 'tax_amount' => $taxAmount, 'line_subtotal' => $subtotal, 'line_total' => round($subtotal + $taxAmount, 2),
                     'item_status' => 'active',
                 ];
+                if (ReservedStock::recordsStores()) {
+                    // the stores the quantity is held at until the order is completed or cancelled
+                    $alloc = ReservedStock::allocate(VisibleStock::forStores($perStore, $user)['stores'], (int) $qty);
+                    $rows[array_key_last($rows)]['stock_allocation'] = $alloc === [] ? null : json_encode($alloc);
+                }
             }
 
             $year = now()->year;

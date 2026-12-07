@@ -9,6 +9,7 @@ use App\Models\CartItem;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
+use App\Support\ReservedStock;
 use App\Support\VisibleStock;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -100,12 +101,15 @@ class Cart extends Page
         foreach ($feed->stock() as $r) {
             $code = (string) $r[FeedRepository::S_CODE];
             $store = (string) $r[FeedRepository::S_WAREHOUSE];
-            if (isset($wanted[$code]) && $store !== '' && ($allowed === null || in_array($store, $allowed, true))) {
+            if (isset($wanted[$code]) && $store !== '') {
                 $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
+        $perStore = ReservedStock::applyAll($perStore); // minus open orders, then only the user's stores
+        $keep = $allowed === null ? null : array_flip($allowed);
 
-        return array_map(function (array $stores) use ($user) {
+        return array_map(function (array $stores) use ($user, $keep) {
+            $stores = $keep === null ? $stores : array_intersect_key($stores, $keep);
             ksort($stores, SORT_NATURAL);
 
             return VisibleStock::forStores($stores, $user);

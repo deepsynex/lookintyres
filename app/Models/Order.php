@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\TracksActor;
+use App\Support\ReservedStock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,11 @@ class Order extends Model
     public const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'refunded'];
 
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        ReservedStock::watch(static::class); // a status change frees or holds stock
+    }
 
     protected function casts(): array
     {

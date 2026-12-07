@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Models\Brand;
 use App\Models\Location;
+use App\Support\ReservedStock;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -14,5 +15,6 @@ abstract class TestCase extends BaseTestCase
         // per-request caches kept in static properties: every test starts clean
         Brand::flushMap();
         Location::flushMap();
+        ReservedStock::flush();
     }
 }

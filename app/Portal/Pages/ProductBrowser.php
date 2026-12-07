@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
+use App\Support\ReservedStock;
 use App\Support\VisibleStock;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -164,6 +165,19 @@ class ProductBrowser extends Page implements HasTable
     }
 
     /** Brands switched off in Admin → Feed → Brands are not shown to customers. */
+    /** Items whose stock at the user's stores is all held by open orders: not listed (nothing to order). */
+    protected function hiddenCodes(): array
+    {
+        $out = [];
+        foreach (array_keys(ReservedStock::map()) as $code) {
+            if ($this->visibleStock(['ITCODE' => (string) $code])['total'] <= 0) {
+                $out[] = (string) $code;
+            }
+        }
+
+        return $out;
+    }
+
     protected function hiddenBrands(): array
     {
         return Brand::disabledCodes();
@@ -357,9 +371,13 @@ class ProductBrowser extends Page implements HasTable
         $out = [];
         foreach ($this->feed()->stock() as $r) {
             $store = (string) $r[FeedRepository::S_WAREHOUSE];
-            if ((string) $r[FeedRepository::S_CODE] === $code && $store !== '' && ($allowed === null || in_array($store, $allowed, true))) {
+            if ((string) $r[FeedRepository::S_CODE] === $code && $store !== '') {
                 $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
+        }
+        $out = ReservedStock::apply($code, $out); // minus open orders
+        if ($allowed !== null) {
+            $out = array_intersect_key($out, array_flip($allowed));
         }
         ksort($out, SORT_NATURAL);
 
@@ -443,13 +461,14 @@ class ProductBrowser extends Page implements HasTable
             $allowed = $this->allowedLocations();
             foreach ($this->feed()->stock() as $r) {
                 $store = (string) $r[FeedRepository::S_WAREHOUSE];
-                if ($allowed === null || in_array($store, $allowed, true)) {
-                    $code = (string) $r[FeedRepository::S_CODE];
-                    $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
-                }
+                $code = (string) $r[FeedRepository::S_CODE];
+                $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
+            $perStore = ReservedStock::applyAll($perStore); // minus open orders, then only the user's stores
+            $keep = $allowed === null ? null : array_flip($allowed);
             $user = Portal::user();
-            $this->available = array_map(function ($stores) use ($user) {
+            $this->available = array_map(function ($stores) use ($user, $keep) {
+                $stores = $keep === null ? $stores : array_intersect_key($stores, $keep);
                 ksort($stores, SORT_NATURAL);
 
                 return VisibleStock::forStores($stores, $user);
