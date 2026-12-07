@@ -8,9 +8,13 @@ use App\Portal\Portal;
 use App\Portal\Resources\Orders\Pages\ListOrders;
 use App\Portal\Resources\Orders\Pages\ViewOrder;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -109,7 +113,7 @@ class OrderResource extends Resource
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6])
             ->deferFilters(false)
-            ->recordActions([ViewAction::make()->iconButton()->tooltip('View order')])
+            ->recordActions([ViewAction::make()->iconButton()->tooltip('View order'), self::cancelAction()->iconButton()->tooltip('Cancel order')])
             ->recordUrl(fn (Order $r) => self::getUrl('view', ['record' => $r]))
             ->emptyStateHeading('No orders yet')
             ->emptyStateDescription('Orders you place from your cart appear here.')
@@ -149,6 +153,55 @@ class OrderResource extends Resource
                 ]),
             ]),
         ]);
+    }
+
+    /** Reasons offered when the customer cancels; "Other" asks for their own words. */
+    public const CANCEL_REASONS = [
+        'Ordered by mistake',
+        'Wrong item or size',
+        'Wrong quantity',
+        'Found a better price',
+        'Delivery takes too long',
+        'No longer needed',
+        'Other',
+    ];
+
+    /**
+     * "Cancel order" (order page and the list): only while the order is still pending, i.e. before
+     * Klever confirms it. Asks for the reason, which goes into the order's comments history (the
+     * admin sees it on the order page; the customer sees it under Updates). The stock the order
+     * held is free again at once (App\Support\ReservedStock).
+     */
+    public static function cancelAction(): Action
+    {
+        return Action::make('cancelOrder')->label('Cancel order')->icon('heroicon-o-x-circle')->color('danger')
+            ->visible(fn (Order $record) => $record->order_status === 'pending' && self::canView($record))
+            ->modalIcon('heroicon-o-x-circle')->modalIconColor('danger')
+            ->modalHeading(fn (Order $record) => 'Cancel order # '.$record->order_number.'?')
+            ->modalDescription('Please tell us why. Once cancelled, the order cannot be reopened; place a new order if you need the items again.')
+            ->modalSubmitActionLabel('Yes, cancel the order')->modalCancelActionLabel('Keep the order')
+            ->schema([
+                Select::make('reason')->label('Reason')->required()->native(false)->live()
+                    ->options(array_combine(self::CANCEL_REASONS, self::CANCEL_REASONS)),
+                Textarea::make('details')->label(fn ($get) => $get('reason') === 'Other' ? 'Please explain' : 'More details (optional)')
+                    ->rows(3)->maxLength(500)->required(fn ($get) => $get('reason') === 'Other'),
+            ])
+            ->action(function (Order $record, array $data) {
+                $record->refresh();
+                if ($record->order_status !== 'pending' || ! self::canView($record)) {
+                    Notification::make()->warning()->title('This order can no longer be cancelled')
+                        ->body('It is already '.Str::headline($record->order_status).'. Please contact us.')->send();
+
+                    return;
+                }
+                $reason = trim((string) $data['reason']).(filled($data['details'] ?? null) ? ': '.trim((string) $data['details']) : '');
+                $record->update(['order_status' => 'cancelled']);
+                activity('orders')->performedOn($record)->causedBy(Portal::user())->event('cancelled')
+                    ->withProperties(['status' => 'cancelled', 'reason' => $reason, 'visible_to_customer' => true, 'by_customer' => true])
+                    ->log('Cancelled by the customer. Reason: '.$reason);
+
+                Notification::make()->success()->title('Order # '.$record->order_number.' cancelled')->send();
+            });
     }
 
     public static function getPages(): array

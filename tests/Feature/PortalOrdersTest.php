@@ -9,6 +9,7 @@ use App\Filament\Resources\Orders\OrderNotes;
 use App\Models\CompanyUser;
 use App\Portal\Resources\Orders\OrderResource;
 use App\Portal\Resources\Orders\Pages\ListOrders;
+use App\Portal\Resources\Orders\Pages\ViewOrder;
 use App\Support\Cart;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -97,4 +98,44 @@ it('filters Sales orders by invoice number, location and status', function () {
         ->filterTable('shipping_city', 'Dubai')->assertCanSeeTableRecords([$this->orderA])->assertCanNotSeeTableRecords([$second])
         ->resetTableFilters()
         ->filterTable('order_status', 'completed')->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$this->orderA, $this->orderB]);
+});
+
+it('lets the customer cancel a pending order with a reason, freeing its stock', function () {
+    $cart = app(Cart::class);
+    expect($cart->available($this->b, 'A1', $this->ownerB))->toBe(10 - 2 - 1); // both orders hold stock
+
+    $page = fn () => Livewire::actingAs($this->ownerA, 'company')->test(ViewOrder::class, ['record' => $this->orderA->getRouteKey()]);
+    $page()->assertActionVisible('cancelOrder')
+        ->callAction('cancelOrder', ['reason' => 'Other', 'details' => ''])->assertHasActionErrors(['details' => 'required']);
+    expect($this->orderA->fresh()->order_status)->toBe('pending'); // "Other" needs their own words
+    $page()->callAction('cancelOrder', ['reason' => 'Wrong item or size', 'details' => 'Needed 225/45R17'])->assertHasNoActionErrors()
+        ->assertNotified('Order # '.$this->orderA->order_number.' cancelled');
+
+    expect($this->orderA->fresh()->order_status)->toBe('cancelled')
+        ->and($this->orderA->history()->first()->description)->toBe('Cancelled by the customer. Reason: Wrong item or size: Needed 225/45R17')
+        ->and($cart->available($this->b, 'A1', $this->ownerB))->toBe(10 - 1); // order A no longer holds stock
+
+    // the customer sees it under Updates; the admin sees who cancelled and why
+    $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
+        ->assertSee('Cancelled by the customer. Reason: Wrong item or size: Needed 225/45R17')->assertSee('Owner A (customer)');
+    expect(App\Filament\Resources\Orders\OrderResource::historyHtml($this->orderA->fresh()))
+        ->toContain('Cancelled by the customer. Reason: Wrong item or size')->toContain('Owner A (customer)')->toContain('Cancelled');
+});
+
+it('offers Cancel only while the order is pending, and only on the company\'s own orders', function () {
+    $this->orderA->update(['order_status' => 'confirmed']);
+    Livewire::actingAs($this->ownerA, 'company')->test(ViewOrder::class, ['record' => $this->orderA->getRouteKey()])
+        ->assertActionHidden('cancelOrder');
+
+    Livewire::actingAs($this->ownerA, 'company')->test(ListOrders::class)
+        ->assertTableActionHidden('cancelOrder', $this->orderA);
+    // another company's order: not listed, and the action refuses it
+    $this->actingAs($this->ownerA, 'company');
+    expect(OrderResource::cancelAction()->record($this->orderB)->isVisible())->toBeFalse();
+});
+
+it('cancels from the order list too', function () {
+    Livewire::actingAs($this->memberA, 'company')->test(ListOrders::class)
+        ->callTableAction('cancelOrder', $this->orderA, ['reason' => 'No longer needed'])->assertHasNoTableActionErrors();
+    expect($this->orderA->fresh()->order_status)->toBe('cancelled');
 });

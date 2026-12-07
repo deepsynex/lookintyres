@@ -6,6 +6,7 @@ use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Support\Standard;
+use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Portal\Pages\ProductBrowser;
 use BackedEnum;
@@ -207,7 +208,11 @@ class OrderResource extends Resource
                 continue;
             }
             $status = $p['status'] ?? null;
-            $by = $forCustomer ? 'Klever' : ($a->causer?->name ?? 'System').(($p['visible_to_customer'] ?? false) ? ' · visible to customer' : '');
+            $by = match (true) {
+                $a->causer instanceof CompanyUser => $a->causer->name.' (customer)', // e.g. cancelled from the portal
+                $forCustomer => 'Klever',
+                default => ($a->causer?->name ?? 'System').(($p['visible_to_customer'] ?? false) ? ' · visible to customer' : ''),
+            };
             $out[] = '<div class="py-2 border-b border-gray-100 dark:border-white/10">'
                 .'<div class="text-xs text-gray-500">'.e($a->created_at?->format('M j, Y g:i A'))
                 .($status ? ' · <span class="font-medium">'.e(Str::headline($status)).'</span>' : '')

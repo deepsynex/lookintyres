@@ -19,6 +19,7 @@ class ViewOrder extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            OrderResource::cancelAction(),
             Action::make('back')->label('Back to my orders')->icon('heroicon-o-arrow-left')->color('gray')
                 ->url(OrderResource::getUrl('index')),
         ];
