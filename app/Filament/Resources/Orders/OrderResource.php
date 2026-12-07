@@ -10,6 +10,7 @@ use App\Models\CompanyUser;
 use App\Models\Location;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\StockReservation;
 use App\Portal\Pages\ProductBrowser;
 use App\Support\ReservedStock;
 use BackedEnum;
@@ -299,7 +300,7 @@ class OrderResource extends Resource
                     TextEntry::make('product_name')->weight('medium')
                         ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
                     TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
-                    $showStores ? TextEntry::make('stock_allocation')->html()
+                    $showStores ? TextEntry::make('reserved_stores')->html()
                         ->state(fn (OrderItem $record) => self::storesHtml($record, $forCustomer)) : null,
                     TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
                     TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
@@ -314,13 +315,19 @@ class OrderResource extends Resource
     }
 
     /**
-     * The stores an order line's quantity was taken from (order_items.stock_allocation), e.g.
+     * The stores an order line's quantity was taken from (stock_reservations), e.g.
      * "001 · MAIN WAREHOUSE IND#10 × 4", and whether that stock is still held: yes while the order is
      * pending / confirmed / processing and the line is active (App\Support\ReservedStock).
      */
     public static function storesHtml(OrderItem $item, bool $forCustomer = false): string
     {
-        $alloc = json_decode((string) ($item->stock_allocation ?? ''), true) ?: [];
+        // the line's rows in stock_reservations, summed per store
+        $alloc = [];
+        if (ReservedStock::recordsStores()) {
+            foreach (StockReservation::query()->where('order_item_id', $item->id)->orderBy('location')->get(['location', 'quantity']) as $r) {
+                $alloc[$r->location] = ($alloc[$r->location] ?? 0) + (float) $r->quantity + 0;
+            }
+        }
         $held = in_array($item->order?->order_status, ReservedStock::OPEN, true) && $item->item_status === 'active';
         $lines = [];
         foreach ($alloc as $store => $qty) {

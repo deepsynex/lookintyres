@@ -12,6 +12,7 @@ use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\CompanyUser;
 use App\Models\Location;
 use App\Models\Order;
+use App\Models\StockReservation;
 use App\Support\Cart;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -108,7 +109,7 @@ it('edits the order information from the Edit button and logs it in the history'
 });
 
 it('shows on the order page which stores hold the ordered stock', function () {
-    $alloc = json_decode($this->order->items->first()->stock_allocation, true);
+    $alloc = StockReservation::query()->where('order_item_id', $this->order->items->first()->id)->pluck('quantity', 'location')->all();
     expect($alloc)->not->toBeEmpty();
     $store = (string) array_key_first($alloc);
 

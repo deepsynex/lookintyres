@@ -136,6 +136,7 @@ it('lists, adds, renames and deletes locations in the admin', function () {
 
 it('hides the Brands and Locations pages until their tables exist', function () {
     Schema::table('stocks', fn ($t) => $t->dropConstrainedForeignId('location_id'));
+    Schema::table('stock_reservations', fn ($t) => $t->dropConstrainedForeignId('location_id'));
     Schema::drop('locations');
     Schema::drop('brands');
 

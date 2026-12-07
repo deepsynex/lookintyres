@@ -6,9 +6,11 @@
 | Fixture: A1 (MIC) 4 @001 + 6 @002 = 10, A5 (P) 1 @001 + 2 @003.
 */
 
+use App\Filament\Resources\StockReservations\Pages\ListStockReservations;
 use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\StockReservation;
 use App\Portal\Pages\ProductBrowser;
 use App\Support\Cart;
 use App\Support\ReservedStock;
@@ -28,6 +30,13 @@ beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('portal'));
 });
 
+/** Held quantity per store of an order (stock_reservations rows with status "held"). */
+function reservedAt(Order $order): array
+{
+    return StockReservation::query()->where('order_id', $order->id)->where('status', 'held')->orderBy('location')
+        ->get()->mapWithKeys(fn ($r) => [$r->location => (int) $r->quantity])->all();
+}
+
 /** The other company orders $qty of A1 through the cart: the order is pending. */
 function orderA1(int $qty): Order
 {
@@ -42,7 +51,7 @@ it('takes a pending order off the stock until it is completed', function () {
 
     $order = orderA1(7);
     expect($order->order_status)->toBe('pending')
-        ->and(json_decode($order->items->first()->stock_allocation, true))->toBe(['001' => 4, '002' => 3])
+        ->and(reservedAt($order))->toBe(['001' => 4, '002' => 3])
         ->and($this->cart->available($this->company, 'A1', $this->user))->toBe(3)
         ->and($this->cart->perStore($this->company, 'A1', $this->user))->toBe(['001' => 0, '002' => 3]);
 
@@ -91,4 +100,48 @@ it('takes a line without recorded stores from the stores in order', function () 
 
     expect(ReservedStock::total('A1'))->toBe(6)
         ->and($this->cart->perStore($this->company, 'A1', $this->user))->toBe(['001' => 0, '002' => 4]); // 4 from 001, 2 from 002
+});
+
+it('keeps one row per store in stock_reservations, released and held again with the order', function () {
+    $order = orderA1(7);
+    $rows = StockReservation::query()->where('order_id', $order->id)->orderBy('location')->get();
+    expect($rows)->toHaveCount(2)
+        ->and($rows->pluck('product_code')->unique()->all())->toBe(['A1'])
+        ->and($rows->pluck('status')->unique()->all())->toBe(['held'])
+        ->and($rows->first()->order_item_id)->toBe($order->items->first()->id)
+        ->and($rows->first()->store?->code)->toBe('001');
+
+    $order->update(['order_status' => 'completed']);
+    $r = StockReservation::query()->where('order_id', $order->id)->first();
+    expect($r->status)->toBe('released')->and($r->release_reason)->toBe('completed')->and($r->released_at)->not->toBeNull()
+        ->and(reservedAt($order))->toBe([]);
+
+    $order->update(['order_status' => 'processing']); // reopened by the admin: held again
+    expect(reservedAt($order))->toBe(['001' => 4, '002' => 3])
+        ->and($this->cart->available($this->company, 'A1', $this->user))->toBe(3);
+
+    $order->items->first()->update(['item_status' => 'cancelled']);
+    expect(StockReservation::query()->where('order_id', $order->id)->pluck('release_reason')->unique()->all())->toBe(['line cancelled']);
+});
+
+it('makes rows for open orders that have none, from the stores with stock', function () {
+    $old = Order::query()->create(['order_number' => 'ORD-OLD-2', 'customer_id' => $this->other->id, 'order_status' => 'pending', 'payment_status' => 'unpaid']);
+    OrderItem::query()->create(['order_id' => $old->id, 'sku' => 'A1', 'quantity' => 6, 'item_status' => 'active']);
+    $done = Order::query()->create(['order_number' => 'ORD-OLD-3', 'customer_id' => $this->other->id, 'order_status' => 'completed', 'payment_status' => 'paid']);
+    OrderItem::query()->create(['order_id' => $done->id, 'sku' => 'A1', 'quantity' => 2, 'item_status' => 'active']);
+
+    expect(ReservedStock::backfill())->toBe(2)            // 4 @001 + 2 @002; nothing for the completed order
+        ->and(reservedAt($old))->toBe(['001' => 4, '002' => 2])
+        ->and(StockReservation::query()->where('order_id', $done->id)->count())->toBe(0)
+        ->and(ReservedStock::backfill())->toBe(0);        // runs once per line
+    ReservedStock::flush();
+    expect($this->cart->perStore($this->company, 'A1', $this->user))->toBe(['001' => 0, '002' => 4]);
+});
+
+it('lists the reservations in the admin', function () {
+    $order = orderA1(7);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Livewire::actingAs(superAdmin())->test(ListStockReservations::class)
+        ->assertOk()->assertCanSeeTableRecords(StockReservation::all())
+        ->assertSee($order->order_number)->assertSee('MAIN WAREHOUSE IND#10')->assertSee('Held');
 });

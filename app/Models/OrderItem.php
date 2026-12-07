@@ -18,7 +18,13 @@ class OrderItem extends Model
 
     protected static function booted(): void
     {
-        ReservedStock::watch(static::class);
+        // a cancelled / fulfilled line releases its stock reservations
+        static::saved(function (OrderItem $item) {
+            if ($item->wasChanged('item_status') && $item->order) {
+                ReservedStock::sync($item->order);
+            }
+        });
+        static::deleted(fn () => ReservedStock::flush());
     }
 
     protected function casts(): array

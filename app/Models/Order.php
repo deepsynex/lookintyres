@@ -26,7 +26,13 @@ class Order extends Model
 
     protected static function booted(): void
     {
-        ReservedStock::watch(static::class); // a status change frees or holds stock
+        // a status change releases the order's stock reservations (completed / cancelled) or holds them again
+        static::saved(function (Order $order) {
+            if ($order->wasChanged('order_status')) {
+                ReservedStock::sync($order);
+            }
+        });
+        static::deleted(fn () => ReservedStock::flush());
     }
 
     protected function casts(): array

@@ -18,7 +18,6 @@ it('creates the orders and order_items tables with every field from the sheet', 
         'id', 'order_id', 'product_id', 'sku', 'product_name', 'product_description', 'quantity', 'unit_price',
         'discount_percent', 'discount_amount', 'tax_percent', 'tax_amount', 'line_subtotal', 'line_total',
         'warehouse_id', 'item_status', 'created_at', 'updated_at', 'created_by', 'updated_by',
-        'stock_allocation', // stores an open order holds its quantity at (ReservedStock), added later
     ]);
 });
 

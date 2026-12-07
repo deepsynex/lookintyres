@@ -163,6 +163,7 @@ final class Cart
 
         return DB::transaction(function () use ($company, $lines, $data, $user) {
             $rows = [];
+            $allocs = [];
             foreach ($lines as $line) {
                 $item = $this->item($line->sku);
                 $price = $this->price($item);
@@ -181,11 +182,8 @@ final class Cart
                     'tax_percent' => $tax, 'tax_amount' => $taxAmount, 'line_subtotal' => $subtotal, 'line_total' => round($subtotal + $taxAmount, 2),
                     'item_status' => 'active',
                 ];
-                if (ReservedStock::recordsStores()) {
-                    // the stores the quantity is held at until the order is completed or cancelled
-                    $alloc = ReservedStock::allocate(VisibleStock::forStores($perStore, $user)['stores'], (int) $qty);
-                    $rows[array_key_last($rows)]['stock_allocation'] = $alloc === [] ? null : json_encode($alloc);
-                }
+                // the stores the quantity is held at until the order is completed or cancelled (stock_reservations)
+                $allocs[] = ReservedStock::allocate(VisibleStock::forStores($perStore, $user)['stores'], (int) $qty);
             }
 
             $year = now()->year;
@@ -217,7 +215,9 @@ final class Cart
                 'delivery_mobile' => $data['delivery_mobile'] ?? null,
                 'delivery_email' => $data['delivery_email'] ?? null,
             ]);
-            $order->items()->createMany($rows);
+            foreach ($order->items()->createMany($rows)->values() as $i => $item) {
+                ReservedStock::reserve($order->id, $item->id, (string) $item->sku, $allocs[$i] ?? []);
+            }
             $this->clear($company);
 
             return $order->refresh();

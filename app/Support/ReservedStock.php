@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Location;
 use App\Models\Order;
+use App\Models\StockReservation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -12,9 +14,10 @@ use Illuminate\Support\Facades\Schema;
  * cancelled (or the line is cancelled / fulfilled) the quantity is free again. Example: 40 in stock,
  * an order for 30 is pending → the Shop shows 10.
  *
- * Orders placed from the portal record which stores the quantity was taken from
- * (order_items.stock_allocation, e.g. {"001": 25, "002": 5}); older lines without it are taken from
- * the stores in natural order.
+ * Each held quantity is a row in stock_reservations (order, line, item, store, quantity, held /
+ * released), written when the order is placed and switched to "released" / back to "held" when the
+ * order or line status changes. Open lines without rows (none after the backfill) are taken from the
+ * stores in natural order.
  */
 final class ReservedStock
 {
@@ -27,18 +30,18 @@ final class ReservedStock
     /** @var array<string, array<string, int>>|null sku => [store|"*" => qty] (per request) */
     private static ?array $map = null;
 
-    private static ?bool $hasAllocation = null;
+    private static ?bool $hasTable = null;
 
     public static function flush(): void
     {
         self::$map = null;
-        self::$hasAllocation = null;
+        self::$hasTable = null;
     }
 
-    /** Can lines record the stores their quantity came from (migration run)? */
+    /** Is the stock_reservations table there (migration run)? */
     public static function recordsStores(): bool
     {
-        return self::$hasAllocation ??= Schema::hasTable('order_items') && Schema::hasColumn('order_items', 'stock_allocation');
+        return self::$hasTable ??= Schema::hasTable('stock_reservations');
     }
 
     /**
@@ -54,35 +57,31 @@ final class ReservedStock
         if (! Schema::hasTable('order_items') || ! Schema::hasTable('orders')) {
             return self::$map = [];
         }
-        $cols = ['order_items.sku', 'order_items.quantity'];
-        if (self::recordsStores()) {
-            $cols[] = 'order_items.stock_allocation';
-        }
-        $rows = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->whereIn('orders.order_status', self::OPEN)
-            ->where('order_items.item_status', 'active')
-            ->whereNotNull('order_items.sku')
-            ->get($cols);
-
         $map = [];
-        foreach ($rows as $r) {
-            $sku = (string) $r->sku;
-            $qty = (int) round((float) $r->quantity);
-            $alloc = isset($r->stock_allocation) ? (json_decode((string) $r->stock_allocation, true) ?: []) : [];
-            $taken = 0;
-            foreach ($alloc as $store => $n) {
-                $n = (int) $n;
-                if ($n > 0) {
-                    $map[$sku][(string) $store] = ($map[$sku][(string) $store] ?? 0) + $n;
-                    $taken += $n;
-                }
+        $lines = self::openLines();
+        if (self::recordsStores()) {
+            $rows = DB::table('stock_reservations')->where('status', StockReservation::HELD)
+                ->groupBy('product_code', 'location')
+                ->selectRaw('product_code, location, SUM(quantity) as qty')->get();
+            foreach ($rows as $r) {
+                $map[(string) $r->product_code][(string) $r->location] = (int) round((float) $r->qty);
             }
-            if ($qty > $taken) {
-                $map[$sku][self::ANY] = ($map[$sku][self::ANY] ?? 0) + ($qty - $taken);
-            }
+            $lines->whereNotExists(fn ($q) => $q->from('stock_reservations')->whereColumn('stock_reservations.order_item_id', 'order_items.id'));
+        }
+        foreach ($lines->get(['order_items.sku', 'order_items.quantity']) as $r) {
+            $map[(string) $r->sku][self::ANY] = ($map[(string) $r->sku][self::ANY] ?? 0) + (int) round((float) $r->quantity);
         }
 
         return self::$map = $map;
+    }
+
+    /** Active lines of open orders (query). */
+    private static function openLines()
+    {
+        return DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereIn('orders.order_status', self::OPEN)
+            ->where('order_items.item_status', 'active')
+            ->whereNotNull('order_items.sku');
     }
 
     /** Total quantity of an item held by open orders. */
@@ -169,10 +168,125 @@ final class ReservedStock
         return $out;
     }
 
-    /** Keeps the per-request cache right after an order or a line changes. */
-    public static function watch(string $modelClass): void
+    /**
+     * Writes the reservation rows of a new order line: one per store.
+     *
+     * @param  array<string, int>  $stores  e.g. ["001" => 9, "002" => 1]
+     */
+    public static function reserve(int $orderId, int $itemId, string $code, array $stores): void
     {
-        $modelClass::saved(fn () => self::flush());
-        $modelClass::deleted(fn () => self::flush());
+        if (! self::recordsStores() || $stores === []) {
+            return;
+        }
+        $ids = Location::query()->whereIn('code', array_map('strval', array_keys($stores)))->pluck('id', 'code');
+        foreach ($stores as $store => $qty) {
+            StockReservation::query()->create([
+                'order_id' => $orderId, 'order_item_id' => $itemId, 'product_code' => $code,
+                'location' => (string) $store, 'location_id' => $ids[(string) $store] ?? null,
+                'quantity' => $qty, 'status' => StockReservation::HELD,
+            ]);
+        }
+        self::$map = null;
+    }
+
+    /**
+     * After an order or line status change: rows of open orders' active lines "held", the rest
+     * "released" (with when and why).
+     */
+    public static function sync(Order $order): void
+    {
+        self::$map = null;
+        if (! self::recordsStores()) {
+            return;
+        }
+        $open = in_array($order->order_status, self::OPEN, true);
+        foreach ($order->items()->get(['id', 'item_status']) as $item) {
+            $hold = $open && $item->item_status === 'active';
+            $why = ! $open ? $order->order_status : 'line '.$item->item_status;
+            DB::table('stock_reservations')->where('order_item_id', $item->id)
+                ->where('status', $hold ? StockReservation::RELEASED : StockReservation::HELD)
+                ->update([
+                    'status' => $hold ? StockReservation::HELD : StockReservation::RELEASED,
+                    'released_at' => $hold ? null : now(),
+                    'release_reason' => $hold ? null : $why,
+                    'updated_by' => Actor::id(),
+                    'updated_at' => now(),
+                ]);
+        }
+    }
+
+    /**
+     * Rows for order lines that have none (run by the migration): the stores recorded on the line
+     * (order_items.stock_allocation, while that column exists), else, for open lines only, the stores
+     * with stock in natural order (stocks table), after what is already held there.
+     */
+    public static function backfill(): int
+    {
+        self::flush();
+        if (! self::recordsStores() || ! Schema::hasTable('order_items')) {
+            return 0;
+        }
+        $hasJson = Schema::hasColumn('order_items', 'stock_allocation');
+        $cols = ['order_items.id', 'order_items.order_id', 'order_items.sku', 'order_items.quantity', 'order_items.item_status', 'orders.order_status'];
+        if ($hasJson) {
+            $cols[] = 'order_items.stock_allocation';
+        }
+        $lines = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNotNull('order_items.sku')
+            ->whereNotExists(fn ($q) => $q->from('stock_reservations')->whereColumn('stock_reservations.order_item_id', 'order_items.id'))
+            ->orderBy('order_items.id')->get($cols);
+        $ids = Schema::hasTable('locations') ? DB::table('locations')->pluck('id', 'code') : collect();
+        $made = 0;
+        foreach ($lines as $l) {
+            $open = in_array($l->order_status, self::OPEN, true) && $l->item_status === 'active';
+            $stores = $hasJson ? (json_decode((string) $l->stock_allocation, true) ?: []) : [];
+            if ($stores === [] && $open) {
+                $stores = self::fromStock((string) $l->sku, (int) round((float) $l->quantity));
+            }
+            foreach ($stores as $store => $qty) {
+                DB::table('stock_reservations')->insert([
+                    'order_id' => $l->order_id, 'order_item_id' => $l->id, 'product_code' => (string) $l->sku,
+                    'location' => (string) $store, 'location_id' => $ids[(string) $store] ?? null, 'quantity' => (int) $qty,
+                    'status' => $open ? StockReservation::HELD : StockReservation::RELEASED,
+                    'released_at' => $open ? null : now(), 'release_reason' => $open ? null : ($l->order_status === 'cancelled' || $l->order_status === 'completed' ? $l->order_status : 'line '.$l->item_status),
+                    'created_by' => -1, 'updated_by' => -1, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+                $made++;
+            }
+        }
+        self::flush();
+
+        return $made;
+    }
+
+    /**
+     * Stores for an old open line: stock left at each store (stocks table, minus what is held),
+     * natural order; a quantity above the stock stays at the first store.
+     *
+     * @return array<string, int>
+     */
+    private static function fromStock(string $code, int $qty): array
+    {
+        if ($qty <= 0 || ! Schema::hasTable('stocks')) {
+            return [];
+        }
+        $left = DB::table('stocks')->where('product_code', $code)->groupBy('location')
+            ->selectRaw('location, SUM(quantity) as qty')->pluck('qty', 'location')->map(fn ($q) => (int) round((float) $q))->all();
+        foreach (DB::table('stock_reservations')->where('product_code', $code)->where('status', StockReservation::HELD)
+            ->groupBy('location')->selectRaw('location, SUM(quantity) as qty')->pluck('qty', 'location') as $store => $held) {
+            if (isset($left[$store])) {
+                $left[$store] -= (int) round((float) $held);
+            }
+        }
+        $out = self::allocate(array_map(fn ($q) => ['qty' => max(0, $q)], $left), $qty);
+        $rest = $qty - array_sum($out);
+        if ($rest > 0 && $left !== []) {
+            $first = array_keys($left);
+            natsort($first);
+            $first = (string) reset($first);
+            $out[$first] = ($out[$first] ?? 0) + $rest;
+        }
+
+        return $out;
     }
 }

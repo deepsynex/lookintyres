@@ -7,6 +7,7 @@
 
 use App\Filament\Resources\Orders\OrderNotes;
 use App\Models\CompanyUser;
+use App\Models\StockReservation;
 use App\Portal\Resources\Orders\OrderResource;
 use App\Portal\Resources\Orders\Pages\ListOrders;
 use App\Portal\Resources\Orders\Pages\ViewOrder;
@@ -141,7 +142,7 @@ it('cancels from the order list too', function () {
 });
 
 it('shows the customer the store each ordered item is reserved at', function () {
-    $store = (string) array_key_first(json_decode($this->orderA->items->first()->stock_allocation, true));
+    $store = (string) StockReservation::query()->where('order_item_id', $this->orderA->items->first()->id)->value('location');
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
         ->assertSee($store)->assertSee('Reserved for you')->assertDontSee('Held until completed or cancelled');
 });
