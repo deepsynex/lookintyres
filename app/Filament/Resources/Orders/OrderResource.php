@@ -323,12 +323,16 @@ class OrderResource extends Resource
     {
         // the line's rows in stock_reservations, summed per store
         $alloc = [];
-        if (ReservedStock::recordsStores()) {
-            foreach (StockReservation::query()->where('order_item_id', $item->id)->orderBy('location')->get(['location', 'quantity']) as $r) {
-                $alloc[$r->location] = ($alloc[$r->location] ?? 0) + (float) $r->quantity + 0;
-            }
+        $rows = ReservedStock::recordsStores()
+            ? StockReservation::query()->where('order_item_id', $item->id)->orderBy('location')->get(['location', 'quantity', 'status', 'release_reason'])
+            : collect();
+        foreach ($rows as $r) {
+            $alloc[$r->location] = ($alloc[$r->location] ?? 0) + (float) $r->quantity + 0;
         }
-        $held = in_array($item->order?->order_status, ReservedStock::OPEN, true) && $item->item_status === 'active';
+        $held = $rows->isNotEmpty()
+            ? $rows->contains('status', StockReservation::HELD)
+            : in_array($item->order?->order_status, ReservedStock::OPEN, true) && $item->item_status === 'active';
+        $expired = ! $held && $rows->contains('release_reason', ReservedStock::EXPIRED);
         $lines = [];
         foreach ($alloc as $store => $qty) {
             $lines[] = '<div class="whitespace-nowrap"><span class="font-mono font-semibold">'.e((string) $store).'</span>'
@@ -341,7 +345,7 @@ class OrderResource extends Resource
         }
         $note = $held
             ? '<span class="text-xs font-medium text-warning-600 dark:text-warning-400">Held until completed or cancelled</span>'
-            : '<span class="text-xs text-gray-500">Released</span>';
+            : '<span class="text-xs text-gray-500">'.($expired ? 'Released automatically (pending too long)' : 'Released').'</span>';
 
         return ($lines === [] ? '<div class="text-xs text-gray-500">Not recorded (taken from the first stores: 001, 002 …)</div>' : implode('', $lines)).$note;
     }

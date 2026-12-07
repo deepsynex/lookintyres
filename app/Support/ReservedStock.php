@@ -24,6 +24,9 @@ final class ReservedStock
     /** Order statuses that hold stock. */
     public const OPEN = ['pending', 'confirmed', 'processing'];
 
+    /** release_reason of stock released automatically from a pending order (RESERVE_RELEASE_MINUTES). */
+    public const EXPIRED = 'expired';
+
     /** Key for a reserved quantity that is not tied to a store. */
     private const ANY = '*';
 
@@ -205,6 +208,8 @@ final class ReservedStock
             $why = ! $open ? $order->order_status : 'line '.$item->item_status;
             DB::table('stock_reservations')->where('order_item_id', $item->id)
                 ->where('status', $hold ? StockReservation::RELEASED : StockReservation::HELD)
+                // still pending after the automatic release: stays released (confirming holds it again)
+                ->when($hold && $order->order_status === 'pending', fn ($q) => $q->where(fn ($w) => $w->whereNull('release_reason')->orWhere('release_reason', '!=', self::EXPIRED)))
                 ->update([
                     'status' => $hold ? StockReservation::HELD : StockReservation::RELEASED,
                     'released_at' => $hold ? null : now(),
@@ -213,6 +218,37 @@ final class ReservedStock
                     'updated_at' => now(),
                 ]);
         }
+    }
+
+    /**
+     * Releases the stock held by PENDING orders for more than $minutes (since it was held). The order
+     * stays pending; the admin sees the release in its comments history. Confirmed / processing orders
+     * are never touched. Returns the number of orders.
+     */
+    public static function releaseExpired(int $minutes): int
+    {
+        if ($minutes <= 0 || ! self::recordsStores()) {
+            return 0;
+        }
+        $cutoff = now()->subMinutes($minutes);
+        $orderIds = DB::table('stock_reservations')->join('orders', 'orders.id', '=', 'stock_reservations.order_id')
+            ->where('stock_reservations.status', StockReservation::HELD)
+            ->where('orders.order_status', 'pending')
+            ->where('stock_reservations.updated_at', '<=', $cutoff)
+            ->distinct()->pluck('stock_reservations.order_id');
+        foreach ($orderIds as $id) {
+            $released = DB::table('stock_reservations')->where('order_id', $id)->where('status', StockReservation::HELD)
+                ->where('updated_at', '<=', $cutoff)
+                ->update(['status' => StockReservation::RELEASED, 'released_at' => now(), 'release_reason' => self::EXPIRED, 'updated_by' => -1, 'updated_at' => now()]);
+            if ($released > 0 && ($order = Order::query()->find($id))) {
+                activity('orders')->performedOn($order)->event('reservation_released')
+                    ->withProperties(['status' => $order->order_status, 'visible_to_customer' => false])
+                    ->log("Reserved stock released automatically: the order was still pending after {$minutes} minutes. Confirming the order holds the stock again.");
+            }
+        }
+        self::$map = null;
+
+        return $orderIds->count();
     }
 
     /**

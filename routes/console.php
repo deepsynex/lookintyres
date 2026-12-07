@@ -19,6 +19,9 @@ Schedule::command('feed:build')->cron('2-59/5 * * * *')->withoutOverlapping(10)-
 // Queue (imports, exports, emails) without Supervisor.
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(2);
 
+// Stock held by pending orders older than RESERVE_RELEASE_MINUTES (.env) is released.
+Schedule::command('orders:release-reservations')->everyMinute()->withoutOverlapping(5);
+
 // Alerts: feed stale > 90 min, database size.
 Schedule::command('alerts:check')->everyTenMinutes();
 

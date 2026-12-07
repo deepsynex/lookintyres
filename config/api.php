@@ -37,6 +37,10 @@ return [
 
     'currency' => 'AED',
 
+    // Stock held by a PENDING order is released automatically after this many minutes (the order stays
+    // pending; confirming it holds the stock again). .env RESERVE_RELEASE_MINUTES; 0 = never.
+    'reserve_release_minutes' => (int) env('RESERVE_RELEASE_MINUTES', 0),
+
     // Deprecated endpoints (PLAN §10.1): route name (without "api.v1.") => sunset date + migration guide.
     // Example: 'stock.index' => ['sunset' => '2027-06-01', 'link' => 'https://api.klever.ae/docs#migrate-v2'],
     'deprecations' => [],

@@ -145,3 +145,49 @@ it('lists the reservations in the admin', function () {
         ->assertOk()->assertCanSeeTableRecords(StockReservation::all())
         ->assertSee($order->order_number)->assertSee('MAIN WAREHOUSE IND#10')->assertSee('Held');
 });
+
+it('releases the stock of pending orders after RESERVE_RELEASE_MINUTES, keeping the order pending', function () {
+    config(['api.reserve_release_minutes' => 60]);
+    $pending = orderA1(4);
+    $confirmed = orderA1(3);
+    $confirmed->update(['order_status' => 'confirmed']);
+    expect($this->cart->available($this->company, 'A1', $this->user))->toBe(3);
+
+    $this->travel(59)->minutes();
+    $this->artisan('orders:release-reservations')->assertSuccessful();
+    expect(reservedAt($pending))->toBe(['001' => 4]); // not yet
+
+    $this->travel(2)->minutes();
+    $this->artisan('orders:release-reservations')->expectsOutputToContain('Released the stock of 1 pending order(s)')->assertSuccessful();
+    ReservedStock::flush();
+    expect($pending->fresh()->order_status)->toBe('pending')
+        ->and(reservedAt($pending))->toBe([])
+        ->and(StockReservation::query()->where('order_id', $pending->id)->value('release_reason'))->toBe('expired')
+        ->and(reservedAt($confirmed))->toBe(['002' => 3])                       // confirmed orders keep their stock (001 was taken by the first)
+        ->and($this->cart->available($this->company, 'A1', $this->user))->toBe(10 - 3)
+        ->and($pending->history()->first()->description)->toContain('released automatically');
+
+    // the admin confirms it later: the stock is held again
+    $pending->fresh()->update(['order_status' => 'confirmed']);
+    expect(reservedAt($pending))->toBe(['001' => 4]);
+});
+
+it('does not hold an expired order again while it stays pending', function () {
+    config(['api.reserve_release_minutes' => 30]);
+    $order = orderA1(5);
+    $order->items()->create(['sku' => 'A5', 'quantity' => 1, 'item_status' => 'active']); // a second line, no rows
+    $this->travel(31)->minutes();
+    $this->artisan('orders:release-reservations')->assertSuccessful();
+
+    $order->items->first()->update(['item_status' => 'active', 'product_name' => 'x']); // a save that is not a status change
+    $order->items()->where('sku', 'A5')->first()->update(['item_status' => 'cancelled']);   // a status change → sync
+    expect(reservedAt($order))->toBe([]);
+});
+
+it('is off when RESERVE_RELEASE_MINUTES is 0', function () {
+    config(['api.reserve_release_minutes' => 0]);
+    $order = orderA1(4);
+    $this->travel(1)->days();
+    $this->artisan('orders:release-reservations')->expectsOutputToContain('off')->assertSuccessful();
+    expect(reservedAt($order))->toBe(['001' => 4]);
+});
