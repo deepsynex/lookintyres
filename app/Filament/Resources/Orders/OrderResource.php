@@ -184,7 +184,7 @@ class OrderResource extends Resource
                 ]),
             ]),
 
-            self::itemsSection(showStores: true),
+            self::itemsSection(),
 
             Section::make('Order total')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
@@ -278,14 +278,14 @@ class OrderResource extends Resource
     }
 
     /** "Items ordered" table (admin and customer order pages). */
-    public static function itemsSection(bool $showStores = false): Section
+    public static function itemsSection(bool $showStores = true, bool $forCustomer = false): Section
     {
         return Section::make('Items ordered')->schema([
             RepeatableEntry::make('items')->hiddenLabel()->contained(false)
                 ->table(array_values(array_filter([
                     TableColumn::make('Product'),
                     TableColumn::make('SKU'),
-                    $showStores ? TableColumn::make('Store (stock held)') : null,
+                    $showStores ? TableColumn::make($forCustomer ? 'Store' : 'Store (stock held)') : null,
                     TableColumn::make('Item status'),
                     TableColumn::make('Price')->alignment('end'),
                     TableColumn::make('Qty')->alignment('end'),
@@ -300,7 +300,7 @@ class OrderResource extends Resource
                         ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
                     TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
                     $showStores ? TextEntry::make('stock_allocation')->html()
-                        ->state(fn (OrderItem $record) => self::storesHtml($record)) : null,
+                        ->state(fn (OrderItem $record) => self::storesHtml($record, $forCustomer)) : null,
                     TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
                     TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
@@ -318,7 +318,7 @@ class OrderResource extends Resource
      * "001 · MAIN WAREHOUSE IND#10 × 4", and whether that stock is still held: yes while the order is
      * pending / confirmed / processing and the line is active (App\Support\ReservedStock).
      */
-    public static function storesHtml(OrderItem $item): string
+    public static function storesHtml(OrderItem $item, bool $forCustomer = false): string
     {
         $alloc = json_decode((string) ($item->stock_allocation ?? ''), true) ?: [];
         $held = in_array($item->order?->order_status, ReservedStock::OPEN, true) && $item->item_status === 'active';
@@ -326,6 +326,11 @@ class OrderResource extends Resource
         foreach ($alloc as $store => $qty) {
             $lines[] = '<div class="whitespace-nowrap"><span class="font-mono font-semibold">'.e((string) $store).'</span>'
                 .(($name = Location::nameFor((string) $store)) ? ' '.e($name) : '').' × <span class="font-semibold">'.e((string) $qty).'</span></div>';
+        }
+        if ($forCustomer) {
+            // the customer: the stores, and "Reserved for you" while the order is open
+            return ($lines === [] ? '<span class="text-gray-500">—</span>' : implode('', $lines))
+                .($held && $lines !== [] ? '<span class="text-xs font-medium text-success-600 dark:text-success-400">Reserved for you</span>' : '');
         }
         $note = $held
             ? '<span class="text-xs font-medium text-warning-600 dark:text-warning-400">Held until completed or cancelled</span>'

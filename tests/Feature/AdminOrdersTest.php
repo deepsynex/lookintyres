@@ -119,7 +119,7 @@ it('shows on the order page which stores hold the ordered stock', function () {
     $this->actingAs(superAdmin())->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()
         ->assertSee('Released')->assertDontSee('Held until completed or cancelled');
 
-    // the customer's order page does not show the stores
+    // the customer's order page shows the stores too, without the admin wording
     $this->actingAs($this->user, 'company')->get(App\Portal\Resources\Orders\OrderResource::getUrl('view', ['record' => $this->order], panel: 'portal'))
-        ->assertOk()->assertDontSee('Store (stock held)');
+        ->assertOk()->assertDontSee('Store (stock held)')->assertSee('Store')->assertDontSee('Reserved for you'); // completed: no longer reserved
 });

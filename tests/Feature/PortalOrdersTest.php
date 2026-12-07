@@ -139,3 +139,9 @@ it('cancels from the order list too', function () {
         ->callTableAction('cancelOrder', $this->orderA, ['reason' => 'No longer needed'])->assertHasNoTableActionErrors();
     expect($this->orderA->fresh()->order_status)->toBe('cancelled');
 });
+
+it('shows the customer the store each ordered item is reserved at', function () {
+    $store = (string) array_key_first(json_decode($this->orderA->items->first()->stock_allocation, true));
+    $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
+        ->assertSee($store)->assertSee('Reserved for you')->assertDontSee('Held until completed or cancelled');
+});

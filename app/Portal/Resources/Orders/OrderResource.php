@@ -141,7 +141,7 @@ class OrderResource extends Resource
                 ]),
             ]),
 
-            AdminOrders::itemsSection(),
+            AdminOrders::itemsSection(forCustomer: true), // with the store each item comes from
 
             Section::make('Order total')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
