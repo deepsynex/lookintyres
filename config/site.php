@@ -20,8 +20,9 @@ return [
         'email' => 'info@lookintyre.com',
     ],
 
-    // Contact Us enquiries (saved in hdweb_enquiry) are emailed here. .env: ENQUIRY_ADMIN_EMAIL (several: comma-separated).
-    'enquiry_email' => env('ENQUIRY_ADMIN_EMAIL') ?: 'info@lookintyre.com',
-    // ...and copied (CC) here. .env: ENQUIRY_ADMIN_CC_EMAIL (comma-separated; empty = no CC).
-    'enquiry_cc' => env('ENQUIRY_ADMIN_CC_EMAIL'),
+    // Admin emails (Contact Us enquiries, new dealer registrations) go to .env TO_MAIL (several:
+    // comma-separated). The older name ENQUIRY_ADMIN_EMAIL still works. Empty = info@lookintyre.com.
+    'enquiry_email' => env('TO_MAIL') ?: (env('ENQUIRY_ADMIN_EMAIL') ?: 'info@lookintyre.com'),
+    // ...and copied (CC) to .env MAIL_CC (comma-separated; empty = no CC). Older name: ENQUIRY_ADMIN_CC_EMAIL.
+    'enquiry_cc' => env('MAIL_CC') ?: env('ENQUIRY_ADMIN_CC_EMAIL'),
 ];

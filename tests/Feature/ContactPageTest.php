@@ -2,7 +2,7 @@
 
 /*
 | Public website: /contact-us (content of lookintyre.com/contact-us, new design). The form saves
-| the enquiry in hdweb_enquiry and emails it to ENQUIRY_ADMIN_EMAIL (config site.enquiry_email).
+| the enquiry in hdweb_enquiry and emails it to TO_MAIL (config site.enquiry_email).
 */
 
 use App\Mail\EnquiryMail;

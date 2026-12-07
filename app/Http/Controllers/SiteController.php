@@ -42,7 +42,7 @@ class SiteController extends Controller
 
     /**
      * Contact Us form: saves the enquiry in hdweb_enquiry (form_type "contact_us", status 0 = new)
-     * and emails it to the admin (config site.enquiry_email = ENQUIRY_ADMIN_EMAIL) with the customer
+     * and emails it to the admin (config site.enquiry_email = TO_MAIL) with the customer
      * as reply-to. Max 5 a minute per visitor (route throttle); bots that fill the hidden "website"
      * field get the normal thank-you but nothing is saved or sent.
      */
@@ -74,10 +74,10 @@ class SiteController extends Controller
             'form_type' => Enquiry::FORM_CONTACT_US,
         ]);
 
-        // 2. email the admin (ENQUIRY_ADMIN_EMAIL in .env; several = comma-separated) + CC
+        // 2. email the admin (TO_MAIL in .env; several = comma-separated) + CC (MAIL_CC)
         $list = fn (?string $value) => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $value)))));
         $to = $list(config('site.enquiry_email'));
-        $cc = array_values(array_diff($list(config('site.enquiry_cc')), $to)); // CC (ENQUIRY_ADMIN_CC_EMAIL), not repeating To
+        $cc = array_values(array_diff($list(config('site.enquiry_cc')), $to)); // CC (MAIL_CC), not repeating To
         try {
             Mail::to($to)->cc($cc)->queue(new EnquiryMail($enquiry, $request->ip()));
         } catch (Throwable $e) {
