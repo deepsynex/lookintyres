@@ -20,7 +20,7 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
 {
     use HasAudit, Notifiable;
 
-    protected $fillable = ['company_id', 'name', 'first_name', 'last_name', 'email', 'phone', 'whatsapp', 'timezone', 'password', 'role', 'allowed_locations', 'store_max_qty', 'store_access', 'is_active', 'invited_at', 'last_login_at', 'last_login_ip', 'email_verified_at'];
+    protected $fillable = ['company_id', 'name', 'first_name', 'last_name', 'email', 'phone', 'whatsapp', 'timezone', 'password', 'role', 'allowed_locations', 'store_max_qty', 'store_access', 'price_field', 'is_active', 'invited_at', 'last_login_at', 'last_login_ip', 'email_verified_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -67,6 +67,19 @@ class CompanyUser extends Authenticatable implements FilamentUser, HasName
 
     /** Max qty per store when none is set for that store (Stock column, Order Qty, cart). */
     public const DEFAULT_STORE_MAX = 100;
+
+    /** Product prices an admin can choose for a user (Company → Portal users): key => label. */
+    public const PRICE_FIELDS = ['SPRICE' => 'SPRICE', 'SPRICE1' => 'SPRICE1', 'CPRICE' => 'CPRICE', 'CPRICE1' => 'CPRICE1'];
+
+    public const DEFAULT_PRICE_FIELD = 'SPRICE1';
+
+    /** The product price this user sees and orders at (SPRICE1 unless the admin chose another). */
+    public function priceField(): string
+    {
+        $field = strtoupper((string) $this->price_field);
+
+        return isset(self::PRICE_FIELDS[$field]) ? $field : self::DEFAULT_PRICE_FIELD;
+    }
 
     /** Most of an item this user sees / can order from one store. */
     public function storeMax(string $store): int

@@ -25,7 +25,7 @@ beforeEach(function () {
     buildTestFeed();
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     [$this->company] = companyWithKey(['company_name' => 'Tyres Vision']);
-    $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Parth Buyer', 'email' => 'parth@tv.test', 'phone' => '0501112222', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Parth Buyer', 'email' => 'parth@tv.test', 'phone' => '0501112222', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
 
     $cart = app(Cart::class);
     $cart->add($this->company, 'A1', 2, $this->user);

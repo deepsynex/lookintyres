@@ -15,7 +15,7 @@ use RuntimeException;
 
 /**
  * A company's shopping cart = its rows in the "carts" table (one per item). Prices come from the
- * product file (CPRICE1, else SPRICE1), VAT from VATPER; quantities are limited to the stock at the
+ * product file (the user's price, default SPRICE1), VAT from VATPER; quantities are limited to the stock at the
  * user's locations, less what open orders hold (ReservedStock). Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
  * pending) and empties the cart.
  */
@@ -105,16 +105,17 @@ final class Cart
         return $row ? $this->feed->rawProduct($row) : null;
     }
 
-    public function price(?array $item): ?float
+    /** The user's price (Company → Portal users: SPRICE / SPRICE1 / CPRICE / CPRICE1; default SPRICE1). */
+    public function price(?array $item, ?CompanyUser $user = null): ?float
     {
-        return ProductBrowser::unitPrice($item); // CPRICE1, else SPRICE1
+        return ProductBrowser::unitPrice($item, $user);
     }
 
     /** Adds $qty of an item (merges with an existing line); returns the quantity now in the cart. */
     public function add(Company $company, string $code, int $qty, ?CompanyUser $user = null): int
     {
         $item = $this->item($code);
-        $price = $this->price($item);
+        $price = $this->price($item, $user);
         $stock = $this->orderable($company, $code, $user);
         if (! $item || $price === null || $stock <= 0) {
             throw new RuntimeException('This item cannot be ordered right now.');
@@ -166,7 +167,7 @@ final class Cart
             $allocs = [];
             foreach ($lines as $line) {
                 $item = $this->item($line->sku);
-                $price = $this->price($item);
+                $price = $this->price($item, $user);
                 $perStore = $this->perStore($company, $line->sku, $user);
                 $stock = max(0, array_sum($perStore));
                 if ($price === null || $stock < (int) $line->quantity) {

@@ -7,6 +7,7 @@ use App\Feed\FieldSet;
 use App\Feed\ShopFeed;
 use App\Filament\Support\BrowsesFeed;
 use App\Models\Brand;
+use App\Models\CompanyUser;
 use App\Models\Location;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
@@ -34,7 +35,7 @@ use Filament\Tables\Table;
 /**
  * Customer portal Product browser, shop style: Code, Description, Size, Unit Price, Origin, Brand,
  * Year, Offer, Order Qty and an Add-to-cart button per row. Values come straight from the product
- * JSON file (ITCODE, ITDESC, CPRICE1 as the unit price, ITORIGIN, ITBRND, ITSCAT, OFFER); the size is read from the
+ * JSON file (ITCODE, ITDESC, the user's price as the unit price, ITORIGIN, ITBRND, ITSCAT, OFFER); the size is read from the
  * description; the brand code (ITBRND) is shown with its full name from the brands table. Quantities are limited to the stock at the
  * company's locations. Filters, search and the export work as before.
  */
@@ -63,19 +64,15 @@ class ProductBrowser extends Page implements HasTable
 
     protected static ?int $navigationSort = 1; // sidebar: Dashboard, Shop, Sales orders, Profile, then the API pages
 
-    /** The product file key shown as Unit Price and used for the cart. */
-    public const PRICE_KEY = 'CPRICE1';
-
-    /** Used when PRICE_KEY is 0 or empty. */
-    public const FALLBACK_PRICE_KEY = 'SPRICE1';
-
     /**
-     * The dealer unit price of an item (full product row): CPRICE1, or SPRICE1 when CPRICE1 is 0 / empty;
+     * The dealer unit price of an item (full product row) for a user: the price the admin chose for
+     * them (SPRICE, SPRICE1, CPRICE or CPRICE1; default SPRICE1), or SPRICE1 when that one is 0 / empty;
      * null when neither has a price.
      */
-    public static function unitPrice(?array $item): ?float
+    public static function unitPrice(?array $item, ?CompanyUser $user = null): ?float
     {
-        foreach ([self::PRICE_KEY, self::FALLBACK_PRICE_KEY] as $key) {
+        $field = $user?->priceField() ?? CompanyUser::DEFAULT_PRICE_FIELD;
+        foreach (array_unique([$field, CompanyUser::DEFAULT_PRICE_FIELD]) as $key) {
             $v = $item[$key] ?? null;
             if (is_numeric($v) && (float) $v > 0) {
                 return (float) $v;
@@ -88,13 +85,13 @@ class ProductBrowser extends Page implements HasTable
     /** @var array<string, float|null> unit price per item code (per request) */
     private array $prices = [];
 
-    /** Unit price for a table row (looked up on the full product row: SPRICE1 is not one of the shown keys). */
+    /** Unit price for a table row (looked up on the full product row: the price keys are not shown keys). */
     private function priceFor(array $record): ?float
     {
         $code = (string) ($record['ITCODE'] ?? '');
         if (! array_key_exists($code, $this->prices)) {
             $row = $this->feed()->product($code);
-            $this->prices[$code] = self::unitPrice($row ? $this->feed()->rawProduct($row) : null);
+            $this->prices[$code] = self::unitPrice($row ? $this->feed()->rawProduct($row) : null, Portal::user());
         }
 
         return $this->prices[$code];
@@ -190,7 +187,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium'),
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),
             TextColumn::make('unit_price')->label('Unit Price')->sortable()->badge()->color('success')
-                ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // CPRICE1, else SPRICE1; none: "—"
+                ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // the user's price (default SPRICE1); none: "—"
             TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
             // full brand name from the brands table (the code as in the file when it is not in the list)
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => Brand::label($state)),
@@ -226,7 +223,7 @@ class ProductBrowser extends Page implements HasTable
             },
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
             'order_qty', 'stock' => fn (array $row) => $this->stockFor($raw($row)),
-            'unit_price' => fn (array $row) => self::unitPrice($raw($row)),
+            'unit_price' => fn (array $row) => self::unitPrice($raw($row), Portal::user()),
             default => null,
         };
     }

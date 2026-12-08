@@ -24,12 +24,12 @@ beforeEach(function () {
     buildTestFeed();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     [$this->company] = companyWithKey(['company_name' => 'Alpha', 'emirate' => 'Dubai']);
-    $this->owner = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->owner = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
     $this->cart = app(CartService::class);
 });
 
 it('shows the cart lines, totals and the count on the top-bar cart icon', function () {
-    $this->cart->add($this->company, 'A1', 2);
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
 
     $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
         ->assertSee('My Cart')->assertSee('MIC 205/55R16 91V PILOT SPORT 5')->assertSee('Location : ', false)->assertSee('001, 002')
@@ -45,7 +45,7 @@ it('merges the same item and never goes above the stock', function () {
 });
 
 it('changes a quantity and removes a line, keeping the totals right', function () {
-    $this->cart->add($this->company, 'A1', 1);
+    $this->cart->add($this->company, 'A1', 1, $this->owner);
     $line = $this->cart->items($this->company)->first();
 
     $lw = Livewire::actingAs($this->owner, 'company')->test(Cart::class)->assertSet('qty', [$line->id => 1]);
@@ -66,7 +66,7 @@ it('changes a quantity and removes a line, keeping the totals right', function (
 });
 
 it('places the order: number, pending, delivery details; the cart is then empty', function () {
-    $this->cart->add($this->company, 'A1', 2);
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
 
     // Cart -> Proceed to Checkout (a changed quantity is saved on the way)
     $line = $this->cart->items($this->company)->first();
@@ -98,7 +98,7 @@ it('places the order: number, pending, delivery details; the cart is then empty'
         ->and($this->cart->count($this->company))->toBe(0); // cart emptied
 
     // the next order gets the next number
-    $this->cart->add($this->company, 'A1', 1);
+    $this->cart->add($this->company, 'A1', 1, $this->owner);
     expect($this->cart->placeOrder($this->company, ['shipping_city' => 'Dubai'])->order_number)->toBe('ORD-'.now()->year.'-00002');
 });
 
