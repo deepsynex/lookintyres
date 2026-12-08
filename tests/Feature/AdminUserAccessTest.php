@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Pages\ApiFields;
+use App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
@@ -95,4 +97,9 @@ it('shows them with "API access & API calls" and "API logs" ticked', function ()
 
     $this->actingAs($user)->get(CompanyResource::getUrl('view', ['record' => $company]))->assertOk()->assertSee('API access')->assertSee('Usage');
     $this->actingAs($user)->get('/admin')->assertOk()->assertSee('Export report');
+});
+
+it('lists API logs under API in the menu', function () {
+    expect(ApiRequestLogResource::getNavigationGroup())->toBe('API')
+        ->and(ApiFields::getNavigationGroup())->toBe('API');
 });

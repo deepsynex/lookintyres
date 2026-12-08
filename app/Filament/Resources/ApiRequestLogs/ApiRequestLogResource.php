@@ -26,7 +26,7 @@ class ApiRequestLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Reports';
+    protected static string|UnitEnum|null $navigationGroup = 'API';
 
     protected static ?string $navigationLabel = 'API logs';
 
