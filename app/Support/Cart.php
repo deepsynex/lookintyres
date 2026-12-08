@@ -8,6 +8,7 @@ use App\Models\CartItem;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Order;
+use App\Models\Product;
 use App\Portal\Pages\ProductBrowser;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,14 @@ final class Cart
         return VisibleStock::forStores($this->perStore($company, $code, $user), $user)['total'];
     }
 
+    /** Order / cart line name: the proposed product name (Feed → Products → Edit), else the description. */
+    public static function lineName(?array $item): ?string
+    {
+        $name = trim((string) ($item[Product::PROPOSED_KEY] ?? '')) ?: trim((string) ($item['ITDESC'] ?? ''));
+
+        return $name !== '' ? $name : null;
+    }
+
     /** The item exactly as in the product file, or null when it is no longer in the feed. */
     public function item(string $code): ?array
     {
@@ -124,7 +133,7 @@ final class Cart
         $line = CartItem::query()->firstOrNew(['customer_id' => $company->id, 'sku' => $code]);
         $line->fill([
             'company_user_id' => $user?->getKey() ?? $line->company_user_id,
-            'product_name' => $item['ITDESC'] ?? $code,
+            'product_name' => self::lineName($item) ?? $code,
             'product_description' => $item['ITDESC'] ?? null,
             'quantity' => min($stock, (int) ($line->quantity ?? 0) + max(1, $qty)),
             'unit_price' => $price,
@@ -179,7 +188,7 @@ final class Cart
                 $subtotal = round($qty * $price, 2);
                 $taxAmount = round($subtotal * $tax / 100, 2);
                 $rows[] = [
-                    'sku' => $line->sku, 'product_name' => $item['ITDESC'] ?? $line->product_name, 'product_description' => $item['ITDESC'] ?? $line->product_description,
+                    'sku' => $line->sku, 'product_name' => self::lineName($item) ?? $line->product_name, 'product_description' => $item['ITDESC'] ?? $line->product_description,
                     'quantity' => $qty, 'unit_price' => $price, 'price_field' => $source['field'] ?? null, 'discount_percent' => 0, 'discount_amount' => 0,
                     'tax_percent' => $tax, 'tax_amount' => $taxAmount, 'line_subtotal' => $subtotal, 'line_total' => round($subtotal + $taxAmount, 2),
                     'item_status' => 'active',

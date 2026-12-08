@@ -6,6 +6,7 @@ use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,9 +40,10 @@ abstract class ApiController extends Controller
         return $request->attributes->get('company')?->apiFieldKeys();
     }
 
-    /** A product row as the API returns it: only the company's keys, then `fields=` (exact names). */
+    /** A product row as the API returns it: with PROPOSED_NAME, only the company's keys, then `fields=` (exact names). */
     protected function pickProduct(Request $request, array $row): array
     {
+        $row[Product::PROPOSED_KEY] = Product::proposedNames()[(string) ($row['ITCODE'] ?? '')] ?? null; // typed in Feed → Products
         $keys = $this->jsonKeys($request);
 
         return $this->pickRaw($request, $keys === null ? $row : array_intersect_key($row, array_flip($keys)));

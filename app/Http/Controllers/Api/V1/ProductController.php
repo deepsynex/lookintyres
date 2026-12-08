@@ -7,6 +7,7 @@ use App\Feed\FullDownload;
 use App\Feed\ProductQuery;
 use App\Feed\SnapshotStore;
 use App\Feed\Transformer;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -138,13 +139,13 @@ class ProductController extends ApiController
         $fields = $this->fields($request);
         $locations = $this->locations($request);
         $keys = $this->jsonKeys($request); // the company's API fields; null = all
+        $names = Product::proposedNames(); // PROPOSED_NAME (Feed → Products → Edit)
         $path = match (true) {
-            $this->raw() && ($locations !== null || $this->minYear() !== null || $keys !== null) => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys),
-            $this->raw() => (new FullDownload($store))->ensureRaw($this->feed),
+            $this->raw() => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys, $names),
             default => (new FullDownload($store))->ensure($this->feed, $fields),
         };
 
-        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').($keys !== null ? '-k'.substr(sha1(implode(',', $keys)), 0, 8) : '').'"';
+        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').($keys !== null ? '-k'.substr(sha1(implode(',', $keys)), 0, 8) : '').'-n'.substr(sha1(json_encode($names)), 0, 8).'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());
         $request->attributes->set('fields_returned', $fields->keys());
         $request->attributes->set('response_bytes', filesize($path));

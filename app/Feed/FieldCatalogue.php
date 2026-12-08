@@ -2,6 +2,8 @@
 
 namespace App\Feed;
 
+use App\Models\Product;
+
 /**
  * The field list shown in admin "API fields" and the customer portal "My fields" — NOT stored in the
  * database: every key of the current product JSON file (file order, exactly as the API returns it),
@@ -58,6 +60,9 @@ final class FieldCatalogue
                 'in_file' => true,
             ];
         }
+        // typed by an admin (Feed → Products → Edit), not in the file
+        $rows[Product::PROPOSED_KEY] ??= ['json_key' => Product::PROPOSED_KEY, 'api_key' => null, 'label' => 'Proposed product name',
+            'group' => 'Basic', 'type' => 'string', 'sensitive' => false, 'in_file' => false];
         if (! $withShortNamesNotInFile) {
             return $rows;
         }

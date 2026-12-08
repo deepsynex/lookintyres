@@ -18,15 +18,16 @@ function rawApi(string $uri, string $key)
     return test()->withHeaders(['X-API-Key' => $key])->getJson('/api/v1/'.ltrim($uri, '/'));
 }
 
+/** The row as in the file, plus PROPOSED_NAME (typed in Feed → Products → Edit; null when none). */
 function fixtureProduct(string $code): array
 {
-    return collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code);
+    return collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code) + ['PROPOSED_NAME' => null];
 }
 
 it('returns a product exactly as in the JSON file', function () {
     $item = rawApi('products/A1', $this->key)->assertOk()->json('data');
 
-    expect($item)->toBe(fixtureProduct('A1')); // same keys, same order, same values — incl. WAVRG, RATE, PERC, STOCK
+    expect($item)->toBe(fixtureProduct('A1')); // same keys, same order, same values — incl. WAVRG, RATE, PERC, STOCK — then PROPOSED_NAME
 });
 
 it('keeps empty strings as they are in the file', function () {

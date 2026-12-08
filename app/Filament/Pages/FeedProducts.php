@@ -12,6 +12,8 @@ use App\Models\Product;
 use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -98,7 +100,7 @@ class FeedProducts extends Page implements HasTable
             ->emptyStateHeading('No products in the database yet')
             ->emptyStateDescription('They are copied in by every feed build (Admin → Feed builds → Rebuild now).')
             ->headerActions([Standard::export(ProductExporter::class, 'feed_products')])
-            ->recordActions([$this->viewAction()]);
+            ->recordActions([$this->editNameAction(), $this->viewAction()]);
     }
 
     /** @param  list<string>  $stores */
@@ -129,6 +131,9 @@ class FeedProducts extends Page implements HasTable
                 default => null,
             };
             $cols[] = $col;
+            if ($key === 'ITDESC') {
+                $cols[] = self::proposedNameColumn();
+            }
             if ($key === 'STOCK') {
                 array_push($cols, ...$this->storeColumns($stores));
             }
@@ -177,6 +182,30 @@ class FeedProducts extends Page implements HasTable
             ->sortable()->placeholder('—')->alignEnd()->toggleable()
             ->formatStateUsing(fn ($state) => $state === null ? null : (float) $state + 0)
             ->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')), $stores);
+    }
+
+    /** Typed by an admin (Edit); the feed sync keeps it. */
+    private static function proposedNameColumn(): TextColumn
+    {
+        return TextColumn::make('proposed_name')->label('Proposed product name')->placeholder('—')->wrap()
+            ->searchable()->sortable()->color('primary');
+    }
+
+    /** Edit: the proposed product name (shown in the Shop and API, and the name on new orders). */
+    private function editNameAction(): Action
+    {
+        return Action::make('editName')->label('Edit')->icon('heroicon-o-pencil-square')
+            ->modalHeading(fn (Product $r) => 'Edit item '.$r->code)
+            ->modalDescription(fn (Product $r) => $r->description)
+            ->fillForm(fn (Product $r) => ['proposed_name' => $r->proposed_name])
+            ->schema([
+                TextInput::make('proposed_name')->label('Proposed product name')->maxLength(255)
+                    ->helperText('Shown in the Shop and the API (when ticked in the Field access of the company) and used as the product name on new orders. Empty = the description. Kept when the feed updates.'),
+            ])
+            ->action(function (Product $record, array $data) {
+                $record->update(['proposed_name' => trim((string) ($data['proposed_name'] ?? '')) ?: null]);
+                Notification::make()->success()->title('Saved')->send();
+            });
     }
 
     private function viewAction(): Action

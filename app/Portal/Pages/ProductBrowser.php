@@ -9,6 +9,7 @@ use App\Filament\Support\BrowsesFeed;
 use App\Models\Brand;
 use App\Models\CompanyUser;
 use App\Models\Location;
+use App\Models\Product;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
 use App\Support\Cart as CartService;
@@ -199,7 +200,7 @@ class ProductBrowser extends Page implements HasTable
         $shown = $company->shopColumnKeys();
         $columns = array_values(array_filter($this->shopColumns(), fn ($c) => $shown === null || $c->getName() === 'order_qty' || in_array($c->getName(), $shown, true)));
         // other product file keys ticked for this company: extra columns before Stock / Order Qty
-        $labels = array_column(array_map(fn ($d) => [$d[0], $d[2]], FieldSet::DEFINITIONS), 1, 0);
+        $labels = array_column(array_map(fn ($d) => [$d[0], $d[2]], FieldSet::DEFINITIONS), 1, 0) + [Product::PROPOSED_KEY => 'Proposed product name'];
         $extra = array_map(fn (string $key) => TextColumn::make($key)->label($labels[$key] ?? $key)->placeholder('—')
             ->formatStateUsing(fn ($state) => FeedRepository::jsonCell($state)), $company->shopExtraKeys());
         $at = count(array_filter($columns, fn ($c) => ! in_array($c->getName(), ['stock', 'order_qty'], true)));

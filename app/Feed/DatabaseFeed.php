@@ -2,6 +2,7 @@
 
 namespace App\Feed;
 
+use App\Models\Product;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -59,8 +60,11 @@ class DatabaseFeed extends FeedRepository
         }
         $p = DB::table('products')->selectRaw('COUNT(*) AS n, MAX(updated_at) AS u, MAX(id) AS m')->first();
         $s = DB::table('stocks')->selectRaw('COUNT(*) AS n, MAX(synced_at) AS u, MAX(id) AS m')->first();
+        // proposed names (Feed → Products → Edit): an edit in the same second as a copy does not move MAX(updated_at)
+        $names = Schema::hasColumn('products', 'proposed_name')
+            ? DB::table('products')->whereNotNull('proposed_name')->orderBy('id')->pluck('proposed_name', 'id')->all() : [];
 
-        return substr(sha1(json_encode([$p, $s])), 0, 16);
+        return substr(sha1(json_encode([$p, $s, $names])), 0, 16);
     }
 
     /** Builds the files for the current version of the tables when they are missing. */
@@ -93,8 +97,13 @@ class DatabaseFeed extends FeedRepository
     {
         self::ensureMemory('512M');
         $products = [];
-        foreach (DB::table('products')->orderBy('id')->pluck('data') as $json) {
-            $products[] = json_decode((string) $json, true) ?: null;
+        $proposed = Schema::hasColumn('products', 'proposed_name');
+        foreach (DB::table('products')->orderBy('id')->get($proposed ? ['data', 'proposed_name'] : ['data']) as $p) {
+            $row = json_decode((string) $p->data, true) ?: null;
+            if (is_array($row) && $proposed) {
+                $row[Product::PROPOSED_KEY] = $p->proposed_name; // typed by an admin (Feed → Products → Edit)
+            }
+            $products[] = $row;
         }
         $stock = [];
         foreach (DB::table('stocks')->orderBy('id')->pluck('data') as $json) {

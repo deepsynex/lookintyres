@@ -12,10 +12,46 @@ use Illuminate\Support\Facades\DB;
 /**
  * Database copy of one ITMAST.json product, refreshed after every feed build (App\Feed\FeedDatabaseSync).
  * Read-only for the app: the next build overwrites any change. `data` = the row exactly as in the file.
+ * Except `proposed_name`, typed by an admin (Feed → Products → Edit): the sync keeps it.
  */
 class Product extends Model
 {
+    /** The key the proposed product name has in product rows (Shop, API, field lists). */
+    public const PROPOSED_KEY = 'PROPOSED_NAME';
+
     protected $guarded = [];
+
+    /** @var array<string, string>|null per request */
+    private static ?array $proposedNames = null;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::$proposedNames = null);
+    }
+
+    /**
+     * Item code => proposed product name, for the products that have one.
+     *
+     * @return array<string, string>
+     */
+    public static function proposedNames(): array
+    {
+        if (self::$proposedNames === null) {
+            try {
+                self::$proposedNames = static::query()->whereNotNull('proposed_name')->where('proposed_name', '!=', '')
+                    ->pluck('proposed_name', 'code')->mapWithKeys(fn ($n, $c) => [(string) $c => (string) $n])->all();
+            } catch (\Throwable) {
+                self::$proposedNames = []; // no products table / column yet
+            }
+        }
+
+        return self::$proposedNames;
+    }
+
+    public static function flushProposedNames(): void
+    {
+        self::$proposedNames = null;
+    }
 
     protected function casts(): array
     {
