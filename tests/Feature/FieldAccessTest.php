@@ -66,6 +66,11 @@ it('shows the portal users only the ticked Shop columns and API fields', functio
     foreach (['ITCODE', 'size', 'ITORIGIN', 'ITBRND', 'ITSCAT', 'OFFER', 'stock'] as $col) {
         $lw->assertTableColumnDoesNotExist($col);
     }
+    // no Offer / Brand / Year / Origin filters for unticked columns; Keyword and Location stay
+    $lw->assertTableFilterExists('keyword')->assertTableFilterExists('location');
+    foreach (['has_offer', 'brand', 'year', 'origin'] as $filter) {
+        expect(fn () => $lw->assertTableFilterExists($filter))->toThrow(Exception::class);
+    }
 
     Livewire::actingAs($user, 'company')->test(MyFields::class)
         ->assertCanSeeTableRecords(['ITCODE', 'ITDESC'])->assertCanNotSeeTableRecords(['SPRICE1', 'CPRICE1']);
@@ -77,7 +82,8 @@ it('adds any other product field ticked for the Shop as a column, hidden keys in
 
     // nothing ticked: standard columns, SPRICE (a hidden price key) not shown
     Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
-        ->assertTableColumnExists('ITCODE')->assertTableColumnDoesNotExist('SPRICE')->assertTableColumnDoesNotExist('WEBPRICE');
+        ->assertTableColumnExists('ITCODE')->assertTableColumnDoesNotExist('SPRICE')->assertTableColumnDoesNotExist('WEBPRICE')
+        ->assertTableFilterExists('has_offer')->assertTableFilterExists('brand')->assertTableFilterExists('year')->assertTableFilterExists('origin');
 
     $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE', 'WEBPRICE']]);
     Livewire::actingAs($user->fresh(), 'company')->test(ProductBrowser::class)

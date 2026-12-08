@@ -267,12 +267,15 @@ class ProductBrowser extends Page implements HasTable
     /**
      * One filter bar above the table: keyword (applied on Tab / Enter / leaving the box),
      * With/Without Offer, Brand, Year, Origin. The lists only hold values of products this user can see.
+     * Offer, Brand, Year and Origin show only when their column is ticked for the company (Field access).
      */
     protected function feedFilters(FieldSet $fields): array
     {
         $noLabel = fn (Select $field) => $field->hiddenLabel();
+        $shown = Portal::company()->shopColumnKeys();
+        $on = fn (string $column) => $shown === null || in_array($column, $shown, true);
 
-        return [
+        return array_values(array_filter([
             Filter::make('keyword')->label('Keyword')->columnSpan(['default' => 1, 'sm' => 2, 'xl' => 1])
                 ->schema([
                     TextInput::make('keyword')->hiddenLabel()->placeholder('Enter your keyword and press Tab key')
@@ -282,18 +285,18 @@ class ProductBrowser extends Page implements HasTable
                 ])
                 ->query(fn ($query) => $query)
                 ->indicateUsing(fn (array $data) => filled($data['keyword'] ?? null) ? 'Keyword: '.$data['keyword'] : null),
-            TernaryFilter::make('has_offer')->label('Offer')->placeholder('With/Without Offer')
+            $on('OFFER') ? TernaryFilter::make('has_offer')->label('Offer')->placeholder('With/Without Offer')
                 ->trueLabel('With Offer')->falseLabel('Without Offer')->native(false)
-                ->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
+                ->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query) : null,
             SelectFilter::make('location')->label('Location')->placeholder('All Locations')->native(false)->searchable()
                 ->options(fn () => $this->locationOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
-            SelectFilter::make('brand')->label('Brand')->placeholder('All Brands')->native(false)->searchable()
-                ->options(fn () => $this->brandOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
-            SelectFilter::make('year')->label('Year')->placeholder('All Year')->native(false)
-                ->options(fn () => $this->filterValues('ITSCAT'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
-            SelectFilter::make('origin')->label('Origin')->placeholder('All Origin')->native(false)->searchable()
-                ->options(fn () => $this->filterValues('ITORIGIN'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query),
-        ];
+            $on('ITBRND') ? SelectFilter::make('brand')->label('Brand')->placeholder('All Brands')->native(false)->searchable()
+                ->options(fn () => $this->brandOptions())->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query) : null,
+            $on('ITSCAT') ? SelectFilter::make('year')->label('Year')->placeholder('All Year')->native(false)
+                ->options(fn () => $this->filterValues('ITSCAT'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query) : null,
+            $on('ITORIGIN') ? SelectFilter::make('origin')->label('Origin')->placeholder('All Origin')->native(false)->searchable()
+                ->options(fn () => $this->filterValues('ITORIGIN'))->modifyFormFieldUsing($noLabel)->query(fn ($query) => $query) : null,
+        ]));
     }
 
     protected function configureFeedTable(Table $table): Table
