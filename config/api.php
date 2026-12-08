@@ -37,6 +37,9 @@ return [
 
     'currency' => 'AED',
 
+    // Admin → System → Console (artisan commands from the browser, Super Admin only). .env ADMIN_CONSOLE=false hides it.
+    'admin_console' => (bool) env('ADMIN_CONSOLE', true),
+
     // Stock held by a PENDING order is released automatically after this many minutes (the order stays
     // pending; confirming it holds the stock again). .env RESERVE_RELEASE_MINUTES; 0 = never.
     'reserve_release_minutes' => (int) env('RESERVE_RELEASE_MINUTES', 0),
