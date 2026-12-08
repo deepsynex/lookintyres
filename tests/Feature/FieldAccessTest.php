@@ -92,6 +92,22 @@ it('adds any other product field ticked for the Shop as a column, hidden keys in
         ->sortTable('SPRICE', 'desc')->assertSuccessful();
 });
 
+it('exports only the company\'s Shop fields, with the Shop\'s values and no column picker', function () {
+    $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE']]);
+    $user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner', 'email' => 'owner3@fa.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!']);
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+
+    $lw = Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
+        ->mountTableAction('exportFeed')->assertFormFieldDoesNotExist('columns')
+        ->setTableActionData(['format' => 'csv'])->callMountedTableAction()->assertHasNoTableActionErrors();
+    $csv = base64_decode((string) ($lw->effects['download']['content'] ?? ''));
+    $rows = collect(explode("\n", str_replace("\r", '', $csv)))->filter()->map(fn ($l) => str_getcsv(ltrim($l, "\xEF\xBB\xBF")))
+        ->reject(fn ($r) => str_starts_with((string) $r[0], '#'))->values(); // the "# Filters applied …" lines
+    expect($rows[0])->toBe(['Code', 'Unit Price', 'Special price', 'Stock']);
+    $a1 = $rows->first(fn ($r) => $r[0] === 'A1');
+    expect($a1)->toBe(['A1', '1125', '350', '10']); // the user's price (CPRICE1), SPRICE, stock
+});
+
 it('saves the field access from the company form; the API list only shows when API is on', function () {
     $this->actingAs(superAdmin());
     Filament::setCurrentPanel(Filament::getPanel('admin'));

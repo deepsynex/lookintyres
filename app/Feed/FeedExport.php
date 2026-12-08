@@ -2,7 +2,12 @@
 
 namespace App\Feed;
 
+use App\Models\Brand;
+use App\Models\CompanyUser;
+use App\Portal\Pages\ProductBrowser;
 use App\Support\DisplayDate;
+use App\Support\ReservedStock;
+use App\Support\VisibleStock;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
@@ -38,6 +43,9 @@ class FeedExport
         $out = $fields->only($spec['columns'] ?: null)->without('stocks');
         $t = new Transformer($out, $cols, false, $query->warehouses());
         $headers = $raw ? array_values($spec['columns'] ?? []) : array_keys($out->fields);
+        // portal Shop: the company's Shop columns with the values the Shop shows (its price, capped stock, size, brand name)
+        $shopUser = isset($spec['shop_user']) ? CompanyUser::query()->find($spec['shop_user']) : null;
+        $shopStock = $shopUser && in_array('stock', $headers, true) ? self::shopStock($repo, $shopUser, $spec['shop_locations'] ?? null) : [];
         if (! $raw && $out->hasPrice()) {
             $headers[] = 'currency';
         }
@@ -74,11 +82,11 @@ class FeedExport
             $w->addNewSheetAndMakeItCurrent()->setName('Data');
         }
 
-        $w->addRow(Row::fromValues($headers));
+        $w->addRow(Row::fromValues($shopUser ? array_map(fn ($k) => $spec['headers'][$k] ?? $k, $headers) : $headers));
         foreach ($rows as $row) {
             if ($raw) {
                 $item = $repo->rawProduct($row);
-                $values = array_map(fn ($k) => $item[$k] ?? null, $headers);
+                $values = array_map(fn ($k) => $shopUser ? self::shopValue($k, $item, $shopUser, $shopStock) : ($item[$k] ?? null), $headers);
             } else {
                 $values = array_values($t->product($row));
             }
@@ -90,6 +98,41 @@ class FeedExport
         $w->close();
 
         return $path;
+    }
+
+    /** One Shop cell as the portal shows it. */
+    private static function shopValue(string $key, array $item, CompanyUser $user, array $stock): mixed
+    {
+        return match ($key) {
+            'size' => ProductBrowser::size($item['ITDESC'] ?? null),
+            'unit_price' => ProductBrowser::unitPrice($item, $user),
+            'stock' => VisibleStock::label($stock[(string) ($item['ITCODE'] ?? '')] ?? 0),
+            'ITBRND' => Brand::label($item['ITBRND'] ?? null),
+            default => $item[$key] ?? null,
+        };
+    }
+
+    /**
+     * Stock per item as the portal user sees it: minus open orders, at their stores (or the picked one), capped by their max qty.
+     *
+     * @param  list<string>|null  $locations
+     * @return array<string, int>
+     */
+    private static function shopStock(FeedRepository $repo, CompanyUser $user, ?array $locations): array
+    {
+        $perStore = [];
+        foreach ($repo->stock() as $r) {
+            $code = (string) $r[FeedRepository::S_CODE];
+            $store = (string) $r[FeedRepository::S_WAREHOUSE];
+            $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
+        }
+        $keep = $locations === null ? null : array_flip($locations);
+        $out = [];
+        foreach (ReservedStock::applyAll($perStore) as $code => $stores) {
+            $out[(string) $code] = VisibleStock::forStores($keep === null ? $stores : array_intersect_key($stores, $keep), $user)['total'];
+        }
+
+        return $out;
     }
 
     /** Count for the "Exporting N records with filters…" dialog. */

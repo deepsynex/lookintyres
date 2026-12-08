@@ -426,6 +426,22 @@ trait BrowsesFeed
         return Standard::indicators($this);
     }
 
+    /**
+     * Export columns fixed by the page (no column picker), key => header; null = the user picks them.
+     *
+     * @return array<string, string>|null
+     */
+    protected function fixedExportColumns(): ?array
+    {
+        return null;
+    }
+
+    /** Extra export settings from the page (e.g. the portal user whose prices and stock are exported). */
+    protected function exportSpec(): array
+    {
+        return [];
+    }
+
     protected function feedExportAction(): Action
     {
         return Action::make('exportFeed')->label('Export')->icon('heroicon-o-arrow-down-tray')->color('gray')
@@ -435,11 +451,15 @@ trait BrowsesFeed
                 $n = number_format(FeedExport::count($this->feedFields(), $in['filters'], $in['search'], $this->feedSource()));
                 $labels = $this->feedFilterLabels();
 
-                return $labels ? "Exporting $n records with filters: ".implode(', ', $labels).'.' : "No filter applied: exporting ALL $n records.";
+                $text = $labels ? "Exporting $n records with filters: ".implode(', ', $labels).'.' : "No filter applied: exporting ALL $n records.";
+                $fixed = $this->fixedExportColumns();
+
+                return $fixed === null ? $text : $text.' Columns: '.implode(', ', $fixed).'.';
             })
             ->schema(fn () => [
                 Radio::make('format')->options(['xlsx' => 'Excel (XLSX)', 'csv' => 'CSV (UTF-8)'])->default('xlsx')->inline()->required(),
                 CheckboxList::make('columns')->label('Columns')->columns(3)->bulkToggleable()
+                    ->visible(fn () => $this->fixedExportColumns() === null)
                     ->options(fn () => $this->usesJsonKeys()
                         ? array_combine($this->jsonKeys(), $this->jsonKeys())
                         : collect($this->feedFields()->without('stocks')->fields)->mapWithKeys(fn ($f, $k) => [$k => $f['label']])->all())
@@ -454,11 +474,12 @@ trait BrowsesFeed
                 $spec = [
                     'filters' => $in['filters'], 'search' => $in['search'],
                     'sort' => $this->getTableSortColumn() ? ($this->getTableSortDirection() === 'desc' ? '-' : '').$this->getTableSortColumn() : null,
-                    'columns' => $data['columns'], 'format' => $data['format'], 'module' => $this->exportModule(),
+                    'columns' => ($fixed = $this->fixedExportColumns()) === null ? $data['columns'] : array_keys($fixed),
+                    'format' => $data['format'], 'module' => $this->exportModule(),
                     'user' => $this->exportUser()?->email ?? '', 'filter_labels' => $this->feedFilterLabels(),
                     'raw' => $this->usesJsonKeys(),
                     'source' => $this->feedSource(),
-                ];
+                ] + $this->exportSpec();
                 $fields = $this->feedFields();
                 $n = FeedExport::count($fields, $in['filters'], $in['search'], $this->feedSource());
                 $this->logFeedExport($spec, $n);

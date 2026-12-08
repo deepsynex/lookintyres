@@ -554,6 +554,25 @@ class ProductBrowser extends Page implements HasTable
         $this->dispatch('open-modal', id: 'added-to-cart');
     }
 
+    /** Export = the company's Shop fields (Company → Field access → Customer), no column picker. */
+    protected function fixedExportColumns(): ?array
+    {
+        $out = [];
+        foreach ($this->jsonColumns() as $column) {
+            if ($column->getName() !== 'order_qty') {
+                $out[$column->getName()] = (string) $column->getLabel();
+            }
+        }
+
+        return $out;
+    }
+
+    /** Prices, stock and stores of the signed-in portal user. */
+    protected function exportSpec(): array
+    {
+        return ['shop_user' => Portal::user()?->getKey(), 'shop_locations' => $this->allowedLocations(), 'headers' => $this->fixedExportColumns()];
+    }
+
     protected function exportModule(): string
     {
         return 'products_'.Portal::company()->company_code;
