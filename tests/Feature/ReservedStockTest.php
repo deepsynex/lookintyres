@@ -143,7 +143,7 @@ it('lists the reservations in the admin', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Livewire::actingAs(superAdmin())->test(ListStockReservations::class)
         ->assertOk()->assertCanSeeTableRecords(StockReservation::all())
-        ->assertSee($order->order_number)->assertSee('MAIN WAREHOUSE IND#10')->assertSee('Held');
+        ->assertSee($order->order_number)->assertSee('MAIN WAREHOUSE IND#10')->assertSee('Hold')->assertDontSee('Held');
 });
 
 it('releases the stock of pending orders after RESERVE_RELEASE_MINUTES, keeping the order pending', function () {

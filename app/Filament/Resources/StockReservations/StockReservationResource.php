@@ -78,17 +78,17 @@ class StockReservationResource extends Resource
                     ->formatStateUsing(fn ($state) => Location::label((string) $state)),
                 TextColumn::make('quantity')->label('Qty')->numeric(decimalPlaces: 0)->alignEnd()->sortable()->weight('bold'),
                 TextColumn::make('status')->label('Status')->badge()->sortable()
-                    ->formatStateUsing(fn ($state) => Str::headline((string) $state))
+                    ->formatStateUsing(fn ($state) => $state === StockReservation::HELD ? 'Hold' : Str::headline((string) $state))
                     ->color(fn ($state) => $state === StockReservation::HELD ? 'warning' : 'gray'),
                 TextColumn::make('release_reason')->label('Released because')->placeholder('—')
                     ->formatStateUsing(fn ($state) => Str::ucfirst((string) $state)),
-                TextColumn::make('created_at')->label('Held since')->dateTime()->sortable(),
+                TextColumn::make('created_at')->label('Hold since')->dateTime()->sortable(),
                 TextColumn::make('released_at')->label('Released at')->dateTime()->placeholder('—')->sortable(),
                 ...Standard::actorColumns(),
             ])
             ->filters([
                 SelectFilter::make('status')->label('Status')
-                    ->options([StockReservation::HELD => 'Held', StockReservation::RELEASED => 'Released'])->default(StockReservation::HELD),
+                    ->options([StockReservation::HELD => 'Hold', StockReservation::RELEASED => 'Released'])->default(StockReservation::HELD),
                 SelectFilter::make('location')->label('Store')->multiple()
                     ->options(fn () => StockReservation::query()->distinct()->orderBy('location')->pluck('location')
                         ->mapWithKeys(fn ($c) => [$c => Location::label((string) $c)])->all()),

@@ -144,5 +144,5 @@ it('cancels from the order list too', function () {
 it('shows the customer the store each ordered item is reserved at', function () {
     $store = (string) StockReservation::query()->where('order_item_id', $this->orderA->items->first()->id)->value('location');
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
-        ->assertSee($store)->assertSee('Reserved for you')->assertDontSee('Held until completed or cancelled');
+        ->assertSee($store)->assertSee('Reserved for you')->assertDontSee('Hold until completed or cancelled');
 });

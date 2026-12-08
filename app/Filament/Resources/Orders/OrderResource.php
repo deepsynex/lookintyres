@@ -286,7 +286,7 @@ class OrderResource extends Resource
                 ->table(fn (Order $record) => array_values(array_filter([
                     TableColumn::make('Product'),
                     TableColumn::make('SKU'),
-                    $showStores ? TableColumn::make($forCustomer ? 'Store' : 'Store (stock held)') : null,
+                    $showStores ? TableColumn::make($forCustomer ? 'Store' : 'Store (stock hold)') : null,
                     TableColumn::make('Item status'),
                     TableColumn::make('Price')->alignment('end'),
                     $forCustomer ? null : TableColumn::make('Price field'),
@@ -348,7 +348,7 @@ class OrderResource extends Resource
                 .($held && $lines !== [] ? '<span class="text-xs font-medium text-success-600 dark:text-success-400">Reserved for you</span>' : '');
         }
         $note = $held
-            ? '<span class="text-xs font-medium text-warning-600 dark:text-warning-400">Held until completed or cancelled</span>'
+            ? '<span class="text-xs font-medium text-warning-600 dark:text-warning-400">Hold until completed or cancelled</span>'
             : '<span class="text-xs text-gray-500">'.($expired ? 'Released automatically (pending too long)' : 'Released').'</span>';
 
         return ($lines === [] ? '<div class="text-xs text-gray-500">Not recorded (taken from the first stores: 001, 002 …)</div>' : implode('', $lines)).$note;
