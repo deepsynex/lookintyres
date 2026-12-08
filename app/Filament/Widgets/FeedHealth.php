@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Feed\FeedRepository;
 use App\Models\FeedBuild;
+use App\Support\AdminAccess;
 use App\Support\SchedulerHeartbeat;
 use App\Support\UserTime;
 use Filament\Widgets\StatsOverviewWidget;
@@ -14,6 +15,12 @@ use Illuminate\Support\Str;
 /** Feed health: last build, age, item counts, rejected uploads (PLAN §7, §8.3). */
 class FeedHealth extends StatsOverviewWidget
 {
+    /** Dashboard: only for admin users with this section ticked (System → Admin users). */
+    public static function canView(): bool
+    {
+        return AdminAccess::can('feed_builds');
+    }
+
     protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
 
     protected static ?int $sort = 0;

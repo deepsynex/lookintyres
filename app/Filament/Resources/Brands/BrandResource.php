@@ -6,6 +6,7 @@ use App\Filament\Resources\Brands\Pages\ManageBrands;
 use App\Filament\Support\EnableSwitch;
 use App\Filament\Support\Standard;
 use App\Models\Brand;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -39,7 +40,7 @@ class BrandResource extends Resource
     /** Hidden until the database update has created the table. */
     public static function canViewAny(): bool
     {
-        return DbSchema::hasTable('brands');
+        return AdminAccess::allows(static::class) && DbSchema::hasTable('brands'); // role section (System → Roles)
     }
 
     public static function form(Schema $schema): Schema

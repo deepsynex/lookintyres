@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Feed\FieldCatalogue;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\ArrayRecord;
@@ -39,6 +40,12 @@ class ApiFields extends Page implements HasTable
     protected static ?string $slug = 'api-fields';
 
     protected static ?int $navigationSort = 1;
+
+    /** Only for admin users whose role has this section (System → Roles). */
+    public static function canAccess(): bool
+    {
+        return AdminAccess::allows(static::class);
+    }
 
     public function getSubheading(): ?string
     {

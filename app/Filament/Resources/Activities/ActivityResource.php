@@ -8,6 +8,7 @@ use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\User;
+use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Actions\ExportBulkAction;
@@ -35,6 +36,12 @@ class ActivityResource extends Resource
     protected static ?string $navigationLabel = 'Activity log';
 
     protected static ?int $navigationSort = 3;
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
 
     public static function canCreate(): bool
     {

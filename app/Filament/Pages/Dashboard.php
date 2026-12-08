@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
 use App\Reports\UsageReport;
+use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use App\Support\UserTime;
 use Filament\Actions\Action;
@@ -26,7 +27,8 @@ class Dashboard extends BaseDashboard
     public function filtersForm(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->columnSpanFull()->columns(['default' => 1, 'sm' => 2, 'lg' => 5])->schema([
+            // filters of the API usage widgets: only with "API logs" ticked
+            Section::make()->columnSpanFull()->columns(['default' => 1, 'sm' => 2, 'lg' => 5])->visible(fn () => AdminAccess::can('api_logs'))->schema([
                 DatePicker::make('from')->default(now()->subDays(29)->toDateString())->maxDate(now()),
                 DatePicker::make('to')->default(now()->toDateString())->maxDate(now()),
                 Select::make('company_id')->label('Company')->options(fn () => Company::withTrashed()->orderBy('company_name')->pluck('company_name', 'id'))->searchable(),
@@ -40,6 +42,7 @@ class Dashboard extends BaseDashboard
     {
         return [
             Action::make('exportReport')->label('Export report')->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->visible(fn () => AdminAccess::can('api_logs')) // the API usage report
                 ->action(function () {
                     $r = new UsageReport($this->filters ?? []);
                     $dir = storage_path('app/private/exports');

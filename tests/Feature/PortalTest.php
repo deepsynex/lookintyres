@@ -472,7 +472,7 @@ it('hides products without stock on the customer side only', function () {
     expect($lw->instance()->getTable()->getFilter('in_stock'))->toBeNull(); // no In stock filter needed
 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
-    Livewire::actingAs(superAdmin())->test(FeedProducts::class)
+    Livewire::actingAs(superAdmin(), 'web')->test(FeedProducts::class)
         ->assertCanSeeTableRecords(Product::query()->whereIn('code', ['A1', 'A2', 'A3'])->get()); // admin still sees every product
 });
 

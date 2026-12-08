@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ApiRequestLogs;
 use App\Filament\Resources\ApiRequestLogs\Pages\ListApiRequestLogs;
 use App\Filament\Resources\ApiRequestLogs\Tables\ApiRequestLogsTable;
 use App\Models\ApiRequestLog;
+use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Infolists\Components\IconEntry;
@@ -30,6 +31,12 @@ class ApiRequestLogResource extends Resource
     protected static ?string $navigationLabel = 'API logs';
 
     protected static ?int $navigationSort = 2;
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
 
     public static function canCreate(): bool
     {

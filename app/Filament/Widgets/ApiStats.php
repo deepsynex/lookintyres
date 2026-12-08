@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\ApiRequestLog;
 use App\Reports\UsageReport;
+use App\Support\AdminAccess;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -11,6 +12,12 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 /** Calls today / 7 / 30 days, error rate, average response time (PLAN §7). */
 class ApiStats extends StatsOverviewWidget
 {
+    /** Dashboard: only for admin users with this section ticked (System → Admin users). */
+    public static function canView(): bool
+    {
+        return AdminAccess::can('api_logs');
+    }
+
     protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
 
     use InteractsWithPageFilters;

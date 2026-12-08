@@ -6,6 +6,7 @@ use App\Filament\Resources\Locations\Pages\ManageLocations;
 use App\Filament\Support\EnableSwitch;
 use App\Filament\Support\Standard;
 use App\Models\Location;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -40,7 +41,7 @@ class LocationResource extends Resource
     /** Hidden until the database update has created the table. */
     public static function canViewAny(): bool
     {
-        return DbSchema::hasTable('locations');
+        return AdminAccess::allows(static::class) && DbSchema::hasTable('locations'); // role section (System → Roles)
     }
 
     public static function form(Schema $schema): Schema

@@ -8,11 +8,13 @@ use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Models\User;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -30,6 +32,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use UnitEnum;
 
@@ -58,16 +61,29 @@ class UserResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        AdminAccess::ensurePermissions(); // the section list below
+
         return $schema->columns(2)->components([
             TextInput::make('name')->required()->maxLength(255),
             TextInput::make('email')->email()->required()->maxLength(255)
                 ->rule(fn (?User $record) => Rule::unique('users', 'email')->ignore($record?->id)->whereNull('deleted_at')),
             PhoneField::make('phone'),
-            Select::make('role')->options(['super_admin' => 'Super Admin', 'staff' => 'Staff'])->required()->default('staff')
-                ->afterStateHydrated(fn (Select $c, ?User $record) => $record && $c->state($record->roles->first()?->name ?? 'staff'))
+            // Admin / Staff …; Super Admin only for the one Super Admin (never given to others)
+            Select::make('role')->native(false)->required()
+                ->options(fn (?User $record) => $record?->isSuperAdmin() ? [AdminAccess::SUPER_ADMIN => 'Super Admin'] + AdminAccess::roleOptions() : AdminAccess::roleOptions())
+                ->default(fn () => array_key_first(AdminAccess::roleOptions()))
+                ->in(fn (?User $record) => array_keys($record?->isSuperAdmin() ? [AdminAccess::SUPER_ADMIN => 1] + AdminAccess::roleOptions() : AdminAccess::roleOptions()))
+                ->afterStateHydrated(fn (Select $c, ?User $record) => $record && $c->state($record->roles->first()?->name))
                 ->disabled(fn (?User $record) => $record?->getKey() === auth('web')->id())
                 ->dehydrated(fn (?User $record) => $record?->getKey() !== auth('web')->id())
-                ->helperText('Staff cannot see API keys or cost fields, force-delete, or change settings.'),
+                ->helperText('A label for the user. What they see is ticked below. Only the Super Admin sees API keys and cost fields, force-deletes, and changes settings.'),
+            // what this user sees (not for the Super Admin: everything)
+            CheckboxList::make('permissions')->label('What this user can see')->columnSpanFull()
+                ->relationship('permissions', 'name', fn (Builder $query) => $query->where('name', 'like', 'section.%'))
+                ->getOptionLabelFromRecordUsing(fn (Permission $record) => AdminAccess::SECTIONS[substr($record->name, 8)][0] ?? $record->name)
+                ->columns(['default' => 1, 'md' => 2, 'xl' => 3])->bulkToggleable()
+                ->hidden(fn (?User $record) => (bool) $record?->isSuperAdmin())
+                ->helperText('The menu items this user sees and can open. Nothing ticked = only the Dashboard. Admin users, Settings and Console are for the Super Admin only.'),
             TextInput::make('password')->password()->revealable()
                 ->required(fn (string $operation) => $operation === 'create')
                 ->dehydrated(fn ($state) => filled($state))
@@ -88,13 +104,13 @@ class UserResource extends Resource
         $isSelf = fn ($record) => $record?->getKey() === auth('web')->id();
 
         return Standard::table($table)
-            ->modifyQueryUsing(fn (Builder $query) => $query->where('email', '!=', User::SYSTEM_EMAIL)->with('roles'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->where('email', '!=', User::SYSTEM_EMAIL)->with('roles', 'permissions'))
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('email')->searchable()->sortable(),
                 TextColumn::make('roles.name')->label('Role')->badge()
-                    ->formatStateUsing(fn ($state) => $state === 'super_admin' ? 'Super Admin' : 'Staff')
-                    ->color(fn ($state) => $state === 'super_admin' ? 'primary' : 'gray')
+                    ->formatStateUsing(fn ($state) => AdminAccess::roleLabel($state))
+                    ->color(fn ($state) => $state === AdminAccess::SUPER_ADMIN ? 'primary' : 'gray')
                     // BelongsToMany can't be sorted by Filament directly: order by the role name subquery
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(
                         Role::query()->select('roles.name')
@@ -104,6 +120,18 @@ class UserResource extends Resource
                             ->orderBy('roles.name')->limit(1),
                         $direction,
                     )),
+                TextColumn::make('sections')->label('Can see')->badge()->color('gray')->wrap()->toggleable()
+                    // by how many sections the user sees
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(
+                        Permission::query()->selectRaw('count(*)')
+                            ->join('model_has_permissions', 'permissions.id', '=', 'model_has_permissions.permission_id')
+                            ->whereColumn('model_has_permissions.model_id', 'users.id')
+                            ->where('model_has_permissions.model_type', User::class)
+                            ->where('permissions.name', 'like', 'section.%'),
+                        $direction,
+                    ))
+                    ->state(fn (User $r) => $r->isSuperAdmin() ? ['Everything'] : ($r->permissions->pluck('name')->filter(fn ($n) => str_starts_with($n, 'section.'))
+                        ->map(fn ($n) => AdminAccess::SECTIONS[substr($n, 8)][0] ?? $n)->values()->all() ?: ['Dashboard only'])),
                 TextColumn::make('phone')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('last_login_at')->label('Last login')->since()->sortable()->placeholder('Never')
                     ->tooltip(fn (User $r) => $r->last_login_ip),
@@ -112,7 +140,7 @@ class UserResource extends Resource
             ])
             ->filters([
                 ...Standard::filters(),
-                SelectFilter::make('role')->options(['super_admin' => 'Super Admin', 'staff' => 'Staff'])
+                SelectFilter::make('role')->options(fn () => [AdminAccess::SUPER_ADMIN => 'Super Admin'] + AdminAccess::roleOptions())
                     ->query(fn (Builder $query, array $data) => $data['value'] ? $query->role($data['value']) : $query),
                 Standard::dateRange('last_login_at', 'Last login'),
                 Filter::make('never_logged_in')->label('Never logged in')->toggle()->query(fn (Builder $query) => $query->whereNull('last_login_at')),

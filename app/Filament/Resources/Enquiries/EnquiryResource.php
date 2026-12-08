@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Enquiries;
 use App\Filament\Resources\Enquiries\Pages\ManageEnquiries;
 use App\Filament\Support\Standard;
 use App\Models\Enquiry;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -40,6 +41,12 @@ class EnquiryResource extends Resource
 
     /** status values stored in hdweb_enquiry.status */
     public const STATUSES = [0 => 'New', 1 => 'Contacted', 2 => 'Closed'];
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
 
     public static function canCreate(): bool
     {

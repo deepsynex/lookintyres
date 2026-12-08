@@ -154,6 +154,6 @@ it('hides the network, location and client fields from the customer', function (
 
     // admin still sees everything
     Filament::setCurrentPanel(Filament::getPanel('admin'));
-    Livewire::actingAs(superAdmin())->test(ListApiRequestLogs::class)
+    Livewire::actingAs(superAdmin(), 'web')->test(ListApiRequestLogs::class)
         ->assertSee('189.72.177.68')->assertSee('Brazil')->assertSee('PostmanRuntime/7.39.0');
 });

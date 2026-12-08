@@ -4,12 +4,18 @@ namespace App\Filament\Resources\Companies\Widgets;
 
 use App\Filament\Widgets\ApiCallsChart;
 use App\Models\ApiRequestLog;
+use App\Support\AdminAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** Company page: this company's API calls over time (last 30 days). */
 class CompanyUsageChart extends ApiCallsChart
 {
+    public static function canView(): bool
+    {
+        return AdminAccess::can('company_api'); // API calls: only with "API access & API calls" ticked
+    }
+
     public ?Model $record = null;
 
     protected function getTablePage(): string

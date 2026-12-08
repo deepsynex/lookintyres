@@ -8,6 +8,7 @@ use App\Filament\Support\Standard;
 use App\Models\Location;
 use App\Models\Order;
 use App\Models\StockReservation;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -39,7 +40,7 @@ class StockReservationResource extends Resource
     /** Hidden until the database update has created the table. */
     public static function canViewAny(): bool
     {
-        return Schema::hasTable('stock_reservations');
+        return AdminAccess::allows(static::class) && Schema::hasTable('stock_reservations'); // role section (System → Roles)
     }
 
     public static function canCreate(): bool

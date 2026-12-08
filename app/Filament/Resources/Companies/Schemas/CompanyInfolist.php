@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Support\AdminAccess;
 use App\Support\CompanyEvents;
 use App\Support\DisplayDate;
 use Filament\Actions\Action;
@@ -42,7 +43,7 @@ class CompanyInfolist
                         ->state(fn (Company $r) => collect([$r->contact_person_name, $r->contact_person_phone, $r->contact_person_email])->filter()->implode(' · ')),
                     TextEntry::make('notes')->placeholder('—')->columnSpanFull(),
                 ]),
-                Section::make('API access')->columnSpan(1)->schema([
+                Section::make('API access')->columnSpan(1)->visible(fn () => AdminAccess::can('company_api'))->schema([
                     IconEntry::make('is_active')->label('Active')->boolean(),
                     IconEntry::make('api_enabled')->label('API access')->boolean(),
                     TextEntry::make('api_key_prefix')->label('API key')->fontFamily('mono')

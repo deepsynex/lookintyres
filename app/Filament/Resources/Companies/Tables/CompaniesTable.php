@@ -6,6 +6,7 @@ use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
+use App\Support\AdminAccess;
 use App\Support\UserTime;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -32,10 +33,10 @@ class CompaniesTable
                 TextColumn::make('emirate')->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('city')->searchable()->sortable()->toggleable(),
                 TextColumn::make('country')->sortable()->toggleable()->visibleFrom('2xl'),
-                IconColumn::make('api_enabled')->label('API')->boolean()->sortable()->toggleable(),
-                TextColumn::make('api_key_prefix')->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
-                IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visibleFrom('2xl'),
-                TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')
+                IconColumn::make('api_enabled')->label('API')->boolean()->sortable()->toggleable()->visible(fn () => AdminAccess::can('company_api')),
+                TextColumn::make('api_key_prefix')->visible(fn () => AdminAccess::can('company_api'))->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
+                IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visible(fn () => AdminAccess::can('company_api'))->visibleFrom('2xl'),
+                TextColumn::make('api_key_last_used_at')->label('Last API call')->since()->sortable()->placeholder('Never')->visible(fn () => AdminAccess::can('company_api'))
                     ->tooltip(fn (Company $r) => UserTime::format($r->api_key_last_used_at).($r->last_api_ip ? ' from '.$r->last_api_ip : '')),
                 TextColumn::make('valid_until')->label('Contract until')->date()->sortable()->toggleable()
                     ->color(fn (Company $r) => $r->valid_until?->isPast() ? 'danger' : ($r->valid_until?->lte(now()->addDays(30)) ? 'warning' : null)),
@@ -61,7 +62,7 @@ class CompaniesTable
                     default => $query,
                 }),
                 SelectFilter::make('city')->options(fn () => Company::query()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city', 'city'))->multiple(),
-                TernaryFilter::make('api_enabled')->label('API access'),
+                TernaryFilter::make('api_enabled')->label('API access')->visible(fn () => AdminAccess::can('company_api')),
                 TernaryFilter::make('ip_restriction')->label('IP restriction'),
                 SelectFilter::make('contract')->label('Contract')->options([
                     'valid' => 'Valid', 'expired' => 'Expired', 'expiring' => 'Expiring in 30 days',

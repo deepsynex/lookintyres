@@ -12,6 +12,7 @@ use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Resources\Companies\Schemas\CompanyInfolist;
 use App\Filament\Resources\Companies\Tables\CompaniesTable;
 use App\Models\Company;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -32,6 +33,13 @@ class CompanyResource extends Resource
     protected static ?int $navigationSort = 1;
 
     /** Website registrations waiting for approval (Company → Approve registration). */
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
+
     public static function getNavigationBadge(): ?string
     {
         $n = Company::query()->whereNotNull('registered_at')->where('is_active', false)->count();

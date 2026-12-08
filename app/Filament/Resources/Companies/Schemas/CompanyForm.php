@@ -10,6 +10,7 @@ use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
+use App\Support\AdminAccess;
 use App\Support\UserTime;
 use Closure;
 use Filament\Forms\Components\CheckboxList;
@@ -84,7 +85,7 @@ class CompanyForm
                         TextInput::make('contact_person_email')->label('Email')->email()->maxLength(255),
                     ]),
                 ]),
-                Tab::make('API access')->icon('heroicon-o-key')->schema([
+                Tab::make('API access')->icon('heroicon-o-key')->visible(fn () => AdminAccess::can('company_api'))->schema([
                     // Off: the API refuses this company's key and its portal shows no API pages, docs or usage widgets
                     Toggle::make('api_enabled')->label('Enable API access')->default(false)->live()->inline(false)
                         ->helperText('On: the API settings appear below, and the company sees its API key, IP whitelist, fields, usage & logs and the docs in the portal. Off: no API for this company; its portal shows only the shop and orders.'),
@@ -119,13 +120,13 @@ class CompanyForm
                                 ->afterStateHydrated(fn (CheckboxList $component, $state) => blank($state) ? $component->state(array_keys(Company::SHOP_COLUMNS)) : null)
                                 ->columns(['default' => 2, 'md' => 4, 'xl' => 6])->bulkToggleable()->searchable(),
                         ]),
-                    Section::make('API')->compact()->visible(fn (Get $get) => (bool) $get('api_enabled'))
+                    Section::make('API')->compact()->visible(fn (Get $get) => (bool) $get('api_enabled') && AdminAccess::can('company_api'))
                         ->description('The product file keys the API returns for this company (product list, single product, full download, filters, My fields). Nothing ticked = every key. ITCODE is always returned; tick STOCK for the stock data.')
                         ->schema([
                             CheckboxList::make('api_fields')->hiddenLabel()->options(fn () => self::apiFieldOptions())
                                 ->columns(['default' => 2, 'md' => 4, 'xl' => 6])->bulkToggleable()->searchable(),
                         ]),
-                    Placeholder::make('api_fields_off')->hiddenLabel()->visible(fn (Get $get) => ! $get('api_enabled'))
+                    Placeholder::make('api_fields_off')->hiddenLabel()->visible(fn (Get $get) => ! $get('api_enabled') && AdminAccess::can('company_api'))
                         ->content('API fields appear here when "Enable API access" is on (API access tab).'),
                 ]),
                 Tab::make('Notes')->icon('heroicon-o-pencil-square')->schema([

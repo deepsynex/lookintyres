@@ -40,7 +40,7 @@ class User extends Authenticatable implements FilamentUser
         return $panel->getId() === 'admin'
             && $this->is_active
             && $this->email !== self::SYSTEM_EMAIL
-            && $this->hasAnyRole(['super_admin', 'staff']);
+            && $this->roles->isNotEmpty(); // Super Admin or a role from System → Roles
     }
 
     public function isSuperAdmin(): bool

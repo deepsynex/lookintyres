@@ -5,6 +5,7 @@ use App\Feed\FeedBuilder;
 use App\Feed\FeedRepository;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\AdminAccess;
 use Database\Seeders\DatabaseSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,6 +82,8 @@ function staffUser(): User
 {
     $u = User::query()->firstOrCreate(['email' => 'staff@klever.ae'], ['name' => 'Staff', 'password' => 'Password1!']);
     $u->syncRoles(['staff']);
+    AdminAccess::ensurePermissions();
+    $u->syncPermissions(array_map([AdminAccess::class, 'permission'], array_keys(AdminAccess::SECTIONS))); // every section, like existing staff
 
     return $u->refresh();
 }

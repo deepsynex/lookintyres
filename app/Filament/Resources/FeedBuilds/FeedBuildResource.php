@@ -7,6 +7,7 @@ use App\Filament\Exports\FeedBuildExporter;
 use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
 use App\Filament\Support\Standard;
 use App\Models\FeedBuild;
+use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -32,6 +33,12 @@ class FeedBuildResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Feed';
 
     protected static ?int $navigationSort = 3;
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
 
     public static function canCreate(): bool
     {

@@ -9,6 +9,7 @@ use App\Filament\Support\Standard;
 use App\Models\Brand;
 use App\Models\Location;
 use App\Models\Product;
+use App\Support\AdminAccess;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -54,7 +55,7 @@ class FeedProducts extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return parent::canAccess() && Schema::hasTable('products');
+        return AdminAccess::allows(static::class) && parent::canAccess() && Schema::hasTable('products'); // role section (System → Roles)
     }
 
     /** The feed summary line above the table is for the snapshot pages; this page has its own count. */

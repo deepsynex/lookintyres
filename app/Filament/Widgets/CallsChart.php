@@ -3,11 +3,18 @@
 namespace App\Filament\Widgets;
 
 use App\Reports\UsageReport;
+use App\Support\AdminAccess;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class CallsChart extends ChartWidget
 {
+    /** Dashboard: only for admin users with this section ticked (System → Admin users). */
+    public static function canView(): bool
+    {
+        return AdminAccess::can('api_logs');
+    }
+
     protected static ?bool $isLazyLoaded = false; // load with the page, no placeholder
 
     use InteractsWithPageFilters;

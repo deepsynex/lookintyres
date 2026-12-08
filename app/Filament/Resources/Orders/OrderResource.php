@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\StockReservation;
 use App\Portal\Pages\ProductBrowser;
+use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use App\Support\ReservedStock;
 use BackedEnum;
@@ -59,6 +60,12 @@ class OrderResource extends Resource
     protected static ?string $recordTitleAttribute = 'order_number';
 
     protected static ?int $navigationSort = 2;
+
+    /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
+    public static function canViewAny(): bool
+    {
+        return AdminAccess::allows(static::class) && parent::canViewAny();
+    }
 
     public static function canCreate(): bool
     {

@@ -3,9 +3,11 @@
 namespace App\Filament\Imports;
 
 use App\Models\User;
+use App\Support\AdminAccess;
 use Filament\Actions\Imports\ImportColumn;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /** Admin users import. New users get a random password and a reset link. */
 class UserImporter extends BaseImporter
@@ -18,7 +20,7 @@ class UserImporter extends BaseImporter
             ImportColumn::make('name')->requiredMapping()->rules(['required', 'max:255']),
             ImportColumn::make('email')->requiredMapping()->rules(['required', 'email', 'max:255']),
             ImportColumn::make('phone')->rules(['nullable', 'max:30']),
-            ImportColumn::make('role')->rules(['nullable', 'in:super_admin,staff'])->example('staff')->fillRecordUsing(fn () => null),
+            ImportColumn::make('role')->rules(['nullable', Rule::in(array_keys(AdminAccess::roleOptions()))])->example('staff'), // a role from System → Roles, never super_admin->fillRecordUsing(fn () => null),
         ];
     }
 
@@ -29,7 +31,10 @@ class UserImporter extends BaseImporter
 
     protected function afterSave(): void
     {
-        $this->record->syncRoles([$this->data['role'] ?: 'staff']);
+        if ($this->record->isSuperAdmin()) {
+            return; // the one Super Admin keeps that role
+        }
+        $this->record->syncRoles([$this->data['role'] ?: (array_key_first(AdminAccess::roleOptions()) ?? 'staff')]);
     }
 
     protected function afterCreate(): void
