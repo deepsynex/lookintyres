@@ -25,8 +25,26 @@ abstract class ApiController extends Controller
 
     protected function fields(Request $request): FieldSet
     {
-        // the same short names for everybody (no per-company field lists)
-        return FieldSet::all();
+        // the fields this company may get (admin → company → Field access → API); nothing ticked = all
+        return FieldSet::forJsonKeys($this->jsonKeys($request));
+    }
+
+    /**
+     * Product file keys this company's API returns; null = every key (Company → Field access → API).
+     *
+     * @return list<string>|null
+     */
+    protected function jsonKeys(Request $request): ?array
+    {
+        return $request->attributes->get('company')?->apiFieldKeys();
+    }
+
+    /** A product row as the API returns it: only the company's keys, then `fields=` (exact names). */
+    protected function pickProduct(Request $request, array $row): array
+    {
+        $keys = $this->jsonKeys($request);
+
+        return $this->pickRaw($request, $keys === null ? $row : array_intersect_key($row, array_flip($keys)));
     }
 
     /**

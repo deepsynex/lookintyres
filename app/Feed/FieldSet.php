@@ -82,6 +82,26 @@ final class FieldSet
         return new self($out);
     }
 
+    /**
+     * Every field whose JSON key is in $jsonKeys (a company's API field access); the stock fields when
+     * STOCK is one of them. null = every field.
+     *
+     * @param  list<string>|null  $jsonKeys
+     */
+    public static function forJsonKeys(?array $jsonKeys): self
+    {
+        $all = self::all();
+        if ($jsonKeys === null) {
+            return $all;
+        }
+        $keep = array_flip($jsonKeys);
+        if (isset($keep['STOCK'])) {
+            $keep += ['_total' => true, '_stocks' => true];
+        }
+
+        return new self(array_filter($all->fields, fn (array $f) => isset($keep[$f['json_key']])));
+    }
+
     public function has(string $apiKey): bool
     {
         return isset($this->fields[$apiKey]);

@@ -40,13 +40,15 @@ final class ProductQuery
 
     /**
      * @param  array<string, int>  $c  snapshot column map (json_key => index); rows are packed lists
+     * @param  list<string>|null  $jsonKeys  file keys that may be filtered / sorted on by name (a company's API fields); null = all
      */
-    public function __construct(private readonly FieldSet $fields, private readonly array $c) {}
+    public function __construct(private readonly FieldSet $fields, private readonly array $c, private readonly ?array $jsonKeys = null) {}
 
     /** A JSON key from the file (raw output only): filterable and sortable by its own name. */
     private function jsonKey(string $name): ?array
     {
-        if (config('api.output') !== 'raw' || str_starts_with($name, '_') || ! array_key_exists($name, $this->c)) {
+        if (config('api.output') !== 'raw' || str_starts_with($name, '_') || ! array_key_exists($name, $this->c)
+            || ($this->jsonKeys !== null && ! in_array($name, $this->jsonKeys, true))) {
             return null;
         }
 

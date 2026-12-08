@@ -45,7 +45,7 @@ class ProductController extends ApiController
     {
         $this->feed->ensureAvailable();
         $visible = $this->fields($request);
-        $query = (new ProductQuery($visible, $this->feed->columns()))
+        $query = (new ProductQuery($visible, $this->feed->columns(), $this->jsonKeys($request)))
             ->filter($this->yearFilter())
             ->filter($this->withLocations($request, $this->filterInput($request)))
             ->search($request->query('search'))
@@ -60,7 +60,7 @@ class ProductController extends ApiController
         $out = $this->requestedFields($request, $visible);
         if ($this->raw()) {
             $locations = $this->locations($request);
-            $data = array_values(array_map(fn ($row) => $this->pickRaw($request, $this->feed->rawProductAt($row, $locations)), $slice));
+            $data = array_values(array_map(fn ($row) => $this->pickProduct($request, $this->feed->rawProductAt($row, $locations)), $slice));
         } else {
             $includeStocks = in_array('stocks', explode(',', (string) $request->query('include')), true) && $out->has('stocks');
             $t = new Transformer($out, $this->feed->columns(), $includeStocks, $query->warehouses());
@@ -103,7 +103,7 @@ class ProductController extends ApiController
         $out = $this->requestedFields($request, $this->fields($request));
 
         return $this->respond($request, [
-            'data' => $this->raw() ? $this->pickRaw($request, $this->feed->rawProductAt($row, $locations)) : (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
+            'data' => $this->raw() ? $this->pickProduct($request, $this->feed->rawProductAt($row, $locations)) : (new Transformer($out, $this->feed->columns(), includeStocks: $out->has('stocks')))->product($row),
             'meta' => ['feed_updated_at' => $this->feed->updatedAt()],
         ], $out, 1);
     }
@@ -137,13 +137,14 @@ class ProductController extends ApiController
         $this->feed->ensureAvailable();
         $fields = $this->fields($request);
         $locations = $this->locations($request);
+        $keys = $this->jsonKeys($request); // the company's API fields; null = all
         $path = match (true) {
-            $this->raw() && ($locations !== null || $this->minYear() !== null) => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear()),
+            $this->raw() && ($locations !== null || $this->minYear() !== null || $keys !== null) => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys),
             $this->raw() => (new FullDownload($store))->ensureRaw($this->feed),
             default => (new FullDownload($store))->ensure($this->feed, $fields),
         };
 
-        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').'"';
+        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').($keys !== null ? '-k'.substr(sha1(implode(',', $keys)), 0, 8) : '').'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());
         $request->attributes->set('fields_returned', $fields->keys());
         $request->attributes->set('response_bytes', filesize($path));

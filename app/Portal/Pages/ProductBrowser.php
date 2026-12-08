@@ -130,7 +130,8 @@ class ProductBrowser extends Page implements HasTable
 
     protected function hiddenJsonKeys(): array
     {
-        return FieldSet::sensitiveJsonKeys();
+        // price / cost keys stay hidden unless the admin ticked them for this company's Shop
+        return array_values(array_diff(FieldSet::sensitiveJsonKeys(), Portal::company()->shopExtraKeys()));
     }
 
     /** Products and stock come from the database tables (App\Feed\ShopFeed), like the cart and checkout. */
@@ -191,7 +192,24 @@ class ProductBrowser extends Page implements HasTable
         return Brand::disabledCodes();
     }
 
+    /** The Shop columns, without those hidden for this company (admin → company → Field access → Customer); Order Qty always. */
     protected function jsonColumns(): array
+    {
+        $company = Portal::company();
+        $shown = $company->shopColumnKeys();
+        $columns = array_values(array_filter($this->shopColumns(), fn ($c) => $shown === null || $c->getName() === 'order_qty' || in_array($c->getName(), $shown, true)));
+        // other product file keys ticked for this company: extra columns before Stock / Order Qty
+        $labels = array_column(array_map(fn ($d) => [$d[0], $d[2]], FieldSet::DEFINITIONS), 1, 0);
+        $extra = array_map(fn (string $key) => TextColumn::make($key)->label($labels[$key] ?? $key)->placeholder('—')
+            ->formatStateUsing(fn ($state) => FeedRepository::jsonCell($state)), $company->shopExtraKeys());
+        $at = count(array_filter($columns, fn ($c) => ! in_array($c->getName(), ['stock', 'order_qty'], true)));
+        array_splice($columns, $at, 0, $extra);
+
+        return $columns;
+    }
+
+    /** Every Shop column. */
+    private function shopColumns(): array
     {
         return [
             TextColumn::make('ITCODE')->label('Code')->sortable()->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono'),
@@ -235,7 +253,8 @@ class ProductBrowser extends Page implements HasTable
             'OFFER' => fn (array $row) => $raw($row)['OFFER'] ?? null,
             'order_qty', 'stock' => fn (array $row) => $this->stockFor($raw($row)),
             'unit_price' => fn (array $row) => self::unitPrice($raw($row), Portal::user()),
-            default => null,
+            // extra product file keys ticked for this company
+            default => in_array($column, Portal::company()->shopExtraKeys(), true) ? fn (array $row) => $raw($row)[$column] ?? null : null,
         };
     }
 

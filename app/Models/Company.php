@@ -28,6 +28,8 @@ class Company extends Model
     {
         return [
             'api_enabled' => 'boolean',
+            'api_fields' => 'array',
+            'shop_columns' => 'array',
             'ip_restriction' => 'boolean',
             'allow_self_manage_ips' => 'boolean',
             'allow_self_regenerate_key' => 'boolean',
@@ -109,6 +111,48 @@ class Company extends Model
     }
 
     // ---- validity / IP ----------------------------------------------------
+
+    /** Shop columns an admin can hide per company (Company → Field access → Customer): key => label. */
+    public const SHOP_COLUMNS = [
+        'ITCODE' => 'Code', 'ITDESC' => 'Description', 'size' => 'Size', 'unit_price' => 'Unit Price', 'ITORIGIN' => 'Origin',
+        'ITBRND' => 'Brand', 'ITSCAT' => 'Year', 'OFFER' => 'Offer', 'stock' => 'Stock',
+    ];
+
+    /**
+     * Product file keys the API returns for this company (Company → Field access → API); null = every key.
+     * ITCODE is always included.
+     *
+     * @return list<string>|null
+     */
+    public function apiFieldKeys(): ?array
+    {
+        $keys = array_values(array_filter(array_map('strval', (array) $this->api_fields), fn ($k) => $k !== ''));
+
+        return $keys === [] ? null : array_values(array_unique(['ITCODE', ...$keys]));
+    }
+
+    /**
+     * What this company's portal users see in the Shop: standard columns (SHOP_COLUMNS) and any other
+     * product file keys ticked (shown as extra columns); null = the standard columns.
+     *
+     * @return list<string>|null
+     */
+    public function shopColumnKeys(): ?array
+    {
+        $keys = array_values(array_unique(array_filter(array_map('strval', (array) $this->shop_columns), fn ($k) => $k !== '' && ! str_starts_with($k, '_'))));
+
+        return $keys === [] ? null : $keys;
+    }
+
+    /**
+     * Product file keys ticked for the Shop besides the standard columns (e.g. WIDTH, WPRICE).
+     *
+     * @return list<string>
+     */
+    public function shopExtraKeys(): array
+    {
+        return array_values(array_diff($this->shopColumnKeys() ?? [], array_keys(self::SHOP_COLUMNS), ['STOCK']));
+    }
 
     /** API access switched on by an admin (company form → API access, column companies.api_enabled). */
     public function hasApiAccess(): bool

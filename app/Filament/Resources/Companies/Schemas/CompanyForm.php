@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Feed\FeedRepository;
+use App\Feed\FieldCatalogue;
+use App\Feed\FieldSet;
 use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
@@ -10,6 +12,7 @@ use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
 use App\Support\UserTime;
 use Closure;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -106,6 +109,25 @@ class CompanyForm
                         Toggle::make('allow_self_regenerate_key')->label('Allow customer to generate a new key (portal)')->default(true),
                     ]),
                 ]),
+                Tab::make('Field access')->icon('heroicon-o-adjustments-horizontal')->schema([
+                    Section::make('Customer (portal Shop)')->compact()
+                        ->description('What the portal users of this company see in the Shop: the Shop columns and any other product field (shown as an extra column). The ticked fields are the Shop columns (other fields come before Stock); nothing ticked = the standard columns. Order Qty is always shown.')
+                        ->schema([
+                            CheckboxList::make('shop_columns')->hiddenLabel()->options(fn () => self::shopFieldOptions())
+                                // the Shop's standard columns start ticked (nothing saved = these)
+                                ->default(array_keys(Company::SHOP_COLUMNS))
+                                ->afterStateHydrated(fn (CheckboxList $component, $state) => blank($state) ? $component->state(array_keys(Company::SHOP_COLUMNS)) : null)
+                                ->columns(['default' => 2, 'md' => 4, 'xl' => 6])->bulkToggleable()->searchable(),
+                        ]),
+                    Section::make('API')->compact()->visible(fn (Get $get) => (bool) $get('api_enabled'))
+                        ->description('The product file keys the API returns for this company (product list, single product, full download, filters, My fields). Nothing ticked = every key. ITCODE is always returned; tick STOCK for the stock data.')
+                        ->schema([
+                            CheckboxList::make('api_fields')->hiddenLabel()->options(fn () => self::apiFieldOptions())
+                                ->columns(['default' => 2, 'md' => 4, 'xl' => 6])->bulkToggleable()->searchable(),
+                        ]),
+                    Placeholder::make('api_fields_off')->hiddenLabel()->visible(fn (Get $get) => ! $get('api_enabled'))
+                        ->content('API fields appear here when "Enable API access" is on (API access tab).'),
+                ]),
                 Tab::make('Notes')->icon('heroicon-o-pencil-square')->schema([
                     Textarea::make('notes')->rows(6)->columnSpanFull(),
                 ]),
@@ -131,6 +153,43 @@ class CompanyForm
         ksort($out, SORT_NATURAL);
 
         return $out;
+    }
+
+    /**
+     * Keys of the current product file for the API field list, e.g. ["SPRICE1" => "SPRICE1 · Special price 1"]
+     * (the known keys when there is no feed yet).
+     *
+     * @return array<string, string>
+     */
+    public static function apiFieldOptions(): array
+    {
+        $out = [];
+        foreach (FieldCatalogue::rows(withShortNamesNotInFile: false) as $key => $f) {
+            $out[(string) $key] = $f['label'] ? $key.' · '.$f['label'] : (string) $key;
+        }
+        if ($out === []) {
+            foreach (FieldSet::DEFINITIONS as [$json, , $label]) {
+                if (! str_starts_with($json, '_')) {
+                    $out[$json] = $json.' · '.$label;
+                }
+            }
+            $out['STOCK'] = 'STOCK · Stock';
+        }
+
+        return $out;
+    }
+
+    /**
+     * Customer (portal Shop) list: the standard Shop columns first, then every other product file key.
+     *
+     * @return array<string, string>
+     */
+    public static function shopFieldOptions(): array
+    {
+        $standard = ['ITCODE' => 'Code (ITCODE)', 'ITDESC' => 'Description (ITDESC)', 'size' => 'Size', 'unit_price' => 'Unit Price',
+            'ITORIGIN' => 'Origin (ITORIGIN)', 'ITBRND' => 'Brand (ITBRND)', 'ITSCAT' => 'Year (ITSCAT)', 'OFFER' => 'Offer (OFFER)', 'stock' => 'Stock (STOCK)'];
+
+        return $standard + array_diff_key(self::apiFieldOptions(), $standard, ['STOCK' => true]);
     }
 
     /** Drops form-only keys before saving. */

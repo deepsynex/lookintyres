@@ -54,8 +54,9 @@ class MyFields extends Page implements HasTable
         $group = $filters['group']['value'] ?? null;
         // every key of the product file, exactly as the API returns it (file order)
         $out = [];
+        $allowed = Portal::company()->apiFieldKeys(); // admin → company → Field access → API; null = all
         foreach (FieldCatalogue::rows(withShortNamesNotInFile: false) as $key => $f) {
-            if ($group && $f['group'] !== $group) {
+            if (($group && $f['group'] !== $group) || ($allowed !== null && ! in_array((string) $key, $allowed, true))) {
                 continue;
             }
             $out[$key] = [ArrayRecord::getKeyName() => $key, 'key' => $key, 'short' => $f['api_key'], 'label' => $f['label'], 'type' => $f['type'], 'group' => $f['group']];
