@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\StockReservation;
 use App\Portal\Pages\ProductBrowser;
+use App\Support\DisplayDate;
 use App\Support\ReservedStock;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -36,7 +37,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
@@ -124,7 +124,7 @@ class OrderResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('order_number')->label('Order #')->searchable()->sortable()->weight('bold')->fontFamily('mono')->copyable(),
-                TextColumn::make('order_date')->label('Order date')->dateTime('M j, Y, g:i A')->sortable(),
+                TextColumn::make('order_date')->label('Order date')->dateTime()->sortable(),
                 TextColumn::make('company.company_name')->label('Company')->searchable()->sortable()
                     ->url(fn (Order $r) => $r->company ? CompanyResource::getUrl('view', ['record' => $r->company]) : null),
                 TextColumn::make('placedBy.name')->label('Placed by')->searchable()->sortable()->placeholder('—')
@@ -164,7 +164,7 @@ class OrderResource extends Resource
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()
                         ->headerActions([self::editOrderInfoAction()])->schema([
-                            $row('order_date', 'Order date')->dateTime('M j, Y, g:i:s A'),
+                            $row('order_date', 'Order date')->dateTime(DisplayDate::DATETIME_SECONDS),
                             $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
                             $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::paymentColor($state)),
                             $row('placed_from', 'Placed from')->state('Customer portal'),
@@ -218,13 +218,13 @@ class OrderResource extends Resource
                 default => ($a->causer?->name ?? 'System').(($p['visible_to_customer'] ?? false) ? ' · visible to customer' : ''),
             };
             $out[] = '<div class="py-2 border-b border-gray-100 dark:border-white/10">'
-                .'<div class="text-xs text-gray-500">'.e($a->created_at?->format('M j, Y g:i A'))
+                .'<div class="text-xs text-gray-500">'.e(DisplayDate::dateTime($a->created_at))
                 .($status ? ' · <span class="font-medium">'.e(Str::headline($status)).'</span>' : '')
                 .' · by '.e($by).'</div>'
                 .'<div class="text-sm">'.nl2br(e($a->description)).'</div></div>';
         }
         $who = $order->placedBy ? $order->placedBy->name.' ('.$order->placedBy->email.')' : 'the customer';
-        $out[] = '<div class="py-2"><div class="text-xs text-gray-500">'.e($order->order_date?->format('M j, Y g:i A')).' · <span class="font-medium">Pending</span></div>'
+        $out[] = '<div class="py-2"><div class="text-xs text-gray-500">'.e(DisplayDate::dateTime($order->order_date)).' · <span class="font-medium">Pending</span></div>'
             .'<div class="text-sm">Order placed by '.e($who).' in the customer portal</div></div>';
 
         return implode('', $out);
@@ -239,7 +239,7 @@ class OrderResource extends Resource
         $labels = ['order_date' => 'Order date', 'order_status' => 'Status', 'payment_status' => 'Payment', 'customer_notes' => 'Customer notes', 'internal_notes' => 'Internal notes'];
         $show = fn (string $field, mixed $value) => match ($field) {
             'order_status', 'payment_status' => Str::headline((string) $value),
-            'order_date' => $value ? Carbon::parse($value)->format('M j, Y g:i A') : '—',
+            'order_date' => $value ? DisplayDate::dateTime($value) : '—',
             default => filled($value) ? '"'.Str::limit((string) $value, 60).'"' : '—',
         };
 

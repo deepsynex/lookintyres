@@ -8,6 +8,7 @@ use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\User;
+use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ViewAction;
@@ -57,7 +58,7 @@ class ActivityResource extends Resource
         return Standard::table($table)
             ->modifyQueryUsing(fn (Builder $query) => $query->with('causer'))
             ->columns([
-                TextColumn::make('created_at')->label('Time')->dateTime('d M, H:i:s')->dateTimeTooltip('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('created_at')->label('Time')->dateTime(DisplayDate::DATETIME_SECONDS)->dateTimeTooltip(DisplayDate::DATETIME_SECONDS)->sortable(),
                 TextColumn::make('causer.name')->label('User')->placeholder('System')
                     ->description(fn (Activity $r) => $r->causer_type ? class_basename($r->causer_type) : null)
                     // polymorphic causer (admin or portal user): sort by whichever name applies
@@ -94,7 +95,7 @@ class ActivityResource extends Resource
             ->recordActions([ViewAction::make()->schema([
                 TextEntry::make('description'),
                 TextEntry::make('causer.name')->label('User')->placeholder('System'),
-                TextEntry::make('created_at')->dateTime('Y-m-d H:i:s'),
+                TextEntry::make('created_at')->dateTime(DisplayDate::DATETIME_SECONDS),
                 TextEntry::make('attribute_changes')->label('Changes')->formatStateUsing($json)->fontFamily('mono')->placeholder('—')->columnSpanFull(),
                 TextEntry::make('properties')->formatStateUsing($json)->fontFamily('mono')->placeholder('—')->columnSpanFull(),
             ])])

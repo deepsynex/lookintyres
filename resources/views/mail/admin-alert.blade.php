@@ -7,5 +7,5 @@
 Open admin
 </x-mail::button>
 
-Klever Item API · {{ now()->format('Y-m-d H:i') }} (Asia/Dubai)
+Klever Item API · {{ now()->format(\App\Support\DisplayDate::DATETIME) }} (Asia/Dubai)
 </x-mail::message>

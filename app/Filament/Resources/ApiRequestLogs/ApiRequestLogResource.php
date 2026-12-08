@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ApiRequestLogs;
 use App\Filament\Resources\ApiRequestLogs\Pages\ListApiRequestLogs;
 use App\Filament\Resources\ApiRequestLogs\Tables\ApiRequestLogsTable;
 use App\Models\ApiRequestLog;
+use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\KeyValueEntry;
@@ -58,7 +59,7 @@ class ApiRequestLogResource extends Resource
 
         return [
             Section::make('Request')->columns(3)->schema([
-                TextEntry::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s'),
+                TextEntry::make('created_at')->label('Time')->dateTime(DisplayDate::DATETIME_SECONDS),
                 TextEntry::make('request_id')->copyable()->fontFamily('mono'),
                 TextEntry::make('company.company_name')->label('Company')->placeholder('—'),
                 TextEntry::make('method'),

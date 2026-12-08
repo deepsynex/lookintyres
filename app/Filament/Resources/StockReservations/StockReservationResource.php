@@ -82,8 +82,8 @@ class StockReservationResource extends Resource
                     ->color(fn ($state) => $state === StockReservation::HELD ? 'warning' : 'gray'),
                 TextColumn::make('release_reason')->label('Released because')->placeholder('—')
                     ->formatStateUsing(fn ($state) => Str::ucfirst((string) $state)),
-                TextColumn::make('created_at')->label('Held since')->dateTime('Y-m-d H:i')->sortable(),
-                TextColumn::make('released_at')->label('Released at')->dateTime('Y-m-d H:i')->placeholder('—')->sortable(),
+                TextColumn::make('created_at')->label('Held since')->dateTime()->sortable(),
+                TextColumn::make('released_at')->label('Released at')->dateTime()->placeholder('—')->sortable(),
                 ...Standard::actorColumns(),
             ])
             ->filters([

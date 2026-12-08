@@ -90,7 +90,7 @@ class Settings extends Page
 
         return $p.'<br><span class="text-success-600 dark:text-success-400">Found</span> · '
             .Number::fileSize((int) filesize($path), 1).' · '
-            .e((string) UserTime::format(Carbon::createFromTimestamp((int) filemtime($path)), 'd M Y H:i'));
+            .e((string) UserTime::format(Carbon::createFromTimestamp((int) filemtime($path))));
     }
 
     public function save(): void

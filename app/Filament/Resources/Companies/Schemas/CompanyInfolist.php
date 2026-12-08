@@ -6,6 +6,7 @@ use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Support\CompanyEvents;
+use App\Support\DisplayDate;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -27,7 +28,7 @@ class CompanyInfolist
                     TextEntry::make('trn')->label('TRN')->copyable()->placeholder('—'),
                     TextEntry::make('vat_number')->label('VAT number')->copyable()->placeholder('—'),
                     TextEntry::make('trade_license_number')->label('Trade license number')->placeholder('—'),
-                    TextEntry::make('trade_license_expiry')->label('Trade license expiry')->date('d-M-Y')->placeholder('—')
+                    TextEntry::make('trade_license_expiry')->label('Trade license expiry')->date()->placeholder('—')
                         ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : null),
                     TextEntry::make('emirate')->placeholder('—'),
                     CompanyDocuments::entry('trn'),
@@ -68,10 +69,10 @@ class CompanyInfolist
                                     Notification::make()->success()->title('API key copied')->send();
                                 }),
                         ]),
-                    TextEntry::make('api_key_generated_at')->label('Key generated')->dateTime('Y-m-d H:i')->placeholder('—'),
-                    TextEntry::make('api_key_last_used_at')->label('Last API call')->dateTime('Y-m-d H:i')->placeholder('Never')
+                    TextEntry::make('api_key_generated_at')->label('Key generated')->dateTime()->placeholder('—'),
+                    TextEntry::make('api_key_last_used_at')->label('Last API call')->dateTime()->placeholder('Never')
                         ->helperText(fn (Company $r) => $r->last_api_ip ? 'from '.$r->last_api_ip : null),
-                    TextEntry::make('contract')->state(fn (Company $r) => ($r->valid_from?->toDateString() ?? '…').' → '.($r->valid_until?->toDateString() ?? 'open'))
+                    TextEntry::make('contract')->state(fn (Company $r) => (DisplayDate::date($r->valid_from) ?? '…').' → '.(DisplayDate::date($r->valid_until) ?? 'open'))
                         ->color(fn (Company $r) => $r->isWithinContract() ? 'success' : 'danger'),
                     TextEntry::make('ip_restriction')->label('IP restriction')
                         ->state(fn (Company $r) => $r->ip_restriction ? (implode(', ', $r->allowedIpList()) ?: 'ON (empty list!)') : 'Off'),
@@ -81,9 +82,9 @@ class CompanyInfolist
             ]),
             Section::make('Audit')->columnSpanFull()->collapsed()->columns(4)->schema([
                 TextEntry::make('creator.name')->label('Created by')->placeholder('—'),
-                TextEntry::make('created_at')->dateTime('Y-m-d H:i'),
+                TextEntry::make('created_at')->dateTime(),
                 TextEntry::make('updater.name')->label('Updated by')->placeholder('—'),
-                TextEntry::make('updated_at')->dateTime('Y-m-d H:i'),
+                TextEntry::make('updated_at')->dateTime(),
             ]),
         ]);
     }

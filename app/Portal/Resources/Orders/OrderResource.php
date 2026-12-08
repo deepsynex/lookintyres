@@ -83,7 +83,7 @@ class OrderResource extends Resource
             // Order No, Order Date, Location, Total (AED), Status, Action (the eye opens the order)
             ->columns([
                 TextColumn::make('order_number')->label('Order No')->sortable()->weight('bold')->fontFamily('mono'),
-                TextColumn::make('order_date')->label('Order Date')->dateTime('M j, Y, g:i A')->sortable(),
+                TextColumn::make('order_date')->label('Order Date')->dateTime()->sortable(),
                 TextColumn::make('shipping_city')->label('Location')->placeholder('—')->sortable(),
                 TextColumn::make('grand_total')->label('Total ('.config('api.currency', 'AED').')')->sortable()->weight('medium')
                     ->formatStateUsing(fn ($state) => number_format((float) $state, 2)),
@@ -129,7 +129,7 @@ class OrderResource extends Resource
             Section::make('Order information')->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make(fn (Order $r) => 'Order # '.$r->order_number)->compact()->schema([
-                        $row('order_date', 'Order date')->dateTime('M j, Y, g:i A'),
+                        $row('order_date', 'Order date')->dateTime(),
                         $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => AdminOrders::statusColor($state)),
                         $row('payment_status', 'Payment status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => AdminOrders::paymentColor($state)),
                     ]),

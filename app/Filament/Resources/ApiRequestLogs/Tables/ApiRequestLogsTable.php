@@ -6,8 +6,10 @@ use App\Filament\Exports\ApiRequestLogExporter;
 use App\Filament\Exports\ClientApiRequestLogExporter;
 use App\Filament\Resources\ApiRequestLogs\ApiRequestLogResource;
 use App\Filament\Support\Standard;
+use App\Logging\ApiRequestLogger;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
+use App\Support\DisplayDate;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
@@ -19,6 +21,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 /**
  * API log viewer with a filter on every column (PLAN §8.2 "API Logs") — shared by
@@ -33,7 +36,7 @@ class ApiRequestLogsTable
 
         return Standard::table($table)
             ->columns(array_values(array_filter([
-                TextColumn::make('created_at')->label('Time')->dateTime('d M, H:i:s')->dateTimeTooltip('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('created_at')->label('Time')->dateTime(DisplayDate::DATETIME_SECONDS)->dateTimeTooltip(DisplayDate::DATETIME_SECONDS)->sortable(),
                 $withCompany ? TextColumn::make('company.company_name')->label('Company')->searchable()->placeholder('— (no key)') : null,
                 TextColumn::make('method')->badge()->color('gray')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('endpoint')->searchable()->toggleable(),
@@ -108,8 +111,8 @@ class ApiRequestLogsTable
             ])))
             ->filtersFormColumns(3)
             // DB-IP Lite licence (CC BY 4.0): credit where its location data is shown
-            ->description(fn () => $admin && \App\Logging\ApiRequestLogger::geoSource() === 'DB-IP'
-                ? new \Illuminate\Support\HtmlString('<span class="text-xs">IP geolocation by <a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">DB-IP</a></span>')
+            ->description(fn () => $admin && ApiRequestLogger::geoSource() === 'DB-IP'
+                ? new HtmlString('<span class="text-xs">IP geolocation by <a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">DB-IP</a></span>')
                 : null)
             ->headerActions([Standard::export($admin ? ApiRequestLogExporter::class : ClientApiRequestLogExporter::class, $admin ? 'api_logs' : 'my_api_logs')])
             ->recordActions([ViewAction::make()->schema(fn () => ApiRequestLogResource::detail($admin))])

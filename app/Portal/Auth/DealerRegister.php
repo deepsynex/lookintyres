@@ -60,7 +60,7 @@ class DealerRegister extends Register
             CompanyDocuments::stacked(TextInput::make('trn')->label('TRN')->maxLength(30)),
             CompanyDocuments::stacked(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)),
             CompanyDocuments::stacked(TextInput::make('trade_license_number')->label('Trade License Number')->required()->maxLength(50)),
-            DatePicker::make('trade_license_expiry')->label('Expiry Date')->required()->native(false)->displayFormat('d-M-Y')
+            DatePicker::make('trade_license_expiry')->label('Expiry Date')->required()->native(false)
                 ->rule(fn () => function (string $attr, $value, Closure $fail) {
                     if ($value && now()->startOfDay()->gt($value)) {
                         $fail('The trade licence has expired.');

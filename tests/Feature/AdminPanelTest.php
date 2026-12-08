@@ -286,7 +286,7 @@ it('shows the company details (TRN, trade license, emirate) in the Companies lis
         ->searchTable('105036835400003')->assertCanSeeTableRecords([$c]);
 
     $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()
-        ->assertSee('105036835400003')->assertSee('VAT-778899')->assertSee('5033149')->assertSee('26-May-2026')->assertSee('Ras Al Khaimah');
+        ->assertSee('105036835400003')->assertSee('VAT-778899')->assertSee('5033149')->assertSee('26 May 2026')->assertSee('Ras Al Khaimah');
 });
 
 it('shows each certificate upload once its number is entered and saves the file privately', function () {

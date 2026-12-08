@@ -64,7 +64,7 @@ class BrandResource extends Resource
                 TextColumn::make('code')->label('Code')->fontFamily('mono')->searchable()->sortable(),
                 TextColumn::make('name')->label('Full name')->searchable()->sortable(),
                 EnableSwitch::column(),
-                TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(),
+                TextColumn::make('updated_at')->label('Updated')->dateTime()->sortable()->toggleable(),
                 ...Standard::actorColumns(),
             ])
             ->recordActions([

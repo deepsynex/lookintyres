@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
 use App\Reports\UsageReport;
+use App\Support\DisplayDate;
 use App\Support\UserTime;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -47,7 +48,7 @@ class Dashboard extends BaseDashboard
                     $w = new Writer;
                     $w->openToFile($path);
                     $w->getCurrentSheet()->setName('Filters applied');
-                    foreach (['From' => $r->from->toDateString(), 'To' => $r->to->toDateString(), 'Company' => $this->filters['company_id'] ?? 'all', 'Endpoint' => $this->filters['endpoint'] ?? 'all', 'Country' => $this->filters['country'] ?? 'all', 'Exported by' => auth()->user()?->email, 'Exported at' => UserTime::format(now()).' '.UserTime::zone()] as $k => $v) {
+                    foreach (['From' => DisplayDate::date($r->from), 'To' => DisplayDate::date($r->to), 'Company' => $this->filters['company_id'] ?? 'all', 'Endpoint' => $this->filters['endpoint'] ?? 'all', 'Country' => $this->filters['country'] ?? 'all', 'Exported by' => auth()->user()?->email, 'Exported at' => UserTime::format(now()).' '.UserTime::zone()] as $k => $v) {
                         $w->addRow(Row::fromValues([$k, (string) $v]));
                     }
                     $sheets = [

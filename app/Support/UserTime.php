@@ -36,7 +36,7 @@ class UserTime
         return FilamentTimezone::get();
     }
 
-    public static function format(CarbonInterface|string|null $value, string $format = 'Y-m-d H:i'): ?string
+    public static function format(CarbonInterface|string|null $value, string $format = DisplayDate::DATETIME): ?string
     {
         if ($value === null || $value === '') {
             return null;

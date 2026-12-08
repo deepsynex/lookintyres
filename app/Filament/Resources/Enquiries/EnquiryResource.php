@@ -75,7 +75,7 @@ class EnquiryResource extends Resource
             ->defaultSort('enquiry_id', 'desc')
             ->columns([
                 TextColumn::make('enquiry_id')->label('#')->sortable()->fontFamily('mono'),
-                TextColumn::make('created_at')->label('Received')->dateTime('d M Y, H:i')->timezone('Asia/Dubai')->sortable(),
+                TextColumn::make('created_at')->label('Received')->dateTime()->timezone('Asia/Dubai')->sortable(),
                 TextColumn::make('name')->searchable()->sortable()->weight('medium')->placeholder('—'),
                 TextColumn::make('email')->searchable()->sortable()->copyable()->placeholder('—')
                     ->url(fn (Enquiry $r) => $r->email ? 'mailto:'.$r->email : null),
@@ -114,7 +114,7 @@ class EnquiryResource extends Resource
 
         return $schema->columns(2)->components([
             TextEntry::make('name')->placeholder('—'),
-            TextEntry::make('created_at')->label('Received')->dateTime('d M Y, H:i')->timezone('Asia/Dubai'),
+            TextEntry::make('created_at')->label('Received')->dateTime()->timezone('Asia/Dubai'),
             TextEntry::make('email')->placeholder('—')->copyable(),
             TextEntry::make('number')->label('Phone')->placeholder('—')->copyable(),
             TextEntry::make('enquiry_for')->label('Enquiry for')->placeholder('—'),

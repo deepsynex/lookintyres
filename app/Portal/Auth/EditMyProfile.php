@@ -98,7 +98,7 @@ class EditMyProfile extends EditProfile
 
                 CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),
                 DatePicker::make('trade_license_expiry')->label('Expiry Date')->required(fn () => $this->isOwner())->native(false)
-                    ->displayFormat('d-M-Y')->disabled($company),
+                    ->disabled($company),
             ]),
         ]);
     }

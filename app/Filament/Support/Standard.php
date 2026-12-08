@@ -59,10 +59,10 @@ class Standard
     {
         return [
             TextColumn::make('creator.name')->label('Created by')->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('created_at')->label('Created')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('created_at')->label('Created')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updater.name')->label('Updated by')->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('updated_at')->label('Updated')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('deleted_at')->label('Deleted')->dateTime('Y-m-d H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('updated_at')->label('Updated')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('deleted_at')->label('Deleted')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
         ];
     }
 

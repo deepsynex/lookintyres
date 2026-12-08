@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Models\Company;
 use App\Models\CompanyUser;
+use App\Support\DisplayDate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -39,7 +40,7 @@ class DealerRegisteredMail extends Mailable implements ShouldQueue
             'tag' => 'Registration',
             'eyebrow' => 'Website · Dealer registration',
             'title' => $c->company_name.' wants a dealer account',
-            'subtitle' => 'Registered '.$c->registered_at?->timezone('Asia/Dubai')->format('d M Y, H:i').' (Dubai time) · waiting for approval',
+            'subtitle' => 'Registered '.$c->registered_at?->timezone('Asia/Dubai')->format(DisplayDate::DATETIME).' (Dubai time) · waiting for approval',
             'rows' => array_filter([
                 'Name' => $u->name,
                 'Email' => [$u->email, 'mailto:'.$u->email],
@@ -48,7 +49,7 @@ class DealerRegisteredMail extends Mailable implements ShouldQueue
                 'Company' => $c->company_name,
                 'TRN' => $c->trn,
                 'VAT number' => $c->vat_number,
-                'Trade licence' => trim($c->trade_license_number.($c->trade_license_expiry ? ' · expires '.$c->trade_license_expiry->format('d M Y') : '')),
+                'Trade licence' => trim($c->trade_license_number.($c->trade_license_expiry ? ' · expires '.$c->trade_license_expiry->format(DisplayDate::DATE) : '')),
                 'Emirate' => $c->emirate,
                 'Documents' => implode(', ', array_keys(array_filter(['TRN certificate' => $c->trn_document, 'VAT certificate' => $c->vat_document, 'Trade licence copy' => $c->trade_license_document]))) ?: 'none uploaded',
                 'Seller type' => $c->seller_type ? ucfirst($c->seller_type).' seller' : null,

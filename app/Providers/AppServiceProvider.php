@@ -12,8 +12,11 @@ use App\Http\Responses\LoginResponse;
 use App\Models\CompanyUser;
 use App\Models\User;
 use App\Support\Cart;
+use App\Support\DisplayDate;
 use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -73,7 +76,23 @@ class AppServiceProvider extends ServiceProvider
         Table::configureUsing(fn (Table $table) => $table
             ->paginated([10, 25, 50, 100, 250])
             ->defaultPaginationPageOption(25)
-            ->extremePaginationLinks());
+            ->extremePaginationLinks()
+            ->defaultDateDisplayFormat(DisplayDate::DATE)
+            ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
+            ->defaultTimeDisplayFormat(DisplayDate::TIME));
+        // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
+        // on detail pages and in date pickers too (the browser's own picker shows its locale format).
+        Schema::configureUsing(fn (Schema $schema) => $schema
+            ->defaultDateDisplayFormat(DisplayDate::DATE)
+            ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
+            ->defaultTimeDisplayFormat(DisplayDate::TIME));
+        DateTimePicker::configureUsing(fn (DateTimePicker $picker) => $picker // DatePicker too
+            ->native(false)
+            ->defaultDateDisplayFormat(DisplayDate::DATE)
+            ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
+            ->defaultDateTimeWithSecondsDisplayFormat(DisplayDate::DATETIME_SECONDS)
+            ->defaultTimeDisplayFormat(DisplayDate::TIME)
+            ->defaultTimeWithSecondsDisplayFormat(DisplayDate::TIME_SECONDS));
         foreach ([TextColumn::class, IconColumn::class, ToggleColumn::class] as $column) {
             // wrapHeader: long headers break onto two lines instead of widening the table
             $column::configureUsing(fn ($c) => $c->sortable()->wrapHeader());

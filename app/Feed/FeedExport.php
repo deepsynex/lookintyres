@@ -2,6 +2,7 @@
 
 namespace App\Feed;
 
+use App\Support\DisplayDate;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
@@ -50,7 +51,7 @@ class FeedExport
         $meta = [
             ['Filters applied', implode('; ', $spec['filter_labels'] ?? []) ?: 'none'],
             ['Exported by', $spec['user'] ?? ''],
-            ['Exported at', now()->format('Y-m-d H:i').' (Asia/Dubai)'],
+            ['Exported at', now()->format(DisplayDate::DATETIME).' (Asia/Dubai)'],
             ['Feed updated at', (string) $repo->updatedAt()],
             ['Rows', (string) count($rows)],
         ];

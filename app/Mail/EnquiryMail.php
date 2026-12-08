@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Enquiry;
+use App\Support\DisplayDate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -53,7 +54,7 @@ class EnquiryMail extends Mailable implements ShouldQueue
             with: [
                 'e' => $e,
                 'rows' => $rows,
-                'received' => $e->created_at?->timezone('Asia/Dubai')->format('d M Y, H:i'),
+                'received' => $e->created_at?->timezone('Asia/Dubai')->format(DisplayDate::DATETIME),
                 'ip' => $this->ip,
             ],
         );

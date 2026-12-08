@@ -7,6 +7,7 @@ use App\Filament\Exports\FeedBuildExporter;
 use App\Filament\Resources\FeedBuilds\Pages\ListFeedBuilds;
 use App\Filament\Support\Standard;
 use App\Models\FeedBuild;
+use App\Support\DisplayDate;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ExportBulkAction;
@@ -17,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use UnitEnum;
 
@@ -40,7 +42,7 @@ class FeedBuildResource extends Resource
     {
         return Standard::table($table)
             ->columns([
-                TextColumn::make('created_at')->label('Time')->dateTime('Y-m-d H:i:s')->sortable(),
+                TextColumn::make('created_at')->label('Time')->dateTime(DisplayDate::DATETIME_SECONDS)->sortable(),
                 TextColumn::make('status')->badge()->color(fn ($state) => match ($state) {
                     'built' => 'success', 'rolled_back' => 'info', 'skipped' => 'gray', 'rejected' => 'warning', default => 'danger',
                 })->formatStateUsing(fn ($state) => FeedBuild::STATUSES[$state] ?? $state),
@@ -50,7 +52,7 @@ class FeedBuildResource extends Resource
                 TextColumn::make('orphan_stock')->visibleFrom('2xl')->label('Orphan codes')->numeric()->placeholder('—')->toggleable(),
                 TextColumn::make('build_ms')->label('Build')->formatStateUsing(fn ($state) => $state ? number_format($state / 1000, 1).' s' : null)->placeholder('—'),
                 TextColumn::make('product_size')->label('Product file')->formatStateUsing(fn ($state) => $state ? Number::fileSize($state) : null)->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('product_mtime')->label('Product file time')->dateTime('Y-m-d H:i')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('product_mtime')->label('Product file time')->dateTime()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('snapshot_id')->label('Snapshot')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('message')->wrap()->limit(200)->tooltip(fn (FeedBuild $r) => $r->message)
                     ->color(fn (FeedBuild $r) => in_array($r->status, ['failed', 'rejected'], true) ? 'danger' : null),
@@ -68,8 +70,8 @@ class FeedBuildResource extends Resource
             ])
             ->recordActions([
                 Action::make('details')->label('Message')->iconButton()->tooltip('Full message')->icon('heroicon-o-document-text')->color('gray')
-                    ->modalHeading(fn (FeedBuild $r) => (FeedBuild::STATUSES[$r->status] ?? $r->status).' · '.$r->created_at?->format('Y-m-d H:i:s'))
-                    ->modalContent(fn (FeedBuild $r) => new \Illuminate\Support\HtmlString(
+                    ->modalHeading(fn (FeedBuild $r) => (FeedBuild::STATUSES[$r->status] ?? $r->status).' · '.DisplayDate::dateTime($r->created_at, true))
+                    ->modalContent(fn (FeedBuild $r) => new HtmlString(
                         '<div class="space-y-3 text-sm"><div><span class="font-medium">Product file:</span> '.e($r->product_file ?? '—').' · <span class="font-medium">Stock file:</span> '.e($r->stock_file ?? '—').'</div>'
                         .'<pre class="whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 font-mono text-xs dark:bg-white/5">'.e($r->message).'</pre></div>'
                     ))
