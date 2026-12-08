@@ -86,6 +86,22 @@ it('shows the remaining stock in the Shop and limits the cart and checkout to it
     expect(fn () => $this->cart->placeOrder($this->company, [], $this->user))->toThrow(RuntimeException::class, 'only 1 available');
 });
 
+it('takes the held quantity off the user\'s max qty for the store, not off the real stock', function () {
+    // 002 has 6; this user may see at most 3 there. An order holds 4 @001 + 1 @002.
+    $this->user->update(['store_max_qty' => ['002' => 3]]);
+    $order = orderA1(5);
+    expect(reservedAt($order))->toBe(['001' => 4, '002' => 1]);
+
+    // 002: min(6, 3) - 1 = 2 (before: min(6 - 1, 3) = 3); 001: min(4, 100) - 4 = 0
+    $shop = Livewire::actingAs($this->user->fresh(), 'company')->test(ProductBrowser::class);
+    expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['002' => '2'], 'total' => '2', 'has' => true])
+        ->and($this->cart->orderable($this->company, 'A1', $this->user->fresh()))->toBe(2)
+        ->and($this->cart->add($this->company, 'A1', 9, $this->user->fresh()))->toBe(2);
+
+    $mine = $this->cart->placeOrder($this->company, [], $this->user->fresh());
+    expect(reservedAt($mine))->toBe(['002' => 2]);
+});
+
 it('hides an item from the Shop when open orders hold all its stock', function () {
     orderA1(10);
 

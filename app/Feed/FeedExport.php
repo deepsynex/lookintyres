@@ -113,7 +113,7 @@ class FeedExport
     }
 
     /**
-     * Stock per item as the portal user sees it: minus open orders, at their stores (or the picked one), capped by their max qty.
+     * Stock per item as the portal user sees it: at their stores (or the picked one), capped by their max qty, minus open orders.
      *
      * @param  list<string>|null  $locations
      * @return array<string, int>
@@ -128,8 +128,9 @@ class FeedExport
         }
         $keep = $locations === null ? null : array_flip($locations);
         $out = [];
-        foreach (ReservedStock::applyAll($perStore) as $code => $stores) {
-            $out[(string) $code] = VisibleStock::forStores($keep === null ? $stores : array_intersect_key($stores, $keep), $user)['total'];
+        $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
+        foreach ($perStore as $code => $stores) {
+            $out[(string) $code] = VisibleStock::forStores($keep === null ? $stores : array_intersect_key($stores, $keep), $user, $held[$code] ?? [])['total'];
         }
 
         return $out;

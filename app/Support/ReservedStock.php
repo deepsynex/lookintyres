@@ -129,6 +129,51 @@ final class ReservedStock
     }
 
     /**
+     * Quantity held by open orders per store, e.g. ["001" => 10]. Give the stock at EVERY store
+     * (as for apply()); a store never holds more than its stock.
+     *
+     * @param  array<string, int>  $perStore
+     * @return array<string, int>
+     */
+    public static function heldAt(string $code, array $perStore): array
+    {
+        if ((self::map()[$code] ?? []) === []) {
+            return [];
+        }
+        $left = self::apply($code, $perStore);
+        $out = [];
+        foreach ($perStore as $store => $qty) {
+            $held = max(0, (int) $qty) - ($left[$store] ?? 0);
+            if ($held > 0) {
+                $out[(string) $store] = $held;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * heldAt() for many items: [sku => [store => qty]] in, [sku => [store => held]] out.
+     *
+     * @param  array<string, array<string, int>>  $byItem
+     * @return array<string, array<string, int>>
+     */
+    public static function heldAll(array $byItem): array
+    {
+        if (self::map() === []) {
+            return [];
+        }
+        $out = [];
+        foreach ($byItem as $code => $stores) {
+            if (($held = self::heldAt((string) $code, $stores)) !== []) {
+                $out[(string) $code] = $held;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Applies open orders to the stock of many items: [sku => [store => qty]].
      *
      * @param  array<string, array<string, int>>  $byItem

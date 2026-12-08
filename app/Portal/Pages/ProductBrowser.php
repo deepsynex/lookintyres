@@ -495,15 +495,15 @@ class ProductBrowser extends Page implements HasTable
                 $code = (string) $r[FeedRepository::S_CODE];
                 $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
-            $perStore = ReservedStock::applyAll($perStore); // minus open orders, then only the user's stores
+            $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
             $keep = $allowed === null ? null : array_flip($allowed);
             $user = Portal::user();
-            $this->available = array_map(function ($stores) use ($user, $keep) {
+            $this->available = [];
+            foreach ($perStore as $code => $stores) {
                 $stores = $keep === null ? $stores : array_intersect_key($stores, $keep);
                 ksort($stores, SORT_NATURAL);
-
-                return VisibleStock::forStores($stores, $user);
-            }, $perStore);
+                $this->available[$code] = VisibleStock::forStores($stores, $user, $held[$code] ?? []);
+            }
         }
 
         return $this->available[(string) ($record['ITCODE'] ?? '')] ?? ['stores' => [], 'total' => 0, 'more' => false];

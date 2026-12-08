@@ -105,15 +105,16 @@ class Cart extends Page
                 $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
-        $perStore = ReservedStock::applyAll($perStore); // minus open orders, then only the user's stores
+        $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
         $keep = $allowed === null ? null : array_flip($allowed);
-
-        return array_map(function (array $stores) use ($user, $keep) {
+        $out = [];
+        foreach ($perStore as $code => $stores) {
             $stores = $keep === null ? $stores : array_intersect_key($stores, $keep);
             ksort($stores, SORT_NATURAL);
+            $out[$code] = VisibleStock::forStores($stores, $user, $held[$code] ?? []);
+        }
 
-            return VisibleStock::forStores($stores, $user);
-        }, $perStore);
+        return $out;
     }
 
     /** @return array{subtotal: float, tax: float, total: float, vat_label: string} */

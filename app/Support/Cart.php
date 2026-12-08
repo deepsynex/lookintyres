@@ -92,10 +92,37 @@ final class Cart
         return max(0, array_sum($this->perStore($company, $code, $user)));
     }
 
-    /** Most of an item the user may order: their stores, each capped by their max qty (default 100). */
+    /** Most of an item the user may order: their stores, each capped by their max qty (default 100), minus open orders. */
     public function orderable(Company $company, string $code, ?CompanyUser $user = null): int
     {
-        return VisibleStock::forStores($this->perStore($company, $code, $user), $user)['total'];
+        return $this->visible($company, $code, $user)['total'];
+    }
+
+    /**
+     * The item's stock as the user sees it (VisibleStock): per store at their locations, capped by
+     * their max qty, less the quantity held there by open orders.
+     *
+     * @return array{stores: array<string, array{qty: int, more: bool}>, total: int, more: bool}
+     */
+    public function visible(Company $company, string $code, ?CompanyUser $user = null): array
+    {
+        $raw = [];
+        if (! Brand::isDisabled($this->brandOf($code))) {
+            foreach ($this->feed->stock() as $r) {
+                if ((string) $r[FeedRepository::S_CODE] === $code) {
+                    $store = (string) $r[FeedRepository::S_WAREHOUSE];
+                    $raw[$store] = ($raw[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
+                }
+            }
+        }
+        $held = ReservedStock::heldAt($code, $raw); // against every store, like the Shop
+        $allowed = $user?->locationList();
+        if ($allowed !== null) {
+            $raw = array_intersect_key($raw, array_flip($allowed));
+        }
+        ksort($raw, SORT_NATURAL);
+
+        return VisibleStock::forStores($raw, $user, $held);
     }
 
     /** Order / cart line name: the proposed product name (Feed → Products → Edit), else the description. */
@@ -178,8 +205,8 @@ final class Cart
                 $item = $this->item($line->sku);
                 $source = ProductBrowser::priceSource($item, $user);
                 $price = $source['price'] ?? null;
-                $perStore = $this->perStore($company, $line->sku, $user);
-                $stock = max(0, array_sum($perStore));
+                $visible = $this->visible($company, $line->sku, $user); // what the user sees in the Shop
+                $stock = $visible['total'];
                 if ($price === null || $stock < (int) $line->quantity) {
                     throw new RuntimeException("#{$line->sku}: only {$stock} available now. Please change the quantity.");
                 }
@@ -194,7 +221,7 @@ final class Cart
                     'item_status' => 'active',
                 ];
                 // the stores the quantity is held at until the order is completed or cancelled (stock_reservations)
-                $allocs[] = ReservedStock::allocate(VisibleStock::forStores($perStore, $user)['stores'], (int) $qty);
+                $allocs[] = ReservedStock::allocate($visible['stores'], (int) $qty);
             }
 
             $year = now()->year;
