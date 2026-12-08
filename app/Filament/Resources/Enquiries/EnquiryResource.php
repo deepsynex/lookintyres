@@ -6,7 +6,6 @@ use App\Filament\Resources\Enquiries\Pages\ManageEnquiries;
 use App\Filament\Support\Standard;
 use App\Models\Enquiry;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -95,12 +94,7 @@ class EnquiryResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make()->iconButton()->modalHeading(fn (Enquiry $r) => 'Enquiry #'.$r->enquiry_id.' · '.$r->name)
-                    ->extraModalFooterActions(fn (Enquiry $r) => array_filter([
-                        $r->email ? Action::make('reply')->label('Reply by email')->icon('heroicon-o-envelope')->color('primary')
-                            ->url('mailto:'.$r->email.'?subject='.rawurlencode('Re: your enquiry to Look In Tyres')) : null,
-                        $r->number ? Action::make('call')->label('Call')->icon('heroicon-o-phone')->color('gray')
-                            ->url('tel:'.preg_replace('/[^0-9+]/', '', $r->number)) : null,
-                    ])),
+                    ->modalFooterActions([]), // no Reply / Call / Close buttons: the × closes it
             ])
             ->striped()
             ->emptyStateHeading('No enquiries yet')
