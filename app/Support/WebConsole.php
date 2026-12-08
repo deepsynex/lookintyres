@@ -5,45 +5,27 @@ namespace App\Support;
 use Illuminate\Support\Facades\Artisan;
 use InvalidArgumentException;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
- * Admin → System → Console: runs ARTISAN commands on the server (there is no SSH on the live host),
- * e.g. "migrate". Only the commands listed here; never shell commands. Commands that change data ask
- * for confirmation first; every run is written to the activity log (log "console").
+ * Admin → System → Console (there is no SSH on the live host): runs an artisan command
+ * ("php artisan migrate", "artisan migrate" or just "migrate") or a shell command ("ls -la",
+ * "git status", "composer show") in the app folder. Commands that can change data or files ask
+ * first; a few that wipe the database, never end or wreck the server are refused. Every run is
+ * written to the activity log (log "console"), with passwords and keys hidden.
  */
 final class WebConsole
 {
-    /**
-     * Allowed commands: name => [what it does, asks for confirmation, adds --force].
-     *
-     * @var array<string, array{0: string, 1: bool, 2: bool}>
-     */
-    public const COMMANDS = [
-        'migrate:status' => ['List the migrations and whether each has run', false, false],
-        'migrate' => ['Run the pending migrations (add --pretend to only show the SQL)', true, true],
-        'migrate:rollback' => ['Undo the last batch of migrations', true, true],
-        'db:seed' => ['Run a seeder, e.g. db:seed --class=LocationSeeder', true, true],
-        'feed:build' => ['Build the feed now from the FTP files', true, false],
-        'feed:sync-db' => ['Copy the current feed into the products / stocks tables', true, false],
-        'orders:release-reservations' => ['Release the stock of pending orders older than RESERVE_RELEASE_MINUTES', false, false],
-        'alerts:check' => ['Run the admin alert checks (feed age, database size)', false, false],
-        'optimize:clear' => ['Clear every cache (config, routes, views, events, cache)', false, false],
-        'cache:clear' => ['Clear the application cache', false, false],
-        'config:clear' => ['Clear the config cache (after editing .env)', false, false],
-        'route:clear' => ['Clear the route cache', false, false],
-        'view:clear' => ['Clear the compiled views', false, false],
-        'event:clear' => ['Clear the event cache', false, false],
-        'queue:restart' => ['Restart the queue workers after a deploy', false, false],
-        'queue:failed' => ['List the failed queue jobs (e.g. emails)', false, false],
-        'queue:retry' => ['Retry failed jobs, e.g. queue:retry all', true, false],
-        'schedule:list' => ['List the scheduled tasks and when they run next', false, false],
-        'storage:link' => ['Create the public/storage link', false, false],
-        'about' => ['Laravel, PHP and environment details', false, false],
-        'up' => ['Bring the site out of maintenance mode', false, false],
+    /** Artisan commands that only read or clear caches: run without asking. */
+    public const SAFE_ARTISAN = [
+        'about', 'list', 'help', 'env', 'inspire', 'migrate:status', 'schedule:list', 'route:list', 'event:list',
+        'queue:failed', 'queue:monitor', 'model:show', 'db:show', 'db:table', 'db:monitor', 'config:show', 'channel:list',
+        'optimize:clear', 'cache:clear', 'config:clear', 'route:clear', 'view:clear', 'event:clear', 'queue:restart',
+        'orders:release-reservations', 'alerts:check', 'storage:link', 'up', 'permission:show',
     ];
 
-    /** Refused with a reason (they wipe data, never end, or would lock everyone out). */
+    /** Artisan commands refused, with the reason. */
     public const BLOCKED = [
         'db:wipe' => 'drops every table',
         'migrate:fresh' => 'drops every table',
@@ -60,68 +42,147 @@ final class WebConsole
         'key:generate' => 'would log everyone out and break encrypted data',
     ];
 
+    /** Shell commands that only read: run without asking (when not chained or writing to a file). */
+    public const SAFE_SHELL = ['ls', 'pwd', 'whoami', 'id', 'date', 'uptime', 'df', 'du', 'free', 'cat', 'head', 'tail', 'grep', 'wc', 'which', 'echo', 'stat', 'file', 'dir', 'type'];
+
+    /** Shell patterns refused outright. */
+    private const DANGEROUS_SHELL = [
+        '/\brm\s+(-[a-z]*\s+)*(\/|~|\*|\.\.?)(\s|$)/i' => 'deletes the whole server, home or app folder',
+        '/\b(mkfs|fdisk|shutdown|reboot|halt|poweroff|init\s+0)\b/i' => 'can destroy or stop the server',
+        '/\bdd\s+if=/i' => 'can overwrite disks',
+        '/:\(\)\s*\{/' => 'is a fork bomb',
+        '/\bchmod\s+(-R\s+)?[0-7]*7{2,3}\s+\/(\s|$)/i' => 'opens the whole server',
+    ];
+
+    /** Seconds a shell command may run. */
+    public const SHELL_TIMEOUT = 120;
+
     public static function enabled(): bool
     {
         return (bool) config('api.admin_console', true);
     }
 
+    public static function shellEnabled(): bool
+    {
+        return self::enabled() && (bool) config('api.admin_console_shell', true);
+    }
+
+    /** Can PHP start processes here (shared hosts often disable proc_open)? */
+    public static function shellAvailable(): bool
+    {
+        $off = array_map('trim', explode(',', (string) ini_get('disable_functions')));
+
+        return function_exists('proc_open') && ! in_array('proc_open', $off, true);
+    }
+
     /**
-     * Checks a typed line ("php artisan migrate --pretend" or "migrate --pretend") and returns
-     * [command name, the line to run, needs confirmation].
+     * Checks a typed line.
      *
-     * @return array{0: string, 1: string, 2: bool}
+     * @return array{mode: 'artisan'|'shell', name: string, line: string, confirm: bool}
      */
     public static function parse(string $line): array
     {
-        $line = trim(preg_replace('/\s+/', ' ', $line) ?? '');
-        $line = preg_replace('/^(php\s+)?artisan\s+/i', '', $line) ?? '';
+        $line = trim(str_replace(["\r", "\n"], ' ', $line));
         if ($line === '') {
-            throw new InvalidArgumentException('Type a command, e.g. migrate:status');
+            throw new InvalidArgumentException('Type a command, e.g. migrate:status or ls -la');
         }
-        if (preg_match('/[;&|`$<>\\\\]|\r|\n/', $line)) {
-            throw new InvalidArgumentException('Only one artisan command, without ; & | ` $ < > or \\ (this is not a shell).');
+        $explicit = preg_match('/^(php\s+)?artisan(\s+|$)/i', $line) === 1;
+        $rest = trim((string) preg_replace('/^(php\s+)?artisan(\s+|$)/i', '', $line));
+        $first = strtolower((string) strtok($explicit ? $rest : $line, ' '));
+
+        if ($explicit || isset(Artisan::all()[$first])) {
+            return self::parseArtisan($explicit ? $rest : $line);
         }
-        $name = strtolower(strtok($line, ' '));
+
+        return self::parseShell($line, $first);
+    }
+
+    /** @return array{mode: 'artisan', name: string, line: string, confirm: bool} */
+    private static function parseArtisan(string $line): array
+    {
+        $line = trim(preg_replace('/\s+/', ' ', $line) ?? '');
+        if ($line === '') {
+            $line = 'list';
+        }
+        $name = strtolower((string) strtok($line, ' '));
         if (isset(self::BLOCKED[$name])) {
             throw new InvalidArgumentException("\"$name\" is not allowed here: it ".self::BLOCKED[$name].'.');
         }
-        if (! isset(self::COMMANDS[$name])) {
-            throw new InvalidArgumentException("\"$name\" is not in the allowed list. Allowed: ".implode(', ', array_keys(self::COMMANDS)).'.');
-        }
-        [, $confirm, $force] = self::COMMANDS[$name];
         $pretend = str_contains($line, '--pretend');
-        if ($force && ! $pretend && ! str_contains($line, '--force')) {
+        $readOnly = in_array($name, self::SAFE_ARTISAN, true) || str_ends_with($name, ':status') || str_ends_with($name, ':list') || str_ends_with($name, ':show');
+        $confirm = ! $readOnly && ! $pretend;
+        $command = Artisan::all()[$name] ?? null;
+        if ($confirm && $command && $command->getDefinition()->hasOption('force') && ! str_contains($line, '--force')) {
             $line .= ' --force'; // production asks "Are you sure?" otherwise; the page asks instead
         }
 
-        return [$name, $line, $confirm && ! $pretend];
+        return ['mode' => 'artisan', 'name' => $name, 'line' => $line, 'confirm' => $confirm];
+    }
+
+    /** @return array{mode: 'shell', name: string, line: string, confirm: bool} */
+    private static function parseShell(string $line, string $first): array
+    {
+        if (! self::shellEnabled()) {
+            throw new InvalidArgumentException("\"$first\" is not an artisan command, and shell commands are switched off (ADMIN_CONSOLE_SHELL=false).");
+        }
+        foreach (self::DANGEROUS_SHELL as $pattern => $why) {
+            if (preg_match($pattern, $line)) {
+                throw new InvalidArgumentException("Not allowed: this command $why.");
+            }
+        }
+        $chained = preg_match('/(;|&&|\|\||>|`|\$\()/', $line) === 1;
+        $readOnly = in_array($first, self::SAFE_SHELL, true) && ! $chained;
+
+        return ['mode' => 'shell', 'name' => $first, 'line' => $line, 'confirm' => ! $readOnly];
     }
 
     /**
      * Runs a checked line and logs it.
      *
-     * @return array{command: string, exit: int, output: string, ms: int, at: string}
+     * @return array{mode: string, command: string, exit: int, output: string, ms: int, at: string}
      */
     public static function run(string $line): array
     {
-        [$name, $line] = self::parse($line);
+        $p = self::parse($line);
         @set_time_limit(600);
-        $buffer = new BufferedOutput;
         $start = microtime(true);
-        try {
-            $exit = Artisan::call($line, [], $buffer);
-            $output = $buffer->fetch();
-        } catch (Throwable $e) {
+        if ($p['mode'] === 'artisan') {
+            $buffer = new BufferedOutput;
+            try {
+                $exit = Artisan::call($p['line'], [], $buffer);
+                $output = $buffer->fetch();
+            } catch (Throwable $e) {
+                $exit = 1;
+                $output = $buffer->fetch().get_class($e).': '.$e->getMessage();
+            }
+        } elseif (! self::shellAvailable()) {
             $exit = 1;
-            $output = $buffer->fetch().get_class($e).': '.$e->getMessage();
+            $output = 'Shell commands cannot run on this server: PHP\'s proc_open is disabled by the host. Artisan commands still work.';
+        } else {
+            try {
+                $process = Process::fromShellCommandline($p['line'], base_path(), null, '', self::SHELL_TIMEOUT);
+                $process->run();
+                $exit = (int) $process->getExitCode();
+                $output = $process->getOutput().$process->getErrorOutput();
+            } catch (Throwable $e) {
+                $exit = 1;
+                $output = get_class($e).': '.$e->getMessage();
+            }
         }
         $ms = (int) round((microtime(true) - $start) * 1000);
         $output = rtrim($output) === '' ? '(no output)' : rtrim($output);
+        $shown = ($p['mode'] === 'artisan' ? 'php artisan ' : '').$p['line'];
 
-        activity('console')->causedBy(auth('web')->user())->event('command')
-            ->withProperties(['command' => $line, 'exit' => $exit, 'ms' => $ms, 'output' => mb_substr($output, 0, 5000)])
-            ->log('php artisan '.$line);
+        activity('console')->causedBy(auth('web')->user())->event($p['mode'])
+            ->withProperties(['command' => $shown, 'mode' => $p['mode'], 'exit' => $exit, 'ms' => $ms, 'output' => mb_substr(self::redact($output), 0, 5000)])
+            ->log($shown);
 
-        return ['command' => $line, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s')];
+        return ['mode' => $p['mode'], 'command' => $shown, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s')];
+    }
+
+    /** Hides values of passwords, keys, secrets and tokens before the output is saved in the log. */
+    public static function redact(string $text): string
+    {
+        return (string) preg_replace('/\b([A-Z0-9_]*(PASSWORD|PASS|SECRET|KEY|TOKEN)[A-Z0-9_]*\s*[=:]\s*)("[^"]*"|\'[^\']*\'|\S+)/i', '$1********', $text);
     }
 }

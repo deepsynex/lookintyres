@@ -41,28 +41,62 @@ it('runs an allowed command, shows its output and logs it', function () {
         ->and($log->causer_id)->toBe(superAdmin()->id);
 });
 
-it('refuses shell commands, blocked and unknown commands', function (string $line, string $why) {
+it('refuses blocked and dangerous commands', function (string $line, string $why) {
     expect(fn () => WebConsole::parse($line))->toThrow(InvalidArgumentException::class, $why);
     Livewire::actingAs(superAdmin())->test(Console::class)->set('command', $line)->call('run')->assertNotified('Not run');
     expect(Activity::query()->where('log_name', 'console')->count())->toBe(0);
 })->with([
     ['migrate:fresh', 'drops every table'],
-    ['db:wipe --force', 'drops every table'],
+    ['php artisan db:wipe --force', 'drops every table'],
     ['tinker', 'interactive'],
-    ['migrate:status; rm -rf /', 'not a shell'],
-    ['ls -la', 'not in the allowed list'],
+    ['rm -rf /', 'deletes the whole server'],
+    ['rm -rf *', 'deletes the whole server'],
+    ['sudo shutdown now', 'stop the server'],
     ['', 'Type a command'],
 ]);
 
-it('asks before a command that changes data, adding --force', function () {
-    expect(WebConsole::parse('migrate'))->toBe(['migrate', 'migrate --force', true])
-        ->and(WebConsole::parse('migrate --pretend'))->toBe(['migrate', 'migrate --pretend', false]) // only shows the SQL
-        ->and(WebConsole::parse('artisan optimize:clear'))->toBe(['optimize:clear', 'optimize:clear', false]);
+it('tells artisan from shell commands and asks only when something can change', function () {
+    expect(WebConsole::parse('migrate'))->toBe(['mode' => 'artisan', 'name' => 'migrate', 'line' => 'migrate --force', 'confirm' => true])
+        ->and(WebConsole::parse('php artisan migrate --pretend')['confirm'])->toBeFalse()   // only shows the SQL
+        ->and(WebConsole::parse('artisan optimize:clear')['confirm'])->toBeFalse()
+        ->and(WebConsole::parse('route:list')['confirm'])->toBeFalse()
+        ->and(WebConsole::parse('make:model Foo')['confirm'])->toBeTrue()                   // any artisan command
+        ->and(WebConsole::parse('ls -la'))->toBe(['mode' => 'shell', 'name' => 'ls', 'line' => 'ls -la', 'confirm' => false])
+        ->and(WebConsole::parse('ls > x.txt')['confirm'])->toBeTrue()                       // writes a file
+        ->and(WebConsole::parse('git pull')['confirm'])->toBeTrue();
+});
 
+it('asks before a migration, then runs it with --force', function () {
     Livewire::actingAs(superAdmin())->test(Console::class)
         ->set('command', 'migrate')->call('run')
         ->assertActionMounted('confirmRun')
         ->callMountedAction()
         ->assertSee('Nothing to migrate')->assertSee('$ php artisan migrate --force');
     expect(Activity::query()->where('log_name', 'console')->value('description'))->toBe('php artisan migrate --force');
+});
+
+it('asks for the password before the first shell command of a visit', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(Console::class);
+
+    $lw->set('command', 'echo hello-from-shell')->call('run')->assertActionMounted('confirmRun')
+        ->setActionData(['password' => 'wrong'])->callMountedAction()->assertNotified('Wrong password')
+        ->assertDontSee('hello-from-shell</pre>', false);
+    expect($lw->get('shellUnlocked'))->toBeFalse();
+
+    $lw->call('run', 'echo hello-from-shell')->setActionData(['password' => 'Test-Only#Pass1'])->callMountedAction()
+        ->assertSee('hello-from-shell')->assertSet('shellUnlocked', true);
+
+    $lw->call('run', 'echo second-run')->assertSee('second-run'); // read-only, already unlocked: runs at once
+    expect(Activity::query()->where('log_name', 'console')->where('event', 'shell')->count())->toBe(2);
+})->skip(fn () => ! WebConsole::shellAvailable(), 'proc_open is disabled');
+
+it('runs artisan only when shell commands are switched off', function () {
+    config(['api.admin_console_shell' => false]);
+    expect(fn () => WebConsole::parse('ls -la'))->toThrow(InvalidArgumentException::class, 'shell commands are switched off')
+        ->and(WebConsole::parse('about')['mode'])->toBe('artisan');
+});
+
+it('hides passwords and keys in the saved output', function () {
+    expect(WebConsole::redact("DB_PASSWORD=abc123\nAPP_KEY=base64:xyz\nMAIL_PASSWORD=\"msch rzdt\"\nAPP_NAME=Klever"))
+        ->toBe("DB_PASSWORD=********\nAPP_KEY=********\nMAIL_PASSWORD=********\nAPP_NAME=Klever");
 });

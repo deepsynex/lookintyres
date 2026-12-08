@@ -39,6 +39,8 @@ return [
 
     // Admin → System → Console (artisan commands from the browser, Super Admin only). .env ADMIN_CONSOLE=false hides it.
     'admin_console' => (bool) env('ADMIN_CONSOLE', true),
+    // ...and shell commands there too (ls, git, composer …). .env ADMIN_CONSOLE_SHELL=false = artisan only.
+    'admin_console_shell' => (bool) env('ADMIN_CONSOLE_SHELL', true),
 
     // Stock held by a PENDING order is released automatically after this many minutes (the order stays
     // pending; confirming it holds the stock again). .env RESERVE_RELEASE_MINUTES; 0 = never.

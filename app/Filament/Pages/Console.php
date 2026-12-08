@@ -6,16 +6,19 @@ use App\Filament\Support\Standard;
 use App\Support\WebConsole;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
 use UnitEnum;
 
 /**
- * Admin → System → Console: type an artisan command (e.g. "migrate") and see its output. Super Admin
- * only; allowed commands only (App\Support\WebConsole); data-changing ones ask first. .env
- * ADMIN_CONSOLE=false hides the page.
+ * Admin → System → Console: type an artisan or shell command and see its output. Super Admin only.
+ * Commands that change data or files ask first; the first shell command of a visit also asks for
+ * the admin's password. .env ADMIN_CONSOLE=false hides the page, ADMIN_CONSOLE_SHELL=false allows
+ * artisan commands only (App\Support\WebConsole).
  */
 class Console extends Page
 {
@@ -31,8 +34,11 @@ class Console extends Page
 
     public string $command = '';
 
-    /** @var list<array{command: string, exit: int, output: string, ms: int, at: string}> this visit's runs, newest last */
+    /** @var list<array{mode: string, command: string, exit: int, output: string, ms: int, at: string}> this visit's runs, newest last */
     public array $runs = [];
+
+    /** Password given for shell commands on this visit. */
+    public bool $shellUnlocked = false;
 
     public static function canAccess(): bool
     {
@@ -42,41 +48,55 @@ class Console extends Page
     /** Commands shown as buttons under the prompt. */
     public function quickCommands(): array
     {
-        return ['migrate:status', 'migrate --pretend', 'migrate', 'optimize:clear', 'config:clear', 'queue:failed', 'schedule:list', 'about'];
+        $artisan = ['migrate:status', 'migrate --pretend', 'migrate', 'optimize:clear', 'queue:failed', 'schedule:list', 'about'];
+
+        return WebConsole::shellEnabled() ? [...$artisan, 'ls -la', 'tail -n 50 storage/logs/laravel.log', 'php -v', 'df -h'] : $artisan;
     }
 
-    public function allowedCommands(): array
-    {
-        return WebConsole::COMMANDS;
-    }
-
-    /** Enter / Run: checks the command; asks first when it changes data. */
+    /** Enter / Run: checks the command; asks first when it changes data or files (and for the password before shell). */
     public function run(?string $line = null): void
     {
         $line ??= $this->command;
         try {
-            [, $checked, $confirm] = WebConsole::parse($line);
+            $p = WebConsole::parse($line);
         } catch (InvalidArgumentException $e) {
             Notification::make()->danger()->title('Not run')->body($e->getMessage())->send();
 
             return;
         }
         $this->command = $line;
-        if ($confirm) {
-            $this->mountAction('confirmRun', ['line' => $checked]);
+        $needsPassword = $p['mode'] === 'shell' && ! $this->shellUnlocked;
+        if ($p['confirm'] || $needsPassword) {
+            $this->mountAction('confirmRun', ['line' => $line, 'shown' => ($p['mode'] === 'artisan' ? 'php artisan ' : '').$p['line'], 'password' => $needsPassword, 'confirm' => $p['confirm']]);
 
             return;
         }
-        $this->execute($checked);
+        $this->execute($line);
     }
 
     public function confirmRunAction(): Action
     {
-        return Action::make('confirmRun')->requiresConfirmation()->color('danger')->icon('heroicon-o-command-line')
-            ->modalHeading('Run this on the server?')
-            ->modalDescription(fn (array $arguments) => 'php artisan '.($arguments['line'] ?? '').' — this changes the live database or files. Check the command before you run it.')
+        return Action::make('confirmRun')->color('danger')->icon('heroicon-o-command-line')
+            ->modalIcon('heroicon-o-command-line')->modalIconColor('danger')
+            ->modalHeading(fn (array $arguments) => ($arguments['confirm'] ?? true) ? 'Run this on the server?' : 'Confirm it is you')
+            ->modalDescription(fn (array $arguments) => '$ '.($arguments['shown'] ?? '').(($arguments['confirm'] ?? true)
+                ? ' — this can change the live database or files. Check the command before you run it.'
+                : ' — shell commands need your password once per visit.'))
+            ->schema(fn (array $arguments) => ($arguments['password'] ?? false) ? [
+                TextInput::make('password')->label('Your admin password')->password()->revealable()->required()
+                    ->helperText('Asked before the first shell command of this visit.'),
+            ] : [])
             ->modalSubmitActionLabel('Run it')
-            ->action(fn (array $arguments) => $this->execute((string) ($arguments['line'] ?? '')));
+            ->action(function (array $arguments, array $data, Action $action) {
+                if ($arguments['password'] ?? false) {
+                    if (! Hash::check((string) ($data['password'] ?? ''), (string) auth('web')->user()?->getAuthPassword())) {
+                        Notification::make()->danger()->title('Wrong password')->body('The command was not run.')->send();
+                        $action->halt();
+                    }
+                    $this->shellUnlocked = true;
+                }
+                $this->execute((string) ($arguments['line'] ?? ''));
+            });
     }
 
     public function clearRuns(): void
