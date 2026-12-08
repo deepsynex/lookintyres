@@ -167,7 +167,8 @@ final class Cart
             $allocs = [];
             foreach ($lines as $line) {
                 $item = $this->item($line->sku);
-                $price = $this->price($item, $user);
+                $source = ProductBrowser::priceSource($item, $user);
+                $price = $source['price'] ?? null;
                 $perStore = $this->perStore($company, $line->sku, $user);
                 $stock = max(0, array_sum($perStore));
                 if ($price === null || $stock < (int) $line->quantity) {
@@ -179,7 +180,7 @@ final class Cart
                 $taxAmount = round($subtotal * $tax / 100, 2);
                 $rows[] = [
                     'sku' => $line->sku, 'product_name' => $item['ITDESC'] ?? $line->product_name, 'product_description' => $item['ITDESC'] ?? $line->product_description,
-                    'quantity' => $qty, 'unit_price' => $price, 'discount_percent' => 0, 'discount_amount' => 0,
+                    'quantity' => $qty, 'unit_price' => $price, 'price_field' => $source['field'] ?? null, 'discount_percent' => 0, 'discount_amount' => 0,
                     'tax_percent' => $tax, 'tax_amount' => $taxAmount, 'line_subtotal' => $subtotal, 'line_total' => round($subtotal + $taxAmount, 2),
                     'item_status' => 'active',
                 ];

@@ -32,6 +32,17 @@ beforeEach(function () {
     $this->order = $cart->placeOrder($this->company, ['shipping_city' => 'Dubai', 'shipping_address' => 'Secret street 9', 'payment_method' => 'cash', 'customer_notes' => 'Call first'], $this->user);
 });
 
+it('saves which price each line was charged at', function () {
+    expect($this->order->items[0]->price_field)->toBe('CPRICE1');
+
+    // the same user switched to SPRICE1 (the default): the next order line says SPRICE1
+    $this->user->update(['price_field' => 'SPRICE1']);
+    $cart = app(Cart::class);
+    $cart->add($this->company, 'A1', 1, $this->user);
+    $line = $cart->placeOrder($this->company, ['shipping_city' => 'Dubai'], $this->user)->items[0];
+    expect($line->price_field)->toBe('SPRICE1')->and($line->unit_price)->toBe('360.00');
+});
+
 it('saves who placed the order', function () {
     expect($this->order->company_user_id)->toBe($this->user->id)
         ->and($this->order->placedBy->email)->toBe('parth@tv.test')
@@ -51,7 +62,7 @@ it('shows the order page without address, delivery or payment details', function
     $this->actingAs(superAdmin())->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()
         ->assertSee('#'.$this->order->order_number)
         ->assertSee('Order &amp; account information', false)->assertSee('Parth Buyer')->assertSee('parth@tv.test')
-        ->assertSee('Items ordered')->assertSee('#A1')->assertSee('AED 1,125.00')
+        ->assertSee('Items ordered')->assertSee('#A1')->assertSee('AED 1,125.00')->assertSee('Price field')->assertSee('CPRICE1')
         ->assertSee('Order totals')->assertSee('Grand total')->assertSee('Order placed by Parth Buyer')
         ->assertDontSee('Secret street 9')->assertDontSee('Payment method')->assertDontSee('Cash on delivery')
         ->assertDontSee('Shipping address')->assertDontSee('Delivery');

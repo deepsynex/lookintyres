@@ -71,11 +71,22 @@ class ProductBrowser extends Page implements HasTable
      */
     public static function unitPrice(?array $item, ?CompanyUser $user = null): ?float
     {
+        return self::priceSource($item, $user)['price'] ?? null;
+    }
+
+    /**
+     * The price used and the product field it came from, e.g. ['field' => 'CPRICE1', 'price' => 210.0];
+     * null when the item has no price for this user.
+     *
+     * @return array{field: string, price: float}|null
+     */
+    public static function priceSource(?array $item, ?CompanyUser $user = null): ?array
+    {
         $field = $user?->priceField() ?? CompanyUser::DEFAULT_PRICE_FIELD;
         foreach (array_unique([$field, CompanyUser::DEFAULT_PRICE_FIELD]) as $key) {
             $v = $item[$key] ?? null;
             if (is_numeric($v) && (float) $v > 0) {
-                return (float) $v;
+                return ['field' => $key, 'price' => (float) $v];
             }
         }
 

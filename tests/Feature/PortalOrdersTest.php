@@ -50,7 +50,7 @@ it('shows the order page with items and totals, and blocks other companies\' ord
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
         ->assertSee('Order #'.$this->orderA->order_number)->assertSee('Items ordered')->assertSee('#A1')
         ->assertSee('AED 1,125.00')->assertSee('Grand total')->assertSee('Member A')
-        ->assertSee('Ring the bell')->assertDontSee('Admin-only remark')
+        ->assertSee('Ring the bell')->assertDontSee('Admin-only remark')->assertDontSee('Price field')->assertDontSee('CPRICE1')
         ->assertDontSee('Secret street 9')->assertDontSee('Login as customer')->assertDontSee('Update status');
 
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderB]))->assertNotFound();

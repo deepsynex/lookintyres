@@ -289,6 +289,7 @@ class OrderResource extends Resource
                     $showStores ? TableColumn::make($forCustomer ? 'Store' : 'Store (stock held)') : null,
                     TableColumn::make('Item status'),
                     TableColumn::make('Price')->alignment('end'),
+                    $forCustomer ? null : TableColumn::make('Price field'),
                     TableColumn::make('Qty')->alignment('end'),
                     TableColumn::make('Subtotal')->alignment('end'),
                     TableColumn::make('Tax amount')->alignment('end'),
@@ -304,6 +305,8 @@ class OrderResource extends Resource
                         ->state(fn (OrderItem $record) => self::storesHtml($record, $forCustomer)) : null,
                     TextEntry::make('item_status')->badge()->color('gray')->formatStateUsing(fn ($state) => Str::headline($state)),
                     TextEntry::make('unit_price')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    // the product price the line was charged at (the customer's chosen price, or SPRICE1 when it was empty)
+                    $forCustomer ? null : TextEntry::make('price_field')->badge()->color('info')->placeholder('—'),
                     TextEntry::make('quantity')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.'))->alignEnd(),
                     TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
