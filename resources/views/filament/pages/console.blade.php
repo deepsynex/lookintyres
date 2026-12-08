@@ -17,7 +17,7 @@
                 @forelse ($runs as $run)
                     <div class="mb-3">
                         <div class="text-emerald-400">
-                            <span class="text-gray-500">[{{ $run['at'] }}]</span> $ {{ $run['command'] }}
+                            <span class="text-gray-500">[{{ $run['at'] }}]</span> {{ \App\Support\WebConsole::promptPath($run['cwd'] ?? null) }} $ {{ $run['command'] }}
                         </div>
                         <pre class="whitespace-pre-wrap break-words text-gray-200">{{ $run['output'] }}</pre>
                         <div class="text-xs {{ $run['exit'] === 0 ? 'text-gray-500' : 'text-red-400' }}">
@@ -30,7 +30,7 @@
             </div>
 
             <form wire:submit="run" class="flex items-center gap-2 border-t border-white/10 px-4 py-3 font-mono text-[13px]">
-                <span class="shrink-0 text-emerald-400">$</span>
+                <span class="shrink-0 text-emerald-400">{{ \App\Support\WebConsole::promptPath($cwd) }} $</span>
                 <input
                     type="text"
                     wire:model="command"
@@ -59,6 +59,7 @@
                 @if (\App\Support\WebConsole::shellEnabled())
                     <li>Anything else runs as a shell command in <span class="font-mono">{{ base_path() }}</span> (e.g. <span class="font-mono">ls -la</span>, <span class="font-mono">git status</span>, <span class="font-mono">composer show</span>), for up to {{ \App\Support\WebConsole::SHELL_TIMEOUT }} seconds. The first shell command of a visit asks for your password.@unless (\App\Support\WebConsole::shellAvailable()) <span class="font-medium text-danger-600">This server has PHP's proc_open disabled, so shell commands cannot run here.</span>@endunless</li>
                 @endif
+                <li><span class="font-mono">cd folder</span> changes the folder for the next shell commands (<span class="font-mono">cd ..</span>, <span class="font-mono">cd ~</span> = the app folder); artisan always runs in the app folder. <span class="font-mono">cls</span> / <span class="font-mono">clear</span> empties the screen.</li>
                 <li>Commands that can change the database or files ask before they run. Reading commands (status, list, <span class="font-mono">ls</span>, <span class="font-mono">cat</span>, <span class="font-mono">tail</span> …) and cache clears run straight away.</li>
                 <li>Never allowed: {{ implode(', ', array_keys(\App\Support\WebConsole::BLOCKED)) }}, and shell commands that delete the server or app folder, format disks or stop the server.</li>
                 <li>Every run is saved in System → Activity log (log "console"), with passwords and keys hidden.</li>

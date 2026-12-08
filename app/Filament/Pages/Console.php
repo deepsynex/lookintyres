@@ -37,6 +37,9 @@ class Console extends Page
     /** @var list<array{mode: string, command: string, exit: int, output: string, ms: int, at: string}> this visit's runs, newest last */
     public array $runs = [];
 
+    /** Folder shell commands run in (changed with "cd"); empty = the app folder. */
+    public string $cwd = '';
+
     /** Password given for shell commands on this visit. */
     public bool $shellUnlocked = false;
 
@@ -65,6 +68,12 @@ class Console extends Page
             return;
         }
         $this->command = $line;
+        if ($p['mode'] === 'clear') {
+            $this->clearRuns();
+            $this->command = '';
+
+            return;
+        }
         $needsPassword = $p['mode'] === 'shell' && ! $this->shellUnlocked;
         if ($p['confirm'] || $needsPassword) {
             $this->mountAction('confirmRun', ['line' => $line, 'shown' => ($p['mode'] === 'artisan' ? 'php artisan ' : '').$p['line'], 'password' => $needsPassword, 'confirm' => $p['confirm']]);
@@ -107,11 +116,14 @@ class Console extends Page
     private function execute(string $line): void
     {
         try {
-            $run = WebConsole::run($line);
+            $run = WebConsole::run($line, $this->cwd);
         } catch (InvalidArgumentException $e) {
             Notification::make()->danger()->title('Not run')->body($e->getMessage())->send();
 
             return;
+        }
+        if ($run['mode'] === 'cd') {
+            $this->cwd = $run['cwd'];
         }
         $this->runs[] = $run;
         $this->runs = array_slice($this->runs, -20);

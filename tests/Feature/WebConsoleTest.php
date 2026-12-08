@@ -100,3 +100,23 @@ it('hides passwords and keys in the saved output', function () {
     expect(WebConsole::redact("DB_PASSWORD=abc123\nAPP_KEY=base64:xyz\nMAIL_PASSWORD=\"msch rzdt\"\nAPP_NAME=Klever"))
         ->toBe("DB_PASSWORD=********\nAPP_KEY=********\nMAIL_PASSWORD=********\nAPP_NAME=Klever");
 });
+
+it('remembers the folder after cd for the next shell commands', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(Console::class);
+    $lw->call('run', 'cd app')->assertSet('cwd', base_path('app'))->assertSee('~'.DIRECTORY_SEPARATOR.'app $');
+    $lw->call('run', 'cd Support')->assertSet('cwd', base_path('app'.DIRECTORY_SEPARATOR.'Support'));
+    $lw->call('run', 'cd ..')->assertSet('cwd', base_path('app'));
+    $lw->call('run', 'cd nowhere-here')->assertNotified('Not run')->assertSet('cwd', base_path('app'));
+
+    // the next shell command runs in app/
+    $lw->call('run', 'echo in-app')->setActionData(['password' => 'Test-Only#Pass1'])->callMountedAction()->assertSee('in-app');
+    expect(Activity::query()->where('log_name', 'console')->latest('id')->first()->properties['cwd'])->toBe(base_path('app'));
+
+    $lw->call('run', 'cd ~')->assertSet('cwd', base_path());
+    $lw->call('run', 'cls')->assertSet('runs', []);
+})->skip(fn () => ! WebConsole::shellAvailable(), 'proc_open is disabled');
+
+it('explains that a bare cmd / bash cannot run in a web page', function (string $line) {
+    expect(fn () => WebConsole::parse($line))->toThrow(InvalidArgumentException::class, 'waits for typing');
+    expect(WebConsole::parse('cmd /c ver')['mode'])->toBe('shell');
+})->with(['cmd', 'bash', 'powershell']);

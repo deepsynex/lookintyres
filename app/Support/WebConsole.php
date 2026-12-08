@@ -54,6 +54,9 @@ final class WebConsole
         '/\bchmod\s+(-R\s+)?[0-7]*7{2,3}\s+\/(\s|$)/i' => 'opens the whole server',
     ];
 
+    /** Shells and programs that wait for typing: refused when typed alone (a web page cannot type into them). */
+    private const INTERACTIVE = ['cmd', 'cmd.exe', 'bash', 'sh', 'zsh', 'powershell', 'pwsh', 'python', 'python3', 'node', 'php', 'mysql', 'vi', 'vim', 'nano', 'top', 'htop', 'less', 'more', 'ssh', 'ftp'];
+
     /** Seconds a shell command may run. */
     public const SHELL_TIMEOUT = 120;
 
@@ -85,6 +88,12 @@ final class WebConsole
         $line = trim(str_replace(["\r", "\n"], ' ', $line));
         if ($line === '') {
             throw new InvalidArgumentException('Type a command, e.g. migrate:status or ls -la');
+        }
+        if (preg_match('/^(cls|clear)$/i', $line)) {
+            return ['mode' => 'clear', 'name' => 'clear', 'line' => $line, 'confirm' => false];
+        }
+        if (preg_match('/^(cd|chdir)(\s+(\/d\s+)?(.*))?$/i', $line, $m) && ! preg_match('/(;|&&|\|\|)/', $line)) {
+            return ['mode' => 'cd', 'name' => 'cd', 'line' => trim($m[4] ?? ''), 'confirm' => false];
         }
         $explicit = preg_match('/^(php\s+)?artisan(\s+|$)/i', $line) === 1;
         $rest = trim((string) preg_replace('/^(php\s+)?artisan(\s+|$)/i', '', $line));
@@ -125,6 +134,9 @@ final class WebConsole
         if (! self::shellEnabled()) {
             throw new InvalidArgumentException("\"$first\" is not an artisan command, and shell commands are switched off (ADMIN_CONSOLE_SHELL=false).");
         }
+        if (in_array(strtolower(trim($line)), self::INTERACTIVE, true)) {
+            throw new InvalidArgumentException("\"$line\" on its own opens a program that waits for typing, which a web page cannot do. Type the commands here directly (e.g. dir, ls, php -v), or give it a command: cmd /c ver, bash -c \"ls\".");
+        }
         foreach (self::DANGEROUS_SHELL as $pattern => $why) {
             if (preg_match($pattern, $line)) {
                 throw new InvalidArgumentException("Not allowed: this command $why.");
@@ -139,11 +151,18 @@ final class WebConsole
     /**
      * Runs a checked line and logs it.
      *
-     * @return array{mode: string, command: string, exit: int, output: string, ms: int, at: string}
+     * @param  string|null  $cwd  folder shell commands run in (the console remembers "cd"); null = the app folder
+     * @return array{mode: string, command: string, exit: int, output: string, ms: int, at: string, cwd: string}
      */
-    public static function run(string $line): array
+    public static function run(string $line, ?string $cwd = null): array
     {
         $p = self::parse($line);
+        $cwd = self::folder($cwd);
+        if ($p['mode'] === 'cd') {
+            $to = self::changeDir($cwd, $p['line']); // throws when the folder does not exist
+
+            return ['mode' => 'cd', 'command' => 'cd '.$p['line'], 'exit' => 0, 'output' => $to, 'ms' => 0, 'at' => now()->format('H:i:s'), 'cwd' => $to];
+        }
         @set_time_limit(600);
         $start = microtime(true);
         if ($p['mode'] === 'artisan') {
@@ -160,7 +179,7 @@ final class WebConsole
             $output = 'Shell commands cannot run on this server: PHP\'s proc_open is disabled by the host. Artisan commands still work.';
         } else {
             try {
-                $process = Process::fromShellCommandline($p['line'], base_path(), null, '', self::SHELL_TIMEOUT);
+                $process = Process::fromShellCommandline($p['line'], $cwd, null, '', self::SHELL_TIMEOUT);
                 $process->run();
                 $exit = (int) $process->getExitCode();
                 $output = $process->getOutput().$process->getErrorOutput();
@@ -174,10 +193,50 @@ final class WebConsole
         $shown = ($p['mode'] === 'artisan' ? 'php artisan ' : '').$p['line'];
 
         activity('console')->causedBy(auth('web')->user())->event($p['mode'])
-            ->withProperties(['command' => $shown, 'mode' => $p['mode'], 'exit' => $exit, 'ms' => $ms, 'output' => mb_substr(self::redact($output), 0, 5000)])
+            ->withProperties(['command' => $shown, 'mode' => $p['mode'], 'cwd' => $cwd, 'exit' => $exit, 'ms' => $ms, 'output' => mb_substr(self::redact($output), 0, 5000)])
             ->log($shown);
 
-        return ['mode' => $p['mode'], 'command' => $shown, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s')];
+        return ['mode' => $p['mode'], 'command' => $shown, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s'), 'cwd' => $cwd];
+    }
+
+    /** An existing folder, else the app folder. */
+    public static function folder(?string $cwd): string
+    {
+        return $cwd !== null && $cwd !== '' && is_dir($cwd) ? $cwd : base_path();
+    }
+
+    /**
+     * "cd": the folder $to (relative to $from, absolute, ".." or "~" = the app folder), which must exist.
+     * "cd" alone just shows where you are.
+     */
+    public static function changeDir(string $from, string $to): string
+    {
+        $to = trim($to, " \t\"'");
+        if ($to === '') {
+            return $from;
+        }
+        if ($to === '~') {
+            return base_path();
+        }
+        $absolute = str_starts_with($to, '/') || str_starts_with($to, '\\') || preg_match('/^[A-Za-z]:[\\\\\/]?/', $to);
+        $path = realpath($absolute ? $to : $from.DIRECTORY_SEPARATOR.$to);
+        if ($path === false || ! is_dir($path)) {
+            throw new InvalidArgumentException("cd: no such folder: $to");
+        }
+
+        return $path;
+    }
+
+    /** The folder as shown in the prompt: relative to the app folder ("~" = the app folder). */
+    public static function promptPath(?string $cwd): string
+    {
+        $cwd = self::folder($cwd);
+        $base = base_path();
+        if ($cwd === $base) {
+            return '~';
+        }
+
+        return str_starts_with($cwd, $base.DIRECTORY_SEPARATOR) ? '~'.DIRECTORY_SEPARATOR.substr($cwd, strlen($base) + 1) : $cwd;
     }
 
     /** Hides values of passwords, keys, secrets and tokens before the output is saved in the log. */
