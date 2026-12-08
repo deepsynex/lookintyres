@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Models\Brand;
 use App\Models\Location;
+use App\Models\Product;
 use App\Support\ReservedStock;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
@@ -16,5 +17,6 @@ abstract class TestCase extends BaseTestCase
         Brand::flushMap();
         Location::flushMap();
         ReservedStock::flush();
+        Product::flushProposedNames();
     }
 }
