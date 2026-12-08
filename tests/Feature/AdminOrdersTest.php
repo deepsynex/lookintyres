@@ -63,7 +63,7 @@ it('shows the order page without address, delivery or payment details', function
         ->assertSee('#'.$this->order->order_number)
         ->assertSee('Order &amp; account information', false)->assertSee('Parth Buyer')->assertSee('parth@tv.test')
         ->assertSee('Items ordered')->assertSee('#A1')->assertSee('AED 1,125.00')->assertSee('Price field')->assertSee('CPRICE1')
-        ->assertSee('Order totals')->assertSee('Grand total')->assertSee('Order placed by Parth Buyer')
+        ->assertSee('Order totals')->assertSee('Grand total')->assertDontSee('Total paid')->assertDontSee('Total refunded')->assertDontSee('Total due')->assertSee('Order placed by Parth Buyer')
         ->assertDontSee('Secret street 9')->assertDontSee('Payment method')->assertDontSee('Cash on delivery')
         ->assertDontSee('Shipping address')->assertDontSee('Delivery');
 });

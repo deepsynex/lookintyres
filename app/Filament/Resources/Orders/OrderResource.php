@@ -353,7 +353,7 @@ class OrderResource extends Resource
         return ($lines === [] ? '<div class="text-xs text-gray-500">Not recorded (taken from the first stores: 001, 002 …)</div>' : implode('', $lines)).$note;
     }
 
-    /** Order totals: subtotal … total due (admin and customer order pages). */
+    /** Order totals: subtotal … grand total (admin and customer order pages; no paid / refunded / due). */
     public static function totalsEntries(): array
     {
         return [
@@ -361,10 +361,6 @@ class OrderResource extends Resource
             self::row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
             self::row('tax_amount', 'Tax (VAT)')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
             self::row('grand_total', 'Grand total')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()->weight('bold')->size('lg'),
-            self::row('total_paid', 'Total paid')->state(fn (Order $r) => self::money($r->totalPaid()))->alignEnd()->weight('bold'),
-            self::row('total_refunded', 'Total refunded')->state(fn (Order $r) => self::money($r->totalRefunded()))->alignEnd()->weight('bold'),
-            self::row('total_due', 'Total due')->state(fn (Order $r) => self::money($r->totalDue()))->alignEnd()->weight('bold')
-                ->color(fn (Order $r) => $r->totalDue() > 0 ? 'danger' : 'success'),
         ];
     }
 
