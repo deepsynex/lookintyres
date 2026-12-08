@@ -32,6 +32,17 @@ beforeEach(function () {
     $this->order = $cart->placeOrder($this->company, ['shipping_city' => 'Dubai', 'shipping_address' => 'Secret street 9', 'payment_method' => 'cash', 'customer_notes' => 'Call first'], $this->user);
 });
 
+it('shows Discount on the order page only when the order has a discount', function () {
+    $url = OrderResource::getUrl('view', ['record' => $this->order]);
+    expect($this->order->fresh()->hasDiscount())->toBeFalse();
+    $this->actingAs(superAdmin())->get($url)->assertOk()->assertSee('Grand total')->assertDontSee('Discount');
+
+    $this->order->items()->first()->update(['discount_amount' => 50]);
+    $this->order->update(['discount_amount' => 50]);
+    expect($this->order->fresh()->hasDiscount())->toBeTrue();
+    $this->actingAs(superAdmin())->get($url)->assertOk()->assertSee('Discount')->assertSee('AED 50.00');
+});
+
 it('saves which price each line was charged at', function () {
     expect($this->order->items[0]->price_field)->toBe('CPRICE1');
 

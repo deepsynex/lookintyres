@@ -70,6 +70,13 @@ class Order extends Model
         return $this->morphMany(Activity::class, 'subject')->where('log_name', 'orders')->latest('id');
     }
 
+    /** Any discount on the order or one of its lines? (the order page shows Discount only then) */
+    public function hasDiscount(): bool
+    {
+        return (float) $this->discount_amount > 0
+            || $this->items->contains(fn (OrderItem $i) => (float) $i->discount_amount > 0 || (float) $i->discount_percent > 0);
+    }
+
     /** Amount paid: the grand total once the payment status is "paid" (or refunded). */
     public function totalPaid(): float
     {

@@ -283,7 +283,7 @@ class OrderResource extends Resource
     {
         return Section::make('Items ordered')->schema([
             RepeatableEntry::make('items')->hiddenLabel()->contained(false)
-                ->table(array_values(array_filter([
+                ->table(fn (Order $record) => array_values(array_filter([
                     TableColumn::make('Product'),
                     TableColumn::make('SKU'),
                     $showStores ? TableColumn::make($forCustomer ? 'Store' : 'Store (stock held)') : null,
@@ -294,7 +294,7 @@ class OrderResource extends Resource
                     TableColumn::make('Subtotal')->alignment('end'),
                     TableColumn::make('Tax amount')->alignment('end'),
                     TableColumn::make('Tax %')->alignment('end'),
-                    TableColumn::make('Discount')->alignment('end'),
+                    $record->hasDiscount() ? TableColumn::make('Discount')->alignment('end') : null, // only when the order has a discount
                     TableColumn::make('Row total')->alignment('end'),
                 ])))
                 ->schema(array_values(array_filter([
@@ -311,7 +311,8 @@ class OrderResource extends Resource
                     TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
-                    TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+                    TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()
+                        ->visible(fn (OrderItem $record) => (bool) $record->order?->hasDiscount()),
                     TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
                 ]))),
         ]);
@@ -358,7 +359,8 @@ class OrderResource extends Resource
     {
         return [
             self::row('subtotal', 'Subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
-            self::row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
+            self::row('discount_amount', 'Discount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()
+                ->visible(fn (Order $r) => $r->hasDiscount()), // only when the order has a discount
             self::row('tax_amount', 'Tax (VAT)')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
             self::row('grand_total', 'Grand total')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()->weight('bold')->size('lg'),
         ];

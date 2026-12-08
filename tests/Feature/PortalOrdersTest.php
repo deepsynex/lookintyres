@@ -49,7 +49,7 @@ it('shows the order page with items and totals, and blocks other companies\' ord
     $this->orderA->update(['internal_notes' => 'Admin-only remark', 'customer_notes' => 'Ring the bell']);
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
         ->assertSee('Order #'.$this->orderA->order_number)->assertSee('Items ordered')->assertSee('#A1')
-        ->assertSee('AED 1,125.00')->assertSee('Grand total')->assertDontSee('Total paid')->assertDontSee('Total refunded')->assertDontSee('Total due')->assertSee('Member A')
+        ->assertSee('AED 1,125.00')->assertSee('Grand total')->assertDontSee('Discount')->assertDontSee('Total paid')->assertDontSee('Total refunded')->assertDontSee('Total due')->assertSee('Member A')
         ->assertSee('Ring the bell')->assertDontSee('Admin-only remark')->assertDontSee('Price field')->assertDontSee('CPRICE1')
         ->assertDontSee('Secret street 9')->assertDontSee('Login as customer')->assertDontSee('Update status');
 
