@@ -120,3 +120,10 @@ it('explains that a bare cmd / bash cannot run in a web page', function (string 
     expect(fn () => WebConsole::parse($line))->toThrow(InvalidArgumentException::class, 'waits for typing');
     expect(WebConsole::parse('cmd /c ver')['mode'])->toBe('shell');
 })->with(['cmd', 'bash', 'powershell']);
+
+it('shows cd with the folder it was typed in', function () {
+    $lw = Livewire::actingAs(superAdmin())->test(Console::class)->call('run', 'cd app');
+    expect($lw->get('runs')[0]['where'])->toBe(base_path())   // prompt "~ $ cd app"
+        ->and($lw->get('runs')[0]['cwd'])->toBe(base_path('app'))
+        ->and(WebConsole::promptPath($lw->get('runs')[0]['where']))->toBe('~');
+});

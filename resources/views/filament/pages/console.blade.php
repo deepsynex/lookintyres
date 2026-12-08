@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div class="space-y-4">
-        <div class="rounded-xl shadow-sm ring-1 ring-gray-950/10 dark:ring-white/10" style="background:#030712;color:#f3f4f6">
+        <div class="rounded-xl shadow-sm ring-1 ring-gray-950/10 dark:ring-white/10" style="background:#030712;color:#f3f4f6;overflow:hidden">
             <div class="flex items-center justify-between px-4 py-2 text-xs" style="color:#9ca3af;border-bottom:1px solid rgba(255,255,255,.1)">
                 <span>{{ config('app.url') }} · {{ app()->environment() }} · {{ base_path() }}{{ \App\Support\WebConsole::shellEnabled() ? '' : ' · artisan only' }}</span>
                 @if ($runs)
@@ -12,14 +12,14 @@
                 x-data
                 x-init="$el.scrollTop = $el.scrollHeight"
                 x-on:console-ran.window="$nextTick(() => $el.scrollTop = $el.scrollHeight)"
-                class="overflow-y-auto px-4 py-3 font-mono leading-relaxed" style="max-height:60vh;font-size:13px"
+                class="px-4 py-3 font-mono leading-relaxed" style="max-height:60vh;overflow-y:auto;overflow-x:hidden;font-size:13px;line-height:1.6"
             >
                 @forelse ($runs as $run)
-                    <div class="mb-3">
+                    <div style="margin-bottom:.75rem">
                         <div style="color:#34d399">
-                            <span style="color:#6b7280">[{{ $run['at'] }}]</span> {{ \App\Support\WebConsole::promptPath($run['cwd'] ?? null) }} $ {{ $run['command'] }}
+                            <span style="color:#6b7280">[{{ $run['at'] }}]</span> {{ \App\Support\WebConsole::promptPath($run['where'] ?? $run['cwd'] ?? null) }} $ {{ $run['command'] }}
                         </div>
-                        <pre class="whitespace-pre-wrap break-words" style="color:#e5e7eb;margin:0">{{ $run['output'] }}</pre>
+                        <pre style="color:#e5e7eb;margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:inherit">{{ $run['output'] }}</pre>
                         <div class="text-xs" style="color:{{ $run['exit'] === 0 ? '#6b7280' : '#f87171' }}">
                             exit {{ $run['exit'] }} · {{ number_format($run['ms'] / 1000, 2) }} s
                         </div>

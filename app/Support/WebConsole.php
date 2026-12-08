@@ -152,7 +152,7 @@ final class WebConsole
      * Runs a checked line and logs it.
      *
      * @param  string|null  $cwd  folder shell commands run in (the console remembers "cd"); null = the app folder
-     * @return array{mode: string, command: string, exit: int, output: string, ms: int, at: string, cwd: string}
+     * @return array{mode: string, command: string, exit: int, output: string, ms: int, at: string, cwd: string, where: string}
      */
     public static function run(string $line, ?string $cwd = null): array
     {
@@ -161,7 +161,7 @@ final class WebConsole
         if ($p['mode'] === 'cd') {
             $to = self::changeDir($cwd, $p['line']); // throws when the folder does not exist
 
-            return ['mode' => 'cd', 'command' => 'cd '.$p['line'], 'exit' => 0, 'output' => $to, 'ms' => 0, 'at' => now()->format('H:i:s'), 'cwd' => $to];
+            return ['mode' => 'cd', 'command' => 'cd '.$p['line'], 'exit' => 0, 'output' => $to, 'ms' => 0, 'at' => now()->format('H:i:s'), 'cwd' => $to, 'where' => $cwd];
         }
         @set_time_limit(600);
         $start = microtime(true);
@@ -196,7 +196,7 @@ final class WebConsole
             ->withProperties(['command' => $shown, 'mode' => $p['mode'], 'cwd' => $cwd, 'exit' => $exit, 'ms' => $ms, 'output' => mb_substr(self::redact($output), 0, 5000)])
             ->log($shown);
 
-        return ['mode' => $p['mode'], 'command' => $shown, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s'), 'cwd' => $cwd];
+        return ['mode' => $p['mode'], 'command' => $shown, 'exit' => $exit, 'output' => $output, 'ms' => $ms, 'at' => now()->format('H:i:s'), 'cwd' => $cwd, 'where' => $cwd];
     }
 
     /** An existing folder, else the app folder. */
