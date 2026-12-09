@@ -100,6 +100,22 @@ it('takes the held quantity off the user\'s max qty for the store, not off the r
 
     $mine = $this->cart->placeOrder($this->company, [], $this->user->fresh());
     expect(reservedAt($mine))->toBe(['002' => 2]);
+
+    // both orders completed: their holds are released, the user sees the full max qty again
+    $order->update(['order_status' => 'completed']);
+    $mine->update(['order_status' => 'completed']);
+    ReservedStock::flush();
+    expect(reservedAt($order))->toBe([])->and(reservedAt($mine))->toBe([]);
+    $shop = Livewire::actingAs($this->user->fresh(), 'company')->test(ProductBrowser::class);
+    expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['001' => '4', '002' => '3'], 'total' => '7', 'has' => true])
+        ->and($this->cart->orderable($this->company, 'A1', $this->user->fresh()))->toBe(7);
+
+    // cancelled works the same way
+    $again = orderA1(5);
+    expect($this->cart->orderable($this->company, 'A1', $this->user->fresh()))->toBe(2);
+    $again->update(['order_status' => 'cancelled']);
+    ReservedStock::flush();
+    expect($this->cart->orderable($this->company, 'A1', $this->user->fresh()))->toBe(7);
 });
 
 it('hides an item from the Shop when open orders hold all its stock', function () {
