@@ -23,8 +23,8 @@ beforeEach(function () {
     useTestFeed();
     buildTestFeed();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
-    [$this->company] = companyWithKey(['company_name' => 'Alpha', 'emirate' => 'Dubai']);
-    $this->owner = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
+    [$this->company] = companyWithKey(['company_name' => 'Alpha', 'emirate' => 'Dubai', 'price_field' => 'CPRICE1']);
+    $this->owner = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
     $this->cart = app(CartService::class);
 });
 

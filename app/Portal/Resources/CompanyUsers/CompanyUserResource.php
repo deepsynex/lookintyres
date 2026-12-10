@@ -5,7 +5,6 @@ namespace App\Portal\Resources\CompanyUsers;
 use App\Filament\Exports\CompanyUserExporter;
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
-use App\Filament\Support\StoreAccessField;
 use App\Models\CompanyUser;
 use App\Portal\Portal;
 use App\Portal\Resources\CompanyUsers\Pages\ManageCompanyUsers;
@@ -89,7 +88,6 @@ class CompanyUserResource extends Resource
             Select::make('role')->options(['member' => 'Member', 'owner' => 'Owner'])->default('member')->required()
                 ->disabled(fn (?CompanyUser $record) => $record?->is(Portal::user()))
                 ->helperText('Owners can manage the API key, IP whitelist and users.'),
-            StoreAccessField::make(),
         ]);
     }
 

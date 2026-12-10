@@ -85,16 +85,28 @@ it('adds any other product field ticked for the Shop as a column, hidden keys in
         ->assertTableColumnExists('ITCODE')->assertTableColumnDoesNotExist('SPRICE')->assertTableColumnDoesNotExist('WEBPRICE')
         ->assertTableFilterExists('has_offer')->assertTableFilterExists('brand')->assertTableFilterExists('year')->assertTableFilterExists('origin');
 
-    $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE', 'WEBPRICE']]);
+    // price fields are never Shop columns, even when ticked before (one price: Unit Price)
+    $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE', 'WEBPRICE', 'RATE']]);
     Livewire::actingAs($user->fresh(), 'company')->test(ProductBrowser::class)
-        ->assertTableColumnExists('SPRICE')->assertTableColumnExists('WEBPRICE')->assertTableColumnDoesNotExist('ITDESC')
-        ->assertTableColumnStateSet('SPRICE', 350, 'A1')
-        ->sortTable('SPRICE', 'desc')->assertSuccessful();
+        ->assertTableColumnExists('RATE')->assertTableColumnDoesNotExist('SPRICE')->assertTableColumnDoesNotExist('WEBPRICE')
+        ->assertTableColumnDoesNotExist('ITDESC')
+        ->assertTableColumnStateSet('RATE', 310, 'A1')
+        ->sortTable('RATE', 'desc')->assertSuccessful();
+});
+
+it('does not offer the product price fields for the Shop columns', function () {
+    $options = array_keys(\App\Filament\Resources\Companies\Schemas\CompanyForm::shopFieldOptions());
+    expect($options)->toContain('unit_price')
+        ->and(array_values(array_filter($options, fn ($k) => str_contains(strtoupper($k), 'PRICE'))))->toBe(['unit_price']);
+    foreach (['SPRICE', 'SPRICE1', 'CPRICE', 'CPRICE1', 'FITTPRICE', 'WPRICE'] as $k) {
+        expect(Company::isPriceKey($k))->toBeTrue();
+    }
+    expect(Company::isPriceKey('unit_price'))->toBeFalse()->and(Company::isPriceKey('RATE'))->toBeFalse();
 });
 
 it('exports only the company\'s Shop fields, with the Shop\'s values and no column picker', function () {
-    $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE']]);
-    $user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner', 'email' => 'owner3@fa.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!']);
+    $this->company->update(['shop_columns' => ['ITCODE', 'unit_price', 'stock', 'SPRICE', 'RATE'], 'price_field' => 'CPRICE1']);
+    $user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner', 'email' => 'owner3@fa.test', 'role' => 'owner', 'password' => 'Secret123!']);
     Filament::setCurrentPanel(Filament::getPanel('portal'));
 
     $lw = Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
@@ -103,9 +115,9 @@ it('exports only the company\'s Shop fields, with the Shop\'s values and no colu
     $csv = base64_decode((string) ($lw->effects['download']['content'] ?? ''));
     $rows = collect(explode("\n", str_replace("\r", '', $csv)))->filter()->map(fn ($l) => str_getcsv(ltrim($l, "\xEF\xBB\xBF")))
         ->reject(fn ($r) => str_starts_with((string) $r[0], '#'))->values(); // the "# Filters applied …" lines
-    expect($rows[0])->toBe(['Code', 'Unit Price', 'Special price', 'Stock']);
+    expect($rows[0])->toBe(['Code', 'Unit Price', 'Rate', 'Stock']); // no SPRICE column
     $a1 = $rows->first(fn ($r) => $r[0] === 'A1');
-    expect($a1)->toBe(['A1', '1125', '350', '10']); // the user's price (CPRICE1), SPRICE, stock
+    expect($a1)->toBe(['A1', '1125', '310', '10']); // the company's price (CPRICE1), RATE, stock
 });
 
 it('saves the field access from the company form; the API list only shows when API is on', function () {

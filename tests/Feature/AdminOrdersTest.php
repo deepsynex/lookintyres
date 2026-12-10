@@ -24,8 +24,8 @@ beforeEach(function () {
     useTestFeed();
     buildTestFeed();
     Filament::setCurrentPanel(Filament::getPanel('admin'));
-    [$this->company] = companyWithKey(['company_name' => 'Tyres Vision']);
-    $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Parth Buyer', 'email' => 'parth@tv.test', 'phone' => '0501112222', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
+    [$this->company] = companyWithKey(['company_name' => 'Tyres Vision', 'price_field' => 'CPRICE1']);
+    $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Parth Buyer', 'email' => 'parth@tv.test', 'phone' => '0501112222', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
 
     $cart = app(Cart::class);
     $cart->add($this->company, 'A1', 2, $this->user);
@@ -46,8 +46,8 @@ it('shows Discount on the order page only when the order has a discount', functi
 it('saves which price each line was charged at', function () {
     expect($this->order->items[0]->price_field)->toBe('CPRICE1');
 
-    // the same user switched to SPRICE1 (the default): the next order line says SPRICE1
-    $this->user->update(['price_field' => 'SPRICE1']);
+    // the company switched to SPRICE1 (the default): the next order line says SPRICE1
+    $this->user->company->update(['price_field' => 'SPRICE1']);
     $cart = app(Cart::class);
     $cart->add($this->company, 'A1', 1, $this->user);
     $line = $cart->placeOrder($this->company, ['shipping_city' => 'Dubai'], $this->user)->items[0];

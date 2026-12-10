@@ -62,8 +62,8 @@ it('hides the stock of a disabled store', function () {
         ->and(app(Cart::class)->available($this->company, 'A1', $this->user))->toBe(6)  // 001 gone
         ->and(app(Cart::class)->available($this->company, 'A5', $this->user))->toBe(2);
 
-    // a user limited to 001 only sees nothing now
-    $this->user->update(['allowed_locations' => ['001']]);
+    // a company limited to 001 only sees nothing now
+    $this->user->company->update(['allowed_locations' => ['001']]);
     expect($this->user->refresh()->locationList())->toBe(['__none__']);
     shop($this->user)->assertCanNotSeeTableRecords(['A1', 'A5']);
 });

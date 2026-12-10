@@ -31,6 +31,16 @@ class EditCompany extends EditRecord
         ];
     }
 
+    /** Shop tab: the stores ticked and max qty per store, as the form's store_access rows. */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        /** @var Company $record */
+        $record = $this->record;
+        $data['store_access'] = $record->store_access;
+
+        return $data;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         /** @var Company $record */

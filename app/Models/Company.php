@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAudit;
+use App\Models\Concerns\HasStoreAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,7 +17,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
  */
 class Company extends Model
 {
-    use HasAudit;
+    use HasAudit, HasStoreAccess; // Shop settings for all its portal users: stores, max qty, price
 
     public const KEY_PREFIX = 'kl_';
 
@@ -30,6 +31,8 @@ class Company extends Model
             'api_enabled' => 'boolean',
             'api_fields' => 'array',
             'shop_columns' => 'array',
+            'allowed_locations' => 'array',
+            'store_max_qty' => 'array',
             'ip_restriction' => 'boolean',
             'allow_self_manage_ips' => 'boolean',
             'allow_self_regenerate_key' => 'boolean',
@@ -139,13 +142,23 @@ class Company extends Model
      */
     public function shopColumnKeys(): ?array
     {
-        $keys = array_values(array_unique(array_filter(array_map('strval', (array) $this->shop_columns), fn ($k) => $k !== '' && ! str_starts_with($k, '_'))));
+        $keys = array_values(array_unique(array_filter(array_map('strval', (array) $this->shop_columns),
+            fn ($k) => $k !== '' && ! str_starts_with($k, '_') && ! self::isPriceKey($k)))); // ticked before: still not shown
 
         return $keys === [] ? null : $keys;
     }
 
     /**
-     * Product file keys ticked for the Shop besides the standard columns (e.g. WIDTH, WPRICE).
+     * Product price fields (SPRICE, SPRICE1, CPRICE, CPRICE1, FITTPRICE, WPRICE …): never a Shop column;
+     * customers see one price, Unit Price, chosen on Company → Edit → Shop.
+     */
+    public static function isPriceKey(string $key): bool
+    {
+        return str_contains(strtoupper($key), 'PRICE') && $key !== 'unit_price';
+    }
+
+    /**
+     * Product file keys ticked for the Shop besides the standard columns (e.g. PACKING, ITWGHT).
      *
      * @return list<string>
      */

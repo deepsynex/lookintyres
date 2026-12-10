@@ -176,7 +176,7 @@ it('does not hold the cart of an inactive company', function () {
 
 it('takes the cart hold off the other user\'s max qty for the store', function () {
     // Beta may see at most 3 at 002 (6 in stock); Alpha's cart holds 4 @001 + 1 @002 → Beta sees 0 + 2
-    $this->buyer->update(['store_max_qty' => ['002' => 3]]);
+    $this->buyer->company->update(['store_max_qty' => ['002' => 3]]);
     $this->cart->add($this->company, 'A1', 5, $this->user);
     expect($this->cart->perStore($this->other, 'A1', $this->buyer->fresh()))->toBe(['001' => 0, '002' => 5])
         ->and($this->cart->orderable($this->other, 'A1', $this->buyer->fresh()))->toBe(2);
@@ -184,7 +184,7 @@ it('takes the cart hold off the other user\'s max qty for the store', function (
 
 it('takes the held quantity off the user\'s max qty for the store, not off the real stock', function () {
     // 002 has 6; this user may see at most 3 there. An order holds 4 @001 + 1 @002.
-    $this->user->update(['store_max_qty' => ['002' => 3]]);
+    $this->user->company->update(['store_max_qty' => ['002' => 3]]);
     $order = orderA1(5);
     expect(reservedAt($order))->toBe(['001' => 4, '002' => 1]);
 

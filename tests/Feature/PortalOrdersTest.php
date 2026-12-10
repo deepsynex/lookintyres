@@ -21,11 +21,11 @@ beforeEach(function () {
     seedApp();
     useTestFeed();
     buildTestFeed();
-    [$this->a] = companyWithKey(['company_name' => 'Alpha']);
-    [$this->b] = companyWithKey(['company_name' => 'Bravo']);
-    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
-    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
-    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
+    [$this->a] = companyWithKey(['company_name' => 'Alpha', 'price_field' => 'CPRICE1']);
+    [$this->b] = companyWithKey(['company_name' => 'Bravo', 'price_field' => 'CPRICE1']);
+    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
+    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
 
     $cart = app(Cart::class);
     $cart->add($this->a, 'A1', 2, $this->memberA);

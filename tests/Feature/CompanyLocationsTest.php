@@ -1,9 +1,9 @@
 <?php
 
 /*
-| Per-user stock locations: a portal user can be limited to some locations (admin: Company →
-| Portal users; portal: owner's Users page). Nothing ticked = every location. The portal Product
-| browser and cart use the signed-in user's locations. (Companies no longer have locations.)
+| Stock locations per company: the admin ticks the locations every portal user of the company sees
+| (Company → Edit → Shop). Nothing ticked = every location. The portal Shop and cart use them; the
+| API is not limited by them (LocationsTest). Users have no locations of their own any more.
 |
 | Fixture stock: A1 4@001 + 6@002, A2 0@002, A3 -2@003, A5 1@001 + 2@003, ZZ9@004 (orphan).
 */
@@ -26,27 +26,34 @@ beforeEach(function () {
     $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Store 1', 'email' => 'store1@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
 });
 
-it('uses only the user\'s own ticked locations', function () {
+it('uses the company\'s ticked locations for every user of the company', function () {
     expect($this->user->locationList())->toBeNull(); // nothing ticked: every location
 
-    $this->user->update(['allowed_locations' => ['002', '003']]);
+    $this->company->update(['allowed_locations' => ['002', '003']]);
     expect($this->user->refresh()->locationList())->toBe(['002', '003']);
 });
 
-it('saves the locations from the admin user form, listing every location', function () {
-    $lw = fn () => Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class]);
+it('saves the locations from the company form, listing every location', function () {
+    $lw = fn () => Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()]);
 
-    $lw()->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['003' => ['on' => true]]])->assertHasNoFormErrors();
-    expect($this->user->refresh()->allowed_locations)->toBe(['003']);
+    $lw()->assertSee('Stock locations')->assertSee('004')
+        ->fillForm(['store_access' => ['003' => ['on' => true]]])->call('save')->assertHasNoFormErrors();
+    expect($this->company->refresh()->allowed_locations)->toBe(['003']);
 
-    $lw()->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['003' => ['on' => false]]])->assertHasNoFormErrors();
-    expect($this->user->refresh()->allowed_locations)->toBeNull();
+    $lw()->fillForm(['store_access' => ['003' => ['on' => false]]])->call('save')->assertHasNoFormErrors();
+    expect($this->company->refresh()->allowed_locations)->toBeNull();
+});
+
+it('has no stores or price on the user forms any more', function () {
+    Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class])
+        ->mountAction(TestAction::make('edit')->table($this->user))
+        ->assertDontSee('Stock locations')->assertDontSee('Price this user sees');
 });
 
 it('shows the portal user only stock at their locations and limits the cart to it', function () {
     skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
-    $this->user->update(['allowed_locations' => ['002']]);
+    $this->company->update(['allowed_locations' => ['002']]);
     $user = $this->user->refresh();
 
     // A1: 6 @002 (not the 4 @001); A5 has no stock at 002: hidden

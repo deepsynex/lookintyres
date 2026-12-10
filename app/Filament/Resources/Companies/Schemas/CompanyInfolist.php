@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\Standard;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Support\AdminAccess;
 use App\Support\CompanyEvents;
 use App\Support\DisplayDate;
@@ -41,6 +42,12 @@ class CompanyInfolist
                     TextEntry::make('address')->state(fn (Company $r) => collect([$r->address_line1, $r->address_line2, $r->po_box ? 'P.O. Box '.$r->po_box : null, $r->city, $r->state, $r->country])->filter()->implode(', '))->placeholder('—'),
                     TextEntry::make('contact_person_name')->label('Contact')->placeholder('—')
                         ->state(fn (Company $r) => collect([$r->contact_person_name, $r->contact_person_phone, $r->contact_person_email])->filter()->implode(' · ')),
+                    // Shop settings, the same for every portal user of the company
+                    TextEntry::make('shop_price')->label('Shop price')->badge()->color('success')->state(fn (Company $r) => $r->priceField()),
+                    TextEntry::make('shop_locations')->label('Shop locations')->badge()->color('gray')
+                        ->state(fn (Company $r) => array_values((array) $r->allowed_locations) ?: ['All']),
+                    TextEntry::make('shop_max_qty')->label('Shop max qty per store')->badge()->color('gray')
+                        ->state(fn (Company $r) => collect((array) $r->store_max_qty)->map(fn ($m, $s) => "$s: $m")->values()->all() ?: [CompanyUser::DEFAULT_STORE_MAX.' (default)']),
                     TextEntry::make('notes')->placeholder('—')->columnSpanFull(),
                 ]),
                 Section::make('API access')->columnSpan(1)->visible(fn () => AdminAccess::can('company_api'))->schema([

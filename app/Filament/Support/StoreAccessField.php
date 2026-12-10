@@ -10,9 +10,9 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 
 /**
- * User form (admin Company → Portal users, and the portal owner's Users page): one row per store
- * with a tick ("this user sees this store") and a Max qty box (most of an item the user sees and
- * can order from that store; empty = 100). Saved through CompanyUser::$store_access.
+ * Company form (admin Company → Edit → Shop): one row per store with a tick ("the company's portal
+ * users see this store") and a Max qty box (most of an item they see and can order from that store;
+ * empty = 100). Saved through Company::$store_access (App\Models\Concerns\HasStoreAccess).
  */
 final class StoreAccessField
 {
@@ -30,9 +30,9 @@ final class StoreAccessField
 
     public static function make(): Section
     {
-        return Section::make('Stock locations this user sees')->compact()->columnSpanFull()
-            ->description('Tick the stores (STKLOC) this user sees in the portal: Product browser, stock and cart. Tick nothing = all stores. '
-                .'Max qty = the most of one item the user sees and can order from that store; empty = '.CompanyUser::DEFAULT_STORE_MAX.'.')
+        return Section::make('Stock locations')->compact()->columnSpanFull()
+            ->description('Tick the stores (STKLOC) every portal user of this company sees: Shop, stock and cart. Tick nothing = all stores. '
+                .'Max qty = the most of one item they see and can order from that store; empty = '.CompanyUser::DEFAULT_STORE_MAX.'. The API is not limited by this.')
             ->schema(fn () => [
                 Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])->schema(array_map(
                     fn (string $store, string $label) => Grid::make(['default' => 5])->schema([

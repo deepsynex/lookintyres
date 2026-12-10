@@ -8,7 +8,9 @@ use App\Feed\FieldSet;
 use App\Filament\Support\CompanyDocuments;
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
+use App\Filament\Support\StoreAccessField;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Portal\Auth\EditMyProfile;
 use App\Support\AdminAccess;
 use App\Support\UserTime;
@@ -16,6 +18,7 @@ use Closure;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -129,6 +132,14 @@ class CompanyForm
                     Placeholder::make('api_fields_off')->hiddenLabel()->visible(fn (Get $get) => ! $get('api_enabled') && AdminAccess::can('company_api'))
                         ->content('API fields appear here when "Enable API access" is on (API access tab).'),
                 ]),
+                // the same for every portal user of the company (was set per user before)
+                Tab::make('Shop')->icon('heroicon-o-shopping-bag')->schema([
+                    StoreAccessField::make(),
+                    Radio::make('price_field')->label('Price the portal users see')->options(CompanyUser::PRICE_FIELDS)
+                        ->default(CompanyUser::DEFAULT_PRICE_FIELD)->required()->inline()->columnSpanFull()
+                        ->afterStateHydrated(fn (Radio $component, $state) => blank($state) ? $component->state(CompanyUser::DEFAULT_PRICE_FIELD) : null)
+                        ->helperText('The product price shown as Unit Price in the portal (Shop, cart and orders). When it is 0 or empty for an item, SPRICE1 is used.'),
+                ]),
                 Tab::make('Notes')->icon('heroicon-o-pencil-square')->schema([
                     Textarea::make('notes')->rows(6)->columnSpanFull(),
                 ]),
@@ -190,7 +201,10 @@ class CompanyForm
         $standard = ['ITCODE' => 'Code (ITCODE)', 'ITDESC' => 'Description (ITDESC)', 'size' => 'Size', 'unit_price' => 'Unit Price',
             'ITORIGIN' => 'Origin (ITORIGIN)', 'ITBRND' => 'Brand (ITBRND)', 'ITSCAT' => 'Year (ITSCAT)', 'OFFER' => 'Offer (OFFER)', 'stock' => 'Stock (STOCK)'];
 
-        return $standard + array_diff_key(self::apiFieldOptions(), $standard, ['STOCK' => true]);
+        // no product price fields: the Shop shows one price, Unit Price (Shop tab)
+        $other = array_filter(self::apiFieldOptions(), fn ($label, $key) => ! Company::isPriceKey((string) $key), ARRAY_FILTER_USE_BOTH);
+
+        return $standard + array_diff_key($other, $standard, ['STOCK' => true]);
     }
 
     /** Drops form-only keys before saving. */

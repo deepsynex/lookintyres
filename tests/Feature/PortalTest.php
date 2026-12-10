@@ -11,6 +11,7 @@ use App\Mail\CompanyNoticeMail;
 use App\Models\ApiRequestLog;
 use App\Models\Brand;
 use App\Models\CartItem;
+use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Models\Product;
@@ -53,11 +54,11 @@ beforeEach(function () {
     buildTestFeed();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
 
-    [$this->a, $this->keyA] = companyWithKey(['company_name' => 'Alpha']);
-    [$this->b, $this->keyB] = companyWithKey(['company_name' => 'Bravo']);
-    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
-    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
-    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'price_field' => 'CPRICE1', 'password' => 'Secret123!'])->refresh();
+    [$this->a, $this->keyA] = companyWithKey(['company_name' => 'Alpha', 'price_field' => 'CPRICE1']);
+    [$this->b, $this->keyB] = companyWithKey(['company_name' => 'Bravo', 'price_field' => 'CPRICE1']);
+    $this->ownerA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Owner A', 'email' => 'owner@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    $this->memberA = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Member A', 'email' => 'member@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
+    $this->ownerB = CompanyUser::query()->create(['company_id' => $this->b->id, 'name' => 'Owner B', 'email' => 'owner@b.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
 });
 
 function portalAs(CompanyUser $u)
@@ -172,10 +173,10 @@ it('shows shop-style product rows and adds an item to the cart', function () {
         ->and(ProductBrowser::price(1125))->toBe('AED 1,125')->and(ProductBrowser::price(0))->toBeNull();
 });
 
-it('shows each user the price the admin chose (default SPRICE1, SPRICE1 when it is 0 or empty)', function () {
+it('shows each user the price the admin chose for the company (default SPRICE1, SPRICE1 when it is 0 or empty)', function () {
     config(['api.output' => 'raw']);
     $item = ['SPRICE' => 200, 'SPRICE1' => 210, 'CPRICE' => 148, 'CPRICE1' => 210.5];
-    $as = fn (string $field) => new CompanyUser(['price_field' => $field]);
+    $as = fn (string $field) => (new CompanyUser)->setRelation('company', new Company(['price_field' => $field]));
     expect(ProductBrowser::unitPrice($item))->toBe(210.0)                        // no user: SPRICE1
         ->and(ProductBrowser::unitPrice($item, new CompanyUser))->toBe(210.0)    // nothing chosen: SPRICE1
         ->and(ProductBrowser::unitPrice($item, $as('SPRICE')))->toBe(200.0)
@@ -187,26 +188,31 @@ it('shows each user the price the admin chose (default SPRICE1, SPRICE1 when it 
         ->and(ProductBrowser::unitPrice(['CPRICE1' => 0, 'SPRICE1' => 0], $as('CPRICE1')))->toBeNull()
         ->and(ProductBrowser::unitPrice(null))->toBeNull();
 
-    // new user (default SPRICE1): A1 shown and ordered at SPRICE1 360, not CPRICE1 1125
-    $plain = CompanyUser::query()->create(['company_id' => $this->a->id, 'name' => 'Plain', 'email' => 'plain@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
-    expect($plain->price_field)->toBe('SPRICE1');
+    // a company with nothing chosen (default SPRICE1): A1 shown and ordered at SPRICE1 360, not CPRICE1 1125
+    $plainCo = companyWithKey(['company_name' => 'Plain Co'])[0];
+    $plain = CompanyUser::query()->create(['company_id' => $plainCo->id, 'name' => 'Plain', 'email' => 'plain@a.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    expect($plainCo->fresh()->price_field)->toBeNull()->and($plain->priceField())->toBe('SPRICE1');
     $lw = Livewire::actingAs($plain, 'company')->test(ProductBrowser::class)
         ->assertTableColumnStateSet('unit_price', 'AED 360', 'A1');
     $lw->set('qty.A1', 1)->call('addToCart', ['ITCODE' => 'A1']);
-    expect(CartItem::query()->where('customer_id', $this->a->id)->where('sku', 'A1')->value('unit_price'))->toBe('360.00');
+    expect(CartItem::query()->where('customer_id', $plainCo->id)->where('sku', 'A1')->value('unit_price'))->toBe('360.00');
 
-    // CPRICE1 user: A1 at 1125; A5 has no CPRICE1, so SPRICE1 410
+    // CPRICE1 company: A1 at 1125; A5 has no CPRICE1, so SPRICE1 410
     Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
         ->assertTableColumnStateSet('unit_price', 'AED 1,125', 'A1')
         ->assertTableColumnStateSet('unit_price', 'AED 410', 'A5');
 });
 
-it('lets the admin pick the price a portal user sees', function () {
+it('lets the admin pick the price for the company, the same for all its portal users', function () {
     $this->actingAs(superAdmin());
-    Livewire::test(UsersRelationManager::class, ['ownerRecord' => $this->a, 'pageClass' => EditCompany::class])
-        ->callTableAction('edit', $this->memberA, data: ['price_field' => 'CPRICE'])
-        ->assertHasNoTableActionErrors();
-    expect($this->memberA->fresh()->price_field)->toBe('CPRICE');
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Livewire::test(EditCompany::class, ['record' => $this->a->getRouteKey()])
+        ->assertSchemaStateSet(['price_field' => 'CPRICE1'])
+        ->fillForm(['price_field' => 'CPRICE'])->call('save')->assertHasNoFormErrors();
+    expect($this->a->fresh()->price_field)->toBe('CPRICE')
+        ->and($this->ownerA->fresh()->priceField())->toBe('CPRICE')
+        ->and($this->memberA->fresh()->priceField())->toBe('CPRICE')
+        ->and($this->ownerB->fresh()->priceField())->toBe('CPRICE1'); // another company: unchanged
 });
 
 it('exports the product browser with only allowed fields', function () {
@@ -532,8 +538,8 @@ it('shows the stock as a plain number and the stock per store behind the eye but
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class);
     expect($lw->instance()->storeStock('A1'))->toBe(['001' => 4, '002' => 6]);
 
-    // a user limited to store 002 only sees that store
-    $this->ownerA->update(['allowed_locations' => ['002']]);
+    // a company limited to store 002 only sees that store
+    $this->a->update(['allowed_locations' => ['002']]);
     $lw = Livewire::actingAs($this->ownerA->refresh(), 'company')->test(ProductBrowser::class)
         ->assertTableColumnStateSet('stock', '6', 'A1');
     expect($lw->instance()->storeStock('A1'))->toBe(['002' => 6]);

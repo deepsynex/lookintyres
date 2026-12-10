@@ -1,14 +1,14 @@
 <?php
 
 /*
-| Max qty per store for a portal user (user form: a box next to each store). The user sees and can
-| order at most that many of an item from that store (shown as a plain number); empty box = 100.
+| Max qty per store, set for the company (Company → Edit → Shop: a box next to each store). Every
+| portal user of the company sees and can order at most that many of an item from that store (shown
+| as a plain number); empty box = 100.
 |
 | Fixture stock: A1 4 @001 + 6 @002, A5 1 @001 + 2 @003.
 */
 
 use App\Filament\Resources\Companies\Pages\EditCompany;
-use App\Filament\Resources\Companies\RelationManagers\UsersRelationManager;
 use App\Models\CompanyUser;
 use App\Portal\Pages\ProductBrowser;
 use App\Support\Cart;
@@ -26,8 +26,8 @@ beforeEach(function () {
     $this->user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Store user', 'email' => 'store@a.test', 'role' => 'member', 'password' => 'Secret123!'])->refresh();
 });
 
-it('caps each store by the user\'s max qty, 100 when empty', function () {
-    $this->user->update(['store_max_qty' => ['001' => 3]]);
+it('caps each store by the company\'s max qty, 100 when empty', function () {
+    $this->company->update(['store_max_qty' => ['001' => 3]]);
     $v = VisibleStock::forStores(['001' => 4, '002' => 6, '003' => 250], $this->user->refresh());
 
     expect($v['stores'])->toBe(['001' => ['qty' => 3, 'more' => true], '002' => ['qty' => 6, 'more' => false], '003' => ['qty' => 100, 'more' => true]])
@@ -35,28 +35,33 @@ it('caps each store by the user\'s max qty, 100 when empty', function () {
         ->and(VisibleStock::label($v['total']))->toBe('109');
 });
 
-it('saves the ticks and the max qty boxes from the admin user form', function () {
-    $lw = fn () => Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class]);
+it('saves the ticks and the max qty boxes from the company form, for every user of the company', function () {
+    $lw = fn () => Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()]);
 
-    $lw()->callAction(TestAction::make('edit')->table($this->user), [
-        'store_access' => ['001' => ['on' => true, 'max' => 2], '002' => ['on' => true, 'max' => null], '003' => ['on' => false, 'max' => 50]],
-    ])->assertHasNoFormErrors();
+    $lw()->fillForm(['store_access' => ['001' => ['on' => true, 'max' => 2], '002' => ['on' => true, 'max' => null], '003' => ['on' => false, 'max' => 50]]])
+        ->call('save')->assertHasNoFormErrors();
 
-    $u = $this->user->refresh();
-    expect($u->allowed_locations)->toBe(['001', '002'])
-        ->and($u->store_max_qty)->toBe(['001' => 2, '003' => 50])
-        ->and($u->storeMax('001'))->toBe(2)->and($u->storeMax('002'))->toBe(100)
-        ->and($u->store_access['001'])->toBe(['on' => true, 'max' => 2]); // filled back into the form
+    $c = $this->company->refresh();
+    expect($c->allowed_locations)->toBe(['001', '002'])
+        ->and($c->store_max_qty)->toBe(['001' => 2, '003' => 50])
+        ->and($c->store_access['001'])->toBe(['on' => true, 'max' => 2]);
+    $lw()->assertSchemaStateSet(['store_access.001.on' => true, 'store_access.001.max' => 2]); // filled back into the form
+
+    // every user of the company: the same
+    $other = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Other', 'email' => 'other@a.test', 'role' => 'owner', 'password' => 'Secret123!']);
+    foreach ([$this->user->refresh(), $other->refresh()] as $u) {
+        expect($u->storeMax('001'))->toBe(2)->and($u->storeMax('002'))->toBe(100)->and($u->locationList())->toBe(['001', '002']);
+    }
 
     // a max qty of 0 is refused
-    $lw()->callAction(TestAction::make('edit')->table($u), ['store_access' => ['001' => ['on' => true, 'max' => 0]]])
+    $lw()->fillForm(['store_access' => ['001' => ['on' => true, 'max' => 0]]])->call('save')
         ->assertHasFormErrors(['store_access.001.max']);
 });
 
 it('uses the max qty in the Product browser stock, the eye pop-up, Order Qty and the cart', function () {
     skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
-    $this->user->update(['store_max_qty' => ['001' => 2]]); // A1: 001 shows 2 (of 4) + 002: 6 = 8+
+    $this->company->update(['store_max_qty' => ['001' => 2]]); // A1: 001 shows 2 (of 4) + 002: 6 = 8+
     $user = $this->user->refresh();
 
     $lw = Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
@@ -82,11 +87,10 @@ it('does not list stores without stock in the eye pop-up', function () {
     expect($html)->toContain('001')->toContain('002')->not->toContain('Out of stock');
 });
 it('only accepts digits in the max qty box', function () {
-    $lw = Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class]);
+    $lw = Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()]);
 
     // the box blocks non-digit keys and pastes in the browser
-    $lw->mountAction(TestAction::make('edit')->table($this->user));
-    $schema = $lw->instance()->getSchema($lw->instance()->getMountedActionSchemaName());
+    $schema = $lw->instance()->getSchema('form');
     $box = collect($schema->getFlatFields(withAbsoluteKeys: true))->first(fn ($f) => str_ends_with($f->getName(), 'store_access.001.max'));
     expect($box)->not->toBeNull()
         ->and($box->getExtraInputAttributes())->toMatchArray(['inputmode' => 'numeric', 'pattern' => '[0-9]*'])
@@ -94,17 +98,17 @@ it('only accepts digits in the max qty box', function () {
 
     // and the server refuses anything that is not a whole number
     foreach (['abc', '1e3', '2.5', '-4'] as $bad) {
-        Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class])
-            ->callAction(TestAction::make('edit')->table($this->user), ['store_access' => ['001' => ['on' => true, 'max' => $bad]]])
+        Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()])
+            ->fillForm(['store_access' => ['001' => ['on' => true, 'max' => $bad]]])->call('save')
             ->assertHasFormErrors(['store_access.001.max']);
     }
-    expect($this->user->refresh()->store_max_qty)->toBeNull();
+    expect($this->company->refresh()->store_max_qty)->toBeNull();
 });
 
 it('shows the stock per store in the Stock column hover card', function () {
     skipWithoutPortal();
     Filament::setCurrentPanel(Filament::getPanel('portal'));
-    $this->user->update(['store_max_qty' => ['001' => 2]]);
+    $this->company->update(['store_max_qty' => ['001' => 2]]);
 
     $lw = Livewire::actingAs($this->user->refresh(), 'company')->test(ProductBrowser::class);
     $feed = app(\App\Feed\FeedRepository::class);

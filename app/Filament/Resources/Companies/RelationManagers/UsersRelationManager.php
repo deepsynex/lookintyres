@@ -4,13 +4,11 @@ namespace App\Filament\Resources\Companies\RelationManagers;
 
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
-use App\Filament\Support\StoreAccessField;
 use App\Models\CompanyUser;
 use App\Support\PortalInvitation;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
-use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -50,10 +48,6 @@ class UsersRelationManager extends RelationManager
             PhoneField::make('phone'),
             Select::make('role')->options(['owner' => 'Owner', 'member' => 'Member'])->default('member')->required()
                 ->helperText('Owners can view/copy and regenerate the API key, manage IPs and invite colleagues.'),
-            StoreAccessField::make(),
-            Radio::make('price_field')->label('Price this user sees')->options(CompanyUser::PRICE_FIELDS)
-                ->default(CompanyUser::DEFAULT_PRICE_FIELD)->required()->inline()->columnSpanFull()
-                ->helperText('The product price shown as Unit Price in the portal (Shop, cart and orders). When it is 0 or empty for an item, SPRICE1 is used.'),
             Toggle::make('is_active')->label('Active')->default(true),
             Toggle::make('send_invite')->label('Email an invitation now')->default(true)
                 ->visibleOn('create'),
@@ -68,9 +62,6 @@ class UsersRelationManager extends RelationManager
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('email')->searchable()->copyable(),
                 TextColumn::make('role')->badge()->color(fn ($state) => $state === 'owner' ? 'primary' : 'gray'),
-                TextColumn::make('price_field')->label('Price')->badge()->color('success')
-                    ->state(fn (CompanyUser $r) => $r->priceField())->toggleable(),
-                TextColumn::make('allowed_locations')->label('Locations')->badge()->color('gray')->placeholder('All')->toggleable(),
                 TextColumn::make('invited_at')->label('Invited')->since()->placeholder('—')->sortable(),
                 TextColumn::make('last_login_at')->label('Last login')->since()->placeholder('Never')->sortable(),
                 Standard::activeColumn(),
