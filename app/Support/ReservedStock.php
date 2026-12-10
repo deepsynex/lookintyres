@@ -137,6 +137,22 @@ final class ReservedStock
     }
 
     /**
+     * What carts hold right now (admin dashboard): quantity, cart lines and companies.
+     *
+     * @return array{quantity: int, lines: int, companies: int}
+     */
+    public static function cartTotals(): array
+    {
+        $lines = self::cartLines();
+
+        return [
+            'quantity' => array_sum(array_map(fn ($l) => array_sum($l['stores']), $lines)),
+            'lines' => count($lines),
+            'companies' => count(array_unique(array_column($lines, 'company'))),
+        ];
+    }
+
+    /**
      * The stores a cart line's $qty is held at: carts.stores, trimmed to $qty; what it does not
      * cover is not tied to a store ("*").
      *

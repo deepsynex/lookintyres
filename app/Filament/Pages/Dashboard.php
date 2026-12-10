@@ -2,6 +2,12 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\ActivityStats;
+use App\Filament\Widgets\CatalogueStats;
+use App\Filament\Widgets\CompanyStats;
+use App\Filament\Widgets\EnquiryStats;
+use App\Filament\Widgets\OrderStats;
+use App\Filament\Widgets\StockHeldStats;
 use App\Models\ApiRequestLog;
 use App\Models\Company;
 use App\Reports\UsageReport;
@@ -23,6 +29,26 @@ use OpenSpout\Writer\XLSX\Writer;
 class Dashboard extends BaseDashboard
 {
     use HasFiltersForm;
+
+    /**
+     * Every widget shows only for the admin users with its section ticked (System → Admin users →
+     * Edit; the Super Admin sees all): Orders, Stock on hold, Customers, Enquiries, Catalogue, Feed,
+     * API usage, Activity, Database size.
+     */
+    public function getWidgets(): array
+    {
+        return [
+            OrderStats::class, StockHeldStats::class, CompanyStats::class, EnquiryStats::class, CatalogueStats::class,
+            ...array_values(array_diff(parent::getWidgets(), [ActivityStats::class])),
+            ActivityStats::class,
+        ];
+    }
+
+    /** Shown when the admin user has no section ticked that has numbers on the dashboard. */
+    public function getSubheading(): ?string
+    {
+        return $this->getVisibleWidgets() === [] ? 'Nothing to show here yet: ask the Super Admin to tick the sections you work with.' : null;
+    }
 
     public function filtersForm(Schema $schema): Schema
     {
