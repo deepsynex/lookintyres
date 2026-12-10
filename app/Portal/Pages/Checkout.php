@@ -64,12 +64,13 @@ class Checkout extends Page
     {
         return $schema->statePath('data')->components([
             Section::make('Delivery Details')->schema([
-                Grid::make(['default' => 1, 'md' => 2])->extraAttributes(['class' => 'lit-profile'])->schema([
-                    TextInput::make('delivery_first_name')->label('First Name')->required()->maxLength(60),
-                    TextInput::make('delivery_last_name')->label('Last Name')->required()->maxLength(60),
-                    TextInput::make('delivery_company')->label('Company Name')->maxLength(150),
-                    PhoneField::make('delivery_mobile')->label('Mobile')->placeholder('Mobile Number eg. +971501234567')->required(),
-                    Select::make('shipping_city')->label('City')->options(EditMyProfile::EMIRATES)->required()->native(false)->columnSpanFull(),
+                // name and mobile side by side on one row; company next to the city
+                Grid::make(['default' => 1, 'md' => 6])->extraAttributes(['class' => 'lit-profile'])->schema([
+                    TextInput::make('delivery_first_name')->label('First Name')->required()->maxLength(60)->columnSpan(['md' => 2]),
+                    TextInput::make('delivery_last_name')->label('Last Name')->required()->maxLength(60)->columnSpan(['md' => 2]),
+                    PhoneField::make('delivery_mobile')->label('Mobile')->placeholder('Mobile Number eg. +971501234567')->required()->columnSpan(['md' => 2]),
+                    TextInput::make('delivery_company')->label('Company Name')->maxLength(150)->columnSpan(['md' => 3]),
+                    Select::make('shipping_city')->label('City')->options(EditMyProfile::EMIRATES)->required()->native(false)->columnSpan(['md' => 3]),
                     TextInput::make('delivery_email')->label('Email')->email()->required()->maxLength(120)->columnSpanFull(),
                     TextInput::make('shipping_address')->label('Location')->placeholder('Location')->required()->maxLength(255)->columnSpanFull(),
                     TextInput::make('shipping_complete_address')->label('Complete Delivery Address')->placeholder('Apartment, Suit unit etc')->maxLength(500)->columnSpanFull(),
