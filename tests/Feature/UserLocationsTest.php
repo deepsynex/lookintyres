@@ -57,5 +57,6 @@ it('shows the portal user only stock at their locations and limits the cart to i
     $cart = app(Cart::class);
     expect($cart->available($this->company, 'A1', $user))->toBe(6)
         ->and($cart->available($this->company, 'A1'))->toBe(10)
-        ->and($cart->add($this->company, 'A1', 50, $user))->toBe(6);
+        ->and($cart->add($this->company, 'A1', 6, $user))->toBe(6);
+    expect(fn () => $cart->add($this->company, 'A1', 50, $user))->toThrow(RuntimeException::class, 'Not enough items for sale');
 });

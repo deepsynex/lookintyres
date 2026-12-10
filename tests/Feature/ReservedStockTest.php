@@ -7,6 +7,7 @@
 */
 
 use App\Filament\Resources\StockReservations\Pages\ListStockReservations;
+use App\Models\CartItem;
 use App\Models\CompanyUser;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -81,9 +82,104 @@ it('shows the remaining stock in the Shop and limits the cart and checkout to it
     $shop = Livewire::actingAs($this->user, 'company')->test(ProductBrowser::class);
     expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['002' => '3'], 'total' => '3', 'has' => true]);
 
-    expect($this->cart->add($this->company, 'A1', 9, $this->user))->toBe(3); // capped at what is left
-    orderA1(2); // someone else takes 2 more meanwhile
+    expect(fn () => $this->cart->add($this->company, 'A1', 9, $this->user))->toThrow(RuntimeException::class, 'Only 3 left');
+    orderA1(2); // someone else takes 2 more
+    expect(fn () => $this->cart->add($this->company, 'A1', 3, $this->user))->toThrow(RuntimeException::class, 'Only 1 left');
+    CartItem::query()->create(['customer_id' => $this->company->id, 'sku' => 'A1', 'quantity' => 3, 'unit_price' => 1]); // a cart saved before
     expect(fn () => $this->cart->placeOrder($this->company, [], $this->user))->toThrow(RuntimeException::class, 'only 1 available');
+});
+
+/* ---------- items in a cart hold their stock from other customers ---------- */
+
+it('takes a cart off what other customers see, in the Shop, the cart and checkout', function () {
+    expect($this->cart->add($this->company, 'A1', 7, $this->user))->toBe(7)
+        ->and(CartItem::query()->where('customer_id', $this->company->id)->value('stores'))->toBe(['001' => 4, '002' => 3]);
+
+    // Beta sees 10 - 7 = 3; Alpha's own cart and checkout still allow its 7 (orderable 10)
+    $shop = Livewire::actingAs($this->buyer, 'company')->test(ProductBrowser::class);
+    expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['002' => '3'], 'total' => '3', 'has' => true])
+        ->and($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(3)
+        ->and($this->cart->orderable($this->company, 'A1', $this->user))->toBe(10);
+    expect(fn () => $this->cart->add($this->other, 'A1', 9, $this->buyer))->toThrow(RuntimeException::class, 'Not enough items for sale. Only 3 left.');
+    expect($this->cart->add($this->other, 'A1', 3, $this->buyer))->toBe(3);
+
+    // Alpha can still check out its 7 (Beta's 3 are at 002, Alpha's at 001 + 002)
+    $order = $this->cart->placeOrder($this->company, [], $this->user);
+    expect(reservedAt($order))->toBe(['001' => 4, '002' => 3])
+        ->and($this->cart->count($this->company))->toBe(0); // the order holds it now, not the cart
+});
+
+it('shows the cart owner in the Shop only what is left after their own cart', function () {
+    // as in the portal (max 40, 39 in my cart → the Shop shows me 1): A1 has 10, 9 in my cart → 1 left
+    $user = $this->user;
+    $this->cart->add($this->company, 'A1', 9, $user); // 4 @001 + 5 @002
+
+    $shop = Livewire::actingAs($user, 'company')->test(ProductBrowser::class);
+    expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['002' => '1'], 'total' => '1', 'has' => true]);
+
+    // more than is left: the message, nothing added
+    $shop->set('qty.A1', 2)->call('addToCart', ['ITCODE' => 'A1'])->assertNotified('Not enough items for sale. Only 1 left (9 already in your cart).');
+    expect($this->cart->items($this->company)->first()->quantity)->toEqual(9);
+    $shop->set('qty.A1', 1)->call('addToCart', ['ITCODE' => 'A1']);
+    expect($this->cart->items($this->company)->first()->quantity)->toEqual(10);
+
+    // all of it in the cart: hidden from my Shop; my cart and checkout still allow the 10
+    Livewire::actingAs($user, 'company')->test(ProductBrowser::class)->assertCanNotSeeTableRecords(['A1']);
+    expect($this->cart->orderable($this->company, 'A1', $user))->toBe(10)
+        ->and($this->cart->placeOrder($this->company, [], $user)->items->first()->quantity)->toEqual(10);
+});
+
+it('frees the stock when the line is removed, changed or the cart is emptied', function () {
+    $this->cart->add($this->company, 'A1', 7, $this->user);
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(3);
+
+    $line = $this->cart->items($this->company)->first();
+    $this->cart->setQuantity($line, 2, $this->user);
+    expect($line->fresh()->stores)->toBe(['001' => 2])
+        ->and($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(8);
+
+    $this->cart->remove($line->fresh());
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(10);
+
+    $this->cart->add($this->company, 'A1', 5, $this->user);
+    $this->cart->clear($this->company);
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(10);
+});
+
+it('holds a cart line for CART_HOLD_MINUTES after it was added or changed', function () {
+    config(['api.cart_hold_minutes' => 60]);
+    $this->cart->add($this->company, 'A1', 7, $this->user);
+
+    $this->travel(59)->minutes();
+    ReservedStock::flush();
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(3);
+
+    $this->travel(2)->minutes();
+    ReservedStock::flush();
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(10); // the line stays in the cart, not held
+
+    $this->cart->add($this->company, 'A1', 1, $this->user); // changed again: held again
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(2);
+
+    config(['api.cart_hold_minutes' => 0]); // 0 = while it is in the cart
+    $this->travel(1)->days();
+    ReservedStock::flush();
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(2);
+});
+
+it('does not hold the cart of an inactive company', function () {
+    $this->cart->add($this->company, 'A1', 7, $this->user);
+    $this->company->update(['is_active' => false]);
+    ReservedStock::flush();
+    expect($this->cart->orderable($this->other, 'A1', $this->buyer))->toBe(10);
+});
+
+it('takes the cart hold off the other user\'s max qty for the store', function () {
+    // Beta may see at most 3 at 002 (6 in stock); Alpha's cart holds 4 @001 + 1 @002 → Beta sees 0 + 2
+    $this->buyer->update(['store_max_qty' => ['002' => 3]]);
+    $this->cart->add($this->company, 'A1', 5, $this->user);
+    expect($this->cart->perStore($this->other, 'A1', $this->buyer->fresh()))->toBe(['001' => 0, '002' => 5])
+        ->and($this->cart->orderable($this->other, 'A1', $this->buyer->fresh()))->toBe(2);
 });
 
 it('takes the held quantity off the user\'s max qty for the store, not off the real stock', function () {
@@ -96,7 +192,7 @@ it('takes the held quantity off the user\'s max qty for the store, not off the r
     $shop = Livewire::actingAs($this->user->fresh(), 'company')->test(ProductBrowser::class);
     expect($shop->instance()->stockDetails(['ITCODE' => 'A1']))->toBe(['stores' => ['002' => '2'], 'total' => '2', 'has' => true])
         ->and($this->cart->orderable($this->company, 'A1', $this->user->fresh()))->toBe(2)
-        ->and($this->cart->add($this->company, 'A1', 9, $this->user->fresh()))->toBe(2);
+        ->and($this->cart->add($this->company, 'A1', 2, $this->user->fresh()))->toBe(2);
 
     $mine = $this->cart->placeOrder($this->company, [], $this->user->fresh());
     expect(reservedAt($mine))->toBe(['002' => 2]);

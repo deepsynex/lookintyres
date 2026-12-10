@@ -17,7 +17,8 @@ use RuntimeException;
 /**
  * A company's shopping cart = its rows in the "carts" table (one per item). Prices come from the
  * product file (the user's price, default SPRICE1), VAT from VATPER; quantities are limited to the stock at the
- * user's locations, less what open orders hold (ReservedStock). Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
+ * user's locations, less what open orders and other customers' carts hold (ReservedStock); a line in the
+ * cart holds its quantity from other customers at the stores recorded on it (carts.stores). Placing the order copies the rows into orders / order_items (ORD-2026-00001, status
  * pending) and empties the cart.
  */
 final class Cart
@@ -74,7 +75,7 @@ final class Cart
                 $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
-        $out = ReservedStock::apply($code, $out); // minus open (pending / confirmed / processing) orders
+        $out = ReservedStock::apply($code, $out, $company->id); // minus open orders and other customers' carts
 
         return $allowed === null ? $out : array_intersect_key($out, array_flip($allowed));
     }
@@ -115,7 +116,7 @@ final class Cart
                 }
             }
         }
-        $held = ReservedStock::heldAt($code, $raw); // against every store, like the Shop
+        $held = ReservedStock::heldAt($code, $raw, $company->id); // against every store, like the Shop; not this company's own cart
         $allowed = $user?->locationList();
         if ($allowed !== null) {
             $raw = array_intersect_key($raw, array_flip($allowed));
@@ -147,32 +148,74 @@ final class Cart
         return ProductBrowser::unitPrice($item, $user);
     }
 
-    /** Adds $qty of an item (merges with an existing line); returns the quantity now in the cart. */
+    /**
+     * Adds $qty of an item (merges with an existing line); returns the quantity now in the cart.
+     * More than is left for sale (what the user may order, less what is already in the cart) is
+     * refused with "Not enough items for sale", not cut down.
+     */
     public function add(Company $company, string $code, int $qty, ?CompanyUser $user = null): int
     {
         $item = $this->item($code);
         $price = $this->price($item, $user);
-        $stock = $this->orderable($company, $code, $user);
-        if (! $item || $price === null || $stock <= 0) {
+        $visible = $this->visible($company, $code, $user);
+        $stock = $visible['total'];
+        if (! $item || $price === null) {
             throw new RuntimeException('This item cannot be ordered right now.');
         }
 
         $line = CartItem::query()->firstOrNew(['customer_id' => $company->id, 'sku' => $code]);
+        $inCart = (int) ($line->quantity ?? 0);
+        $left = max(0, $stock - $inCart);
+        if (max(1, $qty) > $left) {
+            throw new RuntimeException(self::notEnough($left, $inCart));
+        }
+        $want = $inCart + max(1, $qty);
         $line->fill([
             'company_user_id' => $user?->getKey() ?? $line->company_user_id,
             'product_name' => self::lineName($item) ?? $code,
             'product_description' => $item['ITDESC'] ?? null,
-            'quantity' => min($stock, (int) ($line->quantity ?? 0) + max(1, $qty)),
+            'quantity' => $want,
             'unit_price' => $price,
             'tax_percent' => (float) ($item['VATPER'] ?? 0),
-        ])->save();
+        ] + $this->holdAt($visible, $want));
+        $line->updated_at = now(); // held again for CART_HOLD_MINUTES
+        $line->save();
 
         return (int) $line->quantity;
     }
 
-    public function setQuantity(CartItem $line, int $qty): void
+    /** "Not enough items for sale. Only 1 left (39 already in your cart)." */
+    public static function notEnough(int $left, int $inCart = 0): string
     {
-        $line->update(['quantity' => max(1, $qty)]);
+        $msg = 'Not enough items for sale.';
+        $msg .= $left > 0 ? ' Only '.$left.' left' : ($inCart > 0 ? ' None left' : '');
+        if ($inCart > 0) {
+            $msg .= ' ('.$inCart.' already in your cart)';
+        }
+
+        return $msg.($left > 0 || $inCart > 0 ? '.' : '');
+    }
+
+    /** Changes a line's quantity; it is held again (from now, at the user's stores). */
+    public function setQuantity(CartItem $line, int $qty, ?CompanyUser $user = null): void
+    {
+        $qty = max(1, $qty);
+        $company = $line->customer;
+        $line->fill(['quantity' => $qty] + ($company ? $this->holdAt($this->visible($company, (string) $line->sku, $user), $qty) : []));
+        $line->updated_at = now();
+        $line->save();
+    }
+
+    /**
+     * carts.stores for a line of $qty: the user's stores in natural order, each up to what they may
+     * order there (like an order's stock_reservations). Nothing before the migration adds the column.
+     *
+     * @param  array{stores: array<string, array{qty: int}>}  $visible
+     * @return array{stores?: array<string, int>}
+     */
+    private function holdAt(array $visible, int $qty): array
+    {
+        return CartItem::holdsStores() ? ['stores' => ReservedStock::allocate($visible['stores'], $qty)] : [];
     }
 
     public function remove(CartItem $line): void
@@ -183,6 +226,7 @@ final class Cart
     public function clear(Company $company): void
     {
         CartItem::query()->where('customer_id', $company->id)->delete();
+        ReservedStock::forgetCarts(); // the cart no longer holds stock
     }
 
     /**

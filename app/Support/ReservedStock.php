@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\Schema;
  * released), written when the order is placed and switched to "released" / back to "held" when the
  * order or line status changes. Open lines without rows (none after the backfill) are taken from the
  * stores in natural order.
+ *
+ * Cart lines hold stock too: a quantity in a cart is taken off the stock shown in the Shop, to every
+ * customer, the cart owner included (ALL_CARTS: 40 in stock, 39 in my cart → the Shop shows me 1). The
+ * owner's own cart and checkout leave it out (else they could not check out). Held at the stores recorded on the
+ * line (carts.stores), for CART_HOLD_MINUTES after the line was added or changed (0 = while it is in
+ * the cart). Carts of inactive or deleted companies hold nothing.
  */
 final class ReservedStock
 {
@@ -27,18 +33,44 @@ final class ReservedStock
     /** release_reason of stock released automatically from a pending order (RESERVE_RELEASE_MINUTES). */
     public const EXPIRED = 'expired';
 
+    /** $viewer that leaves no cart out: the Shop, where the user's own cart counts too (no company has id 0). */
+    public const ALL_CARTS = 0;
+
     /** Key for a reserved quantity that is not tied to a store. */
     private const ANY = '*';
 
-    /** @var array<string, array<string, int>>|null sku => [store|"*" => qty] (per request) */
+    /** @var array<string, array<string, int>>|null sku => [store|"*" => qty] held by open orders (per request) */
     private static ?array $map = null;
+
+    /** @var list<array{company: int, sku: string, stores: array<string, int>}>|null cart lines that hold stock (per request) */
+    private static ?array $cartLines = null;
+
+    /** @var array<string, array<string, array<string, int>>> orders + carts, by the company left out ("" = none) */
+    private static array $views = [];
 
     private static ?bool $hasTable = null;
 
     public static function flush(): void
     {
         self::$map = null;
+        self::$cartLines = null;
+        self::$views = [];
         self::$hasTable = null;
+    }
+
+    /** After a cart changed: its holds are read again. */
+    public static function forgetCarts(): void
+    {
+        self::$cartLines = null;
+        self::$views = [];
+    }
+
+    /** The company of the portal user signed in (their own cart never holds stock from them). */
+    private static function viewer(): ?int
+    {
+        $id = auth('company')->user()?->company_id;
+
+        return $id === null ? null : (int) $id;
     }
 
     /** Is the stock_reservations table there (migration run)? */
@@ -48,11 +80,94 @@ final class ReservedStock
     }
 
     /**
-     * Quantity held per item, by store ("*" = not tied to a store).
+     * Quantity held per item, by store ("*" = not tied to a store): open orders, plus the carts of
+     * every company but $viewer (default: the company of the portal user signed in).
      *
      * @return array<string, array<string, int>>
      */
-    public static function map(): array
+    public static function map(?int $viewer = null): array
+    {
+        $viewer ??= self::viewer();
+        $key = (string) $viewer;
+        if (isset(self::$views[$key])) {
+            return self::$views[$key];
+        }
+        $map = self::orderMap();
+        foreach (self::cartLines() as $line) {
+            if ($line['company'] === $viewer) {
+                continue;
+            }
+            foreach ($line['stores'] as $store => $n) {
+                $map[$line['sku']][$store] = ($map[$line['sku']][$store] ?? 0) + $n;
+            }
+        }
+
+        return self::$views[$key] = $map;
+    }
+
+    /**
+     * Cart lines holding stock: added or changed within CART_HOLD_MINUTES (0 = any), of active
+     * companies, with the stores they are held at (a quantity not on carts.stores is not tied to a store).
+     *
+     * @return list<array{company: int, sku: string, stores: array<string, int>}>
+     */
+    private static function cartLines(): array
+    {
+        if (self::$cartLines !== null) {
+            return self::$cartLines;
+        }
+        if (! Schema::hasTable('carts')) {
+            return self::$cartLines = [];
+        }
+        $withStores = Schema::hasColumn('carts', 'stores');
+        $minutes = (int) config('api.cart_hold_minutes', 60);
+        $rows = DB::table('carts')->join('companies', 'companies.id', '=', 'carts.customer_id')
+            ->where('companies.is_active', true)
+            ->when(Schema::hasColumn('companies', 'deleted_at'), fn ($q) => $q->whereNull('companies.deleted_at'))
+            ->when($minutes > 0, fn ($q) => $q->where('carts.updated_at', '>=', now()->subMinutes($minutes)))
+            ->where('carts.quantity', '>', 0)
+            ->get(array_merge(['carts.customer_id', 'carts.sku', 'carts.quantity'], $withStores ? ['carts.stores'] : []));
+        $out = [];
+        foreach ($rows as $r) {
+            $qty = (int) round((float) $r->quantity);
+            $out[] = ['company' => (int) $r->customer_id, 'sku' => (string) $r->sku, 'stores' => self::cartStores($withStores ? $r->stores : null, $qty)];
+        }
+
+        return self::$cartLines = $out;
+    }
+
+    /**
+     * The stores a cart line's $qty is held at: carts.stores, trimmed to $qty; what it does not
+     * cover is not tied to a store ("*").
+     *
+     * @return array<string, int>
+     */
+    private static function cartStores(?string $json, int $qty): array
+    {
+        $out = [];
+        $stores = json_decode((string) $json, true);
+        $stores = is_array($stores) ? $stores : [];
+        uksort($stores, 'strnatcmp');
+        foreach ($stores as $store => $n) {
+            $take = min($qty, max(0, (int) $n));
+            if ($take > 0) {
+                $out[(string) $store] = $take;
+                $qty -= $take;
+            }
+        }
+        if ($qty > 0) {
+            $out[self::ANY] = $qty;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Quantity held by open orders per item, by store ("*" = not tied to a store).
+     *
+     * @return array<string, array<string, int>>
+     */
+    private static function orderMap(): array
     {
         if (self::$map !== null) {
             return self::$map;
@@ -88,9 +203,9 @@ final class ReservedStock
     }
 
     /** Total quantity of an item held by open orders. */
-    public static function total(string $code): int
+    public static function total(string $code, ?int $viewer = null): int
     {
-        return array_sum(self::map()[$code] ?? []);
+        return array_sum(self::map($viewer)[$code] ?? []);
     }
 
     /**
@@ -98,11 +213,12 @@ final class ReservedStock
      * the user's), so a quantity not tied to a store is taken from the same stores for everyone.
      *
      * @param  array<string, int>  $perStore  e.g. ["001" => 40, "002" => 6]
+     * @param  int|null  $viewer  company whose own cart is not counted (default: the portal user's)
      * @return array<string, int>
      */
-    public static function apply(string $code, array $perStore): array
+    public static function apply(string $code, array $perStore, ?int $viewer = null): array
     {
-        $held = self::map()[$code] ?? [];
+        $held = self::map($viewer)[$code] ?? [];
         if ($held === []) {
             return $perStore;
         }
@@ -135,12 +251,12 @@ final class ReservedStock
      * @param  array<string, int>  $perStore
      * @return array<string, int>
      */
-    public static function heldAt(string $code, array $perStore): array
+    public static function heldAt(string $code, array $perStore, ?int $viewer = null): array
     {
-        if ((self::map()[$code] ?? []) === []) {
+        if ((self::map($viewer)[$code] ?? []) === []) {
             return [];
         }
-        $left = self::apply($code, $perStore);
+        $left = self::apply($code, $perStore, $viewer);
         $out = [];
         foreach ($perStore as $store => $qty) {
             $held = max(0, (int) $qty) - ($left[$store] ?? 0);
@@ -158,14 +274,14 @@ final class ReservedStock
      * @param  array<string, array<string, int>>  $byItem
      * @return array<string, array<string, int>>
      */
-    public static function heldAll(array $byItem): array
+    public static function heldAll(array $byItem, ?int $viewer = null): array
     {
-        if (self::map() === []) {
+        if (self::map($viewer) === []) {
             return [];
         }
         $out = [];
         foreach ($byItem as $code => $stores) {
-            if (($held = self::heldAt((string) $code, $stores)) !== []) {
+            if (($held = self::heldAt((string) $code, $stores, $viewer)) !== []) {
                 $out[(string) $code] = $held;
             }
         }
@@ -179,13 +295,13 @@ final class ReservedStock
      * @param  array<string, array<string, int>>  $byItem
      * @return array<string, array<string, int>>
      */
-    public static function applyAll(array $byItem): array
+    public static function applyAll(array $byItem, ?int $viewer = null): array
     {
-        if (self::map() === []) {
+        if (self::map($viewer) === []) {
             return $byItem;
         }
         foreach ($byItem as $code => $stores) {
-            $byItem[$code] = self::apply((string) $code, $stores);
+            $byItem[$code] = self::apply((string) $code, $stores, $viewer);
         }
 
         return $byItem;
@@ -235,6 +351,7 @@ final class ReservedStock
             ]);
         }
         self::$map = null;
+        self::$views = [];
     }
 
     /**
@@ -244,6 +361,7 @@ final class ReservedStock
     public static function sync(Order $order): void
     {
         self::$map = null;
+        self::$views = [];
         if (! self::recordsStores()) {
             return;
         }
@@ -292,6 +410,7 @@ final class ReservedStock
             }
         }
         self::$map = null;
+        self::$views = [];
 
         return $orderIds->count();
     }

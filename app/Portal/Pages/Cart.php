@@ -105,7 +105,7 @@ class Cart extends Page
                 $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
-        $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
+        $held = ReservedStock::heldAll($perStore); // open orders and other customers' carts (not this one), taken off each store's max qty
         $keep = $allowed === null ? null : array_flip($allowed);
         $out = [];
         foreach ($perStore as $code => $stores) {
@@ -172,7 +172,7 @@ class Cart extends Page
                 return false;
             }
             if ($want !== (int) $item->quantity) {
-                $cart->setQuantity($item, $want);
+                $cart->setQuantity($item, $want, Portal::user());
                 $changed = true;
             }
         }

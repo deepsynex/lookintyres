@@ -128,7 +128,7 @@ class FeedExport
         }
         $keep = $locations === null ? null : array_flip($locations);
         $out = [];
-        $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
+        $held = ReservedStock::heldAll($perStore, ReservedStock::ALL_CARTS); // open orders and carts, as in the Shop
         foreach ($perStore as $code => $stores) {
             $out[(string) $code] = VisibleStock::forStores($keep === null ? $stores : array_intersect_key($stores, $keep), $user, $held[$code] ?? [])['total'];
         }

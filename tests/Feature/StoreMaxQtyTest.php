@@ -69,7 +69,8 @@ it('uses the max qty in the Product browser stock, the eye pop-up, Order Qty and
 
     $cart = app(Cart::class);
     expect($cart->orderable($this->company, 'A1', $user))->toBe(8)
-        ->and($cart->add($this->company, 'A1', 50, $user))->toBe(8);
+        ->and($cart->add($this->company, 'A1', 8, $user))->toBe(8);
+    expect(fn () => $cart->add($this->company, 'A1', 1, $user))->toThrow(RuntimeException::class, 'Not enough items for sale');
 });
 
 it('does not list stores without stock in the eye pop-up', function () {

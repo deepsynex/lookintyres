@@ -179,7 +179,7 @@ class ProductBrowser extends Page implements HasTable
     protected function hiddenCodes(): array
     {
         $out = [];
-        foreach (array_keys(ReservedStock::map()) as $code) {
+        foreach (array_keys(ReservedStock::map(ReservedStock::ALL_CARTS)) as $code) {
             if ($this->visibleStock(['ITCODE' => (string) $code])['total'] <= 0) {
                 $out[] = (string) $code;
             }
@@ -406,7 +406,7 @@ class ProductBrowser extends Page implements HasTable
                 $out[$store] = ($out[$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
         }
-        $out = ReservedStock::apply($code, $out); // minus open orders
+        $out = ReservedStock::apply($code, $out, ReservedStock::ALL_CARTS); // minus open orders and carts (the user's own too)
         if ($allowed !== null) {
             $out = array_intersect_key($out, array_flip($allowed));
         }
@@ -495,7 +495,8 @@ class ProductBrowser extends Page implements HasTable
                 $code = (string) $r[FeedRepository::S_CODE];
                 $perStore[$code][$store] = ($perStore[$code][$store] ?? 0) + (int) ($r[FeedRepository::S_QTY] ?? 0);
             }
-            $held = ReservedStock::heldAll($perStore); // open orders, taken off each store's max qty
+            // open orders and carts (the user's own too: 40 max, 39 in my cart → 1 left), taken off each store's max qty
+            $held = ReservedStock::heldAll($perStore, ReservedStock::ALL_CARTS);
             $keep = $allowed === null ? null : array_flip($allowed);
             $user = Portal::user();
             $this->available = [];

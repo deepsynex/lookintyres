@@ -46,6 +46,10 @@ return [
     // pending; confirming it holds the stock again). .env RESERVE_RELEASE_MINUTES; 0 = never.
     'reserve_release_minutes' => (int) env('RESERVE_RELEASE_MINUTES', 0),
 
+    // Items in a customer's cart are held (taken off the stock other customers see) for this many
+    // minutes after the line was added or its quantity changed. .env CART_HOLD_MINUTES; 0 = while in the cart.
+    'cart_hold_minutes' => (int) env('CART_HOLD_MINUTES', 60),
+
     // Deprecated endpoints (PLAN §10.1): route name (without "api.v1.") => sunset date + migration guide.
     // Example: 'stock.index' => ['sunset' => '2027-06-01', 'link' => 'https://api.klever.ae/docs#migrate-v2'],
     'deprecations' => [],

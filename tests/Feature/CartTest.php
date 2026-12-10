@@ -39,8 +39,11 @@ it('shows the cart lines, totals and the count on the top-bar cart icon', functi
 });
 
 it('merges the same item and never goes above the stock', function () {
-    expect($this->cart->add($this->company, 'A1', 6))->toBe(6)
-        ->and($this->cart->add($this->company, 'A1', 6))->toBe(10); // stock 10
+    expect($this->cart->add($this->company, 'A1', 6))->toBe(6);
+    expect(fn () => $this->cart->add($this->company, 'A1', 6)) // stock 10: refused, not cut down
+        ->toThrow(RuntimeException::class, 'Not enough items for sale. Only 4 left (6 already in your cart).');
+    expect($this->cart->add($this->company, 'A1', 4))->toBe(10);
+    expect(fn () => $this->cart->add($this->company, 'A1', 1))->toThrow(RuntimeException::class, 'None left (10 already in your cart)');
     expect(fn () => $this->cart->add($this->company, 'A2', 1))->toThrow(RuntimeException::class); // no stock
 });
 
@@ -120,8 +123,8 @@ it('caps each store at 100 in the cart, even with more stock', function () {
     expect($cart->available($this->company, 'A1'))->toBe(256);
 
     expect($cart->orderable($this->company, 'A1'))->toBe(106) // 001: 100 (of 250) + 002: 6
-        ->and($cart->add($this->company, 'A1', 80))->toBe(80)
-        ->and($cart->add($this->company, 'A1', 80))->toBe(106); // capped, not 160
+        ->and($cart->add($this->company, 'A1', 80))->toBe(80);
+    expect(fn () => $cart->add($this->company, 'A1', 80))->toThrow(RuntimeException::class, 'Only 26 left'); // not 160
 });
 
 it('sends an empty cart from the checkout back to the cart', function () {
