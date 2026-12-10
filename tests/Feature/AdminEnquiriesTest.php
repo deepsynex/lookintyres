@@ -46,3 +46,11 @@ it('opens an enquiry with its message, and cannot create or edit enquiries', fun
     expect(EnquiryResource::canCreate())->toBeFalse()
         ->and(EnquiryResource::canEdit($this->new))->toBeFalse();
 });
+
+it('shows the message without a blank gap above it, keeping its own line breaks', function () {
+    expect(EnquiryResource::messageHtml("\r\n\ntest mail\nsecond line <b>x</b>\n"))->toBe("test mail<br>\nsecond line &lt;b&gt;x&lt;/b&gt;") // trimmed, escaped
+        ->and(EnquiryResource::messageHtml(null))->toBe('');
+    Livewire::actingAs(superAdmin())->test(ManageEnquiries::class)
+        ->mountAction(TestAction::make('view')->table($this->new))->assertActionMounted(TestAction::make('view')->table($this->new));
+    expect(file_get_contents(app_path('Filament/Resources/Enquiries/EnquiryResource.php')))->not->toContain("'class' => 'whitespace-pre-line'");
+});

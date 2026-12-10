@@ -132,9 +132,17 @@ class EnquiryResource extends Resource
             $optional('tyre_size', 'Tyre size'),
             $optional('current_insurance', 'Current insurance'),
             Section::make('Message')->compact()->columnSpanFull()->schema([
-                TextEntry::make('message')->hiddenLabel()->placeholder('—')->extraAttributes(['class' => 'whitespace-pre-line']),
+                // line breaks kept with <br> (pre-line on the wrapper also showed the template's own blank lines)
+                TextEntry::make('message')->hiddenLabel()->placeholder('—')
+                    ->formatStateUsing(fn ($state) => self::messageHtml($state))->html(),
             ]),
         ]);
+    }
+
+    /** The message for the view pop-up: trimmed, escaped, its line breaks as <br> (no blank gap above it). */
+    public static function messageHtml(?string $message): string
+    {
+        return nl2br(e(trim((string) $message)), false);
     }
 
     public static function getPages(): array
