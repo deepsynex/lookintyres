@@ -63,8 +63,11 @@ class DatabaseFeed extends FeedRepository
         // proposed names (Feed → Products → Edit): an edit in the same second as a copy does not move MAX(updated_at)
         $names = Schema::hasColumn('products', 'proposed_name')
             ? DB::table('products')->whereNotNull('proposed_name')->orderBy('id')->pluck('proposed_name', 'id')->all() : [];
+        // and the fields an admin changed (same reason)
+        $edits = Schema::hasColumn('products', 'overrides')
+            ? DB::table('products')->whereNotNull('overrides')->orderBy('id')->pluck('overrides', 'id')->all() : [];
 
-        return substr(sha1(json_encode([$p, $s, $names])), 0, 16);
+        return substr(sha1(json_encode([$p, $s, $names, $edits])), 0, 16);
     }
 
     /** Builds the files for the current version of the tables when they are missing. */

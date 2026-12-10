@@ -51,7 +51,7 @@ class FullDownload
      *
      * @param  list<string>  $locations
      */
-    public function ensureRawForLocations(FeedRepository $repo, ?array $locations, ?int $minYear = null, ?array $keys = null, ?array $names = null): string
+    public function ensureRawForLocations(FeedRepository $repo, ?array $locations, ?int $minYear = null, ?array $keys = null, ?array $names = null, ?array $edits = null): string
     {
         if ($locations !== null) {
             sort($locations);
@@ -59,7 +59,7 @@ class FullDownload
         if ($keys !== null) {
             sort($keys);
         }
-        $key = ($locations === null ? 'all' : implode(',', $locations)).'|'.($minYear ?? 'any').($keys === null ? '' : '|'.implode(',', $keys)).($names === null ? '' : '|n'.sha1(json_encode($names)));
+        $key = ($locations === null ? 'all' : implode(',', $locations)).'|'.($minYear ?? 'any').($keys === null ? '' : '|'.implode(',', $keys)).($names === null ? '' : '|n'.sha1(json_encode($names))).($edits ? '|e'.sha1(json_encode($edits)) : '');
         $path = $this->store->dir($repo->id()).'/full-raw-loc2-'.substr(sha1($key), 0, 12).'.json.gz';
         if (! is_file($path)) {
             $products = $locations === null ? $repo->products() : array_intersect_key($repo->products(), $repo->codesAt($locations));
@@ -67,19 +67,19 @@ class FullDownload
                 $yi = $repo->columns()['ITSCAT'] ?? -1;
                 $products = array_filter($products, fn (array $row) => is_numeric($row[$yi] ?? null) && (float) $row[$yi] >= $minYear);
             }
-            $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path, $locations, $keys, $names);
+            $this->buildRaw($repo->id(), $products, $repo->columns(), $repo->updatedAt(), $path, $locations, $keys, $names, $edits);
         }
 
         return $path;
     }
 
     /** @param array<string, list<mixed>> $products packed rows  @param array<string, int> $cols */
-    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt, ?string $path = null, ?array $locations = null, ?array $keys = null, ?array $names = null): string
+    public function buildRaw(string $snapshotId, array $products, array $cols, ?string $updatedAt, ?string $path = null, ?array $locations = null, ?array $keys = null, ?array $names = null, ?array $edits = null): string
     {
         $rawIdx = $cols['_raw'] ?? null;
         $fileKeys = array_keys(array_filter($cols, fn ($i, $k) => ! str_starts_with((string) $k, '_'), ARRAY_FILTER_USE_BOTH));
 
-        return $this->write($path ?? $this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $fileKeys, $cols, $locations, $keys, $names) {
+        return $this->write($path ?? $this->rawPath($snapshotId), $products, function (array $row) use ($rawIdx, $fileKeys, $cols, $locations, $keys, $names, $edits) {
             if ($rawIdx !== null && is_array($row[$rawIdx] ?? null)) {
                 $o = $row[$rawIdx];
             } else {
@@ -92,6 +92,9 @@ class FullDownload
                 $o['STOCK'] = FeedRepository::stockAt($row, $cols, $locations); // stock at the company's locations
             }
 
+            if ($edits) {
+                $o = array_replace($o, array_intersect_key($edits[(string) ($o['ITCODE'] ?? '')] ?? [], $o)); // fields changed in Feed → Products → Edit
+            }
             if ($names !== null) {
                 $o[Product::PROPOSED_KEY] = $names[(string) ($o['ITCODE'] ?? '')] ?? null; // Feed → Products → Edit
             }

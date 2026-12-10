@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Feed\FeedRepository;
 use App\Feed\FieldSet;
+use App\Feed\FieldCatalogue;
 use App\Filament\Exports\ProductExporter;
 use App\Filament\Support\Standard;
 use App\Models\Brand;
@@ -15,6 +16,8 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -100,7 +103,7 @@ class FeedProducts extends Page implements HasTable
             ->emptyStateHeading('No products in the database yet')
             ->emptyStateDescription('They are copied in by every feed build (Admin → Feed builds → Rebuild now).')
             ->headerActions([Standard::export(ProductExporter::class, 'feed_products')])
-            ->recordActions([$this->editNameAction(), $this->viewAction()]);
+            ->recordActions([$this->editNameAction(), $this->resetEditsAction(), $this->viewAction()]);
     }
 
     /** @param  list<string>  $stores */
@@ -133,6 +136,7 @@ class FeedProducts extends Page implements HasTable
             $cols[] = $col;
             if ($key === 'ITDESC') {
                 $cols[] = self::proposedNameColumn();
+                $cols[] = self::editedColumn();
             }
             if ($key === 'STOCK') {
                 array_push($cols, ...$this->storeColumns($stores));
@@ -184,6 +188,14 @@ class FeedProducts extends Page implements HasTable
             ->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')), $stores);
     }
 
+    /** "3 edited": fields changed in Edit (the feed copy keeps them); hover for which. */
+    private static function editedColumn(): TextColumn
+    {
+        return TextColumn::make('overrides')->label('Edited')->badge()->color('warning')->placeholder('—')->toggleable()
+            ->state(fn (Product $r) => ($n = count($r->overrideList())) ? "$n edited" : null)
+            ->tooltip(fn (Product $r) => implode(', ', array_keys($r->overrideList())) ?: null);
+    }
+
     /** Typed by an admin (Edit); the feed sync keeps it. */
     private static function proposedNameColumn(): TextColumn
     {
@@ -191,20 +203,78 @@ class FeedProducts extends Page implements HasTable
             ->searchable()->sortable()->color('primary');
     }
 
-    /** Edit: the proposed product name (shown in the Shop and API, and the name on new orders). */
+    /**
+     * Edit: the proposed product name and every product field except the item code, the description
+     * and the stock. A field that differs from the feed file is kept as an override (products.overrides):
+     * the feed copy lays it over the file row every time, so the Shop, cart, orders and API show it.
+     */
     private function editNameAction(): Action
     {
         return Action::make('editName')->label('Edit')->icon('heroicon-o-pencil-square')
             ->modalHeading(fn (Product $r) => 'Edit item '.$r->code)
-            ->modalDescription(fn (Product $r) => $r->description)
-            ->fillForm(fn (Product $r) => ['proposed_name' => $r->proposed_name])
-            ->schema([
-                TextInput::make('proposed_name')->label('Proposed product name')->maxLength(255)
-                    ->helperText('Shown in the Shop and the API (when ticked in the Field access of the company) and used as the product name on new orders. Empty = the description. Kept when the feed updates.'),
-            ])
+            ->modalDescription('Changes stay when the feed updates. A field that differs from the feed shows the feed value under it; type the feed value again (or use Reset edits) to follow the feed.')
+            ->modalWidth('6xl')
+            ->fillForm(function (Product $r) {
+                $data = (array) $r->data;
+                $out = ['ITCODE' => $r->code, 'ITDESC' => $data['ITDESC'] ?? $r->description, 'proposed_name' => $r->proposed_name];
+                foreach (Product::editableKeys() as $key) {
+                    $v = $data[$key] ?? null;
+                    $out['f'][$key] = is_scalar($v) || $v === null ? $v : json_encode($v);
+                }
+
+                return $out;
+            })
+            ->schema(function (Product $r) {
+                $file = $r->fileRow() ?? [];
+                $over = $r->overrideList();
+                $labels = array_map(fn ($f) => $f['label'] ?? null, FieldCatalogue::rows(withShortNamesNotInFile: false));
+                $fields = [];
+                foreach (Product::editableKeys() as $key) {
+                    $value = ((array) $r->data)[$key] ?? null;
+                    if (is_array($value)) {
+                        continue; // lists / objects: not a single value to type
+                    }
+                    $input = TextInput::make("f.$key")->label($key.(($labels[$key] ?? null) ? ' · '.$labels[$key] : ''))->validationAttribute($key);
+                    // numbers in the file stay numbers (maxLength on a number box would mean "at most 500")
+                    is_int($file[$key] ?? null) || is_float($file[$key] ?? null) ? $input->numeric() : $input->maxLength(500);
+                    if (array_key_exists($key, $over)) {
+                        $feedValue = $file[$key] ?? null;
+                        $input->helperText('Edited · feed: '.($feedValue === null || $feedValue === '' ? 'empty' : (is_scalar($feedValue) ? (string) $feedValue : json_encode($feedValue))))
+                            ->extraFieldWrapperAttributes(['class' => 'fi-product-edited']);
+                    }
+                    $fields[] = $input;
+                }
+
+                return [
+                    Grid::make(['default' => 1, 'md' => 3])->schema([
+                        TextInput::make('ITCODE')->label('Item code (ITCODE)')->disabled()->dehydrated(false),
+                        TextInput::make('ITDESC')->label('Description (ITDESC)')->disabled()->dehydrated(false)->columnSpan(['md' => 2]),
+                        TextInput::make('proposed_name')->label('Proposed product name')->maxLength(255)->columnSpanFull()
+                            ->helperText('Shown in the Shop Description column and the API, and used as the product name on new orders. Empty = the description.'),
+                    ]),
+                    Section::make('Product fields')->compact()->schema([
+                        Grid::make(['default' => 1, 'sm' => 2, 'lg' => 4])->schema($fields),
+                    ]),
+                ];
+            })
             ->action(function (Product $record, array $data) {
-                $record->update(['proposed_name' => trim((string) ($data['proposed_name'] ?? '')) ?: null]);
-                Notification::make()->success()->title('Saved')->send();
+                $record->proposed_name = trim((string) ($data['proposed_name'] ?? '')) ?: null;
+                $record->saveEdits((array) ($data['f'] ?? []));
+                $n = count($record->refresh()->overrideList());
+                Notification::make()->success()->title('Saved')->body($n ? "$n field(s) differ from the feed." : 'Every field follows the feed.')->send();
+            });
+    }
+
+    /** Reset edits: every field follows the feed file again (the proposed name stays). */
+    private function resetEditsAction(): Action
+    {
+        return Action::make('resetEdits')->label('Reset edits')->icon('heroicon-o-arrow-uturn-left')->color('gray')
+            ->visible(fn (Product $r) => $r->overrideList() !== [])
+            ->requiresConfirmation()->modalHeading(fn (Product $r) => 'Use the feed values for item '.$r->code.'?')
+            ->modalDescription(fn (Product $r) => 'Edited: '.implode(', ', array_keys($r->overrideList())).'. The proposed product name stays.')
+            ->action(function (Product $record) {
+                $record->saveEdits([]); // nothing differs: the file row again
+                Notification::make()->success()->title('Feed values restored')->send();
             });
     }
 

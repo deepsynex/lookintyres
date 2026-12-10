@@ -140,12 +140,13 @@ class ProductController extends ApiController
         $locations = $this->locations($request);
         $keys = $this->jsonKeys($request); // the company's API fields; null = all
         $names = Product::proposedNames(); // PROPOSED_NAME (Feed → Products → Edit)
+        $edits = Product::overrides();     // fields changed there
         $path = match (true) {
-            $this->raw() => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys, $names),
+            $this->raw() => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys, $names, $edits),
             default => (new FullDownload($store))->ensure($this->feed, $fields),
         };
 
-        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').($keys !== null ? '-k'.substr(sha1(implode(',', $keys)), 0, 8) : '').'-n'.substr(sha1(json_encode($names)), 0, 8).'"';
+        $etag = '"'.$this->feed->hash().'-'.$fields->hash().($locations ? '-'.substr(sha1(implode(',', $locations)), 0, 8) : '').($this->minYear() ? '-y'.$this->minYear() : '').($keys !== null ? '-k'.substr(sha1(implode(',', $keys)), 0, 8) : '').'-n'.substr(sha1(json_encode([$names, $edits])), 0, 8).'"';
         $request->attributes->set('snapshot_hash', $this->feed->hash());
         $request->attributes->set('fields_returned', $fields->keys());
         $request->attributes->set('response_bytes', filesize($path));

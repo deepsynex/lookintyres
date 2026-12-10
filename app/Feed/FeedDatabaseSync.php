@@ -72,10 +72,15 @@ class FeedDatabaseSync
         // created_by / updated_by: the admin who pressed Rebuild, or -1 = automatic (once the columns exist)
         $by = Schema::hasColumn('products', 'created_by') ? ['created_by' => Actor::id(), 'updated_by' => Actor::id()] : [];
 
-        // code => [raw row exactly as in the file, stock total]
+        // fields changed by an admin (Feed → Products → Edit): laid over the file row, so they stay
+        $edits = Schema::hasColumn('products', 'overrides')
+            ? DB::table('products')->whereNotNull('overrides')->pluck('overrides', 'code')->map(fn ($j) => json_decode((string) $j, true) ?: [])->all() : [];
+
+        // code => [raw row as in the file with the admin's edits, stock total]
         $feed = [];
         foreach ($this->repo->products() as $code => $row) {
-            $feed[mb_substr((string) $code, 0, 50)] = [$this->repo->rawProduct($row), self::num($totalIdx === null ? null : ($row[$totalIdx] ?? null)) ?? 0];
+            $code = mb_substr((string) $code, 0, 50);
+            $feed[$code] = [array_replace($this->repo->rawProduct($row), $edits[$code] ?? []), self::num($totalIdx === null ? null : ($row[$totalIdx] ?? null)) ?? 0];
         }
 
         $insert = []; // full rows (upsert by code)
@@ -189,13 +194,25 @@ class FeedDatabaseSync
             implode(', ', $r['fields']), $r['updated'], $r['added'], $r['stocks']);
     }
 
-    /** A full products row from a file row. */
-    private static function productRow(string $code, array $raw, int|float $total, ?string $snapshot, string $now): array
+    /**
+     * The products columns (description, brand_code, sprice …) for a row.
+     *
+     * @return array<string, mixed>
+     */
+    public static function columnValues(array $raw): array
     {
-        $row = ['code' => $code];
+        $row = [];
         foreach (self::COLUMNS as $key => [$column, $type, $max]) {
             $row[$column] = $type === 'str' ? self::str($raw[$key] ?? null, $max) : self::num($raw[$key] ?? null);
         }
+
+        return $row;
+    }
+
+    /** A full products row from a file row. */
+    private static function productRow(string $code, array $raw, int|float $total, ?string $snapshot, string $now): array
+    {
+        $row = ['code' => $code] + self::columnValues($raw);
 
         return $row + [
             'stock_total' => $total,
