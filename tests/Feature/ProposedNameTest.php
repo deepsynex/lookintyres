@@ -61,6 +61,17 @@ it('shows it in the Shop when ticked, and uses it as the order line name', funct
         ->and($order->items[0]->product_description)->not->toBe('Michelin Primacy 4 205/55R16'); // the description stays
 });
 
+it('shows the proposed name in the Shop Description column, else the description', function () {
+    proposeName('A1', 'Michelin Primacy 4 205/55R16');
+    $user = CompanyUser::query()->create(['company_id' => $this->company->id, 'name' => 'Owner', 'email' => 'owner-d@pn.test', 'role' => 'owner', 'password' => 'Secret123!'])->refresh();
+    Filament::setCurrentPanel(Filament::getPanel('portal'));
+
+    Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
+        ->assertTableColumnStateSet('ITDESC', 'Michelin Primacy 4 205/55R16', 'A1')
+        ->assertTableColumnStateSet('size', '205/55R16', 'A1')                   // the size still comes from ITDESC
+        ->assertTableColumnStateSet('ITDESC', 'P 265/65R17 112H SCORPION', 'A5'); // no proposed name: the description
+});
+
 it('returns PROPOSED_NAME in the API, unless the company was not given it', function () {
     proposeName('A1', 'Michelin Primacy 4 205/55R16');
     $api = fn (string $uri) => $this->withHeaders(['X-API-Key' => $this->key])->getJson('/api/v1/'.$uri);

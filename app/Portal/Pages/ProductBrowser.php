@@ -214,7 +214,9 @@ class ProductBrowser extends Page implements HasTable
     {
         return [
             TextColumn::make('ITCODE')->label('Code')->sortable()->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono'),
-            TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium'),
+            // the proposed product name (Feed → Products → Edit) when there is one, else the description
+            TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium')
+                ->state(fn (array $record) => CartService::lineName($record)),
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),
             TextColumn::make('unit_price')->label('Unit Price')->sortable()->badge()->color('success')
                 ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // the user's price (default SPRICE1); none: "—"
@@ -420,7 +422,7 @@ class ProductBrowser extends Page implements HasTable
     {
         return Action::make('storeStock')
             ->modalHeading(fn (array $record) => '#'.$record['ITCODE'].' · stock per store')
-            ->modalDescription(fn (array $record) => $record['ITDESC'] ?? null)
+            ->modalDescription(fn (array $record) => CartService::lineName($record))
             ->modalContent(function (array $record) {
                 $details = $this->stockDetails($record); // stores without stock are not listed
 
@@ -552,7 +554,7 @@ class ProductBrowser extends Page implements HasTable
         $this->dispatch(CartButton::EVENT);
         // pop-up in the middle of the screen: Proceed to cart / Continue shopping
         $row = $this->feed()->product($code);
-        $this->addedName = trim((string) ($row ? ($this->feed()->rawProduct($row)['ITDESC'] ?? '') : '')) ?: '#'.$code;
+        $this->addedName = ($row ? CartService::lineName($this->feed()->rawProduct($row)) : null) ?? '#'.$code;
         $this->dispatch('open-modal', id: 'added-to-cart');
     }
 
