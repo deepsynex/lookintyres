@@ -183,7 +183,7 @@ class FeedProducts extends Page implements HasTable
 
         return array_map(fn (string $code) => TextColumn::make(Product::storeColumn($code))
             ->label(Location::label($code).(in_array($code, $off, true) ? ' (disabled)' : ''))
-            ->sortable()->placeholder('—')->alignEnd()->toggleable()
+            ->sortable()->placeholder('—')->alignEnd()->toggleable(isToggledHiddenByDefault: true) // per-store stock: ticked in the column picker when wanted
             ->formatStateUsing(fn ($state) => $state === null ? null : (float) $state + 0)
             ->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray')), $stores);
     }
