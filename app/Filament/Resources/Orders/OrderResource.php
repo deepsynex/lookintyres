@@ -167,7 +167,7 @@ class OrderResource extends Resource
         $row = fn (string $name, string $label) => TextEntry::make($name)->label($label)->inlineLabel();
 
         return $schema->columns(1)->components([
-            Section::make('Order & account information')->schema([
+            Section::make('Order & account information')->contained(false)->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()
                         ->headerActions([self::editOrderInfoAction()])->schema([
@@ -194,7 +194,7 @@ class OrderResource extends Resource
 
             self::itemsSection(),
 
-            Section::make('Order total')->schema([
+            Section::make('Order total')->contained(false)->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make('Notes for this order')->compact()->schema([
                         Livewire::make(OrderNotes::class, fn (Order $r) => ['order' => $r])->key('order-notes'),
@@ -288,7 +288,7 @@ class OrderResource extends Resource
     /** "Items ordered" table (admin and customer order pages). */
     public static function itemsSection(bool $showStores = true, bool $forCustomer = false): Section
     {
-        return Section::make('Items ordered')->schema([
+        return Section::make('Items ordered')->contained(false)->schema([
             RepeatableEntry::make('items')->hiddenLabel()->contained(false)
                 ->table(fn (Order $record) => array_values(array_filter([
                     TableColumn::make('Product'),
