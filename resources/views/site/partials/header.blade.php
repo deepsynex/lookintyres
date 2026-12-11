@@ -30,9 +30,9 @@
         </nav>
 
         <div class="flex items-center gap-3">
-            <a href="/product-browser" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-black px-3 py-2 text-sm sm:py-2.5 font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
+            <a href="/product-browser" aria-label="Dealer Portal" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-black px-2.5 py-2.5 text-sm min-[360px]:px-3 min-[360px]:py-2 sm:py-2.5 font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.12a7.5 7.5 0 0 1 15 0A17.93 17.93 0 0 1 12 21.75c-2.68 0-5.22-.58-7.5-1.63Z"/></svg>
-                Dealer Portal
+                <span class="sr-only min-[360px]:not-sr-only">Dealer Portal</span>
             </a>
             <button type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" class="rounded-lg p-2 text-ink ring-1 ring-slate-200 lg:hidden">
                 <span class="sr-only">Open menu</span>
