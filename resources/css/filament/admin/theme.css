@@ -89,6 +89,23 @@
     @apply text-white;
 }
 
+/* top navigation (menu in the header bar): one line on small laptops; icons only from xl up */
+.fi-topbar-start {
+    @apply lg:me-2;
+}
+
+.fi-topbar-nav-groups {
+    @apply lg:ms-2 lg:flex-nowrap lg:gap-x-1 xl:gap-x-2;
+}
+
+.fi-topbar-item-btn {
+    @apply whitespace-nowrap lg:px-2.5;
+}
+
+.fi-topbar-item-btn > .fi-icon:not(:last-child) {
+    @apply lg:max-xl:hidden;
+}
+
 /* login screens */
 .fi-simple-layout {
     @apply bg-linear-to-br from-klever-navy via-klever-blue to-klever-dark;
@@ -102,6 +119,24 @@
 .fi-ta-header-cell,
 .fi-ta-cell {
     @apply px-2.5 first-of-type:ps-4 last-of-type:pe-4;
+}
+
+/* table rows: no extra padding inside the cells (Filament adds px-3 py-4 around each value) */
+.fi-ta-text:not(.fi-inline),
+.fi-ta-select:not(.fi-inline),
+.fi-ta-icon:not(.fi-inline),
+.fi-ta-text-input:not(.fi-inline),
+.fi-ta-toggle:not(.fi-inline),
+.fi-ta-checkbox:not(.fi-inline),
+.fi-ta-color:not(.fi-inline),
+.fi-ta-image:not(.fi-inline) {
+    @apply px-0 py-1;
+}
+
+.fi-ta-cell:has(.fi-ta-actions),
+.fi-ta-cell:has(.fi-ta-record-checkbox),
+.fi-ta-cell.fi-ta-selection-cell {
+    @apply py-1;
 }
 
 .fi-ta-header-cell.fi-wrapped {
