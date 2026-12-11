@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Companies\Tables;
 
-use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Support\Standard;
 use App\Models\Company;
 use App\Portal\Auth\EditMyProfile;
@@ -14,6 +13,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -48,10 +48,11 @@ class CompaniesTable
                 ...Standard::auditColumns(),
             ])
             ->filters([
-                Filter::make('pending_approval')->label('Pending approval (registered on the website)')->toggle()
+                Filter::make('pending_approval')->label('Pending approval')->toggle() // registered on the website, not yet approved
                     ->query(fn ($query) => $query->whereNotNull('registered_at')->where('is_active', false)),
-                ...Standard::filters(),
-                SelectFilter::make('country')->options(CompanyForm::COUNTRIES)->multiple(),
+                // only the filters used to find a company (no created / updated / audit / country / API-call filters)
+                TernaryFilter::make('is_active')->label('Status')->trueLabel('Active')->falseLabel('Inactive')->placeholder('All'),
+                TrashedFilter::make(), // the only way to find a deleted company and restore it
                 SelectFilter::make('emirate')->options(EditMyProfile::EMIRATES)->multiple(),
                 SelectFilter::make('trade_license')->label('Trade license')->options([
                     'valid' => 'Valid', 'expired' => 'Expired', 'expiring' => 'Expiring in 30 days', 'missing' => 'Not entered',
@@ -64,7 +65,6 @@ class CompaniesTable
                 }),
                 SelectFilter::make('city')->options(fn () => Company::query()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city', 'city'))->multiple(),
                 TernaryFilter::make('api_enabled')->label('API access')->visible(fn () => AdminAccess::can('company_api')),
-                TernaryFilter::make('ip_restriction')->label('IP restriction'),
                 SelectFilter::make('contract')->label('Contract')->options([
                     'valid' => 'Valid', 'expired' => 'Expired', 'expiring' => 'Expiring in 30 days',
                 ])->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
@@ -74,11 +74,9 @@ class CompaniesTable
                     'expiring' => $query->contractExpiringWithin(30),
                     default => $query,
                 }),
-                Standard::dateRange('api_key_last_used_at', 'Last API call'),
-                Filter::make('never_called')->label('Never called the API')->toggle()->query(fn (Builder $query) => $query->whereNull('api_key_last_used_at')),
             ])
             ->filtersLayout(FiltersLayout::AboveContent) // filters shown above the table, not behind the filter button
-            ->filtersFormColumns(['md' => 3, 'lg' => 4, 'xl' => 6, '2xl' => 8]) // narrower boxes on wide screens
+            ->filtersFormColumns(['md' => 2, 'lg' => 4, 'xl' => 8]) // 8 filters: one row on laptops and up
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');
