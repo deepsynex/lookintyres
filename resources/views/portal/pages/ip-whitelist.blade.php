@@ -11,7 +11,7 @@
 
     @unless ($company->allow_self_manage_ips)
         <div class="rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300">
-            Your IP whitelist is managed by Klever. Contact {{ \App\Support\Settings::get('support_email') }} to change it.
+            Your IP whitelist is managed by Look In Tyres. Contact {{ \App\Support\Settings::get('support_email') }} to change it.
         </div>
     @endunless
 

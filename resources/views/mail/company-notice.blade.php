@@ -14,5 +14,5 @@ Open the Customer Portal
 
 If you did not expect this change, contact {{ $support }} immediately.
 
-Klever · {{ now()->format(\App\Support\DisplayDate::DATETIME) }} (Asia/Dubai)
+Look In Tyres · {{ now()->format(\App\Support\DisplayDate::DATETIME) }} (Asia/Dubai)
 </x-mail::message>

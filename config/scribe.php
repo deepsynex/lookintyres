@@ -12,7 +12,7 @@ use function Knuckles\Scribe\Config\removeStrategies;
 
 return [
     // The HTML <title> for the generated documentation.
-    'title' => 'Klever Item API',
+    'title' => 'Look In Tyres API',
 
     // A short description of your API. Will be included in the docs webpage, Postman collection and OpenAPI spec.
     'description' => 'Read-only tyre catalogue, prices and stock, refreshed about every 30 minutes.',
@@ -123,7 +123,7 @@ return [
         'placeholder' => '{YOUR_API_KEY}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'Your key is issued by Klever (contact support to get or regenerate it). Never send it in the URL.',
+        'extra_info' => 'Your key is issued by Look In Tyres (contact support to get or regenerate it). Never send it in the URL.',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.

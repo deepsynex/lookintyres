@@ -238,7 +238,7 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_ALERT_EMAIL', 'alice@klever.ae'),
+            'to' => env('BACKUP_ALERT_EMAIL', 'info@lookintyre.com'),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

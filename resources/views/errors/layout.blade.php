@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('code') · @yield('title') · Klever</title>
+    <title>@yield('code') · @yield('title') · Look In Tyres</title>
     <link rel="icon" href="/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
         </div>
     </main>
     <footer class="pb-6 text-center text-xs text-tint">
-        Klever · Need help? <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-white hover:underline">{{ \App\Support\Settings::get('support_email') }}</a>
+        Need help? <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-white hover:underline">{{ \App\Support\Settings::get('support_email') }}</a>
     </footer>
 </body>
 </html>

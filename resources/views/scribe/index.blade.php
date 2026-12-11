@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Klever Item API · Documentation</title>
-    <meta name="description" content="Klever Item API: tyre catalogue, prices and stock.">
+    <title>Look In Tyres API · Documentation</title>
+    <meta name="description" content="Look In Tyres API: tyre catalogue, prices and stock.">
     <link rel="icon" href="/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -244,8 +244,8 @@
     <div class="mx-auto max-w-6xl">
         
         <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-blue to-ink px-6 py-10 text-white shadow-lg sm:px-10">
-            <p class="text-sm font-semibold uppercase tracking-widest text-tint">Klever · API reference</p>
-            <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">Klever Item API</h1>
+            <p class="text-sm font-semibold uppercase tracking-widest text-tint">Look In Tyres · API reference</p>
+            <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">Look In Tyres API</h1>
             <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>
             <div class="mt-6 flex flex-wrap gap-3 text-sm">
                 <code class="rounded-lg bg-black/25 px-3 py-2 font-mono text-white ring-1 ring-white/15">https://api.hditsolutions.com/api/v1</code>
@@ -293,7 +293,7 @@ The feed is refreshed about <strong>every 30 minutes</strong>; every response ca
 <p>In v2 an older product returns <code>404 NOT_FOUND</code>. Example: <code>GET /api/v2/products?filter[brand]=MIC&amp;filter[year]=2016-2020</code>.</p>
 <h2 id="authentication">Authentication</h2>
 <p>Send your API key in the <code>X-API-Key</code> header (or <code>Authorization: Bearer &lt;key&gt;</code>). <strong>Keys are never accepted in the URL</strong> — a request with <code>?api_key=</code> is rejected with <code>400 KEY_IN_URL</code>.
-Your key is issued by Klever — contact support to get it or to have it regenerated. Regenerating stops the old key immediately.</p>
+Your key is issued by Look In Tyres — contact support to get it or to have it regenerated. Regenerating stops the old key immediately.</p>
 <h2 id="ip-whitelisting">IP whitelisting</h2>
 <p>If IP restriction is on for your account, calls from other IPs get <code>403 IP_NOT_ALLOWED</code>. Single IPs, CIDR ranges (<code>203.0.113.0/24</code>) and IPv6 are supported. Contact support to change the list.</p>
 <h2 id="recommended-sync-full-catalogue-download">Recommended sync: full catalogue download</h2>
@@ -462,7 +462,7 @@ the current file matches nothing.</p>
             <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-Key</code></strong> header with the value <strong><code>"{YOUR_API_KEY}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
-<p>Your key is issued by Klever (contact support to get or regenerate it). Never send it in the URL.</p>
+<p>Your key is issued by Look In Tyres (contact support to get or regenerate it). Never send it in the URL.</p>
         </article>
 
         <section class="mt-16">
@@ -11616,7 +11616,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </ul></article>
         
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
-            <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v{{ config('api.contract_version') }}</p>
+            <p>API v{{ config('api.contract_version') }}</p>
             <p>Support <a href="mailto:{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">{{ \App\Support\Settings::get('support_email') }}</a> · API v1.1.0 · Last updated: November 28, 2026</p>
         </footer>
     </div>

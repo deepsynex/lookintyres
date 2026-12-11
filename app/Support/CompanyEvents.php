@@ -23,7 +23,7 @@ class CompanyEvents
 
         self::notify($company, 'Your API key was regenerated', [
             "A new API key was generated for {$company->company_name} by ".self::who($actor, $source).'.',
-            'The previous key stopped working immediately. Update your systems with the new key, which you can view and copy in the Klever Customer Portal.',
+            'The previous key stopped working immediately. Update your systems with the new key, which you can view and copy in the Look In Tyres Customer Portal.',
             'New key prefix: '.$company->api_key_prefix,
         ]);
     }
@@ -59,7 +59,7 @@ class CompanyEvents
 
     private static function who(?Model $actor, string $source): string
     {
-        return ($actor?->name ?? 'the system').($source === 'portal' ? ' (customer portal)' : ' (Klever admin)');
+        return ($actor?->name ?? 'the system').($source === 'portal' ? ' (customer portal)' : ' (Look In Tyres admin)');
     }
 
     private static function notify(Company $company, string $subject, array $lines): void

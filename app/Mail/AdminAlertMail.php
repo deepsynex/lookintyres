@@ -17,7 +17,7 @@ class AdminAlertMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[Klever Item API] '.$this->alertSubject);
+        return new Envelope(subject: '[Look In Tyres API] '.$this->alertSubject);
     }
 
     public function content(): Content

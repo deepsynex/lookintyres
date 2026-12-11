@@ -15,10 +15,10 @@ class Settings
 {
     public const DEFAULTS = [
         'currency' => 'AED',
-        'support_email' => 'alice@klever.ae',
+        'support_email' => 'info@lookintyre.com',
         'support_phone' => null,
         'support_hours' => null,
-        'alert_email' => 'alice@klever.ae',
+        'alert_email' => 'info@lookintyre.com',
         'max_row_drop' => null,        // fraction, e.g. 0.5
         'abuse_guard_enabled' => true,
         'abuse_guard_per_minute' => 300,

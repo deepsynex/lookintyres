@@ -46,7 +46,7 @@ class PortalPanelProvider extends PanelProvider
             ->registration(DealerRegister::class) // /register, website frame; accounts wait for admin approval
             ->passwordReset()
             ->profile(EditMyProfile::class, isSimple: false) // "Edit My Profile": dealer + company details
-            ->brandName('Klever Customer Portal')
+            ->brandName('Look In Tyres Customer Portal')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/favicon.svg'))
@@ -82,7 +82,6 @@ class PortalPanelProvider extends PanelProvider
             // cart icon + count in the top bar, next to the user menu
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => Portal::user() ? Blade::render('@livewire(\App\Portal\Livewire\CartButton::class)') : '')
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Portal::impersonating() && Portal::user() ? view('portal.impersonation-banner') : '')
-            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="px-4 py-3 text-center text-xs text-gray-500 dark:text-gray-400">Klever · v{{ config("api.product_version") }} · Support: {{ \App\Support\Settings::get("support_email") }}</div>'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

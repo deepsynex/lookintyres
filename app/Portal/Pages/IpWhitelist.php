@@ -113,7 +113,7 @@ class IpWhitelist extends Page
         $company->update(['ip_restriction' => $on, 'allowed_ips' => implode(', ', $list) ?: null]);
         CompanyEvents::ipsChanged($company->refresh(), Portal::actor(), 'portal', $before, $company->allowedIpList(), $wasOn, $on);
 
-        Notification::make()->success()->title('IP whitelist saved')->body('Your company owners and Klever have been notified.')->send();
+        Notification::make()->success()->title('IP whitelist saved')->body('Your company owners and Look In Tyres have been notified.')->send();
     }
 
     protected function getViewData(): array

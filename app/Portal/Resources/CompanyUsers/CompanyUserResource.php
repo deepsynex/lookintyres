@@ -81,7 +81,7 @@ class CompanyUserResource extends Resource
                 ->rule(fn (?CompanyUser $record) => Rule::unique('company_users', 'email')->ignore($record?->id)->whereNull('deleted_at'))
                 ->rule(fn (?CompanyUser $record) => function ($attr, $value, Closure $fail) use ($record) {
                     if (CompanyUser::onlyTrashed()->where('email', $value)->whereKeyNot($record?->id)->exists()) {
-                        $fail('This email cannot be used. Contact Klever support.');
+                        $fail('This email cannot be used. Contact Look In Tyres support.');
                     }
                 }),
             PhoneField::make('phone'),

@@ -20,7 +20,7 @@ class CompanyNoticeMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->noticeSubject.' · Klever');
+        return new Envelope(subject: $this->noticeSubject.' · Look In Tyres');
     }
 
     public function content(): Content

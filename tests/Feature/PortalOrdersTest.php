@@ -66,7 +66,7 @@ it('shows only admin comments marked visible to the customer', function () {
     Filament::setCurrentPanel(Filament::getPanel('portal'));
     auth('web')->logout();
     $this->actingAs($this->ownerA, 'company')->get(OrderResource::getUrl('view', ['record' => $this->orderA]))->assertOk()
-        ->assertSee('Ready for pickup tomorrow')->assertSee('by Klever')->assertSee('Confirmed')
+        ->assertSee('Ready for pickup tomorrow')->assertSee('by Look In Tyres')->assertSee('Confirmed')
         ->assertDontSee('Internal: check supplier');
 });
 

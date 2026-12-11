@@ -221,7 +221,7 @@ class OrderResource extends Resource
             $status = $p['status'] ?? null;
             $by = match (true) {
                 $a->causer instanceof CompanyUser => $a->causer->name.' (customer)', // e.g. cancelled from the portal
-                $forCustomer => 'Klever',
+                $forCustomer => 'Look In Tyres',
                 default => ($a->causer?->name ?? 'System').(($p['visible_to_customer'] ?? false) ? ' · visible to customer' : ''),
             };
             $out[] = '<div class="py-2 border-b border-gray-100 dark:border-white/10">'

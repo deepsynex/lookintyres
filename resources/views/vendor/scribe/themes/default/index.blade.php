@@ -13,7 +13,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{!! $metadata['title'] !!} · Documentation</title>
-    <meta name="description" content="Klever Item API: tyre catalogue, prices and stock.">
+    <meta name="description" content="Look In Tyres API: tyre catalogue, prices and stock.">
     <link rel="icon" href="/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@
     <div class="mx-auto max-w-6xl">
         {{-- Hero --}}
         <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-blue to-ink px-6 py-10 text-white shadow-lg sm:px-10">
-            <p class="text-sm font-semibold uppercase tracking-widest text-tint">Klever · API reference</p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-tint">Look In Tyres · API reference</p>
             <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">{!! $metadata['title'] !!}</h1>
             <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>
             <div class="mt-6 flex flex-wrap gap-3 text-sm">
@@ -94,7 +94,7 @@
         @endif
 
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
-            <p>Powered by <a href="https://www.klever.ae" class="font-semibold text-navy hover:text-orange dark:text-white" target="_blank" rel="noopener">Klever</a> · API v@{{ config('api.contract_version') }}</p>
+            <p>API v@{{ config('api.contract_version') }}</p>
             <p>Support <a href="mailto:@{{ \App\Support\Settings::get('support_email') }}" class="font-medium text-blue hover:underline dark:text-sky-300">@{{ \App\Support\Settings::get('support_email') }}</a> · {{ $metadata['last_updated'] }}</p>
         </footer>
     </div>

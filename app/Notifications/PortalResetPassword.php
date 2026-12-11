@@ -32,9 +32,9 @@ class PortalResetPassword extends Notification
 
         if ($this->invitation) {
             return (new MailMessage)
-                ->subject('Your Klever Item API portal account')
+                ->subject('Your Look In Tyres portal account')
                 ->greeting('Welcome, '.$notifiable->name)
-                ->line('An account has been created for you on the Klever Customer Portal for **'.$notifiable->company?->company_name.'**.')
+                ->line('An account has been created for you on the Look In Tyres Customer Portal for **'.$notifiable->company?->company_name.'**.')
                 ->line('Set your own password to log in. In the portal you can view and copy your API key, manage your IP whitelist and check your usage.')
                 ->action('Set your password', $url)
                 ->line('This link is valid for 48 hours.')
@@ -44,10 +44,10 @@ class PortalResetPassword extends Notification
         }
 
         return (new MailMessage)
-            ->subject('Reset your Klever portal password')
+            ->subject('Reset your Look In Tyres portal password')
             ->line('We received a request to reset your password.')
             ->action('Reset password', $url)
             ->line('If you did not request this, you can ignore this email.')
-            ->salutation("Klever · $support");
+            ->salutation("Look In Tyres · $support");
     }
 }

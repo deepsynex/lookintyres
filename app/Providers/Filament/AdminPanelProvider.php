@@ -27,7 +27,6 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /** Klever admin panel at /admin (PLAN §8). Klever branding only (§15). */
@@ -43,7 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->login(ThrottledLogin::class)
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
-            ->brandName('Klever')
+            ->brandName('Look In Tyres')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/favicon.svg'))
@@ -71,7 +70,6 @@ class AdminPanelProvider extends PanelProvider
             ->pages([Dashboard::class])
             ->widgets([FeedHealth::class, ApiStats::class, CallsChart::class, BreakdownChart::class, DatabaseSize::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
-            ->renderHook(PanelsRenderHook::FOOTER, fn () => Blade::render('<div class="px-4 py-3 text-center text-xs text-gray-500 dark:text-gray-400">Klever Item API · v{{ config("api.product_version") }} · API {{ config("api.contract_version") }}{{ config("api.commit") ? " · ".config("api.commit") : "" }}</div>'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

@@ -119,7 +119,7 @@ it('shows and regenerates only the own key, with notices', function () {
     $this->withHeaders(['X-API-Key' => $this->keyA])->getJson('/api/v1/me')->assertStatus(401);
     expect($this->b->refresh()->plainApiKey())->toBe($this->keyB);
     Mail::assertQueued(CompanyNoticeMail::class, fn ($m) => $m->hasTo('owner@a.test'));
-    Mail::assertQueued(CompanyNoticeMail::class, fn ($m) => $m->hasTo('alice@klever.ae'));
+    Mail::assertQueued(CompanyNoticeMail::class, fn ($m) => $m->hasTo('info@lookintyre.com'));
 });
 
 it('hides regeneration when the admin turned self-service off', function () {
@@ -250,7 +250,7 @@ it('adds the current IP and loads the saved list back', function () {
 });
 
 it('serves branded docs and pre-fills the key only for owners', function () {
-    portalAs($this->memberA)->get('/docs')->assertOk()->assertSee('Klever Item API')->assertSee('/docs/prefill.js', false);
+    portalAs($this->memberA)->get('/docs')->assertOk()->assertSee('Look In Tyres API')->assertSee('/docs/prefill.js', false);
     $this->get('/docs/prefill.js')->assertOk()->assertDontSee('kl_');
     portalAs($this->memberA)->get('/docs/prefill.js')->assertDontSee($this->keyA);
     portalAs($this->ownerA)->get('/docs/prefill.js')->assertSee($this->keyA)->assertHeader('Cache-Control', 'no-store, private');
@@ -270,8 +270,8 @@ it('renders the docs with the Tailwind theme and keeps try-it-out hooks', functi
     expect(substr_count($html, 'style="display: none"'))->toBe(0);
 });
 
-it('shows Klever error pages on web routes but JSON errors on the API', function () {
-    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('Page not found')->assertSee('Klever');
+it('shows Look In Tyres error pages on web routes but JSON errors on the API', function () {
+    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('Page not found')->assertSee('Look In Tyres');
     $this->getJson('/api/v1/nope')->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
 });
 

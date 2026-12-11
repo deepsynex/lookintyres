@@ -32,11 +32,11 @@
 
     <x-filament::section>
         <x-slot name="heading">Generate a new key</x-slot>
-        <x-slot name="description">Use this if your key may have leaked. The old key stops working immediately; your company owners and Klever are notified by email.</x-slot>
+        <x-slot name="description">Use this if your key may have leaked. The old key stops working immediately; your company owners and Look In Tyres are notified by email.</x-slot>
         @if ($company->allow_self_regenerate_key)
             {{ $this->regenerateAction }}
         @else
-            <p class="text-sm text-gray-500 dark:text-gray-400">Key regeneration is managed by Klever for your account. Contact {{ \App\Support\Settings::get('support_email') }}.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Key regeneration is managed by Look In Tyres for your account. Contact {{ \App\Support\Settings::get('support_email') }}.</p>
         @endif
     </x-filament::section>
 
