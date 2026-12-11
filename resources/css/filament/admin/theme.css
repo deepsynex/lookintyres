@@ -89,13 +89,18 @@
     @apply text-white;
 }
 
-/* top navigation (menu in the header bar): one line on small laptops; icons only from xl up */
+/* top navigation (menu in the header bar, centred): one line on small laptops; icons only from xl up */
 .fi-topbar-start {
     @apply lg:me-2;
 }
 
 .fi-topbar-nav-groups {
-    @apply lg:ms-2 lg:flex-nowrap lg:gap-x-1 xl:gap-x-2;
+    @apply lg:mx-auto lg:flex-nowrap lg:gap-x-1 xl:gap-x-2;
+}
+
+/* menu centred between the logo and the search box (the right-hand group no longer pushes itself over) */
+.fi-topbar-end {
+    @apply lg:ms-0;
 }
 
 .fi-topbar-item-btn {
