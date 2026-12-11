@@ -2,14 +2,15 @@
 
 /*
  * Panel theme for /admin and the portal: Filament's own look, Tailwind CSS v4 only.
- * Our own views use Tailwind classes directly; @theme is the Tailwind config. The only rules here:
- * the header menu centred (Filament has no setting for that).
+ * No custom CSS here: our own views use Tailwind classes directly; @theme is the Tailwind config.
+ * The header menu is centred with Tailwind classes in resources/views/vendor/filament-panels/livewire/topbar.blade.php.
  */
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Portal/**/*';
 @source '../../../../app/Providers/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/portal/**/*';
+@source '../../../../resources/views/vendor/filament-panels/**/*';
 
 @theme {
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
@@ -22,26 +23,4 @@
     --color-klever-tint: #cdcdcd;   /* light grey (sidebar text) */
     --color-klever-bg: #ffffff;     /* main background */
     --color-klever-text: #050b20;   /* primary text */
-}
-
-/* top navigation (menu in the header bar, centred): one line on small laptops; icons only from xl up */
-.fi-topbar-start {
-    @apply lg:me-2;
-}
-
-.fi-topbar-nav-groups {
-    @apply lg:mx-auto lg:flex-nowrap lg:gap-x-1 xl:gap-x-2;
-}
-
-/* menu centred between the logo and the search box (the right-hand group no longer pushes itself over) */
-.fi-topbar-end {
-    @apply lg:ms-0;
-}
-
-.fi-topbar-item-btn {
-    @apply whitespace-nowrap lg:px-2.5;
-}
-
-.fi-topbar-item-btn > .fi-icon:not(:last-child) {
-    @apply lg:max-xl:hidden;
 }
