@@ -11,6 +11,13 @@ return [
         'email' => 'info@lookintyre.com',
     ],
 
+    // Social links in the website footer and on Contact Us (only these three are shown).
+    'social' => [
+        'facebook' => 'https://www.facebook.com/p/Look-In-Tyres-Auto-Accessories-TrLLC-100063500014893/',
+        'instagram' => 'https://www.instagram.com/look_intyre/',
+        'linkedin' => 'https://www.linkedin.com/company/lookintyre/',
+    ],
+
     // "Sales enquiry" card on the customer dashboard: [label, number shown, WhatsApp number]
     'sales_enquiry' => [
         'phones' => [

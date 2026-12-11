@@ -135,8 +135,8 @@
                 <div class="mt-auto pt-9">
                     <p class="font-heading text-lg font-semibold">Follow us</p>
                     <ul class="mt-3 flex gap-3">
-                        @foreach (['fi-brands-facebook' => 'Facebook', 'fi-brands-twitter' => 'Twitter', 'fi-brands-instagram' => 'Instagram', 'fi-brands-linkedin' => 'LinkedIn'] as $iconClass => $network)
-                            <li><a href="#" aria-label="{{ $network }}" class="grid size-11 place-items-center rounded-full bg-white/10 text-lg ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:bg-orange"><i class="fi {{ $iconClass }}" aria-hidden="true"></i></a></li>
+                        @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn'] as $key => $network)
+                            <li><a href="{{ config('site.social.'.$key) }}" target="_blank" rel="noopener" aria-label="{{ $network }}" class="grid size-11 place-items-center rounded-full bg-white/10 text-lg ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:bg-orange"><i class="fi fi-brands-{{ $key }}" aria-hidden="true"></i></a></li>
                         @endforeach
                     </ul>
                 </div>
