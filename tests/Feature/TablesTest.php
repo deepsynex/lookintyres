@@ -102,6 +102,7 @@ it('really reverses the order when sorting', function () {
     $p = fn (string $code) => Product::query()->where('code', $code)->firstOrFail();
     Livewire::actingAs(superAdmin())->test(FeedProducts::class)
         ->filterTable('store', ['001'])
+        ->toggleAllTableColumns() // store columns are unticked by default
         ->sortTable('store_001')->assertCanSeeTableRecords([$p('A5'), $p('A1')], inOrder: true)  // 1 before 4
         ->sortTable('store_001', 'desc')->assertCanSeeTableRecords([$p('A1'), $p('A5')], inOrder: true);
 });

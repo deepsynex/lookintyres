@@ -77,6 +77,12 @@ class FeedProducts extends Page implements HasTable
         return array_values(array_filter(Product::dataKeys(), fn ($k) => ! in_array($k, $hidden, true)));
     }
 
+    /** New key: column choices saved before the store columns became unticked by default are not reused. */
+    public function getTableColumnsSessionKey(): string
+    {
+        return $this->getTableSessionKey('columns_v2');
+    }
+
     public function table(Table $table): Table
     {
         $stores = Product::storeCodes();
