@@ -16,6 +16,7 @@ use App\Models\StockReservation;
 use App\Support\Cart;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -41,6 +42,20 @@ it('shows Discount on the order page only when the order has a discount', functi
     $this->order->update(['discount_amount' => 50]);
     expect($this->order->fresh()->hasDiscount())->toBeTrue();
     $this->actingAs(superAdmin())->get($url)->assertOk()->assertSee('Discount')->assertSee('AED 50.00');
+});
+
+it('shows each line\'s Row total in the items table, with or without a discount', function () {
+    $url = OrderResource::getUrl('view', ['record' => $this->order]);
+    $items = fn () => Str::between($this->actingAs(superAdmin())->get($url)->assertOk()->getContent(), 'Items ordered', 'Order total');
+
+    $line = $this->order->items()->first();
+    $line->update(['line_total' => 1234.56]); // a value no other cell has
+    expect($items())->toContain('AED 1,234.56');
+
+    // with a discount the Discount column comes in and Row total still has its value
+    $line->update(['discount_amount' => 50, 'line_total' => 700]);
+    $this->order->update(['discount_amount' => 50]);
+    expect($items())->toContain('AED 50.00')->toContain('AED 700.00');
 });
 
 it('saves which price each line was charged at', function () {

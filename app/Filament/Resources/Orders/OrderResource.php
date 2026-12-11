@@ -169,7 +169,7 @@ class OrderResource extends Resource
         return $schema->columns(1)->components([
             Section::make('Order & account information')->contained(false)->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
-                    Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()
+                    Section::make(fn (Order $r) => 'Order # '.$r->order_number)->key('orderInfo')->compact()->dense()
                         ->headerActions([self::editOrderInfoAction()])->schema([
                             $row('order_date', 'Order date')->dateTime(DisplayDate::DATETIME_SECONDS),
                             $row('order_status', 'Order status')->badge()->formatStateUsing(fn ($state) => Str::headline($state))->color(fn ($state) => self::statusColor($state)),
@@ -179,7 +179,7 @@ class OrderResource extends Resource
                             $row('customer_notes', 'Customer notes')->placeholder('—'),
                             $row('internal_notes', 'Internal notes')->placeholder('—')->helperText('Only admins see this.'),
                         ]),
-                    Section::make('Account information')->compact()->schema([
+                    Section::make('Account information')->compact()->dense()->schema([
                         $row('placedBy.name', 'Customer name')->placeholder('—'),
                         $row('placedBy.email', 'Email')->placeholder('—')->copyable()
                             ->url(fn (Order $r) => $r->placedBy ? 'mailto:'.$r->placedBy->email : null),
@@ -304,7 +304,7 @@ class OrderResource extends Resource
                     $record->hasDiscount() ? TableColumn::make('Discount')->alignment('end') : null, // only when the order has a discount
                     TableColumn::make('Row total')->alignment('end'),
                 ])))
-                ->schema(array_values(array_filter([
+                ->schema(fn (Order $record) => array_values(array_filter([
                     TextEntry::make('product_name')->weight('medium')
                         ->belowContent(fn ($record) => ProductBrowser::size($record->product_name) ? 'Size: '.ProductBrowser::size($record->product_name) : null),
                     TextEntry::make('sku')->fontFamily('mono')->formatStateUsing(fn ($state) => '#'.$state),
@@ -318,8 +318,8 @@ class OrderResource extends Resource
                     TextEntry::make('line_subtotal')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('tax_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd(),
                     TextEntry::make('tax_percent')->formatStateUsing(fn ($state) => rtrim(rtrim((string) $state, '0'), '.').'%')->alignEnd(),
-                    TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd()
-                        ->visible(fn (OrderItem $record) => (bool) $record->order?->hasDiscount()),
+                    // only with the Discount column: a hidden entry still takes a cell and pushes Row total out
+                    $record->hasDiscount() ? TextEntry::make('discount_amount')->formatStateUsing(fn ($state) => self::money($state))->alignEnd() : null,
                     TextEntry::make('line_total')->formatStateUsing(fn ($state) => self::money($state))->weight('bold')->alignEnd(),
                 ]))),
         ]);
