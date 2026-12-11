@@ -2,7 +2,7 @@
 <x-filament-panels::page>
     @php($summary = $this->summary())
     <form wire:submit="placeOrder" class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] xl:gap-14">
-        <div class="lit-checkout min-w-0">
+        <div class="min-w-0">
             {{ $this->form }}
         </div>
 

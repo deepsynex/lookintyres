@@ -81,10 +81,8 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // filters on one row in the table's top bar, next to search (theme.css .lit-inline-filters);
-            // a table with its own extraAttributes (the Shop) keeps its own filter bar
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->extraAttributes(['class' => 'lit-inline-filters']));
+            // filters shown above the table (Filament's own layout)
+            ->filtersLayout(FiltersLayout::AboveContent));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema

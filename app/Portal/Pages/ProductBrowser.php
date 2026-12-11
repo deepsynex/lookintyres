@@ -237,7 +237,6 @@ class ProductBrowser extends Page implements HasTable
                     $this->qty[$record['ITCODE']] = max(1, (int) $state);
                 })
                 ->selectablePlaceholder(false)
-                ->extraAttributes(['class' => 'lit-qty']) // narrow dropdown (theme.css)
                 ->disabled(fn (array $record) => ! $this->canOrder($record)),
         ];
     }
@@ -306,8 +305,7 @@ class ProductBrowser extends Page implements HasTable
     {
         return $table->searchable(false) // the keyword box in the filter bar is the search
             ->filtersLayout(FiltersLayout::AboveContent)
-            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6]) // one row on wide screens (widths: theme.css .lit-pb-filters)
-            ->extraAttributes(['class' => 'lit-pb-filters']);
+            ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6]); // one row on wide screens
     }
 
     /** @var array<string, array<string, string>>|null filter list values per JSON key (per request) */

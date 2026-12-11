@@ -65,7 +65,7 @@ class Checkout extends Page
         return $schema->statePath('data')->components([
             Section::make('Delivery Details')->schema([
                 // name and mobile side by side on one row; company next to the city
-                Grid::make(['default' => 1, 'md' => 6])->extraAttributes(['class' => 'lit-profile'])->schema([
+                Grid::make(['default' => 1, 'md' => 6])->schema([
                     TextInput::make('delivery_first_name')->label('First Name')->required()->maxLength(60)->columnSpan(['md' => 2]),
                     TextInput::make('delivery_last_name')->label('Last Name')->required()->maxLength(60)->columnSpan(['md' => 2]),
                     PhoneField::make('delivery_mobile')->label('Mobile')->placeholder('Mobile Number eg. +971501234567')->required()->columnSpan(['md' => 2]),
@@ -77,7 +77,7 @@ class Checkout extends Page
                 ]),
             ])->compact()->contained(false),
             Section::make('Additional information')->schema([
-                Grid::make(1)->extraAttributes(['class' => 'lit-profile'])->schema([
+                Grid::make(1)->schema([
                     Textarea::make('customer_notes')->label('Order Notes (optional)')->placeholder('Delivery Instructions')->rows(5)->maxLength(2000),
                 ]),
             ])->compact()->contained(false),

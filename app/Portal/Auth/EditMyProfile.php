@@ -58,7 +58,7 @@ class EditMyProfile extends EditProfile
         $company = fn () => ! $this->isOwner(); // read-only for non-owners
 
         return $schema->inlineLabel(false)->components([ // labels inside the top of each box, as in the design
-            Grid::make(['default' => 1, 'md' => 2])->extraAttributes(['class' => 'lit-profile'])->schema([
+            Grid::make(['default' => 1, 'md' => 2])->schema([
                 TextInput::make('first_name')->label('First Name')->required()->maxLength(100),
                 TextInput::make('last_name')->label('Last Name')->required()->maxLength(100),
 
