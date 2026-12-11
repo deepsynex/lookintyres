@@ -78,7 +78,7 @@ class CompaniesTable
                 Filter::make('never_called')->label('Never called the API')->toggle()->query(fn (Builder $query) => $query->whereNull('api_key_last_used_at')),
             ])
             ->filtersLayout(FiltersLayout::AboveContent) // filters shown above the table, not behind the filter button
-            ->filtersFormColumns(['md' => 3, 'xl' => 6])
+            ->filtersFormColumns(['md' => 3, 'lg' => 4, 'xl' => 6, '2xl' => 8]) // narrower boxes on wide screens
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');
