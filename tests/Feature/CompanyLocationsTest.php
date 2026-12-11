@@ -44,6 +44,24 @@ it('saves the locations from the company form, listing every location', function
     expect($this->company->refresh()->allowed_locations)->toBeNull();
 });
 
+it('opens with nothing ticked when every store is ticked (= all stores), and keeps a real choice', function () {
+    $stores = array_map('strval', array_keys(\App\Filament\Resources\Companies\Schemas\CompanyForm::locationOptions()));
+    $lw = fn () => Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()]);
+
+    $this->company->update(['allowed_locations' => $stores, 'store_max_qty' => ['001' => 5]]);
+    $lw()->assertSchemaStateSet(['store_access.001' => ['on' => false, 'max' => 5]]);
+    foreach ($stores as $store) {
+        $lw()->assertSchemaStateSet(["store_access.$store.on" => false]);
+    }
+    // saving it untouched stores "all stores" and keeps the max qty
+    $lw()->call('save')->assertHasNoFormErrors();
+    expect($this->company->refresh()->allowed_locations)->toBeNull()->and($this->company->store_max_qty)->toBe(['001' => 5]);
+
+    // some stores ticked: a real choice, shown as it is
+    $this->company->update(['allowed_locations' => ['002', '003']]);
+    $lw()->assertSchemaStateSet(['store_access.002.on' => true, 'store_access.003.on' => true]);
+});
+
 it('has no stores or price on the user forms any more', function () {
     Livewire::actingAs(superAdmin())->test(UsersRelationManager::class, ['ownerRecord' => $this->company, 'pageClass' => EditCompany::class])
         ->mountAction(TestAction::make('edit')->table($this->user))

@@ -31,14 +31,36 @@ class EditCompany extends EditRecord
         ];
     }
 
-    /** Shop tab: the stores ticked and max qty per store, as the form's store_access rows. */
+    /**
+     * Shop tab: the stores ticked and max qty per store, as the form's store_access rows. Every store
+     * ticked means the same as none ticked (all stores), so it opens with none ticked; saving it then
+     * stores "all stores" (stores added to the feed later are included too).
+     */
     protected function mutateFormDataBeforeFill(array $data): array
     {
         /** @var Company $record */
         $record = $this->record;
-        $data['store_access'] = $record->store_access;
+        $data['store_access'] = self::untickWhenAll($record->store_access, array_map('strval', array_keys(CompanyForm::locationOptions())));
 
         return $data;
+    }
+
+    /**
+     * @param  array<string, array{on: bool, max: ?int}>  $rows
+     * @param  list<string>  $stores  every store in the feed
+     * @return array<string, array{on: bool, max: ?int}>
+     */
+    public static function untickWhenAll(array $rows, array $stores): array
+    {
+        $ticked = array_keys(array_filter($rows, fn ($row) => ! empty($row['on'])));
+        if ($stores === [] || array_diff($stores, array_map('strval', $ticked)) !== []) {
+            return $rows; // some store is not ticked: a real choice, keep it
+        }
+        foreach ($rows as $store => $row) {
+            $rows[$store]['on'] = false;
+        }
+
+        return $rows;
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
