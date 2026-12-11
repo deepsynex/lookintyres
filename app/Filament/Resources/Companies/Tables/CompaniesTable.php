@@ -11,6 +11,7 @@ use App\Support\UserTime;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -76,7 +77,8 @@ class CompaniesTable
                 Standard::dateRange('api_key_last_used_at', 'Last API call'),
                 Filter::make('never_called')->label('Never called the API')->toggle()->query(fn (Builder $query) => $query->whereNull('api_key_last_used_at')),
             ])
-            ->filtersFormColumns(3)
+            ->filtersLayout(FiltersLayout::AboveContent) // filters shown above the table, not behind the filter button
+            ->filtersFormColumns(['md' => 3, 'xl' => 6])
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');
