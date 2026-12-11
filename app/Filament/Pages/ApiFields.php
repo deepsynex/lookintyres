@@ -47,11 +47,6 @@ class ApiFields extends Page implements HasTable
         return AdminAccess::allows(static::class);
     }
 
-    public function getSubheading(): ?string
-    {
-        return 'Every key of the product file, as the API returns it. Filter or sort on any key by its own name (filter[WPRICE][gte]=500, sort=-WPRICE); a short name works too. Nothing here is stored in the database.';
-    }
-
     private function rows(?array $filters, ?string $search, ?string $sortColumn, ?string $sortDirection): array
     {
         $group = $filters['group']['value'] ?? null;

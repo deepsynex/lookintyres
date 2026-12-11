@@ -10,7 +10,6 @@ use App\Support\UserTime;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -75,8 +74,6 @@ class CompaniesTable
                     default => $query,
                 }),
             ])
-            ->filtersLayout(FiltersLayout::AboveContent) // filters shown above the table, not behind the filter button
-            ->filtersFormColumns(['md' => 2, 'lg' => 4, 'xl' => 8]) // 8 filters: one row on laptops and up
             ->recordActions(Standard::recordActions())
             ->toolbarActions(Standard::bulkActions())
             ->defaultSort('company_name');

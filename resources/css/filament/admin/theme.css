@@ -111,6 +111,55 @@
     @apply lg:max-xl:hidden;
 }
 
+/* every table (AppServiceProvider): filters on one row in the table's top bar, next to search and the
+   column button; no "Filters" heading, Reset at the end of the row. Phones keep the stacked layout. */
+.lit-inline-filters .fi-ta-header-ctn:has(> .fi-ta-filters-above-content-ctn) {
+    @apply md:flex md:flex-wrap md:items-end md:border-b md:border-gray-200 md:dark:border-white/10;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn {
+    @apply md:min-w-0 md:flex-1 md:border-b-0 md:py-3;
+}
+
+/* the table's own heading / Export / Import buttons keep a full row above the filters */
+.lit-inline-filters .fi-ta-header-ctn:has(> .fi-ta-filters-above-content-ctn) > .fi-ta-header {
+    @apply md:basis-full;
+}
+
+.lit-inline-filters .fi-ta-header-ctn:has(> .fi-ta-filters-above-content-ctn) > .fi-ta-header-toolbar {
+    @apply md:ms-auto md:border-b-0;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters {
+    @apply md:flex md:flex-wrap md:items-end md:gap-x-3 md:gap-y-2;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters-heading {
+    @apply hidden;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters-header {
+    @apply md:order-last md:shrink-0 md:pb-2;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters > .fi-grid {
+    @apply md:flex md:min-w-0 md:flex-1 md:flex-wrap md:items-end md:gap-3;
+}
+
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters > .fi-grid > .fi-grid-col {
+    @apply md:w-44;
+}
+
+/* from / until date pairs: room for two date boxes */
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters > .fi-grid > .fi-grid-col:has(.fi-fo-date-time-picker) {
+    @apply md:w-80;
+}
+
+/* on / off switches: only as wide as the switch and its label */
+.lit-inline-filters .fi-ta-filters-above-content-ctn .fi-ta-filters > .fi-grid > .fi-grid-col:has(.fi-fo-toggle) {
+    @apply md:w-auto md:pb-2;
+}
+
 /* login screens */
 .fi-simple-layout {
     @apply bg-linear-to-br from-klever-navy via-klever-blue to-klever-dark;
@@ -294,4 +343,34 @@
 /* (Filament gives select columns min-w-48) */
 .fi-ta-select.lit-qty {
     @apply w-24 min-w-24 max-w-24;
+}
+
+/* certificate uploads (TRN, VAT, trade license: app/Filament/Support/CompanyDocuments.php) look like a normal
+   file input: a "Choose file" button then the label, on one line, instead of FilePond's big drop box */
+.lit-file-input .filepond--root {
+    @apply mb-0 text-sm;
+}
+
+.lit-file-input .filepond--panel-root {
+    @apply rounded-lg bg-white ring-1 ring-gray-300 dark:bg-white/5 dark:ring-white/15;
+}
+
+.lit-file-input .filepond--drop-label {
+    @apply min-h-10 justify-start;
+}
+
+.lit-file-input .filepond--drop-label label {
+    @apply flex w-full cursor-pointer items-center gap-3 px-1.5 py-1.5 text-start text-sm text-gray-600 dark:text-gray-300;
+}
+
+.lit-file-input .filepond--label-action.lit-file-btn {
+    @apply shrink-0 rounded-md bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800 no-underline ring-1 ring-gray-300 hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:ring-white/20;
+}
+
+.lit-file-input .lit-file-hint {
+    @apply min-w-0 truncate;
+}
+
+.lit-file-input .lit-file-note {
+    @apply text-xs text-gray-400;
 }
