@@ -14,9 +14,9 @@
 
 {{-- ============================== HEADER ============================== --}}
 <header class="sticky top-0 z-50 bg-white shadow-[0_2px_18px_rgb(0_0_0/0.08)]">
-    <div class="mx-auto flex h-[84px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 sm:h-[84px] sm:gap-6 px-4 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="Look In Tyres — home">
-            <img src="/images/logo.png" alt="Look In Tyres" class="h-[75px] w-auto pt-[3px]">
+            <img src="/images/logo.png" alt="Look In Tyres" class="h-10 w-auto sm:h-[75px] sm:pt-[3px]">
         </a>
 
         <nav class="hidden items-center gap-8 text-[15px] font-medium text-ink lg:flex" aria-label="Main">
@@ -30,7 +30,7 @@
         </nav>
 
         <div class="flex items-center gap-3">
-            <a href="/product-browser" class="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
+            <a href="/product-browser" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-black px-3 py-2 text-sm sm:py-2.5 font-semibold text-white shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:bg-navy-light sm:px-5">
                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.12a7.5 7.5 0 0 1 15 0A17.93 17.93 0 0 1 12 21.75c-2.68 0-5.22-.58-7.5-1.63Z"/></svg>
                 Dealer Portal
             </a>
