@@ -28,6 +28,8 @@ function useTestFeed(?string $product = null, ?string $stock = null): void
         'feed.work_dir' => 'feed-work-test',
         'feed.cache_dir' => 'feed-cache-test',
         'feed.db_cache_dir' => 'feed-db-cache-test',
+        'feed.api.url' => null, // FTP-file mode unless a test turns the API on
+        'feed.api.token' => null,
     ]);
     foreach (['feed-test', 'feed-work-test', 'feed-cache-test', 'feed-db-cache-test'] as $d) {
         File::deleteDirectory(storage_path("app/private/$d"));

@@ -26,6 +26,8 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="api_test"/>
+        <env name="FEED_API_URL" value=""/>
+        <env name="FEED_API_TOKEN" value=""/>
         <env name="FEED_SNAPSHOT_FORMAT" value="serialize"/>
         <env name="FEED_STABLE_SECONDS" value="60"/>
         <env name="DB_URL" value=""/>

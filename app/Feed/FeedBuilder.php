@@ -29,7 +29,7 @@ class FeedBuilder
 
     private const RANGE_KEYS = ['WEBPRICE', 'FITTPRICE', 'SPRICE', 'SPRICE1', 'RATE', 'WAVRG', 'PERC'];
 
-    public function __construct(private readonly SnapshotStore $store, private readonly FeedRepository $repo) {}
+    public function __construct(private readonly SnapshotStore $store, private readonly FeedRepository $repo, private readonly FeedApiSource $api) {}
 
     /** Product file from .env FEED_PRODUCT_PATH (absolute, or relative to storage/app/private). */
     public function productPath(): string
@@ -82,6 +82,16 @@ class FeedBuilder
         @set_time_limit(300);
         $pFile = $this->productPath();
         $sFile = $this->stockPath();
+
+        // 0. ERP API as the source: download both tables into the two files first (a file is only
+        //    replaced when every page arrived and its content changed), then build from them as usual
+        $fromApi = $this->api->enabled();
+        if ($fromApi) {
+            $fetch = $this->api->fetch($pFile, $sFile);
+            if ($fetch['status'] === 'failed') {
+                return $this->once('api:'.$fetch['message'], 'failed', $fetch['message'], [], $userId);
+            }
+        }
         clearstatcache();
 
         if (! is_file($pFile) || ! is_file($sFile)) {
@@ -113,7 +123,8 @@ class FeedBuilder
 
         // 2. stability: size + mtime unchanged for N seconds (across cron runs). Files last written more
         //    than N seconds ago are finished already, so they build on this run (no extra 5-minute wait).
-        $settled = now()->timestamp - max($sig['p_mtime'], $sig['s_mtime']) >= (int) config('feed.stable_seconds');
+        //    Files saved from the API are complete already (written in full, then renamed into place).
+        $settled = $fromApi || now()->timestamp - max($sig['p_mtime'], $sig['s_mtime']) >= (int) config('feed.stable_seconds');
         if (! $force && ! $settled) {
             if (($state['pending']['key'] ?? null) !== $sig['key']) {
                 $this->saveState(['pending' => ['key' => $sig['key'], 'since' => now()->timestamp]] + $state);

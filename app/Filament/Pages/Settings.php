@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Feed\FeedApiSource;
 use App\Feed\FeedBuilder;
 use App\Filament\Support\PhoneField;
 use App\Filament\Support\Standard;
@@ -58,6 +59,10 @@ class Settings extends Page
                 TextInput::make('db_quota_mb')->label('Database quota (MB)')->numeric()->minValue(100)->helperText('Dashboard warns at 70%.'),
             ]),
             Section::make('Feed')->columns(2)->schema([
+                TextEntry::make('feed_source')->label('Feed source')->columnSpanFull()
+                    ->state(fn () => app(FeedApiSource::class)->enabled()
+                        ? 'ERP API ('.e(app(FeedApiSource::class)->describe()).'), downloaded into the two files below at every build'
+                        : 'Files uploaded by FTP (set FEED_API_URL and FEED_API_TOKEN in .env to use the ERP API)'),
                 TextEntry::make('feed_product_file')->label('Product file (.env FEED_PRODUCT_PATH)')
                     ->state(fn () => self::feedFileInfo(app(FeedBuilder::class)->productPath()))->html(),
                 TextEntry::make('feed_stock_file')->label('Stock file (.env FEED_STOCK_PATH)')

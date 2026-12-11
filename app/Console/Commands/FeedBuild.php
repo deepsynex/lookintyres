@@ -9,7 +9,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('feed:build {--force : Skip change detection and the upload-stability wait} {--accept-drop : Accept the file even if its row count dropped more than the safety threshold}')]
-#[Description('Build the item feed snapshot from the FTP JSON files (runs every 5 minutes at :02, :07 …; identical re-uploads are skipped)')]
+#[Description('Build the item feed snapshot from the ERP API (FEED_API_URL) or the FTP JSON files (runs every 5 minutes at :02, :07 …; unchanged data is skipped)')]
 class FeedBuild extends Command
 {
     public function handle(FeedBuilder $builder): int

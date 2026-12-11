@@ -4,7 +4,10 @@
 |--------------------------------------------------------------------------
 | Item feed (PLAN §3)
 |--------------------------------------------------------------------------
-| Upload the product + stock JSON files (FTP), put their paths in .env
+| With FEED_API_URL + FEED_API_TOKEN in .env, every build first downloads the
+| product table (ITMAST) and the stock table (ITSTK) from the ERP API into the
+| two files below, then builds from them (see 'api'). Without them:
+| upload the product + stock JSON files (FTP), put their paths in .env
 | (FEED_PRODUCT_PATH / FEED_STOCK_PATH) and the feed is built from them:
 | automatically by `php artisan feed:build` (scheduler, every 5 minutes) or at
 | once with Admin → Feed builds → Rebuild now.
@@ -17,6 +20,20 @@ return [
 
     'product_path' => env('FEED_PRODUCT_PATH', 'feed/product-tire-wisdom.json'),
     'stock_path' => env('FEED_STOCK_PATH', 'feed/stock-tire-wisdom.json'),
+
+    // ERP API as the feed source (App\Feed\FeedApiSource): GET {url}/{table}?{query}&_limit=&_page=
+    // with the Bearer token, every page, saved as the two files above. Empty url or token = FTP files.
+    'api' => [
+        'url' => env('FEED_API_URL'),     // https://lookintyre.klever.ae/api/data
+        'token' => env('FEED_API_TOKEN'), // .env only, never in git
+        'product_table' => env('FEED_API_PRODUCT_TABLE', 'ITMAST'),
+        'product_query' => env('FEED_API_PRODUCT_QUERY', 'ITGRP=TYRE'), // tyres only; empty = every item group
+        'stock_table' => env('FEED_API_STOCK_TABLE', 'ITSTK'),
+        'stock_query' => env('FEED_API_STOCK_QUERY', ''),
+        'page_size' => (int) env('FEED_API_PAGE_SIZE', 2000), // rows per page (the API allows up to 5000)
+        'timeout' => (int) env('FEED_API_TIMEOUT', 120),     // seconds per page
+        'retry_ms' => 2000,                                    // wait between tries (lost connection, server error)
+    ],
 
     // Private working folders (never web-accessible).
     'work_dir' => 'feed-work',
