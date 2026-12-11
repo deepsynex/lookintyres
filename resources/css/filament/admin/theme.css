@@ -150,11 +150,21 @@
 
 /* Customer portal "Edit My Profile": each field in a rounded box with its label inside (design mock-up) */
 .lit-profile .fi-fo-field {
-    @apply gap-1 rounded-xl border border-gray-300 bg-white px-4 pb-2 pt-2.5 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
+    @apply gap-0 rounded-lg border border-gray-300 bg-white px-3 pb-0.5 pt-1.5 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
 }
 
 .lit-profile .fi-fo-field-label-content {
-    @apply font-normal text-gray-500 dark:text-gray-400;
+    @apply text-xs font-normal text-gray-500 dark:text-gray-400;
+}
+
+/* compact boxes: slim inputs inside */
+.lit-profile .fi-fo-field .fi-input {
+    @apply py-1;
+}
+
+.lit-profile .fi-fo-field .fi-select-input-btn,
+.lit-profile .fi-fo-field .fi-select-input div[x-ref='select'] {
+    @apply min-h-8 py-1 ps-0;
 }
 
 .lit-profile .fi-fo-field .fi-input-wrp {
@@ -168,7 +178,7 @@
 
 /* number + its certificate upload in ONE box (TRN, VAT number, trade license): number left, upload right */
 .lit-profile .lit-doc-pair {
-    @apply items-center gap-x-3 gap-y-2 rounded-xl border border-gray-300 bg-white pe-2 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
+    @apply items-center gap-x-3 gap-y-2 rounded-lg border border-gray-300 bg-white pe-2 focus-within:border-primary-600 dark:border-white/15 dark:bg-white/5;
 }
 
 .lit-profile .lit-doc-pair .fi-fo-field {

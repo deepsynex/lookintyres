@@ -62,7 +62,7 @@ final class CompanyDocuments
             ->disk(self::DISK)->directory(self::DIRECTORY)->visibility('private')
             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(5120) // KB
-            ->panelLayout('integrated')
+            ->previewable(false) // the normal upload: the file shows as a name / size bar, no big image preview
             ->downloadable()->openable()
             ->visible(fn (Get $get) => filled($get($numberField)))
             ->disabled($disabled);
