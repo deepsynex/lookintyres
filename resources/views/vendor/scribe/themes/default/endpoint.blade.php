@@ -27,7 +27,7 @@
             @endforeach
 
             @if($endpoint->metadata->description)
-                <div class="prose-klever mt-5 text-[15px]">{!! Parsedown::instance()->text($endpoint->metadata->description) !!}</div>
+                <div class="@{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]">{!! Parsedown::instance()->text($endpoint->metadata->description) !!}</div>
             @endif
 
             <form id="form-{{ $id }}" data-method="{{ $endpoint->httpMethods[0] }}"

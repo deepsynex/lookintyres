@@ -2,7 +2,7 @@
     <section class="mt-16">
         <h1 id="{!! Str::slug($group['name']) !!}" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">{!! $group['name'] !!}</h1>
         @if($group['description'])
-            <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400">{!! Parsedown::instance()->text($group['description']) !!}</div>
+            <div class="@{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400">{!! Parsedown::instance()->text($group['description']) !!}</div>
         @endif
 
         <div class="mt-6 space-y-8">

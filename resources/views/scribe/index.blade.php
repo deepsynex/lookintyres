@@ -22,7 +22,7 @@
     <script src="{{ asset("/vendor/scribe/js/tryitout-5.11.0.js") }}" defer></script>
 </head>
 
-<body class="h-full bg-paper font-sans text-body antialiased dark:bg-slate-950 dark:text-slate-300"
+<body class="h-full bg-paper font-sans text-body antialiased dark:bg-slate-950 dark:text-slate-300 [&_.hljs]:bg-transparent [&_.hljs]:text-slate-100 [&_.hljs-string]:text-emerald-300 [&_.hljs-number]:text-orange [&_.hljs-literal]:text-orange [&_.hljs-attr]:text-sky-300 [&_.hljs-property]:text-sky-300 [&_.hljs-keyword]:text-violet-300 [&_.hljs-built\_in]:text-violet-300 [&_.hljs-meta]:text-violet-300 [&_.hljs-comment]:text-slate-500 [&_.hljs-comment]:italic [&_.hljs-variable]:text-amber-200 [&_.hljs-params]:text-amber-200 [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label[for]]:cursor-pointer [&_input[type=radio]:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
       data-languages="[&quot;bash&quot;,&quot;javascript&quot;,&quot;php&quot;,&quot;python&quot;]">
 
 
@@ -253,7 +253,7 @@
             </div>
         </div>
 
-        <article class="prose-klever rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">
+        <article class="{{ \App\Support\DocsStyle::PROSE }} rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">
             <h1 id="introduction">Introduction</h1>
 <p>Read-only tyre catalogue, prices and stock, refreshed about every 30 minutes.</p>
 <aside>
@@ -467,7 +467,7 @@ the current file matches nothing.</p>
 
         <section class="mt-16">
         <h1 id="products" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Every item is returned <strong>exactly as in the product JSON file</strong>: all keys,
+                    <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Every item is returned <strong>exactly as in the product JSON file</strong>: all keys,
 with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRND</code>, <code>WPRICE</code>, …) and values.</p></div>
         
         <div class="mt-6 space-y-8">
@@ -487,7 +487,7 @@ with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRN
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
 (brand, price, size, …), in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
 Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
 Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.</p></div>
@@ -557,7 +557,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">BR</code></p>
         
                                 <input type="text"                    name="filter[brand]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -569,7 +569,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2014-2016</code></p>
         
                                 <input type="text"                    name="filter[year]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -581,7 +581,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">300</code></p>
         
                                 <input type="number" step="any"                   name="filter[price][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -593,7 +593,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1000</code></p>
         
                                 <input type="number" step="any"                   name="filter[price][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -605,7 +605,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">true</code></p>
         
                                 <div class="mt-2 flex gap-4 text-sm">
@@ -624,7 +624,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">10-20</code></p>
         
                                 <input type="text"                    name="filter[stock]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -636,7 +636,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">205/55R16</code></p>
         
                                 <input type="text"                    name="filter[size]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -648,7 +648,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002,003</code></p>
         
                                 <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -660,7 +660,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">turanza 205</code></p>
         
                                 <input type="text"                    name="search" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -672,7 +672,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">-price,brand</code></p>
         
                                 <input type="text"                    name="sort" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -684,7 +684,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">ITCODE,ITDESC,ITBRND,STOCK</code></p>
         
                                 <input type="text"                    name="fields" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -696,7 +696,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -708,7 +708,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products"
@@ -1101,7 +1101,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/products/{itemCode}</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
             
             <form id="form-GETapi-v1-products--itemCode-" data-method="GET"
                   data-path="api/v1/products/{itemCode}"
@@ -1178,7 +1178,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
         
                                 <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-products--itemCode-"
@@ -1309,7 +1309,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     </section>
     <section class="mt-16">
         <h1 id="stock" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
+                    <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
 Negative quantities are sent as they are.</p></div>
         
         <div class="mt-6 space-y-8">
@@ -1395,7 +1395,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001,00002</code></p>
         
                                 <input type="text"                    name="filter[item_code]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -1407,7 +1407,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002</code></p>
         
                                 <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -1419,7 +1419,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="filter[quantity][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -1431,7 +1431,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="filter[quantity][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -1443,7 +1443,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -1455,7 +1455,7 @@ Negative quantities are sent as they are.</p></div>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock"
@@ -3610,7 +3610,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
         
                                 <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-stock--itemCode-"
@@ -3759,7 +3759,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/filters</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p><strong>Lists the available options; it does not filter products.</strong> Distinct values with counts for brand codes,
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p><strong>Lists the available options; it does not filter products.</strong> Distinct values with counts for brand codes,
 origin, sizes, offer and warehouse, plus min/max for number fields, for your dropdowns or a tyre finder.
 Do the actual filtering on <code>GET /products</code>.</p></div>
             
@@ -7108,7 +7108,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/me</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Your company, the API version, and the field names you can filter and sort on (<code>key</code>).</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Your company, the API version, and the field names you can filter and sort on (<code>key</code>).</p></div>
             
             <form id="form-GETapi-v1-me" data-method="GET"
                   data-path="api/v1/me"
@@ -7463,7 +7463,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/me/usage</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Your own call statistics per day and endpoint.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Your own call statistics per day and endpoint.</p></div>
             
             <form id="form-GETapi-v1-me-usage" data-method="GET"
                   data-path="api/v1/me/usage"
@@ -7530,7 +7530,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">from</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date Start date (YYYY-MM-DD). Defaults to 30 days ago.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date Start date (YYYY-MM-DD). Defaults to 30 days ago.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2026-11-01</code></p>
         
                                 <input type="text"                    name="from" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
@@ -7542,7 +7542,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">to</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date End date (YYYY-MM-DD). Defaults to today.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date End date (YYYY-MM-DD). Defaults to today.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2026-11-13</code></p>
         
                                 <input type="text"                    name="to" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v1-me-usage"
@@ -7701,7 +7701,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/feed/status</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>When the feed was last updated and how many items it holds. The feed updates about every 30 minutes.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>When the feed was last updated and how many items it holds. The feed updates about every 30 minutes.</p></div>
             
             <form id="form-GETapi-v1-feed-status" data-method="GET"
                   data-path="api/v1/feed/status"
@@ -7905,7 +7905,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/changelog</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Customer-facing API changes (Keep a Changelog format), newest first.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Customer-facing API changes (Keep a Changelog format), newest first.</p></div>
             
             <form id="form-GETapi-v1-changelog" data-method="GET"
                   data-path="api/v1/changelog"
@@ -8137,7 +8137,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v1/health</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Public. <code>status</code> is <code>ok</code>, or <code>degraded</code> when the database is unreachable or the feed is older than 90 minutes.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Public. <code>status</code> is <code>ok</code>, or <code>degraded</code> when the database is unreachable or the feed is older than 90 minutes.</p></div>
             
             <form id="form-GETapi-v1-health" data-method="GET"
                   data-path="api/v1/health"
@@ -8310,7 +8310,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     </section>
     <section class="mt-16">
         <h1 id="products-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products (v2)</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>, "above 2014"). Every v1 filter
+                    <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>, "above 2014"). Every v1 filter
 works, incl. <code>filter[year]=2016-2020</code> and the stock filters <code>filter[in_stock]=1</code> and <code>filter[stock]</code> (e.g. <code>filter[stock][gte]=10</code>, <code>filter[stock]=10-20</code>).</p></div>
         
         <div class="mt-6 space-y-8">
@@ -8330,7 +8330,7 @@ works, incl. <code>filter[year]=2016-2020</code> and the stock filters <code>fil
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/products</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>Filtered, sorted, paginated products, each exactly as in the product file. Filters use the field names below
 (brand, price, size, …), in any combination. String fields: exact (<code>filter[brand]=MIC</code>), any-of (<code>filter[brand]=MIC,BR</code>), <code>[not]</code>, <code>[like]</code>, <code>[empty]</code>.
 Number fields: <code>[gt]</code>, <code>[gte]</code>, <code>[lt]</code>, <code>[lte]</code>, <code>[between]=min,max</code>, <code>[empty]</code>.
 Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <code>filter[warehouse]=002,003</code>, <code>filter[size]=205/55R16</code>.</p></div>
@@ -8400,7 +8400,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">BR</code></p>
         
                                 <input type="text"                    name="filter[brand]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8412,7 +8412,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">2014-2016</code></p>
         
                                 <input type="text"                    name="filter[year]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8424,7 +8424,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">300</code></p>
         
                                 <input type="number" step="any"                   name="filter[price][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8436,7 +8436,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1000</code></p>
         
                                 <input type="number" step="any"                   name="filter[price][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8448,7 +8448,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">true</code></p>
         
                                 <div class="mt-2 flex gap-4 text-sm">
@@ -8467,7 +8467,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">10-20</code></p>
         
                                 <input type="text"                    name="filter[stock]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8479,7 +8479,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">205/55R16</code></p>
         
                                 <input type="text"                    name="filter[size]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8491,7 +8491,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002,003</code></p>
         
                                 <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8503,7 +8503,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">turanza 205</code></p>
         
                                 <input type="text"                    name="search" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8515,7 +8515,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">-price,brand</code></p>
         
                                 <input type="text"                    name="sort" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8527,7 +8527,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">ITCODE,ITDESC,ITBRND,STOCK</code></p>
         
                                 <input type="text"                    name="fields" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8539,7 +8539,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8551,7 +8551,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products"
@@ -8944,7 +8944,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <code class="whitespace-nowrap font-mono text-sm font-medium text-slate-800 dark:text-slate-100">/api/v2/products/{itemCode}</code>
                 </div>
             
-                            <div class="prose-klever mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
+                            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-5 text-[15px]"><p>One product exactly as in the product file.</p></div>
             
             <form id="form-GETapi-v2-products--itemCode-" data-method="GET"
                   data-path="api/v2/products/{itemCode}"
@@ -9021,7 +9021,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
         
                                 <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-products--itemCode-"
@@ -9152,7 +9152,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     </section>
     <section class="mt-16">
         <h1 id="stock-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock (v2)</h1>
-                    <div class="prose-klever mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only stock rows of products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>).</p></div>
+                    <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only stock rows of products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>).</p></div>
         
         <div class="mt-6 space-y-8">
                                                                 <section id="stock-v2-GETapi-v2-stock"
@@ -9237,7 +9237,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001,00002</code></p>
         
                                 <input type="text"                    name="filter[item_code]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -9249,7 +9249,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">002</code></p>
         
                                 <input type="text"                    name="filter[warehouse]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -9261,7 +9261,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="filter[quantity][gte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -9273,7 +9273,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="filter[quantity][lte]" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -9285,7 +9285,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">1</code></p>
         
                                 <input type="number" step="any"                   name="page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -9297,7 +9297,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">100</code></p>
         
                                 <input type="number" step="any"                   name="per_page" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock"
@@ -11452,7 +11452,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
-            <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
+            <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">00001</code></p>
         
                                 <input type="text"                    name="item_code" class="hidden mt-2 w-full max-w-sm rounded-lg border-0 bg-white px-3 py-1.5 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-blue dark:bg-white/5 dark:text-white dark:ring-white/15" data-endpoint="GETapi-v2-stock--itemCode-"
@@ -11582,7 +11582,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
 
-                    <article class="prose-klever mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10"><h1 id="api-changelog">API changelog</h1>
+                    <article class="{{ \App\Support\DocsStyle::PROSE }} mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10"><h1 id="api-changelog">API changelog</h1>
 <p>Current API version <strong>1.1.1</strong>, also sent in every response as <code>X-API-Version</code>. Breaking changes only ship in a new major version (a new <code>/v2</code> URL); <code>/v1</code> keeps running for at least 6 months after that.</p>
 <h2 id="111-2026-11-28">1.1.1 (2026-11-28)</h2>
 <p><strong>Removed</strong></p>

@@ -21,7 +21,7 @@
     </div>
 
     @if(trim((string) $description))
-        <div class="prose-klever mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0">{!! Parsedown::instance()->text(trim($description)) !!}</div>
+        <div class="@{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0">{!! Parsedown::instance()->text(trim($description)) !!}</div>
     @endif
     @isset($exampleAsString)
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{{ $exampleAsString }}</code></p>

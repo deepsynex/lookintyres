@@ -5,12 +5,11 @@
  * No custom CSS here: our own views use Tailwind classes directly; @theme is the Tailwind config.
  * The header menu is centred with Tailwind classes in resources/views/vendor/filament-panels/livewire/topbar.blade.php.
  */
-@source '../../../../app/Filament/**/*';
-@source '../../../../app/Portal/**/*';
-@source '../../../../app/Providers/Filament/**/*';
-@source '../../../../resources/views/filament/**/*';
-@source '../../../../resources/views/portal/**/*';
-@source '../../../../resources/views/vendor/filament-panels/**/*';
+/* Tailwind generates every class used anywhere in the app's PHP, views and scripts (npm run dev: on save) */
+@source '../../../../app/**/*.php';
+@source '../../../../resources/views/**/*.blade.php';
+@source '../../../../resources/js/**/*.js';
+@source not '../../../../resources/views/scribe/**';  /* the generated API docs: their own stylesheet (docs.css) */
 
 @theme {
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;

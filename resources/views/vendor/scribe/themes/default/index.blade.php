@@ -34,7 +34,7 @@
 @endif
 </head>
 
-<body class="h-full bg-paper font-sans text-body antialiased dark:bg-slate-950 dark:text-slate-300"
+<body class="h-full bg-paper font-sans text-body antialiased dark:bg-slate-950 dark:text-slate-300 [&_.hljs]:bg-transparent [&_.hljs]:text-slate-100 [&_.hljs-string]:text-emerald-300 [&_.hljs-number]:text-orange [&_.hljs-literal]:text-orange [&_.hljs-attr]:text-sky-300 [&_.hljs-property]:text-sky-300 [&_.hljs-keyword]:text-violet-300 [&_.hljs-built\_in]:text-violet-300 [&_.hljs-meta]:text-violet-300 [&_.hljs-comment]:text-slate-500 [&_.hljs-comment]:italic [&_.hljs-variable]:text-amber-200 [&_.hljs-params]:text-amber-200 [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label[for]]:cursor-pointer [&_input[type=radio]:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
       data-languages="{{ json_encode($languages) }}">
 
 {{-- Top bar --}}
@@ -82,7 +82,7 @@
             </div>
         </div>
 
-        <article class="prose-klever rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">
+        <article class="@{{ \App\Support\DocsStyle::PROSE }} rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">
             {!! $intro !!}
             {!! $auth !!}
         </article>
@@ -90,7 +90,7 @@
         @include("scribe::themes.default.groups")
 
         @if(trim($append))
-            <article class="prose-klever mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">{!! $append !!}</article>
+            <article class="@{{ \App\Support\DocsStyle::PROSE }} mt-10 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10 dark:bg-slate-900 dark:ring-white/10">{!! $append !!}</article>
         @endif
 
         <footer class="mt-16 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">

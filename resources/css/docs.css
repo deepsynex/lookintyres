@@ -1,10 +1,12 @@
-/* Klever API docs (PLAN §9, §15) — Tailwind CSS v4. Replaces Scribe's stylesheet. */
+/* API docs (PLAN §9, §15) — Tailwind CSS v4, replaces Scribe's stylesheet. No custom CSS: Tailwind classes in the views */
+/* (long text: App\Support\DocsStyle::PROSE; code colours and pointer cursor: classes on <body>). */
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
 @source '../views/vendor/scribe/**/*.blade.php';
 @source '../views/scribe/**/*.blade.php';
 @source '../js/docs.js';
+@source '../../app/Support/DocsStyle.php';
 
 @theme {
     --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
@@ -19,52 +21,4 @@
     --color-tint: #cdcdcd;   /* light grey */
     --color-paper: #ffffff;  /* main background */
     --color-body: #3b3b3b;   /* body text */
-}
-
-/* Long-form text from intro.md and endpoint descriptions */
-@utility prose-klever {
-    @apply prose prose-slate max-w-none dark:prose-invert
-        prose-headings:font-heading prose-headings:tracking-tight prose-headings:text-navy dark:prose-headings:text-white
-        prose-h2:mt-12 prose-h2:border-t prose-h2:border-slate-200 prose-h2:pt-10 dark:prose-h2:border-white/10
-        prose-a:text-blue prose-a:no-underline hover:prose-a:underline dark:prose-a:text-sky-300
-        prose-code:rounded prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-medium prose-code:text-navy prose-code:before:content-none prose-code:after:content-none
-        dark:prose-code:bg-white/10 dark:prose-code:text-sky-200
-        prose-pre:rounded-xl prose-pre:bg-ink prose-pre:text-slate-100 prose-pre:ring-1 prose-pre:ring-white/10
-        prose-table:text-sm prose-th:bg-slate-50 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 dark:prose-th:bg-white/5;
-}
-
-/* Scribe's intro uses <aside class="notice"> */
-.prose-klever aside {
-    @apply my-6 rounded-xl border-l-4 border-blue bg-blue/5 px-5 py-4 text-sm text-body dark:bg-sky-400/10 dark:text-slate-200;
-}
-
-/* highlight.js tokens, Klever palette (dark code panels) */
-.hljs {
-    @apply bg-transparent text-slate-100;
-}
-.hljs-string,
-.hljs-attr + .hljs-string { @apply text-emerald-300; }
-.hljs-number,
-.hljs-literal { @apply text-orange; }
-.hljs-attr,
-.hljs-property { @apply text-sky-300; }
-.hljs-keyword,
-.hljs-built_in,
-.hljs-meta { @apply text-violet-300; }
-.hljs-comment { @apply text-slate-500 italic; }
-.hljs-variable,
-.hljs-params { @apply text-amber-200; }
-
-/* every button / clickable control in the docs shows a pointer (Tailwind v4 resets buttons) */
-@layer base {
-    button:not(:disabled),
-    summary,
-    label[for],
-    input[type='radio']:not(:disabled) {
-        @apply cursor-pointer;
-    }
-
-    button:disabled {
-        @apply cursor-not-allowed;
-    }
 }
