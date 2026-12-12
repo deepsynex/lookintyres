@@ -13,7 +13,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Certificate uploads for the company's TRN, VAT number and trade license number.
+ * Certificate uploads for the company's VAT number and trade license number (TRN: stored ones are still shown).
  * Each number and its upload share ONE box: the number on the left, a compact upload on the right
  * that appears once the number is entered. Files go to the PRIVATE disk
  * (storage/app/private/company-documents) and are only reachable through short-lived signed links.
@@ -49,7 +49,7 @@ final class CompanyDocuments
     {
         return Group::make([
             $number,
-            self::upload($number->getName())->visible(true)->extraAttributes(['class' => 'mt-2']),
+            self::upload($number->getName())->visible(true)->extraAttributes(['class' => 'mt-2'], merge: true),
         ]);
     }
 
@@ -58,7 +58,15 @@ final class CompanyDocuments
         [$field, $label] = self::FIELDS[$numberField];
 
         return FileUpload::make($field)->label($label)->hiddenLabel()
-            ->placeholder('Upload '.$label.' (PDF / image, max 5 MB)')
+            // a normal file input: a "Choose file" button, then what to upload, in one compact left-aligned row
+            // (FilePond shows this label as HTML). Tailwind classes only.
+            ->placeholder('<span class="filepond--label-action shrink-0 rounded-md border border-gray-300 bg-gray-50 px-3 py-1 text-sm font-medium text-gray-900 no-underline shadow-xs hover:bg-gray-100">Choose file</span>'
+                .'<span class="min-w-0 truncate text-sm text-gray-500">'.e($label).' <span class="text-xs">(PDF / image, max 5 MB)</span></span>')
+            ->extraAttributes(['class' => implode(' ', [
+                '[&_.filepond--drop-label]:min-h-9 [&_.filepond--drop-label]:justify-start',
+                '[&_.filepond--drop-label_label]:flex [&_.filepond--drop-label_label]:w-full [&_.filepond--drop-label_label]:items-center [&_.filepond--drop-label_label]:gap-3',
+                '[&_.filepond--drop-label_label]:px-1.5 [&_.filepond--drop-label_label]:py-1 [&_.filepond--drop-label_label]:text-start [&_.filepond--drop-label_label]:opacity-100',
+            ])], merge: true)
             ->disk(self::DISK)->directory(self::DIRECTORY)->visibility('private')
             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(5120) // KB
