@@ -30,15 +30,15 @@
                             <div class="flex w-full items-center gap-3 sm:contents">
                             <div class="flex shrink-0 items-center rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/5" role="group" aria-label="Quantity">
                                 <button type="button" x-on:click="q = Math.max(1, (parseInt(q) || 1) - 1)" x-bind:disabled="q <= 1"
-                                        class="grid size-12 place-items-center text-lg font-semibold text-gray-950 disabled:opacity-30 dark:text-white" aria-label="Less">−</button>
+                                        class="grid size-10 place-items-center text-lg sm:size-12 font-semibold text-gray-950 disabled:opacity-30 dark:text-white" aria-label="Less">−</button>
                                 <input type="number" min="1" x-bind:max="max" x-model.number="q" aria-label="Quantity"
                                        class="w-10 border-0 bg-transparent p-0 text-center text-base text-gray-950 [appearance:textfield] focus:ring-0 dark:text-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
                                 <button type="button" x-on:click="q = Math.min(max, (parseInt(q) || 0) + 1)" x-bind:disabled="q >= max"
-                                        class="grid size-12 place-items-center text-lg font-semibold text-gray-950 disabled:opacity-30 dark:text-white" aria-label="More">+</button>
+                                        class="grid size-10 place-items-center text-lg sm:size-12 font-semibold text-gray-950 disabled:opacity-30 dark:text-white" aria-label="More">+</button>
                             </div>
 
-                            <p class="whitespace-nowrap text-sm font-semibold text-gray-950 sm:text-base dark:text-white">
-                                Price : <span x-text="'{{ config('api.currency', 'AED') }} ' + (unit * (parseInt(q) || 0)).toLocaleString('en-US', { minimumFractionDigits: (unit * (parseInt(q) || 0)) % 1 ? 2 : 0, maximumFractionDigits: 2 })">{{ $money($line['unit'] * $line['saved']) }}</span>
+                            <p class="min-w-0 flex-1 text-sm font-semibold text-gray-950 sm:flex-none sm:whitespace-nowrap sm:text-base dark:text-white">
+                                Price : <span class="whitespace-nowrap" x-text="'{{ config('api.currency', 'AED') }} ' + (unit * (parseInt(q) || 0)).toLocaleString('en-US', { minimumFractionDigits: (unit * (parseInt(q) || 0)) % 1 ? 2 : 0, maximumFractionDigits: 2 })">{{ $money($line['unit'] * $line['saved']) }}</span>
                             </p>
 
                             <button type="button" wire:click="removeLine({{ $line['id'] }})" wire:confirm="Remove this item from the cart?"
@@ -53,7 +53,7 @@
 
             </div>
 
-            <aside class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-white/10 dark:bg-white/5">
+            <aside class="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm lg:sticky lg:top-24 dark:border-white/10 dark:bg-white/5">
                 <h2 class="text-xl font-medium text-gray-950 dark:text-white">Cart Totals</h2>
                 <dl class="mt-5 divide-y divide-gray-200 text-[15px] text-gray-950 dark:divide-white/10 dark:text-white">
                     <div class="flex justify-between gap-4 py-3.5"><dt>Items Total (Excl. VAT)</dt><dd class="whitespace-nowrap">{{ $money($t['subtotal']) }}</dd></div>
@@ -61,7 +61,7 @@
                     <div class="flex justify-between gap-4 py-3.5"><dt>Grand Total (Incl.Tax)</dt><dd class="whitespace-nowrap">{{ $money($t['total']) }}</dd></div>
                 </dl>
                 <button type="button" wire:click="proceedToCheckout" wire:loading.attr="disabled" wire:target="proceedToCheckout"
-                        class="mt-4 flex w-full items-center justify-center gap-3 rounded-xl bg-[#FF0000] px-6 py-4 text-base font-medium text-white shadow-sm transition hover:bg-[#d90000] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF0000]/50 disabled:opacity-60">
+                        class="mt-4 flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-xl bg-[#FF0000] px-4 py-4 sm:px-6 text-base font-medium text-white shadow-sm transition hover:bg-[#d90000] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF0000]/50 disabled:opacity-60">
                     Proceed to Checkout
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
                 </button>
