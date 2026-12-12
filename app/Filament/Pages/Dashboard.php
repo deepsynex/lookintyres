@@ -8,28 +8,19 @@ use App\Filament\Widgets\CompanyStats;
 use App\Filament\Widgets\EnquiryStats;
 use App\Filament\Widgets\OrderStats;
 use App\Filament\Widgets\StockHeldStats;
-use App\Models\ApiRequestLog;
-use App\Models\Company;
 use App\Reports\UsageReport;
 use App\Support\AdminAccess;
 use App\Support\DisplayDate;
 use App\Support\UserTime;
 use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard as BaseDashboard;
-use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
-/** Dashboard and reports (PLAN §7). The report export uses the selected filters (§8.2 "Reports"). */
+/** Dashboard and reports (PLAN §7). No filter bar: the API usage widgets and the report cover the last 30 days, every company. */
 class Dashboard extends BaseDashboard
 {
-    use HasFiltersForm;
-
     /**
      * Every widget shows only for the admin users with its section ticked (System → Admin users →
      * Edit; the Super Admin sees all): Orders, Stock on hold, Customers, Enquiries, Catalogue, Feed,
@@ -50,34 +41,20 @@ class Dashboard extends BaseDashboard
         return $this->getVisibleWidgets() === [] ? 'Nothing to show here yet: ask the Super Admin to tick the sections you work with.' : null;
     }
 
-    public function filtersForm(Schema $schema): Schema
-    {
-        return $schema->components([
-            // filters of the API usage widgets: only with "API logs" ticked
-            Section::make()->columnSpanFull()->columns(['default' => 1, 'sm' => 2, 'lg' => 5])->visible(fn () => AdminAccess::can('api_logs'))->schema([
-                DatePicker::make('from')->default(now()->subDays(29)->toDateString())->maxDate(now()),
-                DatePicker::make('to')->default(now()->toDateString())->maxDate(now()),
-                Select::make('company_id')->label('Company')->options(fn () => Company::withTrashed()->orderBy('company_name')->pluck('company_name', 'id'))->searchable(),
-                Select::make('endpoint')->options(fn () => ApiRequestLog::query()->distinct()->orderBy('endpoint')->pluck('endpoint', 'endpoint')),
-                Select::make('country')->options(fn () => ApiRequestLog::query()->whereNotNull('country_code')->distinct()->pluck('country_code', 'country_code')),
-            ]),
-        ]);
-    }
-
     protected function getHeaderActions(): array
     {
         return [
             Action::make('exportReport')->label('Export report')->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->visible(fn () => AdminAccess::can('api_logs')) // the API usage report
                 ->action(function () {
-                    $r = new UsageReport($this->filters ?? []);
+                    $r = new UsageReport([]); // last 30 days, every company / endpoint / country
                     $dir = storage_path('app/private/exports');
                     File::ensureDirectoryExists($dir);
                     $path = $dir.'/usage_report_'.now()->format('Y-m-d_Hi').'.xlsx';
                     $w = new Writer;
                     $w->openToFile($path);
                     $w->getCurrentSheet()->setName('Filters applied');
-                    foreach (['From' => DisplayDate::date($r->from), 'To' => DisplayDate::date($r->to), 'Company' => $this->filters['company_id'] ?? 'all', 'Endpoint' => $this->filters['endpoint'] ?? 'all', 'Country' => $this->filters['country'] ?? 'all', 'Exported by' => auth()->user()?->email, 'Exported at' => UserTime::format(now()).' '.UserTime::zone()] as $k => $v) {
+                    foreach (['From' => DisplayDate::date($r->from), 'To' => DisplayDate::date($r->to), 'Company' => 'all', 'Endpoint' => 'all', 'Country' => 'all', 'Exported by' => auth()->user()?->email, 'Exported at' => UserTime::format(now()).' '.UserTime::zone()] as $k => $v) {
                         $w->addRow(Row::fromValues([$k, (string) $v]));
                     }
                     $sheets = [
@@ -98,7 +75,7 @@ class Dashboard extends BaseDashboard
                         }
                     }
                     $w->close();
-                    activity('export')->causedBy(auth()->user())->event('exported')->withProperties(['module' => 'dashboard', 'filters' => $this->filters])->log('Exported usage report');
+                    activity('export')->causedBy(auth()->user())->event('exported')->withProperties(['module' => 'dashboard'])->log('Exported usage report');
 
                     return response()->download($path)->deleteFileAfterSend();
                 }),
