@@ -81,10 +81,11 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // filters shown above the table (Filament's own layout); they and the search row stay in view
-            // under the header bar while the table scrolls (Tailwind classes on the table)
+            // filters shown above the table (Filament's own layout); from md up the search box and column button
+            // sit on the filter row's right (the table's heading / Export keep their own row above); filters and
+            // search stay in view under the header bar while the table scrolls (Tailwind classes on the table)
             ->filtersLayout(FiltersLayout::AboveContent)
-            ->extraAttributes(['class' => '[&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
+            ->extraAttributes(['class' => 'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4 [&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema
