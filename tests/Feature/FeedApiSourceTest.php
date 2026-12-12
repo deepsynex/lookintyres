@@ -116,3 +116,14 @@ it('builds from the FTP files when no API is set', function () {
     expect(buildTestFeed()['status'])->toBe('built');
     Http::assertNothingSent();
 });
+
+it('writes decimals as the API sends them, whatever the server\'s serialize_precision', function () {
+    $before = ini_set('serialize_precision', '100');
+    $this->tables['ITMAST'][0]['WAVRG'] = 228.78;
+    try {
+        expect(app(FeedBuilder::class)->build()['status'])->toBe('built');
+    } finally {
+        ini_set('serialize_precision', $before);
+    }
+    expect(file_get_contents(app(FeedBuilder::class)->productPath()))->toContain('"WAVRG":228.78')->not->toContain('228.7800000');
+});

@@ -86,6 +86,9 @@ class FeedApiSource
             throw new RuntimeException("could not write $file.");
         }
 
+        // decimals as the API sends them (228.78, not 228.7800000000000011…: some hosts set a high serialize_precision)
+        $precision = ini_set('serialize_precision', '-1');
+
         try {
             fwrite($out, '[');
             $rows = 0;
@@ -107,6 +110,9 @@ class FeedApiSource
             fwrite($out, "\n]\n");
         } finally {
             fclose($out);
+            if ($precision !== false) {
+                ini_set('serialize_precision', $precision);
+            }
         }
 
         if ($rows !== $total) {
