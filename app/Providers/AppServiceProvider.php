@@ -26,6 +26,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Schema\Blueprint;
@@ -86,11 +87,12 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // Filters above the table, open on every page load. Phones: a Filters button in the toolbar row (next to
-            // Export / search / columns) folds them away and back; tablet / desktop: always open, no button. Tailwind:
+            // Filters above the table. Phones: folded, the Filters button in the toolbar row (next to Export / search /
+            // columns) opens / folds them; tablet / desktop: always open, no button. Tailwind classes:
+            ->stackedOnMobile() // phones: each row as label: value lines
             ->filtersLayout(FiltersLayout::AboveContentCollapsible)
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
-            ->extraAttributes(['x-init' => 'areFiltersOpen = true', 'class' => implode(' ', [
+            ->extraAttributes(['x-init' => "areFiltersOpen = window.matchMedia('(min-width: 48rem)').matches", 'class' => implode(' ', [
                 // Filament's own trigger (under the filters) is replaced by the toolbar button (render hook below);
                 // a folded filter box takes no room; the toolbar shows whenever it holds that button
                 '[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters-trigger-action-ctn]:hidden',
@@ -112,23 +114,41 @@ class AppServiceProvider extends ServiceProvider
                 'dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))]',
                 // filters + toolbar stay under the header bar while the page scrolls (tablet / desktop)
                 'md:[&_.fi-ta-header-ctn]:sticky md:[&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900',
-                // the fold bar at the top (render hook below): unticked = the whole table folds to that bar
-                '[&:has([data-table-fold]_input:not(:checked))_.fi-ta-main>:not(.fi-ta-header-ctn)]:hidden!',
-                '[&:has([data-table-fold]_input:not(:checked))_.fi-ta-header-ctn>:not([data-table-fold])]:hidden!',
-                '[&_.fi-ta-header-ctn[style*=\'display:_none\']:has([data-table-fold])]:block! [&_[data-table-fold]]:basis-full [&:has([data-table-fold]_input:not(:checked))_[data-table-fold]]:border-b-0',
+                // phones: rows stack (label: value) and fold like an accordion: a round − / + on the row's first field
+                // folds the row to that field (open by default; the click handler is the BODY_END script below).
+                // row-head / row-folded-* are Tailwind variants from the panel theme (resources/css/filament/admin/theme.css)
+                'max-sm:row-head:relative max-sm:row-head:cursor-pointer max-sm:row-head:ps-12',
+                'max-sm:row-head:before:absolute max-sm:row-head:before:start-3 max-sm:row-head:before:top-1/2 max-sm:row-head:before:-translate-y-1/2',
+                'max-sm:row-head:before:grid max-sm:row-head:before:size-6 max-sm:row-head:before:place-items-center max-sm:row-head:before:rounded-full',
+                'max-sm:row-head:before:bg-gray-950 max-sm:row-head:before:text-base max-sm:row-head:before:leading-none max-sm:row-head:before:font-bold max-sm:row-head:before:text-white',
+                'dark:max-sm:row-head:before:bg-white dark:max-sm:row-head:before:text-gray-950',
+                "max-sm:row-head:before:content-['−'] max-sm:row-folded-head:before:content-['+'] max-sm:row-folded-rest:hidden!",
                 // compact rows: 6 px above / below each value instead of Filament's 16 px
                 '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5',
                 '[&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5',
             ])], merge: true));
-        // Every table folds like an accordion: a bar at the top of the table card (open by default; Collapse folds
-        // the whole table to this bar, Expand opens it). The state is a checkbox Livewire leaves alone (wire:ignore),
-        // so it survives filtering / paging; the folding itself is Tailwind classes on the table (above).
-        FilamentView::registerRenderHook(TablesRenderHook::HEADER_BEFORE, fn (): string => '<div data-table-fold wire:ignore class="border-b border-gray-200 dark:border-white/10">'
-            .'<label class="flex cursor-pointer select-none items-center justify-end gap-1.5 px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-950 sm:px-6 dark:text-gray-400 dark:hover:text-white">'
-            .'<input type="checkbox" checked class="peer sr-only" aria-label="Show the table">'
-            .'<span class="hidden peer-checked:inline">Collapse</span><span class="peer-checked:hidden">Expand</span>'
-            .'<svg class="size-5 transition-transform peer-checked:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>'
-            .'</label></div>');
+        // Row accordion on phones: a click on the − / + (the row's first field, outside its text / link) folds or
+        // opens that row. Folded rows are remembered by their key and folded again after every Livewire update.
+        FilamentView::registerRenderHook(PanelsRenderHook::BODY_END, fn (): string => <<<'HTML'
+            <script>
+            (() => {
+                if (window.litRowFold) return;
+                window.litRowFold = true;
+                const head = '.fi-ta-table-stacked-on-mobile .fi-ta-row > td:nth-child(1 of [class*="fi-ta-cell-"])';
+                const folded = new Set();
+                const key = (tr) => tr.getAttribute('wire:key');
+                document.addEventListener('click', (e) => {
+                    const td = e.target;
+                    if (! (td instanceof Element) || ! td.matches(head) || window.matchMedia('(min-width: 40rem)').matches) return;
+                    const tr = td.parentElement;
+                    tr.toggleAttribute('data-folded') ? folded.add(key(tr)) : folded.delete(key(tr));
+                });
+                const refold = () => document.querySelectorAll('.fi-ta-table-stacked-on-mobile .fi-ta-row')
+                    .forEach((tr) => tr.toggleAttribute('data-folded', folded.has(key(tr))));
+                document.addEventListener('livewire:init', () => Livewire.hook('morphed', refold));
+            })();
+            </script>
+            HTML);
         // The Filters button at the end of every filterable table's toolbar row (Filament's own trigger action,
         // with the number of filters in use); it opens / folds the filters above the table.
         FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_END, function (): string {

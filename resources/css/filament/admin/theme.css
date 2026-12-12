@@ -11,6 +11,12 @@
 @source '../../../../resources/js/**/*.js';
 @source not '../../../../resources/views/scribe/**';  /* the generated API docs: their own stylesheet (docs.css) */
 
+/* Row accordion on phones (stacked tables): the row's first field is its head (− / +); a folded row
+   (data-folded, set by the click script in AppServiceProvider) shows only that head. Variants only, no rules. */
+@custom-variant row-head (& .fi-ta-table-stacked-on-mobile .fi-ta-row > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant row-folded-head (& .fi-ta-table-stacked-on-mobile .fi-ta-row[data-folded] > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant row-folded-rest (& .fi-ta-table-stacked-on-mobile .fi-ta-row[data-folded] > td:not(:nth-child(1 of [class*='fi-ta-cell-'])):not(.fi-ta-selection-cell));
+
 @theme {
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
 
