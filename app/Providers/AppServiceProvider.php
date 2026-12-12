@@ -117,15 +117,22 @@ class AppServiceProvider extends ServiceProvider
                 'dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))]',
                 // filters + toolbar stay under the header bar while the page scrolls (tablet / desktop)
                 'md:[&_.fi-ta-header-ctn]:sticky md:[&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900',
-                // phones: rows stack (label: value) and fold like an accordion: a round − / + on the row's first field
+                // tablets (640-1023 px) too: Filament stacks rows only below 640 px, so its phone layout is kept up to 1024 px
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile]:block sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>thead]:block sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>thead:not(:has(.fi-ta-table-stacked-header-row))]:hidden',
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>thead>tr:not(.fi-ta-table-stacked-header-row)]:hidden sm:max-lg:[&_.fi-ta-table-stacked-header-row]:table-row',
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody]:block sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody]:whitespace-normal sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr]:relative sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr]:block sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr]:py-2',
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-selection-cell]:absolute sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-selection-cell]:end-4 sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-selection-cell]:top-0 sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-selection-cell]:w-auto',
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell:not(.fi-ta-selection-cell)]:block sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell:not(.fi-ta-selection-cell)]:px-4 sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell>.fi-ta-cell-label]:block',
+                'sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell:has(.fi-ta-actions)]:py-2 sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell>.fi-ta-actions]:w-full sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell>.fi-ta-actions]:flex-wrap sm:max-lg:[&_.fi-ta-table-stacked-on-mobile>tbody>tr>.fi-ta-cell>.fi-ta-actions]:justify-start',
+                // phones and tablets: rows stack (label: value) and fold like an accordion: a round − / + on the row's first field
                 // folds the row to that field (open by default; the click handler is the BODY_END script below).
                 // row-head / row-folded-* are Tailwind variants from the panel theme (resources/css/filament/admin/theme.css)
-                'max-sm:row-head:relative max-sm:row-head:cursor-pointer max-sm:row-head:ps-12',
-                'max-sm:row-head:before:absolute max-sm:row-head:before:start-3 max-sm:row-head:before:top-1/2 max-sm:row-head:before:-translate-y-1/2',
-                'max-sm:row-head:before:grid max-sm:row-head:before:size-6 max-sm:row-head:before:place-items-center max-sm:row-head:before:rounded-full',
-                'max-sm:row-head:before:bg-gray-950 max-sm:row-head:before:text-base max-sm:row-head:before:leading-none max-sm:row-head:before:font-bold max-sm:row-head:before:text-white',
-                'dark:max-sm:row-head:before:bg-white dark:max-sm:row-head:before:text-gray-950',
-                "max-sm:row-head:before:content-['−'] max-sm:row-folded-head:before:content-['+'] max-sm:row-folded-rest:hidden!",
+                'max-lg:row-head:relative max-lg:row-head:cursor-pointer max-lg:row-head:ps-12',
+                'max-lg:row-head:before:absolute max-lg:row-head:before:start-3 max-lg:row-head:before:top-1/2 max-lg:row-head:before:-translate-y-1/2',
+                'max-lg:row-head:before:grid max-lg:row-head:before:size-6 max-lg:row-head:before:place-items-center max-lg:row-head:before:rounded-full',
+                'max-lg:row-head:before:bg-gray-950 max-lg:row-head:before:text-base max-lg:row-head:before:leading-none max-lg:row-head:before:font-bold max-lg:row-head:before:text-white',
+                'dark:max-lg:row-head:before:bg-white dark:max-lg:row-head:before:text-gray-950',
+                "max-lg:row-head:before:content-['−'] max-lg:row-folded-head:before:content-['+'] max-lg:row-folded-rest:hidden!",
                 // compact filter area: about half Filament's spacing (padding 8-12 px, 12 px between filter rows,
                 // 4 px between a label and its box)
                 '[&_.fi-ta-header]:py-2 [&_.fi-ta-filters-above-content-ctn]:py-3 [&_.fi-ta-filters]:gap-y-2',
@@ -154,7 +161,7 @@ class AppServiceProvider extends ServiceProvider
                 const key = (tr) => tr.getAttribute('wire:key');
                 document.addEventListener('click', (e) => {
                     const td = e.target;
-                    if (! (td instanceof Element) || ! td.matches(head) || window.matchMedia('(min-width: 40rem)').matches) return;
+                    if (! (td instanceof Element) || ! td.matches(head) || window.matchMedia('(min-width: 64rem)').matches) return;
                     const tr = td.parentElement;
                     tr.toggleAttribute('data-folded') ? folded.add(key(tr)) : folded.delete(key(tr));
                 });
