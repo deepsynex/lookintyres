@@ -81,8 +81,10 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // filters shown above the table (Filament's own layout)
-            ->filtersLayout(FiltersLayout::AboveContent));
+            // filters shown above the table (Filament's own layout); they and the search row stay in view
+            // under the header bar while the table scrolls (Tailwind classes on the table)
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->extraAttributes(['class' => '[&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema
