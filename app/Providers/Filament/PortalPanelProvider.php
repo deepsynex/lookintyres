@@ -59,6 +59,7 @@ class PortalPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->maxContentWidth(Width::Full) // tables use the whole screen instead of scrolling sideways
             ->topNavigation() // menu in the header bar; phones keep the slide-out menu
+            ->globalSearch(false) // no search box in the header
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->discoverResources(in: app_path('Portal/Resources'), for: 'App\Portal\Resources')

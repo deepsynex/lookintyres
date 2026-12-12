@@ -57,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
             ->topNavigation() // menu in the header bar (groups open as dropdowns); phones keep the slide-out menu
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
-            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearch(false) // no search box in the header
             ->navigationGroups([
                 NavigationGroup::make('Customers'),
                 NavigationGroup::make('API'),
