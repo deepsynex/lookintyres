@@ -56,7 +56,7 @@
 
         <div class="border-t border-white/10 bg-abyss py-5 text-center text-[15px] text-white/90">© {{ now()->year }} Look in Tyre. All rights reserved.</div>
     </div>
-    <div class="flex h-10 items-center justify-center bg-orange px-4 text-center text-sm font-medium text-white">Developed by Klever Tech Solutions</div>
+    <div class="flex h-10 items-center justify-center bg-orange px-4 text-center text-sm font-medium text-white">Developed by <a href="https://www.klever.ae/" target="_blank" rel="noopener" class="ms-1 underline-offset-4 hover:underline">Klever Tech Solutions</a></div>
 </footer>
 
 {{-- floating WhatsApp button (every website page + the customer login page) --}}
