@@ -112,10 +112,23 @@ class AppServiceProvider extends ServiceProvider
                 'dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))]',
                 // filters + toolbar stay under the header bar while the page scrolls (tablet / desktop)
                 'md:[&_.fi-ta-header-ctn]:sticky md:[&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900',
+                // the fold bar at the top (render hook below): unticked = the whole table folds to that bar
+                '[&:has([data-table-fold]_input:not(:checked))_.fi-ta-main>:not(.fi-ta-header-ctn)]:hidden!',
+                '[&:has([data-table-fold]_input:not(:checked))_.fi-ta-header-ctn>:not([data-table-fold])]:hidden!',
+                '[&_.fi-ta-header-ctn[style*=\'display:_none\']:has([data-table-fold])]:block! [&_[data-table-fold]]:basis-full [&:has([data-table-fold]_input:not(:checked))_[data-table-fold]]:border-b-0',
                 // compact rows: 6 px above / below each value instead of Filament's 16 px
                 '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5',
                 '[&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5',
             ])], merge: true));
+        // Every table folds like an accordion: a bar at the top of the table card (open by default; Collapse folds
+        // the whole table to this bar, Expand opens it). The state is a checkbox Livewire leaves alone (wire:ignore),
+        // so it survives filtering / paging; the folding itself is Tailwind classes on the table (above).
+        FilamentView::registerRenderHook(TablesRenderHook::HEADER_BEFORE, fn (): string => '<div data-table-fold wire:ignore class="border-b border-gray-200 dark:border-white/10">'
+            .'<label class="flex cursor-pointer select-none items-center justify-end gap-1.5 px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-950 sm:px-6 dark:text-gray-400 dark:hover:text-white">'
+            .'<input type="checkbox" checked class="peer sr-only" aria-label="Show the table">'
+            .'<span class="hidden peer-checked:inline">Collapse</span><span class="peer-checked:hidden">Expand</span>'
+            .'<svg class="size-5 transition-transform peer-checked:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>'
+            .'</label></div>');
         // The Filters button at the end of every filterable table's toolbar row (Filament's own trigger action,
         // with the number of filters in use); it opens / folds the filters above the table.
         FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_END, function (): string {
