@@ -47,7 +47,6 @@ class DealerRegisteredMail extends Mailable implements ShouldQueue
                 'WhatsApp' => $tel($u->whatsapp),
                 'Phone' => $tel($u->phone),
                 'Company' => $c->company_name,
-                'TRN' => $c->trn,
                 'VAT number' => $c->vat_number,
                 'Trade licence' => trim($c->trade_license_number.($c->trade_license_expiry ? ' · expires '.$c->trade_license_expiry->format(DisplayDate::DATE) : '')),
                 'Emirate' => $c->emirate,

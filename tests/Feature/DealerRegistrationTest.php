@@ -34,7 +34,7 @@ function registration(array $override = []): array
     return array_merge([
         'first_name' => 'Parth', 'last_name' => 'Shah', 'company_name' => 'Tyres Vision LLC', 'emirate' => 'Dubai',
         'whatsapp' => '+971 50 111 2222', 'phone' => '06 555 1234', 'email' => 'Parth@TyresVision.test', 'password' => 'Secret123!',
-        'trn' => '100200300400003', 'vat_number' => 'VAT-55555', 'trade_license_number' => 'TL-6546',
+        'vat_number' => 'VAT-55555', 'trade_license_number' => 'TL-6546',
         'trade_license_expiry' => now()->addYear()->toDateString(), 'seller_type' => 'business',
     ], $override);
 }
@@ -67,7 +67,8 @@ it('registers a dealer as inactive, saves the documents and emails the admin', f
     Storage::fake('local');
     Livewire::test(DealerRegister::class)
         ->fillForm(registration())
-        ->set('data.trn_document', [UploadedFile::fake()->create('trn.pdf', 120, 'application/pdf')])
+        ->assertFormFieldDoesNotExist('trn') // no TRN box
+        ->set('data.vat_document', [UploadedFile::fake()->create('vat.pdf', 120, 'application/pdf')])
         ->set('data.trade_license_document', [UploadedFile::fake()->image('licence.jpg')])
         ->call('register')->assertHasNoFormErrors()
         ->assertSet('registered', true)->assertNotified('Thank you for registering!');
@@ -77,14 +78,14 @@ it('registers a dealer as inactive, saves the documents and emails the admin', f
     expect($company->is_active)->toBeFalse()->and($company->isPendingApproval())->toBeTrue()
         ->and($company->registered_at)->not->toBeNull()
         ->and($company->only(['trn', 'vat_number', 'trade_license_number', 'emirate', 'seller_type']))
-        ->toBe(['trn' => '100200300400003', 'vat_number' => 'VAT-55555', 'trade_license_number' => 'TL-6546', 'emirate' => 'Dubai', 'seller_type' => 'business'])
-        ->and($company->trn_document)->toStartWith('company-documents/')
+        ->toBe(['trn' => null, 'vat_number' => 'VAT-55555', 'trade_license_number' => 'TL-6546', 'emirate' => 'Dubai', 'seller_type' => 'business'])
+        ->and($company->vat_document)->toStartWith('company-documents/')
         ->and($company->trade_license_document)->toStartWith('company-documents/')
-        ->and($company->vat_document)->toBeNull()
+        ->and($company->trn_document)->toBeNull()
         ->and($user->is_active)->toBeFalse()->and($user->role)->toBe('owner')
         ->and($user->company_id)->toBe($company->id)->and($user->whatsapp)->toBe('+971 50 111 2222')
         ->and(Hash::check('Secret123!', $user->password))->toBeTrue();
-    Storage::disk('local')->assertExists($company->trn_document);
+    Storage::disk('local')->assertExists($company->vat_document);
 
     Mail::assertQueued(DealerRegisteredMail::class, fn (DealerRegisteredMail $m) => $m->hasTo('admin@lookintyre.test')
         && $m->hasReplyTo('parth@tyresvision.test') && $m->company->is($company));

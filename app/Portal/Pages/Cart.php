@@ -19,7 +19,7 @@ use Filament\Support\Icons\Heroicon;
 
 /**
  * Customer cart: one row per line (name, location, unit price, − qty + stepper, line price, remove),
- * "Update Cart" saves the quantities, and the Cart Totals card leads to the Checkout page.
+ * a quantity change saves itself (no Update button), and the Cart Totals card leads to the Checkout page.
  */
 class Cart extends Page
 {
@@ -36,7 +36,7 @@ class Cart extends Page
     /** Opened from the cart icon in the top bar (App\Portal\Livewire\CartButton), not the sidebar. */
     protected static bool $shouldRegisterNavigation = false;
 
-    /** Quantities in the steppers, by cart line id; saved by Update Cart (or Proceed to Checkout). */
+    /** Quantities in the steppers, by cart line id; each change is saved by updateCart() half a second later. */
     public array $qty = [];
 
     public function mount(): void
@@ -135,12 +135,10 @@ class Cart extends Page
         return $company && app(CartService::class)->count($company) > 0;
     }
 
-    /** Update Cart: saves every changed quantity (1 … the most the user may order). */
+    /** Called by the page when a quantity changes: saves it (1 … the most the user may order), no pop-up. */
     public function updateCart(): void
     {
-        if ($this->saveQuantities()) {
-            Notification::make()->success()->title('Cart updated')->send();
-        }
+        $this->saveQuantities();
     }
 
     /** Proceed to Checkout: unsaved quantities are saved first. */

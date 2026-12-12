@@ -126,7 +126,7 @@ class OrderResource extends Resource
         $row = fn (string $name, string $label) => TextEntry::make($name)->label($label)->inlineLabel();
 
         return $schema->columns(1)->components([
-            Section::make('Order information')->schema([
+            Section::make('Order information')->contained(false)->schema([ // no outer card: the heading sits on the page
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make(fn (Order $r) => 'Order # '.$r->order_number)->compact()->schema([
                         $row('order_date', 'Order date')->dateTime(),
@@ -143,7 +143,7 @@ class OrderResource extends Resource
 
             AdminOrders::itemsSection(forCustomer: true), // with the store each item comes from
 
-            Section::make('Order total')->schema([
+            Section::make('Order total')->contained(false)->schema([
                 Grid::make(['default' => 1, 'lg' => 2])->schema([
                     Section::make('Updates')->compact()->schema([
                         TextEntry::make('updates')->hiddenLabel()->html()

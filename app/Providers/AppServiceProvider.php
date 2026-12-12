@@ -18,11 +18,14 @@ use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
+use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
+use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Schema\Blueprint;
@@ -31,6 +34,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -82,14 +86,49 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // Filters above the table (Filament's own layout); on phones they fold behind a Filters button. From md up
-            // the search box and column button sit on the filter row's right (heading / Export keep their own row).
-            // A long table fits the screen: its rows scroll inside it under a fixed column header, pagination in view.
-            // Filters and search stay under the header bar while the page scrolls. Rows compact (6 px above / below
-            // each value instead of Filament's 16 px). All Tailwind classes on the table.
+            // Filters above the table, open on every page load. Phones: a Filters button in the toolbar row (next to
+            // Export / search / columns) folds them away and back; tablet / desktop: always open, no button. Tailwind:
             ->filtersLayout(FiltersLayout::AboveContentCollapsible)
             ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
-            ->extraAttributes(['class' => 'md:[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters]:grid! [&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:flex [&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:max-h-[calc(100dvh-5rem)] [&_.fi-ta-main]:flex-col [&_.fi-ta-main>*]:shrink-0 [&_.fi-ta-main>.fi-ta-content-ctn]:shrink [&_.fi-ta-main>.fi-ta-content-ctn]:min-h-0 [&_.fi-ta-main>.fi-ta-content-ctn]:overflow-y-auto [&_.fi-ta-table>thead_th]:sticky [&_.fi-ta-table>thead_th]:top-0 [&_.fi-ta-table>thead_th]:z-[2] [&_.fi-ta-table>thead_th]:bg-gray-50 dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))] md:[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters-trigger-action-ctn]:hidden [&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5 [&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4 [&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
+            ->extraAttributes(['x-init' => 'areFiltersOpen = true', 'class' => implode(' ', [
+                // Filament's own trigger (under the filters) is replaced by the toolbar button (render hook below);
+                // a folded filter box takes no room; the toolbar shows whenever it holds that button
+                '[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters-trigger-action-ctn]:hidden',
+                '[&_.fi-ta-filters-above-content-ctn:not(.fi-open)]:hidden',
+                'md:[&_[data-filters-toggle]]:hidden md:[&_.fi-ta-filters-above-content-ctn]:grid! md:[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters]:grid!',
+                'max-md:[&_.fi-ta-header-toolbar:has([data-filters-toggle])]:flex! [&_.fi-ta-header-toolbar>div:not(.fi-ta-actions)]:ms-auto [&_.fi-ta-header-toolbar>.fi-ta-actions:empty+[data-filters-toggle]]:ms-auto',
+                // from md up the toolbar (search, columns, Filters) sits on the filter row's right;
+                // the table's heading / Export keep their own row
+                'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end',
+                'md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0',
+                'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0',
+                'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4',
+                // a long table fits the screen: rows scroll inside it under a fixed column header, pagination in
+                // view (tablet / desktop always; phones while the filters are folded)
+                'md:[&_.fi-ta-main]:flex md:[&_.fi-ta-main]:max-h-[calc(100dvh-5rem)]',
+                'max-md:[&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:flex max-md:[&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:max-h-[calc(100dvh-5rem)]',
+                '[&_.fi-ta-main]:flex-col [&_.fi-ta-main>*]:shrink-0 [&_.fi-ta-main>.fi-ta-content-ctn]:shrink [&_.fi-ta-main>.fi-ta-content-ctn]:min-h-0 [&_.fi-ta-main>.fi-ta-content-ctn]:overflow-y-auto',
+                '[&_.fi-ta-table>thead_th]:sticky [&_.fi-ta-table>thead_th]:top-0 [&_.fi-ta-table>thead_th]:z-[2] [&_.fi-ta-table>thead_th]:bg-gray-50',
+                'dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))]',
+                // filters + toolbar stay under the header bar while the page scrolls (tablet / desktop)
+                'md:[&_.fi-ta-header-ctn]:sticky md:[&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900',
+                // compact rows: 6 px above / below each value instead of Filament's 16 px
+                '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5',
+                '[&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5',
+            ])], merge: true));
+        // The Filters button at the end of every filterable table's toolbar row (Filament's own trigger action,
+        // with the number of filters in use); it opens / folds the filters above the table.
+        FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_END, function (): string {
+            $lw = Livewire::current();
+            if (! $lw instanceof HasTable || ! ($table = $lw->getTable())->isFilterable()
+                || ! in_array($table->getFiltersLayout(), [FiltersLayout::AboveContent, FiltersLayout::AboveContentCollapsible], true)) {
+                return '';
+            }
+            $count = $table->getActiveFiltersCount();
+
+            return '<span data-filters-toggle x-on:click="areFiltersOpen = ! areFiltersOpen">'
+                .$table->getFiltersTriggerAction()->badge($count ?: null)->toHtml().'</span>';
+        });
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema

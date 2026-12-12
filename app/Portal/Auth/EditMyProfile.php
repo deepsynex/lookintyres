@@ -24,7 +24,7 @@ use SensitiveParameter;
 
 /**
  * Customer portal "Edit My Profile": the dealer's own details (name, WhatsApp, phone, email,
- * password, time zone) plus the company's (name, TRN, trade license, emirate). Only the company
+ * password, time zone) plus the company's (name, VAT, trade license, emirate). Only the company
  * owner may change the company details; other users see them read-only.
  */
 class EditMyProfile extends EditProfile
@@ -34,7 +34,7 @@ class EditMyProfile extends EditProfile
         'Umm Al Quwain' => 'Umm Al Quwain', 'Ras Al Khaimah' => 'Ras Al Khaimah', 'Fujairah' => 'Fujairah',
     ];
 
-    private const COMPANY_FIELDS = ['company_name', 'trn', 'trn_document', 'vat_number', 'vat_document', 'trade_license_number', 'trade_license_expiry', 'trade_license_document', 'emirate'];
+    private const COMPANY_FIELDS = ['company_name', 'vat_number', 'vat_document', 'trade_license_number', 'trade_license_expiry', 'trade_license_document', 'emirate'];
 
     public static function getLabel(): string
     {
@@ -93,7 +93,6 @@ class EditMyProfile extends EditProfile
                     ->dehydrated(false)->visible(fn (Get $get) => $get('change_password') === 'yes'),
 
                 // numbers with their certificate upload (upload appears in the same box once the number is entered)
-                CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)->disabled($company), $company),
                 CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)->disabled($company), $company),
 
                 CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),

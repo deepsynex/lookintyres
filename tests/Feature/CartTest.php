@@ -33,7 +33,7 @@ it('shows the cart lines, totals and the count on the top-bar cart icon', functi
 
     $this->actingAs($this->owner, 'company')->get('/cart')->assertOk()
         ->assertSee('My Cart')->assertSee('MIC 205/55R16 91V PILOT SPORT 5')->assertSee('Location : ', false)->assertSee('001, 002')
-        ->assertSee('Price : AED 1,125', false)->assertSee('AED 2,250')->assertSee('Update Cart')
+        ->assertSee('Price : AED 1,125', false)->assertSee('AED 2,250')->assertDontSee('Update Cart')
         ->assertSee('Cart Totals')->assertSee('Items Total (Excl. VAT)')->assertSee('Grand Total (Incl.Tax)')->assertSee('Proceed to Checkout');
     Livewire::actingAs($this->owner, 'company')->test(CartButton::class)->assertSee('Cart (1 items)');
 });
@@ -53,10 +53,10 @@ it('changes a quantity and removes a line, keeping the totals right', function (
 
     $lw = Livewire::actingAs($this->owner, 'company')->test(Cart::class)->assertSet('qty', [$line->id => 1]);
 
-    // the stepper alone saves nothing; Update Cart does
+    // the page calls updateCart() itself half a second after a quantity change (no button, no pop-up)
     $lw->set('qty.'.$line->id, 3);
     expect($this->cart->totals($this->company)['subtotal'])->toBe(1125.0);
-    $lw->call('updateCart')->assertNotified('Cart updated')->assertSee('AED 3,375');
+    $lw->call('updateCart')->assertNotNotified('Cart updated')->assertSee('AED 3,375');
     expect($this->cart->totals($this->company))->toBe(['subtotal' => 3375.0, 'tax' => 0.0, 'total' => 3375.0]); // no VATPER in the fixture
 
     // never above the stock the user may order (10) or below 1

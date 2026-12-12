@@ -67,7 +67,6 @@ class CompanyForm
                             ->visible(fn (string $operation, Get $get) => $operation === 'create' && Standard::isSuperAdmin() && $get('api_enabled'))
                             ->columnSpanFull(),
                         // numbers with their certificate upload, last (the upload appears in the same box once the number is entered)
-                        CompanyDocuments::pair(TextInput::make('trn')->label('TRN')->maxLength(30)),
                         CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT number')->maxLength(30)),
                         CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade license number')->maxLength(50)),
                         DatePicker::make('trade_license_expiry')->label('Trade license expiry'),

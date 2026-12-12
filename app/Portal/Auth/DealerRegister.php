@@ -57,7 +57,6 @@ class DealerRegister extends Register
                 ->validationMessages(['unique' => 'This email is already registered. Log in, or use "Forgot password?".']),
             TextInput::make('password')->label('Password')->password()->revealable()->required()->minLength(8)->maxLength(100),
             // numbers, each with its certificate upload (image / PDF) right below it
-            CompanyDocuments::stacked(TextInput::make('trn')->label('TRN')->maxLength(30)),
             CompanyDocuments::stacked(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)),
             CompanyDocuments::stacked(TextInput::make('trade_license_number')->label('Trade License Number')->required()->maxLength(50)),
             DatePicker::make('trade_license_expiry')->label('Expiry Date')->required()->native(false)
@@ -92,8 +91,6 @@ class DealerRegister extends Register
             $company = Company::query()->create([
                 'company_name' => $data['company_name'],
                 'company_code' => self::newCompanyCode($data['company_name']),
-                'trn' => $data['trn'] ?: null,
-                'trn_document' => $data['trn_document'] ?? null,
                 'vat_number' => $data['vat_number'] ?: null,
                 'vat_document' => $data['vat_document'] ?? null,
                 'trade_license_document' => $data['trade_license_document'] ?? null,

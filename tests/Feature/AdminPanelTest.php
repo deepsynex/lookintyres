@@ -294,16 +294,17 @@ it('shows each certificate upload once its number is entered and saves the file 
     $c = Company::query()->first();
 
     $lw = Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $c->getKey()])
-        ->assertFormFieldHidden('trn_document')->assertFormFieldHidden('vat_document')->assertFormFieldHidden('trade_license_document')
-        ->fillForm(['trn' => '105036835400003', 'vat_number' => 'VAT-1'])
-        ->assertFormFieldVisible('trn_document')->assertFormFieldVisible('vat_document')->assertFormFieldHidden('trade_license_document')
-        ->fillForm(['trn_document' => UploadedFile::fake()->create('trn.pdf', 80, 'application/pdf')])
+        ->assertFormFieldDoesNotExist('trn')->assertFormFieldDoesNotExist('trn_document') // no TRN box
+        ->assertFormFieldHidden('vat_document')->assertFormFieldHidden('trade_license_document')
+        ->fillForm(['vat_number' => 'VAT-1'])
+        ->assertFormFieldVisible('vat_document')->assertFormFieldHidden('trade_license_document')
+        ->fillForm(['vat_document' => UploadedFile::fake()->create('vat.pdf', 80, 'application/pdf')])
         ->call('save')->assertHasNoFormErrors();
 
-    $path = $c->refresh()->trn_document;
+    $path = $c->refresh()->vat_document;
     expect($path)->toStartWith('company-documents/');
     Storage::disk('local')->assertExists($path);
-    $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()->assertSee('TRN certificate')->assertSee('Download');
+    $this->actingAs(superAdmin())->get('/admin/companies/'.$c->id)->assertOk()->assertSee('VAT certificate')->assertSee('Download');
 });
 
 it('shows and copies the API key on the company view (Super Admin only, logged)', function () {

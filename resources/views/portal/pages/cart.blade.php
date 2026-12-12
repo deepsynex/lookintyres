@@ -1,6 +1,6 @@
-{{-- Customer cart: lines (name, location, unit price, − qty + stepper, line price, remove) + Update Cart (left),
-     Cart Totals + Proceed to Checkout (right). The steppers change the page only; Update Cart saves. --}}
-<x-filament-panels::page>
+{{-- Customer cart: lines (name, location, unit price, − qty + stepper, line price, remove), Cart Totals + Proceed
+     to Checkout (right). A quantity change saves itself half a second after the last tap / keystroke (no button). --}}
+<x-filament-panels::page class="[&_.fi-header]:flex-row [&_.fi-header]:flex-wrap [&_.fi-header]:items-center [&_.fi-header]:justify-between">{{-- phones too: Empty cart on the My Cart row --}}
     @php($lines = $this->lines())
     @php($money = fn ($v) => \App\Portal\Pages\Checkout::money($v))
 
@@ -18,7 +18,8 @@
                 <ul class="divide-y divide-gray-200 border-b border-gray-200 dark:divide-white/10 dark:border-white/10">
                     @foreach ($lines as $line)
                         <li wire:key="cart-line-{{ $line['id'] }}"
-                            x-data="{ q: $wire.entangle('qty.{{ $line['id'] }}'), max: {{ $line['max'] }}, unit: {{ $line['unit'] }} }"
+                            x-data="{ q: $wire.entangle('qty.{{ $line['id'] }}'), max: {{ $line['max'] }}, unit: {{ $line['unit'] }}, t: null }"
+                            x-init="$watch('q', () => { clearTimeout(t); t = setTimeout(() => $wire.updateCart(), 500) })"
                             class="flex flex-wrap items-center gap-x-6 gap-y-4 py-6 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(9rem,auto)_auto] sm:gap-x-10">
                             <div class="w-full min-w-0 space-y-1 text-[15px] text-gray-950 sm:w-auto dark:text-white">
                                 <p class="font-medium">{{ $line['name'] }}</p>
@@ -50,11 +51,6 @@
                     @endforeach
                 </ul>
 
-                <button type="button" wire:click="updateCart" wire:loading.attr="disabled" wire:target="updateCart"
-                        class="mt-5 inline-flex items-center gap-3 rounded-xl bg-[#FF0000] px-6 py-3.5 text-base font-medium text-white shadow-sm transition hover:bg-[#d90000] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF0000]/50 disabled:opacity-60">
-                    Update Cart
-                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
-                </button>
             </div>
 
             <aside class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-white/10 dark:bg-white/5">
