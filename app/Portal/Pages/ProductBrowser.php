@@ -236,7 +236,7 @@ class ProductBrowser extends Page implements HasTable
                 ->updateStateUsing(function ($state, array $record) {
                     $this->qty[$record['ITCODE']] = max(1, (int) $state);
                 })
-                ->selectablePlaceholder(false)
+                ->selectablePlaceholder(false)->extraAttributes(['class' => 'w-24 min-w-24']) // narrow: a 1-3 digit number
                 ->disabled(fn (array $record) => ! $this->canOrder($record)),
         ];
     }
@@ -304,7 +304,7 @@ class ProductBrowser extends Page implements HasTable
     protected function configureFeedTable(Table $table): Table
     {
         return $table->searchable(false) // the keyword box in the filter bar is the search
-            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersLayout(FiltersLayout::AboveContentCollapsible) // phones: a Filters button; tablet / desktop: always open
             ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6]); // one row on wide screens
     }
 
@@ -519,21 +519,6 @@ class ProductBrowser extends Page implements HasTable
     private function canOrder(array $record): bool
     {
         return $this->priceFor($record) !== null && $this->stockFor($record) > 0;
-    }
-
-    /** "Cart" button at the top of the page, with the number of lines already in the cart. */
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('cart')->label('Cart')->icon('heroicon-o-shopping-cart')->color('primary')
-                ->badge(function () {
-                    $company = Portal::user()?->company;
-                    $n = $company ? app(CartService::class)->count($company) : 0;
-
-                    return $n > 0 ? $n : null;
-                })
-                ->url(fn () => Cart::getUrl()),
-        ];
     }
 
     /** Adds the chosen quantity to the company's cart (App\Support\Cart). */

@@ -110,7 +110,7 @@ class OrderResource extends Resource
                     ->options($headline(array_values(array_diff(Order::STATUSES, ['cart']))))
                     ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()),
             ])
-            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersLayout(FiltersLayout::AboveContentCollapsible) // phones: a Filters button; tablet / desktop: always open
             ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6])
             ->deferFilters(false)
             ->recordActions([ViewAction::make()->iconButton()->tooltip('View order'), self::cancelAction()->iconButton()->tooltip('Cancel order')])

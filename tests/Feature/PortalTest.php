@@ -445,7 +445,7 @@ it('filters the customer Product browser by keyword, offer, brand, year and orig
     $table = $lw->instance()->getTable();
     expect(array_map(fn ($name) => $table->getFilter($name)->getPlaceholder(), ['has_offer', 'brand', 'year', 'origin']))
         ->toBe(['With/Without Offer', 'All Brands', 'All Year', 'All Origin'])
-        ->and($table->getFiltersLayout())->toBe(FiltersLayout::AboveContent)
+        ->and($table->getFiltersLayout())->toBe(FiltersLayout::AboveContentCollapsible) // phones: Filters button
         ->and($table->isSearchable())->toBeFalse(); // the keyword box is the search
 
     // the lists only hold what this user can see (A2 BR / JAPAN has no stock)
@@ -482,7 +482,7 @@ it('hides products without stock on the customer side only', function () {
         ->assertCanSeeTableRecords(Product::query()->whereIn('code', ['A1', 'A2', 'A3'])->get()); // admin still sees every product
 });
 
-it('shows the cart in the top bar and on the Product browser, not in the sidebar', function () {
+it('shows the cart in the top bar only (no Cart button on the Shop page), not in the sidebar', function () {
     expect(Cart::shouldRegisterNavigation())->toBeFalse();
 
     portalAs($this->ownerA)->get(ProductBrowser::getUrl())->assertOk()
@@ -492,7 +492,7 @@ it('shows the cart in the top bar and on the Product browser, not in the sidebar
         ->assertSee('Cart')->assertDontSee('Cart (1 items)');
 
     $lw = Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
-        ->assertActionVisible('cart')->assertActionHasUrl('cart', Cart::getUrl());
+        ->assertActionDoesNotExist('cart');
     $lw->call('addToCart', ['ITCODE' => 'A1'])->assertDispatched('cart-updated')
         // "Added to cart" pop-up: the item name, Proceed to cart / Continue shopping
         ->assertDispatched('open-modal', id: 'added-to-cart')

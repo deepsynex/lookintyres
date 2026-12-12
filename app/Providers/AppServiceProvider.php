@@ -13,6 +13,7 @@ use App\Models\CompanyUser;
 use App\Models\User;
 use App\Support\Cart;
 use App\Support\DisplayDate;
+use Filament\Actions\Action;
 use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
 use Filament\Forms\Components\DateTimePicker;
@@ -81,12 +82,14 @@ class AppServiceProvider extends ServiceProvider
             ->defaultDateDisplayFormat(DisplayDate::DATE)
             ->defaultDateTimeDisplayFormat(DisplayDate::DATETIME)
             ->defaultTimeDisplayFormat(DisplayDate::TIME)
-            // filters shown above the table (Filament's own layout); from md up the search box and column button
-            // sit on the filter row's right (the table's heading / Export keep their own row above); filters and
-            // search stay in view under the header bar while the table scrolls; rows compact (6 px above and below
+            // Filters above the table (Filament's own layout); on phones they fold behind a Filters button. From md up
+            // the search box and column button sit on the filter row's right (heading / Export keep their own row).
+            // A long table fits the screen: its rows scroll inside it under a fixed column header, pagination in view.
+            // Filters and search stay under the header bar while the page scrolls. Rows compact (6 px above / below
             // each value instead of Filament's 16 px). All Tailwind classes on the table.
-            ->filtersLayout(FiltersLayout::AboveContent)
-            ->extraAttributes(['class' => '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5 [&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4 [&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
+            ->filtersLayout(FiltersLayout::AboveContentCollapsible)
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters'))
+            ->extraAttributes(['class' => 'md:[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters]:grid! [&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:flex [&_.fi-ta-main:not(:has(.fi-ta-filters-above-content-ctn.fi-open))]:max-h-[calc(100dvh-5rem)] [&_.fi-ta-main]:flex-col [&_.fi-ta-main>*]:shrink-0 [&_.fi-ta-main>.fi-ta-content-ctn]:shrink [&_.fi-ta-main>.fi-ta-content-ctn]:min-h-0 [&_.fi-ta-main>.fi-ta-content-ctn]:overflow-y-auto [&_.fi-ta-table>thead_th]:sticky [&_.fi-ta-table>thead_th]:top-0 [&_.fi-ta-table>thead_th]:z-[2] [&_.fi-ta-table>thead_th]:bg-gray-50 dark:[&_.fi-ta-table>thead_th]:bg-[color-mix(in_oklab,var(--color-white)_5%,var(--gray-900))] md:[&_.fi-ta-filters-above-content-ctn>.fi-ta-filters-trigger-action-ctn]:hidden [&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5 [&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4 [&_.fi-ta-header-ctn]:sticky [&_.fi-ta-header-ctn]:top-16 [&_.fi-ta-header-ctn]:z-10 [&_.fi-ta-header-ctn]:rounded-t-xl [&_.fi-ta-header-ctn]:bg-white dark:[&_.fi-ta-header-ctn]:bg-gray-900'], merge: true));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema
