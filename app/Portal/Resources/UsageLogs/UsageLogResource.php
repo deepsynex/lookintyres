@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 /** API Usage / Logs (PLAN §8.4): the company's own calls only — forced by company_id. */
 class UsageLogResource extends Resource
@@ -23,6 +24,8 @@ class UsageLogResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static ?string $navigationLabel = 'API usage & logs';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API'; // one "API" dropdown in the header bar
 
     protected static ?string $modelLabel = 'API call';
 

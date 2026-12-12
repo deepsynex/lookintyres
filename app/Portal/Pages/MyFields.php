@@ -18,6 +18,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
+use UnitEnum;
 
 /**
  * My Fields (PLAN §8.4): every key of the product JSON file, exactly as the API returns it, with the
@@ -32,6 +33,8 @@ class MyFields extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedListBullet;
 
     protected static ?string $navigationLabel = 'My fields';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API'; // one "API" dropdown in the header bar
 
     public function getSubheading(): ?string
     {

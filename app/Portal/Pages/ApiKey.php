@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 
 /**
  * API Key (PLAN §8.4): view/copy and generate a new key. Owners only, and only while the
@@ -21,6 +22,8 @@ class ApiKey extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
     protected static ?string $navigationLabel = 'API key';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API'; // one "API" dropdown in the header bar
 
     protected static ?string $title = 'API key';
 

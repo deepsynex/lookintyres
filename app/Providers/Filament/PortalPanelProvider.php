@@ -66,6 +66,7 @@ class PortalPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Portal/Pages'), for: 'App\Portal\Pages')
             ->discoverWidgets(in: app_path('Portal/Widgets'), for: 'App\Portal\Widgets')
             ->pages([Dashboard::class])
+            ->navigationGroups(['API', 'Help']) // header bar: ... Profile, API, Help
             ->navigationItems([
                 // "Profile" in the menu instead of "Users" (same page as the avatar menu)
                 NavigationItem::make('Profile')->url(fn () => filament()->getProfileUrl())

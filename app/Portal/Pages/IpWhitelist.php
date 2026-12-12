@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use UnitEnum;
 
 /**
  * Self-service IP whitelist (PLAN §8.4). Owners only. Saved in the same comma-separated
@@ -33,6 +34,8 @@ class IpWhitelist extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static ?string $navigationLabel = 'IP whitelist';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API'; // one "API" dropdown in the header bar
 
     protected static ?string $title = 'IP whitelist';
 
