@@ -104,7 +104,7 @@ class AppServiceProvider extends ServiceProvider
                 'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)]:flex md:[&_.fi-ta-header-ctn]:flex-wrap md:[&_.fi-ta-header-ctn]:items-end',
                 'md:[&_.fi-ta-header-ctn>.fi-ta-header]:basis-full md:[&_.fi-ta-filters-above-content-ctn]:min-w-0 md:[&_.fi-ta-filters-above-content-ctn]:flex-1 md:[&_.fi-ta-filters-above-content-ctn]:border-b-0',
                 'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ms-auto md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:border-b-0',
-                'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-4',
+                'md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:ps-0 md:[&_.fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn)>.fi-ta-header-toolbar]:pb-3',
                 // a long table fits the screen: rows scroll inside it under a fixed column header, pagination in
                 // view (tablet / desktop always; phones while the filters are folded)
                 'md:[&_.fi-ta-main]:flex md:[&_.fi-ta-main]:max-h-[calc(100dvh-5rem)]',
@@ -123,6 +123,11 @@ class AppServiceProvider extends ServiceProvider
                 'max-sm:row-head:before:bg-gray-950 max-sm:row-head:before:text-base max-sm:row-head:before:leading-none max-sm:row-head:before:font-bold max-sm:row-head:before:text-white',
                 'dark:max-sm:row-head:before:bg-white dark:max-sm:row-head:before:text-gray-950',
                 "max-sm:row-head:before:content-['−'] max-sm:row-folded-head:before:content-['+'] max-sm:row-folded-rest:hidden!",
+                // compact filter area: about half Filament's spacing (padding 8-12 px, 12 px between filter rows,
+                // 4 px between a label and its box)
+                '[&_.fi-ta-header]:py-2 [&_.fi-ta-filters-above-content-ctn]:py-3 [&_.fi-ta-filters]:gap-y-2',
+                '[&_.fi-ta-filters_.fi-sc]:gap-x-4 [&_.fi-ta-filters_.fi-sc]:gap-y-3 [&_.fi-ta-filters_.fi-fo-field]:gap-y-1',
+                '[&_.fi-ta-header-toolbar]:py-2',
                 // compact rows: 6 px above / below each value instead of Filament's 16 px
                 '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5',
                 '[&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5',
