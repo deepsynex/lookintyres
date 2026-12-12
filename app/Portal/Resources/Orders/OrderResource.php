@@ -105,10 +105,10 @@ class OrderResource extends Resource
                 SelectFilter::make('shipping_city')->label('Location')->placeholder('Location')->native(false)
                     ->options(fn () => Order::query()->where('customer_id', Portal::companyId())->whereNotNull('shipping_city')->where('shipping_city', '!=', '')
                         ->distinct()->orderBy('shipping_city')->pluck('shipping_city', 'shipping_city')->all())
-                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()),
+                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()->dynamicOptions(false)),
                 SelectFilter::make('order_status')->label('Status')->placeholder('Status')->native(false)
                     ->options($headline(array_values(array_diff(Order::STATUSES, ['cart']))))
-                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()),
+                    ->modifyFormFieldUsing(fn ($field) => $field->hiddenLabel()->dynamicOptions(false)),
             ])
             ->filtersLayout(FiltersLayout::AboveContentCollapsible) // phones: a Filters button; tablet / desktop: always open
             ->filtersFormColumns(['default' => 1, 'sm' => 2, 'xl' => 6])

@@ -17,6 +17,7 @@ use Filament\Actions\Action;
 use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\Imports\Models\Import;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\IconColumn;
@@ -24,12 +25,14 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -128,10 +131,17 @@ class AppServiceProvider extends ServiceProvider
                 '[&_.fi-ta-header]:py-2 [&_.fi-ta-filters-above-content-ctn]:py-3 [&_.fi-ta-filters]:gap-y-2',
                 '[&_.fi-ta-filters_.fi-sc]:gap-x-4 [&_.fi-ta-filters_.fi-sc]:gap-y-3 [&_.fi-ta-filters_.fi-fo-field]:gap-y-1',
                 '[&_.fi-ta-header-toolbar]:py-2',
+                // a switch / checkbox filter (label beside it, not above) sits level with the input boxes of its row
+                '[&_.fi-ta-filters_:is(.fi-grid-col,.fi-sc-component):has(.fi-fo-toggle,.fi-checkbox-input)]:flex [&_.fi-ta-filters_:is(.fi-grid-col,.fi-sc-component):has(.fi-fo-toggle,.fi-checkbox-input)]:flex-col [&_.fi-ta-filters_:is(.fi-grid-col,.fi-sc-component):has(.fi-fo-toggle,.fi-checkbox-input)]:justify-end',
+                '[&_.fi-ta-filters_.fi-fo-field:has(.fi-fo-toggle,.fi-checkbox-input)]:min-h-9.5 [&_.fi-ta-filters_.fi-fo-field:has(.fi-fo-toggle,.fi-checkbox-input)]:content-center',
                 // compact rows: 6 px above / below each value instead of Filament's 16 px
                 '[&_.fi-ta-row_:is(.fi-ta-text,.fi-ta-icon,.fi-ta-select,.fi-ta-text-input,.fi-ta-toggle,.fi-ta-checkbox,.fi-ta-color,.fi-ta-image):not(.fi-inline)]:py-1.5',
                 '[&_.fi-ta-row>.fi-ta-cell:not([class*=fi-ta-cell-])]:py-1.5',
             ])], merge: true));
+        // Phone / tablet menu (the slide-in sidebar): a close (X) button at the top right, beside the logo.
+        FilamentView::registerRenderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): string => Blade::render(
+            '<x-filament::icon-button color="gray" icon="heroicon-o-x-mark" icon-size="lg" label="Close menu" x-data="{}" x-on:click="$store.sidebar.close()" class="ms-auto lg:hidden" />'
+        ));
         // Row accordion on phones: a click on the − / + (the row's first field, outside its text / link) folds or
         // opens that row. Folded rows are remembered by their key and folded again after every Livewire update.
         FilamentView::registerRenderHook(PanelsRenderHook::BODY_END, fn (): string => <<<'HTML'
@@ -167,6 +177,9 @@ class AppServiceProvider extends ServiceProvider
             return '<span data-filters-toggle x-on:click="areFiltersOpen = ! areFiltersOpen">'
                 .$table->getFiltersTriggerAction()->badge($count ?: null)->toHtml().'</span>';
         });
+        // Filter dropdowns get their list with the page instead of fetching it when opened (no "Loading…");
+        // filters that set their own modifyFormFieldUsing() add ->dynamicOptions(false) themselves.
+        SelectFilter::configureUsing(fn (SelectFilter $filter) => $filter->modifyFormFieldUsing(fn (Select $field) => $field->dynamicOptions(false)));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         Schema::configureUsing(fn (Schema $schema) => $schema

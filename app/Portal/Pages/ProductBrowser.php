@@ -273,7 +273,7 @@ class ProductBrowser extends Page implements HasTable
      */
     protected function feedFilters(FieldSet $fields): array
     {
-        $noLabel = fn (Select $field) => $field->hiddenLabel();
+        $noLabel = fn (Select $field) => $field->hiddenLabel()->dynamicOptions(false); // list sent with the page: no "Loading…"
         $shown = Portal::company()->shopColumnKeys();
         $on = fn (string $column) => $shown === null || in_array($column, $shown, true);
 
