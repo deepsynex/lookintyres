@@ -53,7 +53,6 @@
             <div class="relative overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-4 ring-white sm:p-6">
                 <img src="/images/about/team.jpg" alt="Three colleagues standing together, arms around each other" class="w-full" width="1200" height="742">
             </div>
-            <p class="relative mt-2 text-right text-[11px] text-body/60">Illustration: <a href="https://www.vecteezy.com" rel="noopener" target="_blank" class="underline-offset-2 hover:underline">Vecteezy.com</a></p>
         </div>
     </div>
 </section>
