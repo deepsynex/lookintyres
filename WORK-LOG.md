@@ -9,18 +9,20 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 
 | # | Task | Start | End | Time taken | Status |
 |---|------|-------|-----|-----------|--------|
-| 1 | Website footer: "Klever Tech Solutions" links to https://www.klever.ae/ | 10:38 | 10:41 | 3 min | Done, uploading |
-| 2 | Admin + portal tables: filters and search stay in view under the header while scrolling (sticky) | 10:47 | 10:50 | 3 min | Done, uploading |
-| 3 | Admin + portal: search box removed from the main header | ~10:49 | 10:51 | ~2 min | Done, uploading |
-| 4 | Every table: search box and column button moved up to the right of the filter row | 10:52 | 10:55 | 3 min (+ checks on 4 pages) | Done, uploading |
+| 1 | Website footer: "Klever Tech Solutions" links to https://www.klever.ae/ | 10:38 | 10:41 | 3 min | Live |
+| 2 | Admin + portal tables: filters and search stay in view under the header while scrolling (sticky) | 10:47 | 10:50 | 3 min | Live |
+| 3 | Admin + portal: search box removed from the main header | ~10:49 | 10:51 | ~2 min | Live |
+| 4 | Every table: search box and column button moved up to the right of the filter row | 10:52 | 10:55 | 3 min (+ checks on 4 pages) | Live |
 | 5 | Question: is the feed built from the API or the JSON files? (answered) | 10:55 | 10:56 | 1 min | Answered |
 | 6 | Live server switched to build the feed from the ERP API (ITMAST tyres + ITSTK); first API build checked on live | 10:56 | 11:03 | 7 min | **Live** |
-| 7 | Feed fix: API download writes decimals as sent (228.78, not 228.7800000000000011…) | 11:01 | 11:03 | 2 min | Done, uploading |
+| 7 | Feed fix: API download writes decimals as sent (228.78, not 228.7800000000000011…) | 11:01 | 11:03 | 2 min | Live |
 | 8 | Upload to the server (first batch; stopped and merged into #11 when new changes came in) | 11:07 | 11:22 | 15 min | Replaced by #11 |
-| 9 | Table rows shorter on every table (57 px → 37 px) | 11:17 | 11:22 | 5 min | Done, uploading |
-| 10 | Admin Dashboard: From / To / Company / Endpoint / Country filter bar removed | ~11:18 | 11:22 | ~4 min | Done, uploading |
-| 11 | Upload everything to the server: new stylesheet (765 KB) + manifest + 7 code files | 11:21 | in progress (started 11:23) | ~20–25 min expected | **In progress** |
+| 9 | Table rows shorter on every table (57 px → 37 px) | 11:17 | 11:22 | 5 min | Live |
+| 10 | Admin Dashboard: From / To / Company / Endpoint / Country filter bar removed | ~11:18 | 11:22 | ~4 min | Live |
+| 11 | Upload everything to the server: new stylesheet (765 KB) + manifest + 7 code files | 11:21 | 11:57 | 36 min (sending 11:23–11:57) | **Live**, all files checked |
 | 12 | This work log | 11:35 | 11:40 | 5 min | Done |
+
+**Leftover temporary files on the server removed. Live pages checked: website, admin and portal load normally.**
 
 **Tests run:** tables, shop, feed API, charts, portal, admin panel: all passed.
 
@@ -54,7 +56,7 @@ checksum on the server afterwards.
 | 18 | Feed built from the ERP API (ITMAST?ITGRP=TYRE + ITSTK, 2,000 rows per page) instead of FTP files | 17:12 | 17:29 | 17 min (+ real API test builds) | Live since 12 Dec |
 | 19 | Proposed product names imported from the mapped Excel file (TC Disc column): 1,413 names | ~17:15 | 17:29 | ~14 min | Done locally (live import waiting for OK) |
 | 20 | Header menu centred again, with Tailwind classes | ~17:20 | 17:32 | ~12 min | Live |
-| 21 | Every page (API docs, console) on Tailwind classes; Tailwind auto-generates from the whole app | ~17:30 | 17:37 | ~7 min | Live (docs page file in today's upload) |
+| 21 | Every page (API docs, console) on Tailwind classes; Tailwind auto-generates from the whole app | ~17:30 | 17:37 | ~7 min | Live |
 | 22 | Upload to the server (21 files + new CSS; docs page file failed, now in today's upload) | 18:42 | ~19:25 | ~43 min | Live |
 
 ---
