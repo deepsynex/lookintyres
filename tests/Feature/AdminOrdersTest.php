@@ -161,3 +161,41 @@ it('shows on the order page which stores hold the ordered stock', function () {
     $this->actingAs($this->user, 'company')->get(App\Portal\Resources\Orders\OrderResource::getUrl('view', ['record' => $this->order], panel: 'portal'))
         ->assertOk()->assertDontSee('Store (stock hold)')->assertSee('Store')->assertDontSee('Reserved for you'); // completed: no longer reserved
 });
+
+it('emails the customer when an admin changes the order status, with the comment only when it is visible to them', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    config(['site.enquiry_email' => 'admin@lookintyre.test']);
+
+    // a comment only, status unchanged: no email
+    Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $this->order])
+        ->set('data.comment', 'Called the customer')->call('update')->assertHasNoErrors();
+    Illuminate\Support\Facades\Mail::assertNothingQueued();
+
+    // status changed, internal comment: email without the comment, to the customer only
+    Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $this->order])
+        ->set('data.order_status', 'confirmed')->set('data.comment', 'Internal: stock checked')->call('update')->assertHasNoErrors();
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderStatusMail::class, fn (App\Mail\OrderStatusMail $m) => $m->hasTo('parth@tv.test')
+        && ! $m->hasBcc('admin@lookintyre.test') && $m->oldStatus === 'pending' && $m->newStatus === 'confirmed' && $m->comment === null);
+
+    // status changed with a comment marked visible to the customer: the comment is in the email
+    Livewire::actingAs(superAdmin())->test(OrderNotes::class, ['order' => $this->order->refresh()])
+        ->set('data.order_status', 'completed')->set('data.comment', 'Delivered this morning')->set('data.visible_to_customer', true)
+        ->call('update')->assertHasNoErrors();
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderStatusMail::class, fn (App\Mail\OrderStatusMail $m) => $m->newStatus === 'completed' && $m->comment === 'Delivered this morning');
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderStatusMail::class, 2);
+
+    $html = (new App\Mail\OrderStatusMail($this->order->refresh(), 'confirmed', 'completed', 'Delivered this morning'))->render();
+    expect($html)->toContain($this->order->order_number.' is now Completed')->toContain('Delivered this morning')
+        ->toContain('Items ordered')->toContain('Grand total')->not->toContain('Internal: stock checked');
+});
+
+it('emails the customer when the status is changed with Edit on Order information, not for other edits', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    $lw = Livewire::actingAs(superAdmin())->test(ViewOrder::class, ['record' => $this->order->getRouteKey()]);
+
+    $lw->callAction(TestAction::make('editOrderInfo')->schemaComponent('orderInfo'), ['internal_notes' => 'VIP dealer'])->assertHasNoActionErrors();
+    Illuminate\Support\Facades\Mail::assertNothingQueued();
+
+    $lw->callAction(TestAction::make('editOrderInfo')->schemaComponent('orderInfo'), ['order_status' => 'cancelled'])->assertHasNoActionErrors();
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderStatusMail::class, fn (App\Mail\OrderStatusMail $m) => $m->hasTo('parth@tv.test') && $m->oldStatus === 'pending' && $m->newStatus === 'cancelled');
+});

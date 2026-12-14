@@ -279,6 +279,11 @@ trait BrowsesFeed
             if ($key === 'ITDESC') {
                 $col->wrap()->weight('medium');
             }
+            // keep the table inside the screen: secondary columns only from 1700 px up on desktop (no sideways scroll);
+            // phones / tablets still list them under the row
+            if (in_array($key, ['ITCATE', 'ITGRP', 'ITORIGIN', 'FITTPRICE'], true)) {
+                $col->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden']);
+            }
             if ($key === 'STOCK') {
                 $col->badge()->color(fn ($state) => $state > 0 ? 'success' : ($state < 0 ? 'danger' : 'gray'));
             }

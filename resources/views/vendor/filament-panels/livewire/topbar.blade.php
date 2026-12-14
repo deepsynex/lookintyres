@@ -1,5 +1,6 @@
 {{-- Filament's topbar view (vendor/filament/filament/resources/views/livewire/topbar.blade.php), copied only to put
-     Tailwind classes on it: the header menu centred (lg:mx-auto, lg:ms-0) and on one line on small laptops
+     Tailwind classes on it: the header menu at the page's centre (lg:mx-auto; the logo side and the user side
+     get the same width: lg:flex-1 lg:basis-0) and on one line on small laptops
      (no wrap, tighter buttons, icons hidden below xl). After a Filament update: copy the new file and re-add them. --}}
 @php
     use Filament\Enums\DatabaseNotificationsPosition;
@@ -64,7 +65,7 @@
             />
         @endif
 
-        <div class="fi-topbar-start lg:me-2">
+        <div class="fi-topbar-start lg:me-2 lg:flex-1 lg:basis-0">
             @if ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop)
                 <div
                     x-show="$store.sidebar.isOpen || @js($isSidebarCollapsibleOnDesktop)"
@@ -269,7 +270,7 @@
             @else
                 x-persist="topbar.end.panel-{{ filament()->getId() }}"
             @endif
-            class="fi-topbar-end lg:ms-0"
+            class="fi-topbar-end lg:ms-2 lg:flex-1 lg:basis-0 lg:justify-end"
         >
             {{ FilamentView::renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE) }}
 

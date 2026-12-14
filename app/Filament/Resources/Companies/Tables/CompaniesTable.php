@@ -25,14 +25,16 @@ class CompaniesTable
                 TextColumn::make('company_name')->label('Company')->searchable()->sortable()->weight('medium')
                     ->description(fn (Company $r) => $r->company_code),
                 TextColumn::make('company_code')->label('Code')->searchable()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('trn')->label('TRN')->searchable()->sortable()->placeholder('—')->toggleable(),
-                TextColumn::make('vat_number')->label('VAT number')->searchable()->sortable()->placeholder('—')->toggleable(),
-                TextColumn::make('trade_license_number')->label('Trade license')->searchable()->sortable()->placeholder('—')->toggleable(),
+                // TRN, VAT number, Trade license and City: hidden on small laptops (1024-1279 px) so the table needs no sideways
+                // scroll; phones / tablets list them under the row
+                TextColumn::make('trn')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('TRN')->searchable()->sortable()->placeholder('—')->toggleable(),
+                TextColumn::make('vat_number')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('VAT number')->searchable()->sortable()->placeholder('—')->toggleable(),
+                TextColumn::make('trade_license_number')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('Trade license')->searchable()->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('trade_license_expiry')->label('License expiry')->date()->sortable()->placeholder('—')->toggleable()
                     ->color(fn (Company $r) => $r->trade_license_expiry?->isPast() ? 'danger' : ($r->trade_license_expiry?->lte(now()->addDays(30)) ? 'warning' : null)),
                 TextColumn::make('emirate')->sortable()->placeholder('—')->toggleable(),
-                TextColumn::make('city')->searchable()->sortable()->toggleable(),
-                TextColumn::make('country')->sortable()->toggleable()->visibleFrom('2xl'),
+                TextColumn::make('city')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->searchable()->sortable()->toggleable(),
+                TextColumn::make('country')->sortable()->toggleable()->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden']), // desktop: from 1700 px up
                 IconColumn::make('api_enabled')->label('API')->boolean()->sortable()->toggleable()->visible(fn () => AdminAccess::can('company_api')),
                 TextColumn::make('api_key_prefix')->visible(fn () => AdminAccess::can('company_api'))->visibleFrom('2xl')->label('Key')->fontFamily('mono')->placeholder('—')->toggleable(),
                 IconColumn::make('ip_restriction')->label('IP lock')->boolean()->toggleable()->visible(fn () => AdminAccess::can('company_api'))->visibleFrom('2xl'),

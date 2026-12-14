@@ -427,9 +427,9 @@ it('shows the total stock and lets the order qty go up to it in the customer Pro
     // A1: 4 @001 + 6 @002 = 10
     Livewire::actingAs($this->ownerA, 'company')->test(ProductBrowser::class)
         ->assertTableColumnStateSet('stock', '10', 'A1') // under 100: the real number
-        ->assertTableColumnStateSet('order_qty', 10, 'A1') // the dropdown starts at the maximum
+        ->assertTableColumnStateSet('order_qty', 4, 'A1') // the dropdown starts at 4, not at the maximum
         ->call('addToCart', ['ITCODE' => 'A1']);
-    expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('10.00');
+    expect(CartItem::query()->where('customer_id', $this->a->id)->value('quantity'))->toBe('4.00');
     expect(ProductBrowser::qtyOptions(70))->toHaveCount(70)
         ->and(max(ProductBrowser::qtyOptions(70)))->toBe(70)       // under 100: the actual stock
         ->and(array_values(ProductBrowser::qtyOptions(5)))->toBe([5, 4, 3, 2, 1]) // highest first

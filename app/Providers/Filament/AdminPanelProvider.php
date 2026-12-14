@@ -45,7 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Look In Tyres')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(asset('images/favicon.svg'))
+            ->favicon(asset('images/favicon.ico'))
             ->colors([
                 'primary' => Color::hex('#DF0024'), // brand red
                 'info' => Color::hex('#3B3B3B'),
@@ -68,7 +68,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])
-            ->widgets([FeedHealth::class, ApiStats::class, CallsChart::class, BreakdownChart::class, DatabaseSize::class])
+            ->widgets([/* FeedHealth::class, */ ApiStats::class, CallsChart::class, BreakdownChart::class /* , DatabaseSize::class */]) // FeedHealth and DatabaseSize: hidden from the dashboard (see Dashboard::getWidgets); FeedHealth still heads the Feed builds page
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
             ->middleware([
                 EncryptCookies::class,

@@ -220,7 +220,7 @@ class ProductBrowser extends Page implements HasTable
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),
             TextColumn::make('unit_price')->label('Unit Price')->sortable()->badge()->color('success')
                 ->state(fn (array $record) => self::price($this->priceFor($record)))->placeholder('—'), // the user's price (default SPRICE1); none: "—"
-            TextColumn::make('ITORIGIN')->label('Origin')->sortable()->placeholder('—'),
+            TextColumn::make('ITORIGIN')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden']) /* hidden on small laptops (1024-1279 px): no sideways scroll */->label('Origin')->sortable()->placeholder('—'),
             // full brand name from the brands table (the code as in the file when it is not in the list)
             TextColumn::make('ITBRND')->label('Brand')->sortable()->placeholder('—')->formatStateUsing(fn ($state) => Brand::label($state)),
             TextColumn::make('ITSCAT')->label('Year')->sortable()->formatStateUsing(fn ($state) => rtrim((string) $state, '.'))->placeholder('—'),
@@ -232,7 +232,7 @@ class ProductBrowser extends Page implements HasTable
                 ->action($this->storeStockAction()),
             SelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
-                ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? $this->defaultQty($record)) // starts at the maximum available
+                ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? $this->defaultQty($record)) // starts at 4 (or all that is available, if fewer)
                 ->updateStateUsing(function ($state, array $record) {
                     $this->qty[$record['ITCODE']] = max(1, (int) $state);
                 })
@@ -510,10 +510,13 @@ class ProductBrowser extends Page implements HasTable
         return $this->available[(string) ($record['ITCODE'] ?? '')] ?? ['stores' => [], 'total' => 0, 'more' => false];
     }
 
-    /** Order Qty starts at the highest quantity in the list. */
+    /** Order Qty the list starts at (a starting value only, not a limit: any quantity up to the available stock can be chosen). */
+    public const DEFAULT_QTY = 4;
+
+    /** Order Qty starts at 4, or at everything available when fewer than 4 can be ordered. */
     private function defaultQty(array $record): int
     {
-        return max(1, min(self::QTY_LIST_LIMIT, $this->stockFor($record)));
+        return max(1, min(self::DEFAULT_QTY, self::QTY_LIST_LIMIT, $this->stockFor($record)));
     }
 
     private function canOrder(array $record): bool

@@ -77,7 +77,8 @@ it('shows the portal user only stock at their locations and limits the cart to i
     // A1: 6 @002 (not the 4 @001); A5 has no stock at 002: hidden
     Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
         ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A5'])
-        ->assertTableColumnStateSet('order_qty', 6, 'A1'); // 6 @002, not the 4 @001
+        ->assertTableColumnStateSet('order_qty', 4, 'A1') // starts at 4 (6 can be ordered @002)
+        ->assertTableColumnStateSet('stock', '6', 'A1'); // 6 @002, not the 4 @001
 
     $cart = app(Cart::class);
     expect($cart->available($this->company, 'A1', $user))->toBe(6)

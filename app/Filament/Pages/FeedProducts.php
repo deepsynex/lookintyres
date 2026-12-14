@@ -139,6 +139,11 @@ class FeedProducts extends Page implements HasTable
                     ->tooltip(fn (Product $r) => self::stockTooltip($r, $stores)), // opens above the badge
                 default => null,
             };
+            // keep the table inside the screen: secondary columns only from 1700 px up on desktop (no sideways scroll);
+            // phones / tablets still list them under the row
+            if (in_array($key, ['ITCATE', 'ITGRP', 'ITORIGIN', 'FITTPRICE'], true)) {
+                $col->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden']);
+            }
             $cols[] = $col;
             if ($key === 'ITDESC') {
                 $cols[] = self::proposedNameColumn();
@@ -197,7 +202,7 @@ class FeedProducts extends Page implements HasTable
     /** "3 edited": fields changed in Edit (the feed copy keeps them); hover for which. */
     private static function editedColumn(): TextColumn
     {
-        return TextColumn::make('overrides')->label('Edited')->badge()->color('warning')->placeholder('—')->toggleable()
+        return TextColumn::make('overrides')->label('Edited')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->badge()->color('warning')->placeholder('—')->toggleable()
             ->state(fn (Product $r) => ($n = count($r->overrideList())) ? "$n edited" : null)
             ->tooltip(fn (Product $r) => implode(', ', array_keys($r->overrideList())) ?: null);
     }
@@ -205,7 +210,7 @@ class FeedProducts extends Page implements HasTable
     /** Typed by an admin (Edit); the feed sync keeps it. */
     private static function proposedNameColumn(): TextColumn
     {
-        return TextColumn::make('proposed_name')->label('Proposed product name')->placeholder('—')->wrap()
+        return TextColumn::make('proposed_name')->label('Proposed product name')->placeholder('—')->wrap()->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])
             ->searchable()->sortable()->color('primary');
     }
 

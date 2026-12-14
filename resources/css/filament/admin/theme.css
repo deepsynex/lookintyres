@@ -11,11 +11,61 @@
 @source '../../../../resources/js/**/*.js';
 @source not '../../../../resources/views/scribe/**';  /* the generated API docs: their own stylesheet (docs.css) */
 
-/* Row accordion on phones (stacked tables): the row's first field is its head (− / +); a folded row
-   (data-folded, set by the click script in AppServiceProvider) shows only that head. Variants only, no rules. */
-@custom-variant row-head (& .fi-ta-table-stacked-on-mobile .fi-ta-row > td:nth-child(1 of [class*='fi-ta-cell-']));
-@custom-variant row-folded-head (& .fi-ta-table-stacked-on-mobile .fi-ta-row[data-folded] > td:nth-child(1 of [class*='fi-ta-cell-']));
-@custom-variant row-folded-rest (& .fi-ta-table-stacked-on-mobile .fi-ta-row[data-folded] > td:not(:nth-child(1 of [class*='fi-ta-cell-'])):not(.fi-ta-selection-cell));
+/* Tables on phones / tablets: the first columns stay columns (3 on phones, 5 on tablets), the other fields
+   fold under the row as label: value lines; a + / − on the row's first field opens / folds them (data-open,
+   set by the click script in AppServiceProvider). Variants only, no rules: the Tailwind classes that use
+   them are in AppServiceProvider (Table::configureUsing).
+   rt-nK: a table with exactly K columns; rt-nKup: K or more. rt-col-K: the K-th column (header + cell).
+   rt-main-K: the first K columns; rt-more-K: the fields after them. rt-head-K: a row's first field when
+   it has more than K (on phones the row's action buttons count: they fold under the row too). */
+/* Screens at least / less than 860 px high (see the table height classes in AppServiceProvider). */
+@custom-variant tall (@media (min-height: 860px));
+@custom-variant short (@media (max-height: 859.98px));
+
+@custom-variant rt-table (& .fi-ta-table-stacked-on-mobile);
+@custom-variant rt-n1 (& .fi-ta-table-stacked-on-mobile:not(:has(> thead th:nth-child(2 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n2 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(2 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n3 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n3up (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-'])));
+@custom-variant rt-n4 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(5 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n5up (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(5 of [class*='fi-ta-header-cell-'])));
+@custom-variant rt-section (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody));
+@custom-variant rt-thead (& .fi-ta-table-stacked-on-mobile > thead);
+@custom-variant rt-tbody (& .fi-ta-table-stacked-on-mobile > tbody);
+@custom-variant rt-tr (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr);
+@custom-variant rt-sort-row (& .fi-ta-table-stacked-on-mobile > thead > .fi-ta-table-stacked-header-row);
+@custom-variant rt-head-row (& .fi-ta-table-stacked-on-mobile > thead > tr:has(> [class*='fi-ta-header-cell-']));
+@custom-variant rt-row (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row);
+@custom-variant rt-select (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr:not(.fi-ta-table-stacked-header-row) > .fi-ta-selection-cell);
+@custom-variant rt-col-1 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(1 of [class*='fi-ta-header-cell-']), td:nth-child(1 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-2 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(2 of [class*='fi-ta-header-cell-']), td:nth-child(2 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-3 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(3 of [class*='fi-ta-header-cell-']), td:nth-child(3 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-4 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(4 of [class*='fi-ta-header-cell-']), td:nth-child(4 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-5 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(5 of [class*='fi-ta-header-cell-']), td:nth-child(5 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-3 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(-n + 3 of [class*='fi-ta-header-cell-']), td:nth-child(-n + 3 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-5 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(-n + 5 of [class*='fi-ta-header-cell-']), td:nth-child(-n + 5 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-label-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:nth-child(-n + 3 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-main-label-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:nth-child(-n + 5 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-th-more-3 (& .fi-ta-table-stacked-on-mobile > thead > tr > th:nth-child(n + 4 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-more-5 (& .fi-ta-table-stacked-on-mobile > thead > tr > th:nth-child(n + 6 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-actions (& .fi-ta-table-stacked-on-mobile > thead > tr:not(.fi-ta-table-stacked-header-row) > th:not([class*='fi-ta-header-cell-'], .fi-ta-selection-cell));
+@custom-variant rt-th-head-3 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-']), > tbody > .fi-ta-row > td > .fi-ta-actions > *) > thead > tr > th:nth-child(1 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-head-5 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(6 of [class*='fi-ta-header-cell-'])) > thead > tr > th:nth-child(1 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-head-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:has(> td:nth-child(4 of [class*='fi-ta-cell-']), > td > .fi-ta-actions > *) > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-head-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:has(> td:nth-child(6 of [class*='fi-ta-cell-'])) > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-head (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-more-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:nth-child(n + 4 of [class*='fi-ta-cell-']));
+@custom-variant rt-more-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:nth-child(n + 6 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-label-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-open-more-label-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-open-more-content-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']) > .fi-ta-cell-content);
+@custom-variant rt-open-more-content-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']) > .fi-ta-cell-content);
+@custom-variant rt-actions (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-closed (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-open (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-box (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td > .fi-ta-actions);
 
 @theme {
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;

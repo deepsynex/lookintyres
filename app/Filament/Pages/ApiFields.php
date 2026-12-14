@@ -82,7 +82,7 @@ class ApiFields extends Page implements HasTable
             ))
             ->columns([
                 TextColumn::make('json_key')->label('JSON key')->fontFamily('mono')->weight('medium')->sortable()->copyable(),
-                TextColumn::make('api_key')->label('Short name')->fontFamily('mono')->sortable()->placeholder('— (use the JSON key)')->copyable(),
+                TextColumn::make('api_key')->label('Short name')->fontFamily('mono')->sortable()->placeholder('—')->copyable(),
                 TextColumn::make('label')->sortable()->placeholder('—'),
                 TextColumn::make('group')->badge()->sortable()->color(fn ($state) => match ($state) {
                     'Cost' => 'danger', 'Price' => 'warning', 'Stock' => 'success', default => 'gray',

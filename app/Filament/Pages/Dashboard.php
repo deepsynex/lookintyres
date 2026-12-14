@@ -29,7 +29,10 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            OrderStats::class, StockHeldStats::class, CompanyStats::class, EnquiryStats::class, CatalogueStats::class,
+            // Hidden from the dashboard for now (commented out, not deleted): "Stock on hold" (StockHeldStats),
+            // "Scheduler last ran / Last build" (FeedHealth) and "Database size / API log rows" (DatabaseSize).
+            // To show one again, put its class back in this list (FeedHealth and DatabaseSize: in AdminPanelProvider).
+            OrderStats::class, /* StockHeldStats::class, */ CompanyStats::class, EnquiryStats::class, CatalogueStats::class,
             ...array_values(array_diff(parent::getWidgets(), [ActivityStats::class])),
             ActivityStats::class,
         ];
@@ -45,7 +48,9 @@ class Dashboard extends BaseDashboard
     {
         return [
             Action::make('exportReport')->label('Export report')->icon('heroicon-o-arrow-down-tray')->color('gray')
-                ->visible(fn () => AdminAccess::can('api_logs')) // the API usage report
+                // Button removed from the dashboard for now (code kept): to show it again, use
+                // ->visible(fn () => AdminAccess::can('api_logs')) // the API usage report
+                ->visible(false)
                 ->action(function () {
                     $r = new UsageReport([]); // last 30 days, every company / endpoint / country
                     $dir = storage_path('app/private/exports');

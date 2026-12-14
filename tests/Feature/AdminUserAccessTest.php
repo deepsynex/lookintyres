@@ -96,10 +96,10 @@ it('shows them with "API access & API calls" and "API logs" ticked', function ()
     $user->syncPermissions(array_map([AdminAccess::class, 'permission'], ['companies', 'company_api', 'api_logs']));
 
     $this->actingAs($user)->get(CompanyResource::getUrl('view', ['record' => $company]))->assertOk()->assertSee('API access')->assertSee('Usage');
-    $this->actingAs($user)->get('/admin')->assertOk()->assertSee('Export report');
+    $this->actingAs($user)->get('/admin')->assertOk()->assertSee('API calls')->assertDontSee('Export report'); // the Export report button is switched off for everybody
 });
 
-it('lists API logs under API in the menu', function () {
-    expect(ApiRequestLogResource::getNavigationGroup())->toBe('API')
+it('lists API logs under System and API fields under API in the menu', function () {
+    expect(ApiRequestLogResource::getNavigationGroup())->toBe('System')
         ->and(ApiFields::getNavigationGroup())->toBe('API');
 });

@@ -40,7 +40,7 @@ final class AdminAccess
         'locations' => ['Feed → Locations', LocationResource::class],
         'feed_builds' => ['Feed → Feed builds', FeedBuildResource::class],
         'api_fields' => ['API → API fields', ApiFields::class],
-        'api_logs' => ['API → API logs', ApiRequestLogResource::class],
+        'api_logs' => ['System → API logs', ApiRequestLogResource::class],
         'activity_log' => ['System → Activity log', ActivityResource::class],
     ];
 

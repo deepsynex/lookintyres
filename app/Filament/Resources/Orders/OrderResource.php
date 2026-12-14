@@ -275,7 +275,9 @@ class OrderResource extends Resource
 
                     return;
                 }
+                $was = $record->getOriginal('order_status');
                 $record->save();
+                \App\Mail\OrderStatusMail::dispatchFor($record, $was); // email to the customer when the status changed
                 activity('orders')->performedOn($record)->causedBy(auth('web')->user())->event('edited')
                     ->withProperties(['status' => $record->order_status, 'changes' => $changes, 'visible_to_customer' => false])
                     ->log('Order information edited: '.implode(' · ', $changes));
@@ -290,6 +292,9 @@ class OrderResource extends Resource
     {
         return Section::make('Items ordered')->contained(false)->schema([
             RepeatableEntry::make('items')->hiddenLabel()->contained(false)
+                // 10-12 columns: Filament turns the stacked cards into a table from a 576 px wide box, where these columns
+                // do not fit (cut off on tablets). Cards (two fields per line) stay until the box is 1024 px wide. Inside the cards the label stays above the value on phones too (two cards per line leave no room beside it).
+                ->extraAttributes(['class' => 'max-md:[&>table>tbody>tr>td_.fi-in-entry]:grid @max-5xl:[&>table]:block @max-5xl:[&>table>thead]:hidden @max-5xl:[&>table>tbody]:block @max-5xl:[&>table>tbody>tr]:grid @max-5xl:[&>table>tbody>tr]:grid-cols-2 @max-5xl:[&>table>tbody>tr]:gap-4 @max-5xl:[&>table>tbody>tr]:p-4 @max-5xl:[&>table>tbody>tr>td]:block @max-5xl:[&>table>tbody>tr>td]:p-0 @max-5xl:[&>table>tbody>tr>td:first-child]:col-span-2 @max-5xl:[&>table>tbody>tr>td_.fi-in-entry-label]:block @max-5xl:[&>table>tbody>tr>td_.fi-in-entry]:gap-y-1'])
                 ->table(fn (Order $record) => array_values(array_filter([
                     TableColumn::make('Product'),
                     TableColumn::make('SKU'),

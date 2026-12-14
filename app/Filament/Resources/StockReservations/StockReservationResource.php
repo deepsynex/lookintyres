@@ -81,7 +81,7 @@ class StockReservationResource extends Resource
                 TextColumn::make('status')->label('Status')->badge()->sortable()
                     ->formatStateUsing(fn ($state) => $state === StockReservation::HELD ? 'Hold' : Str::headline((string) $state))
                     ->color(fn ($state) => $state === StockReservation::HELD ? 'warning' : 'gray'),
-                TextColumn::make('release_reason')->label('Released because')->placeholder('—')
+                TextColumn::make('release_reason')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden']) /* hidden on small laptops (1024-1279 px): no sideways scroll */->label('Released because')->placeholder('—')
                     ->formatStateUsing(fn ($state) => Str::ucfirst((string) $state)),
                 TextColumn::make('created_at')->label('Hold since')->dateTime()->sortable(),
                 TextColumn::make('released_at')->label('Released at')->dateTime()->placeholder('—')->sortable(),

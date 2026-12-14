@@ -26,11 +26,11 @@ class ApiRequestLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;
 
-    protected static string|UnitEnum|null $navigationGroup = 'API';
+    protected static string|UnitEnum|null $navigationGroup = 'System';
 
     protected static ?string $navigationLabel = 'API logs';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4; // after Activity log
 
     /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
     public static function canViewAny(): bool

@@ -92,7 +92,7 @@ class EditMyProfile extends EditProfile
                     ->required(fn (Get $get) => $get('change_password') === 'yes')->rule('current_password:company')
                     ->dehydrated(false)->visible(fn (Get $get) => $get('change_password') === 'yes'),
 
-                // numbers with their certificate upload (upload appears in the same box once the number is entered)
+                // numbers with their certificate upload (the upload appears right under the number once it is entered)
                 CompanyDocuments::pair(TextInput::make('vat_number')->label('VAT Number')->maxLength(30)->disabled($company), $company),
 
                 CompanyDocuments::pair(TextInput::make('trade_license_number')->label('Trade License Number')->required(fn () => $this->isOwner())->maxLength(50)->disabled($company), $company),

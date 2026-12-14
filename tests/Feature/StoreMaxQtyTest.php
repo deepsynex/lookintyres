@@ -66,7 +66,7 @@ it('uses the max qty in the Product browser stock, the eye pop-up, Order Qty and
 
     $lw = Livewire::actingAs($user, 'company')->test(ProductBrowser::class)
         ->assertTableColumnStateSet('stock', '8', 'A1') // no "+"
-        ->assertTableColumnStateSet('order_qty', 8, 'A1');
+        ->assertTableColumnStateSet('order_qty', 4, 'A1'); // starts at 4; up to 8 can be chosen
 
     $action = $lw->mountAction(TestAction::make('storeStock')->table('A1'))->instance()->getMountedAction();
     $html = (string) $action->getModalContent();

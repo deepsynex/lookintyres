@@ -40,12 +40,18 @@ const BLOCKS = [
     'activity_log' => 'Changes today',
 ];
 
-it('shows the Super Admin every block', function () {
+/** Blocks commented out of the dashboard for now (Dashboard::getWidgets, AdminPanelProvider): nobody sees them. */
+const HIDDEN_BLOCKS = ['stock_reservations', 'feed_builds'];
+
+it('shows the Super Admin every block that is switched on', function () {
     $page = $this->actingAs(superAdmin())->get('/admin')->assertOk();
-    foreach (BLOCKS as $text) {
+    foreach (array_diff_key(BLOCKS, array_flip(HIDDEN_BLOCKS)) as $text) {
         $page->assertSee($text);
     }
-    $page->assertSee('Brands')->assertSee('Locations')->assertDontSee('Nothing to show here yet');
+    foreach (HIDDEN_BLOCKS as $section) {
+        $page->assertDontSee(BLOCKS[$section]);
+    }
+    $page->assertDontSee('Database size')->assertSee('Brands')->assertSee('Locations')->assertDontSee('Nothing to show here yet');
 });
 
 it('shows an admin user only the blocks of the sections ticked for them', function () {
@@ -65,9 +71,9 @@ it('shows Customers and only the catalogue numbers ticked', function () {
         ->assertDontSee('Order value this month')->assertDontSee('Blocked IP attempts');
 });
 
-it('shows Stock on hold with stock reservations ticked', function () {
+it('keeps Stock on hold off the dashboard while it is commented out, even with stock reservations ticked', function () {
     $this->actingAs(adminWith('stock_reservations'))->get('/admin')->assertOk()
-        ->assertSee('Held by orders')->assertSee('Held in carts')->assertDontSee('Waiting for approval');
+        ->assertDontSee('Held by orders')->assertDontSee('Held in carts')->assertDontSee('Waiting for approval');
 });
 
 it('tells an admin user with no dashboard section ticked to ask the Super Admin', function () {

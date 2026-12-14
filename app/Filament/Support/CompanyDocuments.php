@@ -31,16 +31,14 @@ final class CompanyDocuments
         'trade_license_number' => ['trade_license_document', 'Trade license copy'],
     ];
 
-    /** The number field and its upload side by side in one box (upload only once the number is filled). */
+    /** The number field with its upload right below it, full width (upload only once the number is filled). */
     public static function pair(TextInput $number, bool|Closure $disabled = false): Grid
     {
         $numberField = $number->getName();
-        $hasNumber = fn (Get $get) => filled($get($numberField));
 
-        return Grid::make(['default' => 1, 'sm' => 5])->extraAttributes(['class' => 'lit-doc-pair'])->schema([
-            $number->live(onBlur: true)
-                ->columnSpan(fn (Get $get) => $hasNumber($get) ? ['default' => 1, 'sm' => 3] : 'full'),
-            self::upload($numberField, $disabled)->columnSpan(['default' => 1, 'sm' => 2]),
+        return Grid::make(1)->gap(false)->extraAttributes(['class' => 'lit-doc-pair'])->schema([
+            $number->live(onBlur: true),
+            self::upload($numberField, $disabled)->extraAttributes(['class' => 'mt-2'], merge: true),
         ]);
     }
 
@@ -50,7 +48,7 @@ final class CompanyDocuments
         return Group::make([
             $number,
             self::upload($number->getName())->visible(true)->extraAttributes(['class' => 'mt-2'], merge: true),
-        ]);
+        ])->gap(false); // no row gap: the upload sits right under its number field (only the upload's own small top margin)
     }
 
     public static function upload(string $numberField, bool|Closure $disabled = false): FileUpload

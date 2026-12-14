@@ -47,24 +47,27 @@ class ApiRequestLogsTable
                 TextColumn::make('response_time_ms')->label('ms')->numeric()->sortable(),
                 TextColumn::make('rows_returned')->label('Rows')->numeric()->sortable()->visibleFrom('2xl'),
                 // Network & location
+                // (region, city, ISP, browser and OS: on desktop only from 1700 px up, so the table needs no sideways scroll;
+                // phones / tablets still list them under the row)
+                // (IP allowed, client tool and user agent: hidden on small laptops, 1024-1279 px)
                 TextColumn::make('ip')->label('IP')->searchable()->sortable()->fontFamily('mono')->copyable()->visible($admin),
-                IconColumn::make('ip_allowed')->label('IP allowed')->boolean()->sortable()->toggleable()->visible($admin),
+                IconColumn::make('ip_allowed')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('IP allowed')->boolean()->sortable()->toggleable()->visible($admin),
                 TextColumn::make('x_forwarded_for')->label('X-Forwarded-For')->fontFamily('mono')->placeholder('—')->limit(30)
                     ->tooltip(fn (ApiRequestLog $r) => $r->x_forwarded_for)->searchable()->toggleable(isToggledHiddenByDefault: true)->visible($admin),
                 TextColumn::make('host')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true)->visible($admin),
                 TextColumn::make('country')->label('Country')->placeholder('—')->sortable()->toggleable()
                     ->formatStateUsing(fn ($state, ApiRequestLog $r) => $r->country_code ? "$state ({$r->country_code})" : $state)->visible($admin),
-                TextColumn::make('region')->placeholder('—')->sortable()->toggleable()->visible($admin),
-                TextColumn::make('city')->placeholder('—')->sortable()->toggleable()->visible($admin),
-                TextColumn::make('isp')->label('ISP / ASN')->placeholder('—')->limit(30)->sortable()->toggleable()
+                TextColumn::make('region')->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden'])->placeholder('—')->sortable()->toggleable()->visible($admin),
+                TextColumn::make('city')->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden'])->placeholder('—')->sortable()->toggleable()->visible($admin),
+                TextColumn::make('isp')->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden'])->label('ISP / ASN')->placeholder('—')->limit(30)->sortable()->toggleable()
                     ->tooltip(fn (ApiRequestLog $r) => $r->isp)
                     ->description(fn (ApiRequestLog $r) => $r->asn ? 'AS'.$r->asn : null)->visible($admin),
 
                 // Client
-                TextColumn::make('client_tool')->label('Client tool')->placeholder('—')->sortable()->toggleable()->visible($admin),
-                TextColumn::make('browser')->placeholder('—')->sortable()->toggleable()
+                TextColumn::make('client_tool')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('Client tool')->placeholder('—')->sortable()->toggleable()->visible($admin),
+                TextColumn::make('browser')->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden'])->placeholder('—')->sortable()->toggleable()
                     ->formatStateUsing(fn ($state, ApiRequestLog $r) => trim($state.' '.$r->browser_version))->visible($admin),
-                TextColumn::make('os')->label('OS')->placeholder('—')->sortable()->toggleable()
+                TextColumn::make('os')->extraHeaderAttributes(['class' => 'lg:max-[1700px]:hidden'])->extraCellAttributes(['class' => 'lg:max-[1700px]:hidden'])->label('OS')->placeholder('—')->sortable()->toggleable()
                     ->formatStateUsing(fn ($state, ApiRequestLog $r) => trim($state.' '.$r->os_version))->visible($admin),
                 TextColumn::make('device_type')->label('Device type')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true)->visible($admin),
                 IconColumn::make('is_bot')->label('Is bot')->boolean()->sortable()->toggleable(isToggledHiddenByDefault: true)->visible($admin),
@@ -73,7 +76,7 @@ class ApiRequestLogsTable
                 TextColumn::make('referer')->label('Referer')->placeholder('—')->limit(30)
                     ->tooltip(fn (ApiRequestLog $r) => $r->referer)->toggleable(isToggledHiddenByDefault: true)->visible($admin),
                 TextColumn::make('origin')->label('Origin')->placeholder('—')->limit(30)->toggleable(isToggledHiddenByDefault: true)->visible($admin),
-                TextColumn::make('user_agent')->label('User agent')->placeholder('Not sent')->limit(40)
+                TextColumn::make('user_agent')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden'])->label('User agent')->placeholder('Not sent')->limit(40)
                     ->tooltip(fn (ApiRequestLog $r) => $r->user_agent ?? 'The caller sent no User-Agent header.')->searchable()->toggleable()->visible($admin),
                 TextColumn::make('api_key_prefix')->label('Key')->fontFamily('mono')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('request_id')->label('Request id')->fontFamily('mono')->searchable()->copyable()->toggleable(isToggledHiddenByDefault: true),

@@ -85,12 +85,13 @@ class EnquiryResource extends Resource
                 TextColumn::make('name')->searchable()->sortable()->weight('medium')->placeholder('—'),
                 TextColumn::make('email')->searchable()->sortable()->copyable()->placeholder('—')
                     ->url(fn (Enquiry $r) => $r->email ? 'mailto:'.$r->email : null),
-                TextColumn::make('number')->label('Phone')->searchable()->placeholder('—')
+                TextColumn::make('number')->extraHeaderAttributes(['class' => 'lg:max-xl:hidden'])->extraCellAttributes(['class' => 'lg:max-xl:hidden']) /* hidden on small laptops (1024-1279 px): no sideways scroll */->label('Phone')->searchable()->placeholder('—')
                     ->url(fn (Enquiry $r) => $r->number ? 'tel:'.preg_replace('/[^0-9+]/', '', $r->number) : null),
                 TextColumn::make('message')->limit(60)->tooltip(fn (Enquiry $r) => $r->message)->searchable()->placeholder('—')->wrap(),
                 TextColumn::make('enquiry_for')->label('Enquiry for')->badge()->color('gray')->toggleable()->placeholder('—'),
                 TextColumn::make('form_type')->label('Form')->formatStateUsing(fn ($state) => self::formLabel($state))->toggleable(isToggledHiddenByDefault: true)->sortable(),
-                SelectColumn::make('status')->options(self::STATUSES)->selectablePlaceholder(false)->sortable(),
+                SelectColumn::make('status')->options(self::STATUSES)->selectablePlaceholder(false)->sortable()
+                    ->extraAttributes(['class' => 'w-36 min-w-36']), // narrow: the longest option is "Contacted"
                 ...Standard::actorColumns(),
             ])
             ->filters([
