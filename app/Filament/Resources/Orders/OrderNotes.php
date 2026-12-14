@@ -74,7 +74,10 @@ class OrderNotes extends Component implements HasSchemas
             return;
         }
 
+        $was = $order->order_status;
         $order->update(['order_status' => $data['order_status']]);
+        // the customer hears about a status change by email (with the comment only when it is marked visible to them)
+        \App\Mail\OrderStatusMail::dispatchFor($order, $was, ($data['visible_to_customer'] ?? false) ? $comment : null);
         activity('orders')->performedOn($order)->causedBy(auth('web')->user())->event('updated')
             ->withProperties(['status' => $data['order_status'], 'changes' => $changes, 'comment' => $comment, 'visible_to_customer' => (bool) ($data['visible_to_customer'] ?? false)])
             ->log(implode("\n", array_filter([implode(' · ', $changes), $comment])));

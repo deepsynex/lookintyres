@@ -32,4 +32,10 @@ return [
     'enquiry_email' => env('TO_MAIL') ?: (env('ENQUIRY_ADMIN_EMAIL') ?: 'info@lookintyre.com'),
     // ...and copied (CC) to .env MAIL_CC (comma-separated; empty = no CC). Older name: ENQUIRY_ADMIN_CC_EMAIL.
     'enquiry_cc' => env('MAIL_CC') ?: env('ENQUIRY_ADMIN_CC_EMAIL'),
+
+    // "Order placed" email (App\Mail\OrderPlacedMail): it goes to the customer, and the admin addresses in
+    // .env ORDER_MAIL_BCC get a hidden copy (BCC; several: comma-separated). Empty = TO_MAIL and MAIL_CC.
+    'order_bcc' => env('ORDER_MAIL_BCC'),
+    // Admin address(es) the email goes "To" when the order has no customer email. .env ORDER_MAIL_TO; empty = TO_MAIL.
+    'order_to' => env('ORDER_MAIL_TO'),
 ];

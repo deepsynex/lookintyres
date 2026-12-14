@@ -130,3 +130,49 @@ it('caps each store at 100 in the cart, even with more stock', function () {
 it('sends an empty cart from the checkout back to the cart', function () {
     Livewire::actingAs($this->owner, 'company')->test(Checkout::class)->assertRedirect(Cart::getUrl());
 });
+
+it('emails "order placed" to the customer with the admins on BCC', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    config(['site.enquiry_email' => 'admin@lookintyre.test, sales@lookintyre.test', 'site.enquiry_cc' => 'boss@lookintyre.test']);
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
+
+    Livewire::actingAs($this->owner, 'company')->test(Checkout::class)
+        ->fillForm(['delivery_mobile' => '+971501234567', 'delivery_email' => 'info@dsp.test', 'shipping_address' => 'Al Quoz 3', 'customer_notes' => 'Morning delivery'])
+        ->call('placeOrder')->assertHasNoFormErrors();
+
+    $order = Order::query()->where('customer_id', $this->company->id)->first();
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderPlacedMail::class, 1);
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderPlacedMail::class, fn (App\Mail\OrderPlacedMail $m) => $m->order->is($order)
+        && $m->hasTo('info@dsp.test') && ! $m->hasCc('admin@lookintyre.test')
+        && $m->hasBcc('admin@lookintyre.test') && $m->hasBcc('sales@lookintyre.test') && $m->hasBcc('boss@lookintyre.test'));
+
+    $html = (new App\Mail\OrderPlacedMail($order))->render();
+    expect($html)->toContain($order->order_number)->toContain('Status')->toContain('Pending')->toContain('MIC 205/55R16 91V PILOT SPORT 5')->toContain('#A1')
+        ->toContain('Items ordered')->toContain('Grand total')->toContain('AED 2,250')->toContain('Morning delivery')
+        ->toContain('Al Quoz 3')->toContain(OrderResource::getUrl('view', ['record' => $order], panel: 'portal'));
+});
+
+it('sends the hidden admin copy to .env ORDER_MAIL_BCC when it is set', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    config(['site.enquiry_email' => 'admin@lookintyre.test', 'site.enquiry_cc' => 'boss@lookintyre.test', 'site.order_bcc' => 'orders@lookintyre.test, desk@lookintyre.test']);
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
+
+    Livewire::actingAs($this->owner, 'company')->test(Checkout::class)
+        ->fillForm(['delivery_mobile' => '+971501234567', 'delivery_email' => 'info@dsp.test', 'shipping_address' => 'Al Quoz 3'])
+        ->call('placeOrder')->assertHasNoFormErrors();
+
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderPlacedMail::class, fn (App\Mail\OrderPlacedMail $m) => $m->hasTo('info@dsp.test')
+        && $m->hasBcc('orders@lookintyre.test') && $m->hasBcc('desk@lookintyre.test')
+        && ! $m->hasBcc('admin@lookintyre.test') && ! $m->hasBcc('boss@lookintyre.test'));
+});
+
+it('does not email anybody when the order is not placed', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    $this->cart->add($this->company, 'A1', 2, $this->owner);
+
+    Livewire::actingAs($this->owner, 'company')->test(Checkout::class)
+        ->fillForm(['delivery_mobile' => '', 'shipping_address' => ''])->call('placeOrder')->assertHasFormErrors(['delivery_mobile']);
+
+    expect(Order::query()->count())->toBe(0);
+    Illuminate\Support\Facades\Mail::assertNothingQueued();
+});

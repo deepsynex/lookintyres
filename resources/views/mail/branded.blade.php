@@ -1,7 +1,7 @@
-{{-- Look In Tyres branded email (enquiry, dealer registration, account approved).
+{{-- Look In Tyres branded email (enquiry, dealer registration, account approved, order placed).
      Email-safe: tables + inline styles, brand red #DF0024, logo embedded (cid) when sent.
      Data: $preheader, $tag (top right), $eyebrow, $title, $subtitle, $rows [label => text | [text, url]],
-           $messageLabel + $messageText (optional), $button [label, url] + $buttonNote (optional), $footer --}}
+           $items + $totals (optional, order emails), $messageLabel + $messageText (optional), $button [label, url] + $buttonNote (optional), $footer --}}
 @php
     $red = '#DF0024';
     $ink = '#050B20';
@@ -62,6 +62,37 @@
                                                     {{ $text }}
                                                 @endif
                                             </td>
+                                        </tr>
+                                    @endforeach
+                                </table>
+                            </td>
+                        </tr>
+                    @endif
+
+                    {{-- order items (optional): $items [[name, sku, qty, price, total]] and $totals [label => amount] (last one bold) --}}
+                    @if (! empty($items))
+                        <tr>
+                            <td style="padding:22px 28px 6px;">
+                                <p style="margin:0 0 8px;color:#8a8a8a;font-size:13px;text-transform:uppercase;letter-spacing:1px;">Items ordered</p>
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
+                                    <tr>
+                                        <td style="padding:8px 0;border-bottom:2px solid {{ $ink }};color:#8a8a8a;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Item</td>
+                                        <td align="right" style="padding:8px 0 8px 10px;border-bottom:2px solid {{ $ink }};color:#8a8a8a;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Qty</td>
+                                        <td align="right" style="padding:8px 0 8px 10px;border-bottom:2px solid {{ $ink }};color:#8a8a8a;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Price</td>
+                                        <td align="right" style="padding:8px 0 8px 10px;border-bottom:2px solid {{ $ink }};color:#8a8a8a;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Total</td>
+                                    </tr>
+                                    @foreach ($items as $item)
+                                        <tr>
+                                            <td style="padding:10px 0;border-bottom:1px solid #eeeeee;color:{{ $ink }};font-weight:bold;vertical-align:top;">{{ $item['name'] }}<br><span style="font-weight:normal;font-size:12px;color:#8a8a8a;">#{{ $item['sku'] }}</span></td>
+                                            <td align="right" style="padding:10px 0 10px 10px;border-bottom:1px solid #eeeeee;color:{{ $ink }};vertical-align:top;white-space:nowrap;">{{ $item['qty'] }}</td>
+                                            <td align="right" style="padding:10px 0 10px 10px;border-bottom:1px solid #eeeeee;color:{{ $ink }};vertical-align:top;white-space:nowrap;">{{ $item['price'] }}</td>
+                                            <td align="right" style="padding:10px 0 10px 10px;border-bottom:1px solid #eeeeee;color:{{ $ink }};font-weight:bold;vertical-align:top;white-space:nowrap;">{{ $item['total'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                    @foreach (($totals ?? []) as $label => $amount)
+                                        <tr>
+                                            <td colspan="3" align="right" style="padding:{{ $loop->first ? '12px' : '4px' }} 0 4px;color:{{ $loop->last ? $ink : '#8a8a8a' }};font-size:{{ $loop->last ? '15px' : '13px' }};font-weight:{{ $loop->last ? 'bold' : 'normal' }};">{{ $label }}</td>
+                                            <td align="right" style="padding:{{ $loop->first ? '12px' : '4px' }} 0 4px 10px;color:{{ $loop->last ? $red : $ink }};font-size:{{ $loop->last ? '16px' : '14px' }};font-weight:bold;white-space:nowrap;">{{ $amount }}</td>
                                         </tr>
                                     @endforeach
                                 </table>

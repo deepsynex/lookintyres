@@ -4,6 +4,7 @@ namespace App\Portal\Pages;
 
 use App\Filament\Support\PhoneField;
 use App\Models\CartItem;
+use App\Mail\OrderPlacedMail;
 use App\Portal\Auth\EditMyProfile;
 use App\Portal\Livewire\CartButton;
 use App\Portal\Portal;
@@ -122,6 +123,7 @@ class Checkout extends Page
         }
 
         $this->dispatch(CartButton::EVENT);
+        OrderPlacedMail::dispatchFor($order); // "order placed" email to the customer, admins on BCC
         activity('Portal')->causedBy(Portal::actor())->performedOn($company)->event('order_placed')
             ->withProperties(['order_number' => $order->order_number, 'total' => $order->grand_total])->log('Placed order '.$order->order_number);
         Notification::make()->success()->title('Order '.$order->order_number.' placed')
