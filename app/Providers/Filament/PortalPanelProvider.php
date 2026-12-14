@@ -49,7 +49,7 @@ class PortalPanelProvider extends PanelProvider
             ->brandName('Look In Tyres Customer Portal')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(asset('images/favicon.svg'))
+            ->favicon(asset('images/favicon.ico'))
             ->colors([
                 'primary' => Color::hex('#DF0024'), // brand red
                 'info' => Color::hex('#3B3B3B'),

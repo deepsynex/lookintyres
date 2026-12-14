@@ -6,7 +6,7 @@
     <title>@yield('title', 'Look In Tyres — Multi-brand tyre wholesaler in the MEA')</title>
     <meta name="description" content="@yield('description', 'Look in Tyres is a UAE tyre trading company and a leading multi-brand tyre wholesaler in the MEA, offering a wide range of premium and budget tyres.')">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="/images/favicon.svg">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
