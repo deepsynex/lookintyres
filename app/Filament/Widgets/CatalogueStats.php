@@ -13,7 +13,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 /**
  * Dashboard: products, brands and locations; each number only for admin users with its section
- * ticked (Feed → Products / Brands / Locations).
+ * ticked (Products / Brands / Locations).
  */
 class CatalogueStats extends StatsOverviewWidget
 {

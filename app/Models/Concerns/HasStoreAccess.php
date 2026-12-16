@@ -22,7 +22,7 @@ trait HasStoreAccess
     public function locationList(): ?array
     {
         $own = array_values(array_unique(array_filter(array_map('strval', (array) $this->allowed_locations), fn ($l) => $l !== '')));
-        $off = Location::disabledCodes(); // stores switched off in Admin → Feed → Locations
+        $off = Location::disabledCodes(); // stores switched off in Admin → Settings → Locations
         if ($off === []) {
             return $own === [] ? null : $own;
         }

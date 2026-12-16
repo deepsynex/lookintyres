@@ -72,7 +72,7 @@ class FeedDatabaseSync
         // created_by / updated_by: the admin who pressed Rebuild, or -1 = automatic (once the columns exist)
         $by = Schema::hasColumn('products', 'created_by') ? ['created_by' => Actor::id(), 'updated_by' => Actor::id()] : [];
 
-        // fields changed by an admin (Feed → Products → Edit): laid over the file row, so they stay
+        // fields changed by an admin (Products → Edit): laid over the file row, so they stay
         $edits = Schema::hasColumn('products', 'overrides')
             ? DB::table('products')->whereNotNull('overrides')->pluck('overrides', 'code')->map(fn ($j) => json_decode((string) $j, true) ?: [])->all() : [];
 

@@ -236,7 +236,14 @@ class AppServiceProvider extends ServiceProvider
         Tabs::configureUsing(fn (Tabs $tabs) => $tabs->extraAttributes(['class' => 'max-lg:[&_.fi-tabs]:flex-wrap max-lg:[&_.fi-tabs]:gap-y-1'], merge: true));
         // Filter dropdowns get their list with the page instead of fetching it when opened (no "Loading…");
         // filters that set their own modifyFormFieldUsing() add ->dynamicOptions(false) themselves.
-        SelectFilter::configureUsing(fn (SelectFilter $filter) => $filter->modifyFormFieldUsing(fn (Select $field) => $field->dynamicOptions(false)));
+        // Every dropdown, in every form and filter bar of the admin and the portal, has a search box: type to find an
+        // option. A dropdown that must stay plain says ->searchable(false) itself (set after this default, so it wins).
+        Select::configureUsing(fn (Select $select) => $select->searchable());
+        // Dropdowns inside table rows (Order Qty in the Shop, the enquiry status) too.
+        \Filament\Tables\Columns\SelectColumn::configureUsing(fn (\Filament\Tables\Columns\SelectColumn $column) => $column->native(false)->searchableOptions());
+        // ->searchable() on the filter itself: a filter sets its dropdown's search from its own setting (off by default),
+        // which would undo the Select default above. Yes/No filters (TernaryFilter) are select filters too.
+        SelectFilter::configureUsing(fn (SelectFilter $filter) => $filter->searchable()->modifyFormFieldUsing(fn (Select $field) => $field->dynamicOptions(false)));
         // One date format everywhere: "08 Dec 2026" / "08 Dec 2026, 02:30 PM" (App\Support\DisplayDate),
         // on detail pages and in date pickers too (the browser's own picker shows its locale format).
         // Detail (view) pages on phones (under 768 px): each value directly after its label, on the same line (not under it).

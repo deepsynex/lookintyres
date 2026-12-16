@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * One banner of the customer Shop's slider (Admin → System → Shop slider): an image per screen
+ * One banner of the customer Shop's slider (Admin → Settings → Slider): an image per screen
  * size, the text over it (HTML from the admin's text editor) and where the text sits.
  * Images live in public/images/shop-slider (disk "shop_slider"); admin uploads go to its uploads/ folder.
  */

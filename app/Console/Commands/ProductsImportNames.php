@@ -14,7 +14,7 @@ use Throwable;
 /**
  * Proposed product names from a mapped spreadsheet (e.g. the "all products" Excel file with a
  * "TC Disc" column): ITCODE + name per row, saved as products.proposed_name (the same field as
- * Feed → Products → Edit). A row with an empty name is left alone; Excel's lost leading zeros
+ * Products → Edit). A row with an empty name is left alone; Excel's lost leading zeros
  * ("36" for item 0036) are matched when only one item code fits.
  */
 #[Signature('products:import-names {file : The .xlsx or .csv file (absolute, or relative to storage/app/private)} {--column= : Header of the name column (default: TC Disc, else PROPOSED_NAME)} {--dry-run : Only show what would change}')]

@@ -126,7 +126,7 @@ final class Cart
         return VisibleStock::forStores($raw, $user, $held);
     }
 
-    /** Order / cart line name: the proposed product name (Feed → Products → Edit), else the description. */
+    /** Order / cart line name: the proposed product name (Products → Edit), else the description. */
     public static function lineName(?array $item): ?string
     {
         $name = trim((string) ($item[Product::PROPOSED_KEY] ?? '')) ?: trim((string) ($item['ITDESC'] ?? ''));

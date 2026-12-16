@@ -30,9 +30,9 @@ class FeedBuildResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPathRoundedSquare;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Feed';
+    protected static string|UnitEnum|null $navigationGroup = 'System';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5; // after API logs, before Settings
 
     /** Only for admin users whose role has this section (System → Roles); the Super Admin sees all. */
     public static function canViewAny(): bool

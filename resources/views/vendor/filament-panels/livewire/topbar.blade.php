@@ -153,9 +153,12 @@
                             $groupExtraTopbarAttributeBag = $group->getExtraTopbarAttributeBag();
                             $isGroupActive = $group->isActive();
                             $groupIcon = $group->getIcon();
+                            // a menu that holds one page with its own name (Products) is a plain link, not a dropdown
+                            $groupItems = [...$group->getItems()];
+                            $isSingleLink = count($groupItems) === 1 && $groupItems[0]->getLabel() === $groupLabel;
                         @endphp
 
-                        @if ($groupLabel)
+                        @if ($groupLabel && ! $isSingleLink)
                             <x-filament::dropdown
                                 placement="bottom-start"
                                 teleport

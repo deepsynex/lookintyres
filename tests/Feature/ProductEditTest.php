@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Feed → Products → Edit: every product field can be changed except the item code, the description
+| Products → Edit: every product field can be changed except the item code, the description
 | and the stock. A changed field is kept as an override (products.overrides): every feed copy lays it
 | over the file row, so the Shop, cart, orders and the API show it until it is reset.
 |
@@ -33,7 +33,7 @@ function a1(): Product
     return Product::query()->where('code', 'A1')->firstOrFail();
 }
 
-/** Admin → Feed → Products → Edit on A1 with these field values. */
+/** Admin → Products → Edit on A1 with these field values. */
 function editA1(array $fields)
 {
     Filament::setCurrentPanel(Filament::getPanel('admin'));

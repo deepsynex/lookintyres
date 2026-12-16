@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Enable / disable brands and stores (Admin → Feed → Brands / Locations). Disabled = hidden from
+| Enable / disable brands and stores (Admin → Settings → Brands / Locations). Disabled = hidden from
 | customers in the Shop, the cart and checkout; the API is not affected.
 |
 | Fixture: A1 (MIC) 4 @001 + 6 @002, A5 (P) 1 @001 + 2 @003; other products have no stock.

@@ -34,7 +34,7 @@ use UnitEnum;
  * Feed Browser: Products, read from the database (products / stocks / locations tables, filled by
  * every feed build). Read-only: the FTP files are the only source (PLAN §8.3). The headers are the
  * product file's JSON keys; after STOCK there is one stock column per store (stocks table), headed
- * with the store's name (Admin → Feed → Locations). Staff never see cost / special-price keys.
+ * with the store's name (Admin → Settings → Locations). Staff never see cost / special-price keys.
  */
 class FeedProducts extends Page implements HasTable
 {
@@ -44,7 +44,7 @@ class FeedProducts extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Feed';
+    protected static string|UnitEnum|null $navigationGroup = 'Products'; // its own link in the header, between Customers and API (topbar.blade.php)
 
     protected static ?string $navigationLabel = 'Products';
 
@@ -188,9 +188,7 @@ class FeedProducts extends Page implements HasTable
         foreach ($stores as $code) {
             $qty = $r->getAttribute(Product::storeColumn($code));
             if ($qty !== null && (float) $qty != 0) {
-                $name = Location::nameFor($code);
-                $lines[] = '<div class="flex justify-between gap-4"><span><span class="font-mono font-semibold">'.e($code).'</span>'
-                    .($name ? ' '.e($name) : '').'</span><span class="font-semibold">'.e((string) ((float) $qty + 0)).'</span></div>';
+                $lines[] = '<div class="flex justify-between gap-4"><span>'.e((string) Location::label($code)).'</span><span class="font-semibold">'.e((string) ((float) $qty + 0)).'</span></div>';
             }
         }
 
@@ -304,7 +302,7 @@ class FeedProducts extends Page implements HasTable
     {
         return Action::make('viewItem')->label('View')->icon('heroicon-o-eye')->color('gray')
             ->modalHeading(fn (Product $r) => 'Item '.$r->code)
-            ->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('Close')
+            ->modalWidth('6xl')->modalSubmitAction(false)->modalCancelActionLabel('Close') // wide: 3 columns of fields, no long scroll
             ->modalContent(fn (Product $r) => view('filament.components.feed-item-json', [
                 'item' => array_intersect_key($r->data ?? [], array_flip(self::visibleKeys())),
                 'stock' => $r->stocks()->orderBy('location')->get()->map(fn ($s) => $s->data ?? [])->all(),

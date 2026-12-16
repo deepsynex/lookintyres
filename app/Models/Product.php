@@ -38,7 +38,7 @@ class Product extends Model
     }
 
     /**
-     * Item code => the fields an admin changed (Feed → Products → Edit), for the products that have any.
+     * Item code => the fields an admin changed (Products → Edit), for the products that have any.
      *
      * @return array<string, array<string, mixed>>
      */

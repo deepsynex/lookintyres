@@ -13,7 +13,7 @@
         <tbody>
             @foreach ($stores as $store => $qty)
                 <tr class="border-b border-gray-100 dark:border-white/10">
-                    <td class="py-2 font-mono text-gray-950 dark:text-white">{{ $store }}</td>
+                    <td class="py-2 text-gray-950 dark:text-white">{{ \App\Models\Location::nameFor((string) $store) ?? $store }}</td> {{-- the store's name, not its code --}}
                     <td class="py-2 text-end font-medium text-success-600 dark:text-success-400">{{ $qty }}</td>
                 </tr>
             @endforeach

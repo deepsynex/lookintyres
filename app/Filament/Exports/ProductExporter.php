@@ -8,7 +8,7 @@ use App\Models\Product;
 use Filament\Actions\Exports\ExportColumn;
 use Illuminate\Database\Eloquent\Builder;
 
-/** Admin → Feed → Products export: the product-file keys and the stock per store (database copy). */
+/** Admin → Products export: the product-file keys and the stock per store (database copy). */
 class ProductExporter extends BaseExporter
 {
     protected static ?string $model = Product::class;
@@ -19,7 +19,7 @@ class ProductExporter extends BaseExporter
         foreach (FeedProducts::visibleKeys() as $key) {
             $cols[] = ExportColumn::make($key)->label($key)->state(fn (Product $r) => $r->data[$key] ?? null);
             if ($key === 'ITDESC') {
-                $cols[] = ExportColumn::make('proposed_name')->label(Product::PROPOSED_KEY); // typed in Feed → Products → Edit
+                $cols[] = ExportColumn::make('proposed_name')->label(Product::PROPOSED_KEY); // typed in Products → Edit
             }
         }
         foreach (Product::storeCodes() as $code) {

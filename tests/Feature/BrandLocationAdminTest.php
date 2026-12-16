@@ -105,7 +105,7 @@ it('keeps store names and ids when the feed is built again', function () {
     expect(Location::query()->where('code', '001')->value('name'))->toBe('Main Store')
         ->and(Location::query()->count())->toBe(17)
         ->and(Stock::query()->where('location', '001')->pluck('location_id')->unique()->all())->toBe([$store->id])
-        ->and(Location::label('001'))->toBe('001 · Main Store');
+        ->and(Location::label('001'))->toBe('Main Store');
     Location::query()->where('code', '002')->update(['name' => null]);
     Location::flushMap();
     expect(Location::label('002'))->toBe('002');

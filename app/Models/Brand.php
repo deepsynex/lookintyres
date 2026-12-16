@@ -61,7 +61,7 @@ class Brand extends Model
     private static ?array $disabled = null;
 
     /**
-     * Codes switched off in Admin → Feed → Brands: hidden from customers (Shop, cart, checkout).
+     * Codes switched off in Admin → Settings → Brands: hidden from customers (Shop, cart, checkout).
      * Empty before the column exists.
      *
      * @return list<string>

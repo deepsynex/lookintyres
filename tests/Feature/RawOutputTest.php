@@ -18,7 +18,7 @@ function rawApi(string $uri, string $key)
     return test()->withHeaders(['X-API-Key' => $key])->getJson('/api/v1/'.ltrim($uri, '/'));
 }
 
-/** The row as in the file, plus PROPOSED_NAME (typed in Feed → Products → Edit; null when none). */
+/** The row as in the file, plus PROPOSED_NAME (typed in Products → Edit; null when none). */
 function fixtureProduct(string $code): array
 {
     return collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code) + ['PROPOSED_NAME' => null];

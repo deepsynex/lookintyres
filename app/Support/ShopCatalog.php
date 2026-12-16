@@ -369,7 +369,7 @@ final class ShopCatalog
             'years' => $this->shows('ITSCAT') ? $options($values['ITSCAT']) : null,
             'origins' => $this->shows('ITORIGIN') ? $options($values['ITORIGIN']) : null,
             'offers' => $this->shows('OFFER') ? [['value' => 'with', 'label' => 'With Offer'], ['value' => 'without', 'label' => 'Without Offer']] : null,
-            'locations' => array_values(array_map(fn (string $c) => ['value' => $c, 'label' => (string) Location::label($c)], $codes)),
+            'locations' => array_values(array_map(fn (string $c) => ['value' => $c, 'label' => (string) (Location::nameFor($c) ?? $c)], $codes)),
             'sorts' => $options(self::SORTS),
         ];
     }

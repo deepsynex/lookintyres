@@ -97,10 +97,10 @@ class FullDownload
             }
 
             if ($edits) {
-                $o = array_replace($o, array_intersect_key($edits[(string) ($o['ITCODE'] ?? '')] ?? [], $o)); // fields changed in Feed → Products → Edit
+                $o = array_replace($o, array_intersect_key($edits[(string) ($o['ITCODE'] ?? '')] ?? [], $o)); // fields changed in Products → Edit
             }
             if ($names !== null) {
-                $o[Product::PROPOSED_KEY] = $names[(string) ($o['ITCODE'] ?? '')] ?? null; // Feed → Products → Edit
+                $o[Product::PROPOSED_KEY] = $names[(string) ($o['ITCODE'] ?? '')] ?? null; // Products → Edit
             }
 
             return $keys === null ? $o : array_intersect_key($o, array_flip($keys)); // the company's API fields only

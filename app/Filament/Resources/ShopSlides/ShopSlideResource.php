@@ -41,18 +41,18 @@ class ShopSlideResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    /** A setting of the whole site (the same banners for every customer), so it sits under System. */
-    protected static string|UnitEnum|null $navigationGroup = 'System';
+    /** A setting of the whole site (the same banners for every customer), so it sits in the Settings menu. */
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?string $navigationLabel = 'Shop slider';
+    protected static ?string $navigationLabel = 'Slider';
 
     protected static ?string $modelLabel = 'slide';
 
-    protected static ?string $pluralModelLabel = 'Shop slider';
+    protected static ?string $pluralModelLabel = 'Slider';
 
     protected static ?string $slug = 'shop-slider';
 
-    protected static ?int $navigationSort = 5; // after API logs, before Settings
+    protected static ?int $navigationSort = 6; // last, after Locations
 
     protected static ?string $recordTitleAttribute = 'title';
 

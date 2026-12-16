@@ -6,17 +6,20 @@
         is_array($v) => json_encode($v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
         default => (string) $v,
     };
+    // The grid shows only the fields that say something: null, "", 0 and "-" are left out (the JSON below keeps them all).
+    $blank = fn ($v) => $v === null || (is_scalar($v) && ! is_bool($v) && in_array(trim((string) $v), ['', '-', '—'], true)) || (is_numeric($v) && (float) $v == 0.0);
     $json = json_encode($item, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
 @endphp
-<div class="space-y-6">
+<div class="space-y-4">
     @if ($item === [])
         <p class="text-sm text-gray-500 dark:text-gray-400">This item is not in the current feed.</p>
     @else
-        <dl class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($item as $key => $value)
+                @continue($blank($value))
                 <div class="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-1.5 dark:border-white/10">
                     <dt class="font-mono text-xs font-semibold text-gray-500 dark:text-gray-400">{{ $key }}</dt>
-                    <dd @class(['text-right font-mono text-sm break-all', 'text-gray-400' => $value === null || $value === '', 'text-gray-950 dark:text-white' => $value !== null && $value !== ''])>{{ $value === '' ? '""' : $cell($value) }}</dd>
+                    <dd class="text-right font-mono text-sm break-all text-gray-950 dark:text-white">{{ $cell($value) }}</dd>
                 </div>
             @endforeach
         </dl>

@@ -47,7 +47,7 @@ return [
             'report' => false,
         ],
 
-        // Shop slider banners (Admin → System → Shop slider): inside public/, so no storage link is needed
+        // Shop slider banners (Admin → Settings → Slider): inside public/, so no storage link is needed
         'shop_slider' => [
             'driver' => 'local',
             'root' => public_path('images/shop-slider'),

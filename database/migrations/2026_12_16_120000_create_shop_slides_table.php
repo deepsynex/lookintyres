@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Banner slides of the customer Shop (Admin → System → Shop slider): one image per screen size
+ * Banner slides of the customer Shop (Admin → Settings → Slider): one image per screen size
  * (desktop, tablet, mobile; file names inside public/images/shop-slider), the text over the image
  * (HTML from the admin's text editor) and where that text sits. The slides that were written in the
  * view (shop-slider.blade.php) are loaded so the Shop looks the same after the update.

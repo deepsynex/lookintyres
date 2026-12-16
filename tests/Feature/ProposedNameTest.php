@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Proposed product name: typed by an admin in Feed → Products → Edit, kept by the feed sync, shown in
+| Proposed product name: typed by an admin in Products → Edit, kept by the feed sync, shown in
 | the Shop and the API as PROPOSED_NAME (when ticked in Field access) and used as the order line name.
 */
 
@@ -32,7 +32,7 @@ function proposeName(string $code, string $name): void
     app(DatabaseFeed::class)->refresh();
 }
 
-it('is typed in Feed → Products → Edit, listed there, and kept by the feed sync', function () {
+it('is typed in Products → Edit, listed there, and kept by the feed sync', function () {
     proposeName('A1', 'Michelin Primacy 4 205/55R16');
     expect(Product::query()->where('code', 'A1')->value('proposed_name'))->toBe('Michelin Primacy 4 205/55R16');
 

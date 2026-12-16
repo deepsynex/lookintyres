@@ -9,10 +9,14 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 
 | # | Task | Start | End | Time taken | Status |
 |---|------|-------|-----|-----------|--------|
-| 1 | Shop slider managed in the admin (System → Shop slider): `shop_slides` table, picture per screen size (desktop, tablet, mobile), text over the picture from a text editor, text position and colour, on / off, drag to reorder; the 9 current slides loaded | — | — | — | Done locally (upload waiting for OK) |
+| 1 | Shop slider managed in the admin (Settings → Slider): `shop_slides` table, picture per screen size (desktop, tablet, mobile), text over the picture from a text editor, text position and colour, on / off, drag to reorder; the 9 current slides loaded | — | — | — | Done locally (upload waiting for OK) |
 | 2 | Live check: "Refused to apply style ... landing-CaWZHbpZ.css": `app`, `docs` and `landing` CSS files are missing on the server (404); the other 6 build files are there. The owner uploaded the 3 files by hand; all 3 checked (200, same checksum) | — | — | — | Live |
 | 3 | One stylesheet for the whole app: `app`, `docs`, `landing` and the panel theme merged into `resources/css/app.css` (docs and error pages use `klever-navy` / `klever-dark`; fonts set on `<html>`; dark mode by the `.dark` class); login, admin login and 404 pages checked pixel by pixel against live | — | — | — | Done locally (upload waiting for OK) |
 | 4 | Mobile app API (`/api/app/v1`): token login, profile, home, Shop banners, Shop list with filters, cart, checkout, orders and cancel, with the same rules as the customer portal; doc `MOBILE-API.md` in the project root | — | — | — | Done locally (upload waiting for OK) |
+| 5 | Every dropdown is searchable: forms, table filters and dropdowns inside table rows (admin and portal) | — | — | — | Live |
+| 6 | Admin menu: Products is its own header link after Customers; Feed renamed Settings (Brands, Locations, Slider); Feed Builds moved to System; "Shop slider" renamed "Slider" | — | — | — | Live |
+| 7 | Item View pop-up: three columns, wider, without the null, empty, 0 and "-" values | — | — | — | Live |
+| 8 | Store name instead of the store code everywhere a store is shown (Shop filter and stock hover, admin Products, reservations, export) | — | — | — | Live |
 
 ---
 
@@ -99,7 +103,7 @@ checksum on the server afterwards.
 | 11 | Companies: unwanted filters removed | 15:14 | 15:17 | 3 min | Live |
 | 12 | Every table: filters on one row in the table's top bar | 15:17 | 15:27 | 10 min | Live |
 | 13 | Company stock locations open with nothing ticked when all stores are ticked | ~15:28 | 15:30 | ~2 min | Live |
-| 14 | Feed → Products: store columns unticked by default | 15:28 | 15:37 | 9 min | Live |
+| 14 | Products: store columns unticked by default | 15:28 | 15:37 | 9 min | Live |
 | 15 | "Klever" replaced by "Look In Tyres" everywhere; version footer removed; site credit added | 15:45 | 15:50 | 5 min | Live |
 | 16 | Upload to the server with favicon.ico (33 files, all checked) | 15:52 | ~16:40 | ~48 min | Live |
 | 17 | Admin + portal: all custom CSS removed, Filament's own look with Tailwind only | 16:41 | 17:02 | 21 min | Live |
@@ -122,7 +126,7 @@ checksum on the server afterwards.
 | 5 | Admin dashboard shows each admin only the sections ticked for them | 19:09 | 19:27 | 18 min | Live |
 | 6 | Stock locations, max qty and price set per company (not per user) | ~19:10 | 19:27 | ~17 min | Live |
 | 7 | Shop description shows the proposed product name, else the description | ~19:15 | 19:27 | ~12 min | Live |
-| 8 | Feed → Products → Edit: every product field editable except item code, description and stock | ~19:28 | 19:37 | ~9 min | Live |
+| 8 | Products → Edit: every product field editable except item code, description and stock | ~19:28 | 19:37 | ~9 min | Live |
 | 9 | Work summary for the mail | 19:39 | ~19:42 | ~3 min | Done |
 
 ---

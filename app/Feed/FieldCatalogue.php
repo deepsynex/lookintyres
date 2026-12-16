@@ -60,7 +60,7 @@ final class FieldCatalogue
                 'in_file' => true,
             ];
         }
-        // typed by an admin (Feed → Products → Edit), not in the file
+        // typed by an admin (Products → Edit), not in the file
         $rows[Product::PROPOSED_KEY] ??= ['json_key' => Product::PROPOSED_KEY, 'api_key' => null, 'label' => 'Proposed product name',
             'group' => 'Basic', 'type' => 'string', 'sensitive' => false, 'in_file' => false];
         if (! $withShortNamesNotInFile) {

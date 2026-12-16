@@ -552,7 +552,7 @@ it('opens the store stock pop-up from the Stock column', function () {
 
     $action = $lw->instance()->getMountedAction();
     expect($action->getModalHeading())->toBe('#A1 · stock per store')
-        ->and((string) $action->getModalContent())->toContain('001')->toContain('002')->toContain('Total')->toContain('>10<');
+        ->and((string) $action->getModalContent())->toContain('MAIN WAREHOUSE IND#10')->toContain('WAREHOUSE H 19')->toContain('Total')->toContain('>10<'); // store names, not codes
 });
 
 it('sends "Try it out" requests to the site showing the docs (so the filled-in key matches)', function () {

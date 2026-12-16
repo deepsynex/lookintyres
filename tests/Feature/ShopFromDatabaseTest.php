@@ -65,7 +65,7 @@ it('filters the Shop by location, showing the stock at that store', function () 
 
     $lw = shopAs($this->user);
     expect($lw->instance()->locationOptions())->toHaveKeys(['001', '002', '004'])->not->toHaveKey('003')
-        ->and($lw->instance()->locationOptions()['001'])->toBe('001 · MAIN WAREHOUSE IND#10');
+        ->and($lw->instance()->locationOptions()['001'])->toBe('MAIN WAREHOUSE IND#10');
 
     $lw->filterTable('location', '002')
         ->assertCanSeeTableRecords(['A1'])->assertCanNotSeeTableRecords(['A5']); // A5 has no stock at 002
@@ -82,7 +82,7 @@ it('uses the FTP snapshot until the database holds products', function () {
 });
 
 it('shows the Location filter in the Shop filter bar', function () {
-    shopAs($this->user)->assertSee('All Locations')->assertSee('001 · MAIN WAREHOUSE IND#10');
+    shopAs($this->user)->assertSee('All Locations')->assertSee('MAIN WAREHOUSE IND#10');
 });
 
 it('lists only brands, years and origins stocked at the picked location', function () {

@@ -84,7 +84,7 @@ it('does not list stores without stock in the eye pop-up', function () {
     // A2 has 0 @002 only -> no rows; A1 at a user who also sees 003 (no A1 there) -> 001 and 002 only
     $lw = Livewire::actingAs($this->user, 'company')->test(ProductBrowser::class);
     $html = (string) $lw->mountAction(TestAction::make('storeStock')->table('A1'))->instance()->getMountedAction()->getModalContent();
-    expect($html)->toContain('001')->toContain('002')->not->toContain('Out of stock');
+    expect($html)->toContain('MAIN WAREHOUSE IND#10')->toContain('WAREHOUSE H 19')->not->toContain('>001<')->not->toContain('Out of stock'); // store names, not codes
 });
 it('only accepts digits in the max qty box', function () {
     $lw = Livewire::actingAs(superAdmin())->test(EditCompany::class, ['record' => $this->company->getRouteKey()]);

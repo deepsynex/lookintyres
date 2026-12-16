@@ -409,7 +409,7 @@ trait BrowsesFeed
     {
         return Action::make('viewItem')->label('View')->icon('heroicon-o-eye')->color('gray')
             ->modalHeading(fn (array $record) => 'Item '.$record[ArrayRecord::getKeyName()])
-            ->modalWidth('3xl')->modalSubmitAction(false)->modalCancelActionLabel('Close')
+            ->modalWidth('6xl')->modalSubmitAction(false)->modalCancelActionLabel('Close') // wide: 3 columns of fields, no long scroll
             ->modalContent(function (array $record) {
                 $feed = $this->feed();
                 $row = $feed->product($record[ArrayRecord::getKeyName()]);

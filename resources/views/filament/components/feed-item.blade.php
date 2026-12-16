@@ -1,8 +1,8 @@
 @php($stocks = $item['stocks'] ?? null)
 <div class="space-y-6">
-    <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+    <dl class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($fields->without('stocks')->fields as $key => $f)
-            @continue(! isset($item[$key]) || $item[$key] === "")
+            @continue(! isset($item[$key]) || (is_scalar($item[$key]) && ! is_bool($item[$key]) && in_array(trim((string) $item[$key]), ['', '-', '—'], true)) || (is_numeric($item[$key]) && (float) $item[$key] == 0.0)) {{-- empty, 0 and "-" are not shown --}}
             <div class="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-2 dark:border-white/10">
                 <dt class="text-xs font-medium uppercase tracking-wide {{ $f['sensitive'] ? 'text-danger-600 dark:text-danger-400' : 'text-gray-500 dark:text-gray-400' }}">
                     {{ $f['label'] }}

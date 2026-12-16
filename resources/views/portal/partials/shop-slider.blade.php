@@ -1,5 +1,5 @@
 {{-- Banner carousel at the top of the customer Shop (ProductBrowser::headerViews).
-     Slides come from the shop_slides table (Admin → System → Shop slider): a picture per screen size
+     Slides come from the shop_slides table (Admin → Settings → Slider): a picture per screen size
      (mobile below 640 px, tablet 640–1023 px, desktop from 1024 px), the text over it (HTML from the admin's
      editor, cleaned before it is shown) and where the text sits. Slides on its own every 5 s (stops while the
      mouse or a finger is on it); drag with the mouse or swipe on touch screens; no arrows or dots. Full width:

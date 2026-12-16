@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * A store: stock location code from the feed (STKLOC, e.g. "001") and its name.
- * Codes are added by the feed copy (App\Feed\FeedDatabaseSync); names are set in Admin → Feed → Locations.
+ * Codes are added by the feed copy (App\Feed\FeedDatabaseSync); names are set in Admin → Settings → Locations.
  */
 class Location extends Model
 {
@@ -52,19 +52,19 @@ class Location extends Model
         return $code === null ? null : ((self::map()[$code] ?? null) ?: null);
     }
 
-    /** "001 · Main Store", or just the code when the store has no name yet. */
+    /** What a store is called on screen: its name ("Main Store"), never the code; the code only when it has no name yet. */
     public static function label(?string $code): ?string
     {
         $name = self::nameFor($code);
 
-        return $name === null ? $code : $code.' · '.$name;
+        return $name ?? $code;
     }
 
     /** @var list<string>|null codes switched off in the admin, per request */
     private static ?array $disabled = null;
 
     /**
-     * Codes switched off in Admin → Feed → Locations: hidden from customers (Shop, cart, checkout).
+     * Codes switched off in Admin → Settings → Locations: hidden from customers (Shop, cart, checkout).
      * Empty before the column exists.
      *
      * @return list<string>

@@ -161,7 +161,7 @@ it('shows the stock per store after STOCK, headed with the store name', function
     $names = array_keys($lw->instance()->getTable()->getColumns());
     $at = array_search('STOCK', $names, true);
     expect(array_slice($names, $at + 1, 4))->toBe(['store_001', 'store_002', 'store_003', 'store_004'])
-        ->and($lw->instance()->getTable()->getColumn('store_001')->getLabel())->toBe('001 · MAIN WAREHOUSE');
+        ->and($lw->instance()->getTable()->getColumn('store_001')->getLabel())->toBe('MAIN WAREHOUSE');
 
     $a1 = Product::query()->where('code', 'A1')->firstOrFail();
     $lw->assertTableColumnStateSet('store_001', 4, $a1)
@@ -170,7 +170,7 @@ it('shows the stock per store after STOCK, headed with the store name', function
 
     // hovering STOCK lists the stores that have stock (name + quantity)
     $tip = (string) FeedProducts::stockTooltip($lw->instance()->getTableRecords()->firstWhere('code', 'A1'), ['001', '002', '003', '004']);
-    expect($tip)->toContain('001', 'MAIN WAREHOUSE', '>4<', '002', '>6<')->not->toContain('003');
+    expect($tip)->toContain('MAIN WAREHOUSE', '>4<', '>6<')->not->toContain('>001')->not->toContain('>002'); // store names, not codes
     expect((string) FeedProducts::stockTooltip($lw->instance()->getTableRecords()->firstWhere('code', 'A2'), ['001', '002']))->toBe('No stock at any store');
 });
 

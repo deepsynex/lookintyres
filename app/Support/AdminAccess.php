@@ -36,14 +36,14 @@ final class AdminAccess
         'orders' => ['Customers → Orders', OrderResource::class],
         'stock_reservations' => ['Customers → Stock reservations', StockReservationResource::class],
         'enquiries' => ['Customers → Enquiries', EnquiryResource::class],
-        'feed_products' => ['Feed → Products', FeedProducts::class],
-        'brands' => ['Feed → Brands', BrandResource::class],
-        'locations' => ['Feed → Locations', LocationResource::class],
-        'feed_builds' => ['Feed → Feed builds', FeedBuildResource::class],
+        'feed_products' => ['Products', FeedProducts::class],
+        'brands' => ['Settings → Brands', BrandResource::class],
+        'locations' => ['Settings → Locations', LocationResource::class],
+        'feed_builds' => ['System → Feed builds', FeedBuildResource::class],
         'api_fields' => ['API → API fields', ApiFields::class],
         'api_logs' => ['System → API logs', ApiRequestLogResource::class],
         'activity_log' => ['System → Activity log', ActivityResource::class],
-        'shop_slider' => ['System → Shop slider', ShopSlideResource::class], // site-wide: the same banners for every customer
+        'shop_slider' => ['Settings → Slider', ShopSlideResource::class], // site-wide: the same banners for every customer
     ];
 
     public static function permission(string $section): string

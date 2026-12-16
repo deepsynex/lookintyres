@@ -60,8 +60,9 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearch(false) // no search box in the header
             ->navigationGroups([
                 NavigationGroup::make('Customers'),
+                NavigationGroup::make('Products'), // one page: shown as a link, not a dropdown
                 NavigationGroup::make('API'),
-                NavigationGroup::make('Feed'),
+                NavigationGroup::make('Settings'), // brands, locations, slider (the Settings page itself is under System)
                 NavigationGroup::make('Reports'),
                 NavigationGroup::make('System')->collapsed(),
             ])

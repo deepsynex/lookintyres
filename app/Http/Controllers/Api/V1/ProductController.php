@@ -142,7 +142,7 @@ class ProductController extends ApiController
         $locations = $this->locations($request);
         $caps = $this->caps($request);     // max qty per store; [] = none
         $keys = $this->jsonKeys($request); // the company's API fields; null = all
-        $names = Product::proposedNames(); // PROPOSED_NAME (Feed → Products → Edit)
+        $names = Product::proposedNames(); // PROPOSED_NAME (Products → Edit)
         $edits = Product::overrides();     // fields changed there
         $path = match (true) {
             $this->raw() => (new FullDownload($store))->ensureRawForLocations($this->feed, $locations, $this->minYear(), $keys, $names, $edits, $caps),

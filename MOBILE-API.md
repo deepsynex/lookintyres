@@ -194,7 +194,7 @@ The cards count every order of the company except cancelled ones.
 
 ### GET `/slider`
 
-The banners set in Admin → System → Shop slider, in play order.
+The banners set in Admin → Settings → Slider, in play order.
 
 ```json
 {
@@ -238,7 +238,7 @@ Lists for the filter bar. They only hold values of products this user can order.
     "years": [ { "value": "2026", "label": "2026" } ],
     "origins": [ { "value": "JAPAN", "label": "JAPAN" } ],
     "offers": [ { "value": "with", "label": "With Offer" }, { "value": "without", "label": "Without Offer" } ],
-    "locations": [ { "value": "001", "label": "001 · MAIN WAREHOUSE IND#10" } ],
+    "locations": [ { "value": "001", "label": "MAIN WAREHOUSE IND#10" } ],
     "sorts": [ { "value": "code", "label": "Code" }, { "value": "price", "label": "Unit Price" } ],
     "cities": [ "Abu Dhabi", "Dubai", "Sharjah" ],
     "cancel_reasons": [ "Ordered by mistake", "Wrong item or size", "Other" ]

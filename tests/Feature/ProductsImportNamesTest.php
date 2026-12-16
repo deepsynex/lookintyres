@@ -2,7 +2,7 @@
 
 /*
 | php artisan products:import-names <file>: proposed product names from a mapped Excel file
-| ("TC Disc" column next to ITCODE), the same field as Feed → Products → Edit.
+| ("TC Disc" column next to ITCODE), the same field as Products → Edit.
 */
 
 use App\Models\Product;

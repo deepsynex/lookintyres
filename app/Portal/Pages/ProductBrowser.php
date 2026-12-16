@@ -183,10 +183,10 @@ class ProductBrowser extends Page implements HasTable
         $codes = array_values(array_diff($codes, ['__none__'], Location::disabledCodes()));
         natsort($codes);
 
-        return collect($codes)->mapWithKeys(fn ($c) => [$c => Location::label($c)])->all();
+        return collect($codes)->mapWithKeys(fn ($c) => [$c => Location::nameFor($c) ?? $c])->all(); // customers see the store's name, not its code (the code only when it has no name yet)
     }
 
-    /** Brands switched off in Admin → Feed → Brands are not shown to customers. */
+    /** Brands switched off in Admin → Settings → Brands are not shown to customers. */
     /** Items whose stock at the user's stores is all held by open orders: not listed (nothing to order). */
     protected function hiddenCodes(): array
     {
@@ -226,7 +226,7 @@ class ProductBrowser extends Page implements HasTable
     {
         return [
             TextColumn::make('ITCODE')->label('Code')->sortable()->formatStateUsing(fn ($state) => '#'.$state)->fontFamily('mono'),
-            // the proposed product name (Feed → Products → Edit) when there is one, else the description
+            // the proposed product name (Products → Edit) when there is one, else the description
             TextColumn::make('ITDESC')->label('Description')->sortable()->wrap()->weight('medium')
                 ->state(fn (array $record) => CartService::lineName($record)),
             TextColumn::make('size')->label('Size')->sortable()->state(fn (array $record) => self::size($record['ITDESC'] ?? null))->placeholder('—'),

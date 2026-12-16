@@ -44,8 +44,8 @@ abstract class ApiController extends Controller
     protected function pickProduct(Request $request, array $row): array
     {
         $code = (string) ($row['ITCODE'] ?? '');
-        $row = array_replace($row, array_intersect_key(Product::overrides()[$code] ?? [], $row)); // fields changed in Feed → Products → Edit
-        $row[Product::PROPOSED_KEY] = Product::proposedNames()[$code] ?? null; // typed in Feed → Products
+        $row = array_replace($row, array_intersect_key(Product::overrides()[$code] ?? [], $row)); // fields changed in Products → Edit
+        $row[Product::PROPOSED_KEY] = Product::proposedNames()[$code] ?? null; // typed in Products
         $keys = $this->jsonKeys($request);
 
         return $this->pickRaw($request, $keys === null ? $row : array_intersect_key($row, array_flip($keys)));
@@ -54,7 +54,7 @@ abstract class ApiController extends Controller
     /**
      * Stock locations the API caller may see; null = all. The same stores as the company's portal
      * users (Company → Edit → Shop → Stock locations; nothing ticked = all), without the stores
-     * switched off in Feed → Locations.
+     * switched off in Settings → Locations.
      *
      * @return list<string>|null
      */
