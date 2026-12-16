@@ -12,7 +12,7 @@
 
 return [
 
-    'contract_version' => '1.2.0',
+    'contract_version' => '1.3.0',
 
     'product_version' => env('APP_RELEASE', '1.0.0'),
     'build_date' => env('APP_BUILD_DATE'),

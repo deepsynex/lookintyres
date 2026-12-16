@@ -21,6 +21,9 @@ class Product extends Model
     /** The key the proposed product name has in product rows (Shop, API, field lists). */
     public const PROPOSED_KEY = 'PROPOSED_NAME';
 
+    /** API key for the brand's full name (Settings → Brands), next to the brand code ITBRND; null when the code has no name. */
+    public const BRAND_KEY = 'BRAND_NAME';
+
     protected $guarded = [];
 
     /** File fields an admin cannot change: item code, description, stock (the stock file decides it). */

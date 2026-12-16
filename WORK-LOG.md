@@ -17,6 +17,7 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 | 6 | Admin menu: Products is its own header link after Customers; Feed renamed Settings (Brands, Locations, Slider); Feed Builds moved to System; "Shop slider" renamed "Slider" | — | — | — | Live |
 | 7 | Item View pop-up: three columns, wider, without the null, empty, 0 and "-" values | — | — | — | Live |
 | 8 | Store name instead of the store code everywhere a store is shown (Shop filter and stock hover, admin Products, reservations, export) | — | — | — | Live |
+| 9 | Product API 1.3.0: `BRAND_NAME` (the brand's full name) on every product, next to `ITBRND` | — | — | — | Live |
 
 ---
 

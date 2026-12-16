@@ -63,6 +63,9 @@ final class FieldCatalogue
         // typed by an admin (Products → Edit), not in the file
         $rows[Product::PROPOSED_KEY] ??= ['json_key' => Product::PROPOSED_KEY, 'api_key' => null, 'label' => 'Proposed product name',
             'group' => 'Basic', 'type' => 'string', 'sensitive' => false, 'in_file' => false];
+        // the brand's full name from Settings → Brands, next to the code ITBRND
+        $rows[Product::BRAND_KEY] ??= ['json_key' => Product::BRAND_KEY, 'api_key' => null, 'label' => 'Brand name',
+            'group' => 'Basic', 'type' => 'string', 'sensitive' => false, 'in_file' => false];
         if (! $withShortNamesNotInFile) {
             return $rows;
         }

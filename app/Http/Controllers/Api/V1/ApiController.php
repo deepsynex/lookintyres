@@ -40,12 +40,13 @@ abstract class ApiController extends Controller
         return $request->attributes->get('company')?->apiFieldKeys();
     }
 
-    /** A product row as the API returns it: with PROPOSED_NAME, only the company's keys, then `fields=` (exact names). */
+    /** A product row as the API returns it: with PROPOSED_NAME and BRAND_NAME, only the company's keys, then `fields=` (exact names). */
     protected function pickProduct(Request $request, array $row): array
     {
         $code = (string) ($row['ITCODE'] ?? '');
         $row = array_replace($row, array_intersect_key(Product::overrides()[$code] ?? [], $row)); // fields changed in Products → Edit
         $row[Product::PROPOSED_KEY] = Product::proposedNames()[$code] ?? null; // typed in Products
+        $row[Product::BRAND_KEY] = \App\Models\Brand::nameFor(isset($row['ITBRND']) ? (string) $row['ITBRND'] : null); // full brand name (Settings → Brands)
         $keys = $this->jsonKeys($request);
 
         return $this->pickRaw($request, $keys === null ? $row : array_intersect_key($row, array_flip($keys)));

@@ -21,7 +21,8 @@ function rawApi(string $uri, string $key)
 /** The row as in the file, plus PROPOSED_NAME (typed in Products → Edit; null when none). */
 function fixtureProduct(string $code): array
 {
-    return collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code) + ['PROPOSED_NAME' => null];
+    $row = collect(json_decode(file_get_contents(base_path('tests/Fixtures/product.json')), true))->firstWhere('ITCODE', $code);
+    return $row + ['PROPOSED_NAME' => null, 'BRAND_NAME' => \App\Models\Brand::nameFor($row['ITBRND'] ?? null)];
 }
 
 it('returns a product exactly as in the JSON file', function () {

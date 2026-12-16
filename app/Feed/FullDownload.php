@@ -59,7 +59,7 @@ class FullDownload
         if ($keys !== null) {
             sort($keys);
         }
-        $key = ($locations === null ? 'all' : implode(',', $locations)).'|'.($minYear ?? 'any').($keys === null ? '' : '|'.implode(',', $keys)).($names === null ? '' : '|n'.sha1(json_encode($names))).($edits ? '|e'.sha1(json_encode($edits)) : '');
+        $key = ($locations === null ? 'all' : implode(',', $locations)).'|'.($minYear ?? 'any').($keys === null ? '' : '|'.implode(',', $keys)).($names === null ? '' : '|n'.sha1(json_encode($names)).'|b'.sha1(json_encode(\App\Models\Brand::map()))).($edits ? '|e'.sha1(json_encode($edits)) : '');
         if ($caps !== []) {
             ksort($caps);
             $key .= '|m'.json_encode($caps);
@@ -101,6 +101,7 @@ class FullDownload
             }
             if ($names !== null) {
                 $o[Product::PROPOSED_KEY] = $names[(string) ($o['ITCODE'] ?? '')] ?? null; // Products → Edit
+                $o[Product::BRAND_KEY] = \App\Models\Brand::nameFor(isset($o['ITBRND']) ? (string) $o['ITBRND'] : null); // full brand name
             }
 
             return $keys === null ? $o : array_intersect_key($o, array_flip($keys)); // the company's API fields only
