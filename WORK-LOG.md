@@ -19,7 +19,7 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 | 8 | Store name instead of the store code everywhere a store is shown (Shop filter and stock hover, admin Products, reservations, export) | — | — | — | Live |
 | 9 | Product API 1.3.0: `BRAND_NAME` (the brand's full name) on every product, next to `ITBRND` | — | — | — | Live |
 | 10 | Dropdowns open without "Loading…" (options sent with the page); form pages 1024px wide, Cart 1280px | — | — | — | Live |
-| 11 | `product_price_log` table: the feed build adds a row when a product's stock or a price changes, or the product is new; shown in Admin → System → Price log | — | — | — | Done locally (upload waiting for OK) |
+| 11 | `product_price_log` table: the feed build adds a row when a product's stock or a price changes, or the product is new; shown in Admin → System → Price log | — | — | — | Live |
 
 ---
 
