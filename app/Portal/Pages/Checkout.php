@@ -28,6 +28,9 @@ use RuntimeException;
  */
 class Checkout extends Page
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     protected string $view = 'portal.pages.checkout';
 
     protected static ?string $title = 'Checkout';

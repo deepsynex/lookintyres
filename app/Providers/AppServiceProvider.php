@@ -238,7 +238,9 @@ class AppServiceProvider extends ServiceProvider
         // filters that set their own modifyFormFieldUsing() add ->dynamicOptions(false) themselves.
         // Every dropdown, in every form and filter bar of the admin and the portal, has a search box: type to find an
         // option. A dropdown that must stay plain says ->searchable(false) itself (set after this default, so it wins).
-        Select::configureUsing(fn (Select $select) => $select->searchable());
+        // ->dynamicOptions(false): the list comes with the page, so opening a dropdown never shows "Loading…" (no
+        // request). Dropdowns filled from a relationship keep Filament's own rule.
+        Select::configureUsing(fn (Select $select) => $select->searchable()->dynamicOptions(fn (Select $component) => $component->hasRelationship() ? null : false));
         // Dropdowns inside table rows (Order Qty in the Shop, the enquiry status) too.
         \Filament\Tables\Columns\SelectColumn::configureUsing(fn (\Filament\Tables\Columns\SelectColumn $column) => $column->native(false)->searchableOptions());
         // ->searchable() on the filter itself: a filter sets its dropdown's search from its own setting (off by default),

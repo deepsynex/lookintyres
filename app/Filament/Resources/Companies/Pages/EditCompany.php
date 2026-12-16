@@ -15,6 +15,9 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditCompany extends EditRecord
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     protected static string $resource = CompanyResource::class;
 
     private array $ipsBefore = [];

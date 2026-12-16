@@ -40,6 +40,7 @@ final class AdminAccess
         'brands' => ['Settings → Brands', BrandResource::class],
         'locations' => ['Settings → Locations', LocationResource::class],
         'feed_builds' => ['System → Feed builds', FeedBuildResource::class],
+        'price_log' => ['System → Price log', \App\Filament\Resources\ProductPriceLogs\ProductPriceLogResource::class],
         'api_fields' => ['API → API fields', ApiFields::class],
         'api_logs' => ['System → API logs', ApiRequestLogResource::class],
         'activity_log' => ['System → Activity log', ActivityResource::class],

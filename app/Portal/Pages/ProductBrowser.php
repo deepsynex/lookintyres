@@ -242,7 +242,7 @@ class ProductBrowser extends Page implements HasTable
                 ->view('portal.columns.stock') // eye badge; hover = stock per store table
                 ->viewData(['details' => fn (array $record) => $this->stockDetails($record)])
                 ->action($this->storeStockAction()),
-            SelectColumn::make('order_qty')->label('Order Qty')->sortable()
+            \App\Filament\Support\QuickSelectColumn::make('order_qty')->label('Order Qty')->sortable()
                 ->options(fn (array $record) => self::qtyOptions($this->stockFor($record)))
                 ->state(fn (array $record) => $this->qty[$record['ITCODE']] ?? $this->defaultQty($record)) // starts at 4 (or all that is available, if fewer)
                 ->updateStateUsing(function ($state, array $record) {

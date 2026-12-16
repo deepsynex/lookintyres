@@ -29,6 +29,9 @@ use SensitiveParameter;
  */
 class EditMyProfile extends EditProfile
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     public const EMIRATES = [
         'Abu Dhabi' => 'Abu Dhabi', 'Dubai' => 'Dubai', 'Sharjah' => 'Sharjah', 'Ajman' => 'Ajman',
         'Umm Al Quwain' => 'Umm Al Quwain', 'Ras Al Khaimah' => 'Ras Al Khaimah', 'Fujairah' => 'Fujairah',

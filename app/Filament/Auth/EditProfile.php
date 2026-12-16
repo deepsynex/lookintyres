@@ -11,6 +11,9 @@ use Illuminate\Validation\Rule;
 /** Profile page for both panels, with the user's own display time zone. */
 class EditProfile extends BaseEditProfile
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

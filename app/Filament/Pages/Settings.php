@@ -25,6 +25,9 @@ use UnitEnum;
 /** Settings (PLAN §4.2 settings, §8.3). Super Admin only. */
 class Settings extends Page
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     protected string $view = 'filament.pages.settings';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;

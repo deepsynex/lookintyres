@@ -23,6 +23,9 @@ use Filament\Support\Icons\Heroicon;
  */
 class Cart extends Page
 {
+    /** Tailwind's xl container (1280px), centred: the page does not stretch across a wide screen. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenExtraLarge;
+
     protected string $view = 'portal.pages.cart';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;

@@ -2,6 +2,7 @@
 
 namespace App\Feed;
 
+use App\Models\ProductPriceLog;
 use App\Support\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -59,7 +60,7 @@ class FeedDatabaseSync
      *
      * Stock rows are replaced in both modes.
      *
-     * @return array{full: bool, fields: list<string>, products: int, added: int, updated: int, stocks: int, removed: int, snapshot_id: string|null, ms: int}
+     * @return array{full: bool, fields: list<string>, products: int, added: int, updated: int, stocks: int, removed: int, logged: int, snapshot_id: string|null, ms: int}
      */
     public function sync(bool $full = true): array
     {
@@ -140,8 +141,12 @@ class FeedDatabaseSync
 
         $fullColumns = array_values(array_diff(array_keys($insert[0] ?? []), ['code', 'created_at', 'created_by']));
         $removed = 0;
+        $logged = 0;
+        // stock and prices as they are before this build, for the price log
+        $logs = Schema::hasTable('product_price_log');
+        $before = $logs ? $this->priceState() : [];
 
-        DB::transaction(function () use ($full, $insert, $update, $fullColumns, $updateColumns, &$stockRows, $snapshot, $by, &$removed) {
+        DB::transaction(function () use ($full, $insert, $update, $fullColumns, $updateColumns, &$stockRows, $snapshot, $by, &$removed, $logs, $before, &$logged) {
             foreach (array_chunk($insert, self::CHUNK) as $chunk) {
                 DB::table('products')->upsert($chunk, ['code'], $fullColumns);
             }
@@ -167,6 +172,10 @@ class FeedDatabaseSync
             foreach (array_chunk($stockRows, self::CHUNK) as $chunk) {
                 DB::table('stocks')->insert($chunk);
             }
+
+            if ($logs) {
+                $logged = $this->logPriceChanges($before);
+            }
         });
 
         return [
@@ -177,9 +186,54 @@ class FeedDatabaseSync
             'updated' => $full ? count($insert) : count($update),
             'stocks' => count($stockRows),
             'removed' => $removed,
+            'logged' => $logged,
             'snapshot_id' => $snapshot,
             'ms' => (int) ((hrtime(true) - $started) / 1e6),
         ];
+    }
+
+    /**
+     * Stock and prices of every product as stored now: code => [id, stock, wprice, sprice, sprice1, cprice, cprice1].
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function priceState(): array
+    {
+        $state = [];
+        foreach (DB::table('products')->get(['id', 'code', ...array_values(ProductPriceLog::FIELDS)]) as $p) {
+            $row = ['product_id' => $p->id, 'code' => $p->code];
+            foreach (ProductPriceLog::FIELDS as $field => $column) {
+                $row[$field] = $p->{$column} === null ? null : round((float) $p->{$column}, 3);
+            }
+            $state[$p->code] = $row;
+        }
+
+        return $state;
+    }
+
+    /**
+     * Price log: one row (the new values) for every product whose stock or a price is not what it
+     * was before this build, and for every product that is new. Products that left are not logged.
+     *
+     * @param  array<string, array<string, mixed>>  $before
+     */
+    private function logPriceChanges(array $before): int
+    {
+        $now = now()->toDateTimeString();
+        $rows = [];
+        foreach ($this->priceState() as $code => $after) {
+            $old = $before[$code] ?? null;
+            if ($old !== null && array_diff_key($old, ['product_id' => 0]) == array_diff_key($after, ['product_id' => 0])) {
+                continue; // nothing changed
+            }
+            $after['stock'] ??= 0;
+            $rows[] = $after + ['created_at' => $now];
+        }
+        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+            DB::table('product_price_log')->insert($chunk);
+        }
+
+        return count($rows);
     }
 
     /** One line for the build message / console. */

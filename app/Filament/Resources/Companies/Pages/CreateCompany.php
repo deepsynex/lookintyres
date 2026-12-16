@@ -12,6 +12,9 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateCompany extends CreateRecord
 {
+    /** Every form page: 1024px wide (Tailwind's lg), centred. */
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::ScreenLarge;
+
     protected static string $resource = CompanyResource::class;
 
     /** The key shown (and possibly copied) in the form; stored as-is when valid. */
