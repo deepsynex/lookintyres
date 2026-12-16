@@ -4,6 +4,12 @@ All notable changes to the **customer API contract** are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org).
 The major version is in the URL (`/api/v1`, `/api/v2`); the full version is sent in the `X-API-Version` header.
 
+## [1.2.0] - 2026-12-14
+### Changed
+- **Stock locations per account**: an account set up with certain stock locations gets only those in products, stock rows, `/filters` and the full download; products not stocked there are left out and `STOCK` is the stock at those locations. Accounts with no locations set see every location, as before.
+- **Maximum quantity per location**: a location's quantity is never sent above the maximum quantity of the account at that location (100 unless another maximum is set) in stock rows, `STOCK`, `filter[stock]`, `filter[in_stock]` and sorting on stock. `STOCK` is the sum of the account's locations, each up to its maximum.
+- The ETag changes when an account's locations or maximum quantities change, so `If-None-Match` never returns stale stock.
+
 ## [1.1.1] - 2026-11-28
 ### Removed
 - Stock-location limits per account: every API account sees all locations again (products, stock rows, `/filters`, the full download and `STOCK` cover every location).

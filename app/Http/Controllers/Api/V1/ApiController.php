@@ -52,14 +52,43 @@ abstract class ApiController extends Controller
     }
 
     /**
-     * Stock locations the API caller may see; null = all. The API is called with the company key and
-     * shows every location (stock locations are set per portal user, not per company).
+     * Stock locations the API caller may see; null = all. The same stores as the company's portal
+     * users (Company → Edit → Shop → Stock locations; nothing ticked = all), without the stores
+     * switched off in Feed → Locations.
      *
      * @return list<string>|null
      */
     protected function locations(Request $request): ?array
     {
-        return null;
+        $company = $request->attributes->get('company');
+        if (! $company) {
+            return null;
+        }
+        if (! $request->attributes->has('api_locations')) {
+            $request->attributes->set('api_locations', $company->locationList());
+        }
+
+        return $request->attributes->get('api_locations');
+    }
+
+    /**
+     * Max qty per store of the company (same form, same rule as the Shop): a store's quantity is never
+     * sent above the typed max qty, or above 100 when the box is empty. Stock held by orders is not taken off.
+     *
+     * @return array<string, int>
+     */
+    protected function caps(Request $request): array
+    {
+        return $request->attributes->get('company')?->storeCaps() ?? [];
+    }
+
+    /** Part of every ETag: the answer changes when the admin changes the company's stores or max qty. */
+    protected function storeAccessHash(Request $request): string
+    {
+        $locations = $this->locations($request);
+        $caps = $this->caps($request);
+
+        return $locations === null && $caps === [] ? '' : substr(sha1(json_encode([$locations, $caps])), 0, 8);
     }
 
     /**
@@ -138,6 +167,7 @@ abstract class ApiController extends Controller
             $this->feed->hash(),
             $fields?->hash(),
             $this->company($request)->id ?? '',
+            $this->storeAccessHash($request),
             $request->path(),
             http_build_query($request->query()),
             config('api.contract_version'),

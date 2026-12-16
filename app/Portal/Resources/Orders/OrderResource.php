@@ -199,6 +199,7 @@ class OrderResource extends Resource
                 activity('orders')->performedOn($record)->causedBy(Portal::user())->event('cancelled')
                     ->withProperties(['status' => 'cancelled', 'reason' => $reason, 'visible_to_customer' => true, 'by_customer' => true])
                     ->log('Cancelled by the customer. Reason: '.$reason);
+                \App\Mail\OrderCancelledMail::dispatchFor($record, $reason, Portal::user()); // the admins hear about it by email
 
                 Notification::make()->success()->title('Order # '.$record->order_number.' cancelled')->send();
             });

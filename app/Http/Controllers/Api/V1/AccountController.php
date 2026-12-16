@@ -92,13 +92,14 @@ class AccountController extends ApiController
     {
         $this->feed->ensureAvailable();
         $m = $this->feed->meta();
+        $locations = $this->locations($request); // only the account's stock locations
 
         return $this->respond($request, ['data' => [
             'feed_updated_at' => $m['built_at'] ?? null,
             'products' => $m['product_rows'] ?? 0,
             'products_in_stock' => $m['in_stock_products'] ?? 0,
             'stock_rows' => $m['stock_rows'] ?? 0,
-            'warehouses' => $m['warehouses'] ?? [],
+            'warehouses' => array_values(array_filter((array) ($m['warehouses'] ?? []), fn ($w) => $locations === null || in_array((string) $w, $locations, true))),
             'update_frequency_minutes' => 30,
         ]]);
     }

@@ -9,7 +9,8 @@ use App\Models\Location;
 /**
  * A company's Shop settings (Company → Edit → Shop), the same for all its portal users: the stores
  * they see (allowed_locations; none ticked = all), the max qty per store (store_max_qty; empty =
- * 100) and the product price shown (price_field; default SPRICE1). The portal API is not limited by them.
+ * 100) and the product price shown (price_field; default SPRICE1). The API follows the stores and the
+ * max qty too (ApiController::locations / caps); the price is a portal setting only.
  */
 trait HasStoreAccess
 {
@@ -48,6 +49,27 @@ trait HasStoreAccess
         $max = ((array) $this->store_max_qty)[$store] ?? null;
 
         return is_numeric($max) && (int) $max > 0 ? (int) $max : CompanyUser::DEFAULT_STORE_MAX;
+    }
+
+    /**
+     * The max qty per store, for the API: a store's quantity is never shown above it. The same
+     * rule as the Shop (storeMax): the typed max qty, and 100 for every store with an empty box
+     * (the "*" entry).
+     *
+     * @return array<string, int> e.g. ["001" => 40, "*" => 100]
+     */
+    public function storeCaps(): array
+    {
+        $caps = [];
+        foreach ((array) $this->store_max_qty as $store => $max) {
+            if (is_numeric($max) && (int) $max > 0) {
+                $caps[(string) $store] = (int) $max;
+            }
+        }
+        ksort($caps);
+        $caps['*'] = CompanyUser::DEFAULT_STORE_MAX; // every other store
+
+        return $caps;
     }
 
     /**

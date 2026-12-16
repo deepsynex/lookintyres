@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
  * @group Stock
  *
  * Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
- * Negative quantities are sent as they are.
+ * Negative quantities are sent as they are. Only your account's stock locations are listed, and a location's quantity is never above
+ * the maximum quantity set for your account at that location.
  */
 class StockController extends ApiController
 {
@@ -46,7 +47,8 @@ class StockController extends ApiController
         }
         $request->attributes->set('filters_used', $f ?: null);
 
-        $rows = array_filter($this->feed->stock(), function ($r) use ($codes, $wh, $qty) {
+        $caps = $this->caps($request);
+        $rows = array_filter($this->feed->stock(), function ($r) use ($codes, $wh, $qty, $caps) {
             if ($this->minYear() !== null && ! $this->yearAllowed($this->feed->product((string) $r[FeedRepository::S_CODE]))) {
                 return false; // older product (or no product) for this API version
             }
@@ -56,7 +58,7 @@ class StockController extends ApiController
             if ($wh !== null && ! in_array($r[FeedRepository::S_WAREHOUSE], $wh, true)) {
                 return false;
             }
-            $q = $r[FeedRepository::S_QTY];
+            $q = self::qty($r, $caps); // the quantity filters test what the caller is shown
             foreach ($qty as $op => $v) {
                 if ($q === null) {
                     return false;
@@ -78,7 +80,7 @@ class StockController extends ApiController
         $slice = array_slice($rows, ($page - 1) * $perPage, $perPage);
 
         return $this->respond($request, [
-            'data' => array_values(array_map(fn ($r) => $this->raw() ? $this->pickRaw($request, FeedRepository::rawStock($r)) : self::row($r), $slice)),
+            'data' => array_values(array_map(fn ($r) => $this->raw() ? $this->pickRaw($request, self::rawRow($r, $caps)) : self::row($r, $caps), $slice)),
             'meta' => [
                 'page' => $page,
                 'per_page' => $perPage,
@@ -103,11 +105,12 @@ class StockController extends ApiController
         $stocks = [];
         $raw = [];
         $locations = $this->locations($request);
+        $caps = $this->caps($request);
         foreach ($this->feed->stock() as $r) {
             if ($r[FeedRepository::S_CODE] === $itemCode && ($locations === null || in_array($r[FeedRepository::S_WAREHOUSE], $locations, true))
                 && ($this->minYear() === null || $this->yearAllowed($this->feed->product($itemCode)))) {
-                $stocks[] = ['warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => $r[FeedRepository::S_QTY]];
-                $raw[] = $this->pickRaw($request, FeedRepository::rawStock($r));
+                $stocks[] = ['warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => self::qty($r, $caps)];
+                $raw[] = $this->pickRaw($request, self::rawRow($r, $caps));
             }
         }
         if ($this->raw() && $raw) {
@@ -131,9 +134,28 @@ class StockController extends ApiController
         ], null, count($stocks));
     }
 
-    private static function row(array $r): array
+    private static function row(array $r, array $caps = []): array
     {
-        return ['item_code' => $r[FeedRepository::S_CODE], 'warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => $r[FeedRepository::S_QTY], 'in_catalogue' => ! $r[FeedRepository::S_ORPHAN]];
+        return ['item_code' => $r[FeedRepository::S_CODE], 'warehouse' => $r[FeedRepository::S_WAREHOUSE], 'quantity' => self::qty($r, $caps), 'in_catalogue' => ! $r[FeedRepository::S_ORPHAN]];
+    }
+
+    /** The row's quantity, at most the company's max qty for that store. */
+    private static function qty(array $r, array $caps): int|float|null
+    {
+        $q = $r[FeedRepository::S_QTY];
+
+        return is_int($q) || is_float($q) ? FeedRepository::capped($q, (string) $r[FeedRepository::S_WAREHOUSE], $caps) : $q;
+    }
+
+    /** The row as in the stock file, with STOCK at most the company's max qty for that store. */
+    private static function rawRow(array $r, array $caps): array
+    {
+        $raw = FeedRepository::rawStock($r);
+        if ($caps !== [] && array_key_exists('STOCK', $raw) && self::qty($r, $caps) !== $r[FeedRepository::S_QTY]) {
+            $raw['STOCK'] = self::qty($r, $caps);
+        }
+
+        return $raw;
     }
 
     private function requireStock(FieldSet $fields): void

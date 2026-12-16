@@ -55,6 +55,9 @@ class FeedProducts extends Page implements HasTable
     /** Shown by default; every other key can be switched on in the column picker. */
     private const DEFAULT_KEYS = ['ITCODE', 'ITDESC', 'ITBRND', 'ITCATE', 'ITGRP', 'ITSIZE', 'ITORIGIN', 'STOCK', 'WPRICE', 'WEBPRICE', 'SPRICE', 'FITTPRICE'];
 
+    /** File keys without a column of their own that the search box also looks in. */
+    private const JSON_SEARCH = ['ITCATE', 'ITORIGIN'];
+
     /** Indexed columns used for search / sort instead of the JSON text. */
     private const REAL_COLUMNS = ['ITCODE' => 'code', 'ITDESC' => 'description', 'ITBRND' => 'brand_code', 'ITGRP' => 'item_group'];
 
@@ -92,7 +95,7 @@ class FeedProducts extends Page implements HasTable
             ->defaultSort('code')
             ->columns($this->columns($stores))
             ->searchable()
-            ->searchPlaceholder('Search code, description, brand…')
+            ->searchPlaceholder('Search code, size code, brand, description, proposed name, origin…')
             ->filters([
                 SelectFilter::make('brand')->label('Brand')->multiple()->attribute('brand_code')
                     ->options(fn () => Product::query()->whereNotNull('brand_code')->distinct()->orderBy('brand_code')->pluck('brand_code')
@@ -124,9 +127,17 @@ class FeedProducts extends Page implements HasTable
             if (isset(self::REAL_COLUMNS[$key])) {
                 $real = self::REAL_COLUMNS[$key];
                 $col->sortable(query: fn (Builder $query, string $direction) => $query->orderBy($real, $direction));
-                if ($key !== 'ITGRP') {
+                if ($key === 'ITBRND') {
+                    // the brand code ("BR") or its full name ("BRIDGESTONE")
+                    $col->searchable(query: fn (Builder $query, string $search) => $query->orWhere($real, 'like', '%'.$search.'%')
+                        ->orWhereIn($real, array_keys(array_filter(Brand::map(), fn ($name) => stripos((string) $name, $search) !== false))));
+                } elseif ($key !== 'ITGRP') {
                     $col->searchable(query: fn (Builder $query, string $search) => $query->orWhere($real, 'like', '%'.$search.'%'));
                 }
+            } elseif (in_array($key, self::JSON_SEARCH, true)) {
+                // size code (2756517 = 275/65R17) and origin have no column of their own: searched and sorted in the JSON
+                $col->searchable(query: fn (Builder $query, string $search) => $query->orWhere('data->'.$key, 'like', '%'.$search.'%'))
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw("JSON_EXTRACT(data, '$.$key') ".($direction === 'desc' ? 'desc' : 'asc')));
             } elseif (preg_match('/^[A-Za-z0-9_]+$/', $key)) {
                 // any other key: sorted by its JSON value (numbers as numbers)
                 $col->sortable(query: fn (Builder $query, string $direction) => $query->orderByRaw("JSON_EXTRACT(data, '$.$key') ".($direction === 'desc' ? 'desc' : 'asc')));

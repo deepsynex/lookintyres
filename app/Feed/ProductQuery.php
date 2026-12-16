@@ -38,6 +38,9 @@ final class ProductQuery
     /** Filters actually applied, for logging (filters_used). */
     public array $used = [];
 
+    /** @var array<string, int> */
+    private array $caps = [];
+
     /**
      * @param  array<string, int>  $c  snapshot column map (json_key => index); rows are packed lists
      * @param  list<string>|null  $jsonKeys  file keys that may be filtered / sorted on by name (a company's API fields); null = all
@@ -53,6 +56,14 @@ final class ProductQuery
         }
 
         return ['json_key' => $name, 'type' => 'auto', 'filterable' => true, 'sortable' => true];
+    }
+
+    /** @param array<string, int> $caps  max qty per store of the API company (total_stock counts each store up to it) */
+    public function caps(array $caps): self
+    {
+        $this->caps = $caps;
+
+        return $this;
     }
 
     public function warehouses(): ?array
@@ -199,7 +210,7 @@ final class ProductQuery
     private function value(array $r, string $key, ?array $wh): mixed
     {
         if ($key === '_total') {
-            return $wh === null ? $r[$this->c['_total']] : $this->totalIn($r, $wh);
+            return $this->totalIn($r, $wh);
         }
 
         return $r[$this->c[$key] ?? -1] ?? null;
@@ -207,17 +218,11 @@ final class ProductQuery
 
     private function totalIn(array $r, ?array $wh): int|float
     {
-        if ($wh === null) {
+        if ($wh === null && $this->caps === []) {
             return $r[$this->c['_total']];
         }
-        $t = 0;
-        foreach ($r[$this->c['_stocks']] as $s) {
-            if (in_array($s['warehouse'], $wh, true)) {
-                $t += $s['quantity'] ?? 0;
-            }
-        }
 
-        return $t;
+        return FeedRepository::visibleTotal($r, $this->c, $wh, $this->caps, $r[$this->c['_total']]);
     }
 
     /** @return array{json_key: string, type: string, filterable: bool, sortable: bool} */

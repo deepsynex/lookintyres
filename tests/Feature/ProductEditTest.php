@@ -109,3 +109,17 @@ it('follows the feed again when the feed value is typed back, or with Reset edit
         ->callAction(TestAction::make('resetEdits')->table(a1()));
     expect(a1()->overrideList())->toBe([])->and(a1()->overrides)->toBeNull()->and(a1()->data['OFFER'])->toBe('3+1');
 });
+
+it('searches Feed products by code, size code, brand, description, proposed name and origin', function () {
+    $p = fn (string ...$codes) => Product::query()->whereIn('code', $codes)->get();
+    Product::query()->where('code', 'A3')->update(['proposed_name' => 'Summer special 225']);
+
+    Livewire::actingAs(superAdmin(), 'web')->test(FeedProducts::class)
+        ->searchTable('2055516')->assertCanSeeTableRecords($p('A1', 'A2'))->assertCanNotSeeTableRecords($p('A3', 'A4', 'A5'))
+        ->searchTable('2656517')->assertCanSeeTableRecords($p('A5'))->assertCanNotSeeTableRecords($p('A1', 'A2', 'A3', 'A4'))
+        ->searchTable('PILOT SPORT 5')->assertCanSeeTableRecords($p('A1'))->assertCanNotSeeTableRecords($p('A3')) // ITDESC
+        ->searchTable('A4')->assertCanSeeTableRecords($p('A4'))->assertCanNotSeeTableRecords($p('A1'))                  // ITCODE
+        ->searchTable('ITALY')->assertCanSeeTableRecords($p('A5'))->assertCanNotSeeTableRecords($p('A1', 'A2'))         // ITORIGIN
+        ->searchTable('MIC')->assertCanSeeTableRecords($p('A1'))->assertCanNotSeeTableRecords($p('A4', 'A5'))           // ITBRND
+        ->searchTable('Summer special')->assertCanSeeTableRecords($p('A3'))->assertCanNotSeeTableRecords($p('A1'));     // proposed name
+});

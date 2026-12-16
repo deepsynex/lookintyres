@@ -23,6 +23,7 @@ final class Transformer
         array $cols,
         private readonly bool $includeStocks = false,
         private readonly ?array $warehouses = null,
+        private readonly array $caps = [], // max qty per store of the API company
     ) {
         foreach ($fields->fields as $apiKey => $f) {
             $this->plan[] = [$apiKey, $f['json_key'], $cols[$f['json_key']] ?? -1];
@@ -38,6 +39,9 @@ final class Transformer
         if ($this->warehouses !== null) {
             $stocks = array_values(array_filter($stocks, fn ($s) => in_array($s['warehouse'], $this->warehouses, true)));
         }
+        if ($this->caps !== []) {
+            $stocks = array_map(fn ($s) => array_replace($s, ['quantity' => FeedRepository::capped($s['quantity'] ?? null, (string) $s['warehouse'], $this->caps)]), $stocks);
+        }
 
         foreach ($this->plan as [$apiKey, $jsonKey, $idx]) {
             if ($jsonKey === '_stocks') {
@@ -47,8 +51,9 @@ final class Transformer
 
                 continue;
             }
-            if ($jsonKey === '_total' && $this->warehouses !== null) {
-                $out[$apiKey] = self::sum($stocks);
+            if ($jsonKey === '_total' && ($this->warehouses !== null || $this->caps !== [])) {
+                $out[$apiKey] = $this->warehouses !== null ? self::sum($stocks)
+                    : FeedRepository::visibleTotal($row, ['_stocks' => $this->stocksIdx], null, $this->caps, $row[$idx] ?? null);
 
                 continue;
             }

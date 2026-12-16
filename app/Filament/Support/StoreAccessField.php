@@ -31,8 +31,9 @@ final class StoreAccessField
     public static function make(): Section
     {
         return Section::make('Stock locations')->compact()->columnSpanFull()
-            ->description('Tick the stores (STKLOC) every portal user of this company sees: Shop, stock and cart. Tick nothing = all stores. '
-                .'Max qty = the most of one item they see and can order from that store; empty = '.CompanyUser::DEFAULT_STORE_MAX.'. The API is not limited by this.')
+            ->description('Tick the stores (STKLOC) every portal user of this company sees: Shop, stock and cart, and the API. Tick nothing = all stores. '
+                .'Max qty = the most of one item they see and can order from that store; empty = '.CompanyUser::DEFAULT_STORE_MAX.'. '
+                .'The API uses the same max qty per store, but does not take off stock held by orders.')
             ->schema(fn () => [
                 Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])->schema(array_map(
                     fn (string $store, string $label) => Grid::make(['default' => 5])->schema([

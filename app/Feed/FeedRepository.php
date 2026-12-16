@@ -150,28 +150,62 @@ class FeedRepository
      *
      * @param  list<string>|null  $locations  null = all locations (row unchanged)
      */
-    public function rawProductAt(array $row, ?array $locations): array
+    public function rawProductAt(array $row, ?array $locations, array $caps = []): array
     {
         $raw = $this->rawProduct($row);
-        if ($locations === null || ! array_key_exists('STOCK', $raw)) {
+        if (($locations === null && $caps === []) || ! array_key_exists('STOCK', $raw)) {
             return $raw;
         }
-        $raw['STOCK'] = self::stockAt($row, $this->columns(), $locations);
+        $raw['STOCK'] = self::visibleTotal($row, $this->columns(), $locations, $caps, $raw['STOCK']);
 
         return $raw;
     }
 
     /** Sum of the stock file rows of a packed product row at these locations. */
-    public static function stockAt(array $row, array $cols, array $locations): int|float
+    public static function stockAt(array $row, array $cols, ?array $locations, array $caps = []): int|float
     {
         $total = 0;
         foreach ((array) ($row[$cols['_stocks'] ?? -1] ?? []) as $s) {
-            if (in_array((string) ($s['warehouse'] ?? ''), $locations, true)) {
-                $total += $s['quantity'] ?? 0;
+            if ($locations === null || in_array($s['warehouse'], $locations, true)) {
+                $total += self::capped($s['quantity'] ?? 0, (string) $s['warehouse'], $caps);
             }
         }
 
         return $total;
+    }
+
+    /**
+     * An item's stock as an API company sees it. With stock locations: the sum of those stores, each
+     * up to its max qty. Without: the file's own total, less what each store holds above its max
+     * qty (so it stays exactly the file's value when no store is above its max).
+     */
+    public static function visibleTotal(array $row, array $cols, ?array $locations, array $caps, mixed $fileTotal): mixed
+    {
+        if ($locations !== null) {
+            return self::stockAt($row, $cols, $locations, $caps);
+        }
+        if ($caps === [] || ! is_numeric($fileTotal)) {
+            return $fileTotal;
+        }
+        foreach ((array) ($row[$cols['_stocks'] ?? -1] ?? []) as $s) {
+            $q = $s['quantity'] ?? 0;
+            $fileTotal -= $q - self::capped($q, (string) $s['warehouse'], $caps);
+        }
+
+        return $fileTotal;
+    }
+
+    /**
+     * A store's quantity as an API company sees it: never above the max qty typed for that store
+     * (Company → Edit → Shop), or above the "*" entry (100) when none is typed. Negative quantities stay as they are.
+     *
+     * @param  array<string, int>  $caps  store => max qty, "*" => the max for every other store (Company::storeCaps)
+     */
+    public static function capped(int|float|null $qty, string $store, array $caps): int|float|null
+    {
+        $cap = $caps[$store] ?? $caps['*'] ?? null;
+
+        return $qty !== null && $cap !== null && $qty > $cap ? $cap : $qty;
     }
 
     /** @var list<string>|null */

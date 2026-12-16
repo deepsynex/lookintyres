@@ -101,6 +101,24 @@ it('filters Sales orders by invoice number, location and status', function () {
         ->filterTable('order_status', 'completed')->assertCanSeeTableRecords([$second])->assertCanNotSeeTableRecords([$this->orderA, $this->orderB]);
 });
 
+it('emails the admins when the customer cancels an order, with the reason', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    config(['site.enquiry_email' => 'admin@lookintyre.test', 'site.enquiry_cc' => 'boss@lookintyre.test', 'site.order_to' => null, 'site.order_bcc' => null]);
+
+    Livewire::actingAs($this->ownerA, 'company')->test(ViewOrder::class, ['record' => $this->orderA->getRouteKey()])
+        ->callAction('cancelOrder', ['reason' => 'Wrong item or size', 'details' => 'Needed 225/45R17'])->assertHasNoActionErrors();
+
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderCancelledMail::class, 1);
+    Illuminate\Support\Facades\Mail::assertQueued(App\Mail\OrderCancelledMail::class, fn (App\Mail\OrderCancelledMail $m) => $m->hasTo('admin@lookintyre.test')
+        && $m->hasBcc('boss@lookintyre.test') && ! $m->hasTo('owner@a.test') && $m->reason === 'Wrong item or size: Needed 225/45R17');
+    Illuminate\Support\Facades\Mail::assertNotQueued(App\Mail\OrderStatusMail::class); // the customer cancelled it themselves: no email to them
+
+    $html = (new App\Mail\OrderCancelledMail($this->orderA->fresh(), 'Wrong item or size: Needed 225/45R17', $this->ownerA))->render();
+    expect($html)->toContain($this->orderA->order_number.' was cancelled by the customer')->toContain('Needed 225/45R17')
+        ->toContain('Owner A')->toContain('Alpha')->toContain('Items ordered')
+        ->toContain(App\Filament\Resources\Orders\OrderResource::getUrl('view', ['record' => $this->orderA], panel: 'admin'));
+});
+
 it('lets the customer cancel a pending order with a reason, freeing its stock', function () {
     $cart = app(Cart::class);
     expect($cart->available($this->b, 'A1', $this->ownerB))->toBe(10 - 2 - 1); // both orders hold stock
