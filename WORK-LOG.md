@@ -9,7 +9,7 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 
 | # | Task | Start | End | Time taken | Status |
 |---|------|-------|-----|-----------|--------|
-| 1 | Shop slider managed in the admin (Customers → Shop slider): `shop_slides` table, picture per screen size (desktop, tablet, mobile), text over the picture from a text editor, text position and colour, on / off, drag to reorder; the 9 current slides loaded | — | — | — | Done locally (upload waiting for OK) |
+| 1 | Shop slider managed in the admin (System → Shop slider): `shop_slides` table, picture per screen size (desktop, tablet, mobile), text over the picture from a text editor, text position and colour, on / off, drag to reorder; the 9 current slides loaded | — | — | — | Done locally (upload waiting for OK) |
 | 2 | Live check: "Refused to apply style ... landing-CaWZHbpZ.css": `app`, `docs` and `landing` CSS files are missing on the server (404); the other 6 build files are there. The owner uploaded the 3 files by hand; all 3 checked (200, same checksum) | — | — | — | Live |
 | 3 | One stylesheet for the whole app: `app`, `docs`, `landing` and the panel theme merged into `resources/css/app.css` (docs and error pages use `klever-navy` / `klever-dark`; fonts set on `<html>`; dark mode by the `.dark` class); login, admin login and 404 pages checked pixel by pixel against live | — | — | — | Done locally (upload waiting for OK) |
 | 4 | Mobile app API (`/api/app/v1`): token login, profile, home, Shop banners, Shop list with filters, cart, checkout, orders and cancel, with the same rules as the customer portal; doc `MOBILE-API.md` in the project root | — | — | — | Done locally (upload waiting for OK) |

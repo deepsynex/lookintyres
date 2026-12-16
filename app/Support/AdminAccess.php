@@ -36,7 +36,6 @@ final class AdminAccess
         'orders' => ['Customers → Orders', OrderResource::class],
         'stock_reservations' => ['Customers → Stock reservations', StockReservationResource::class],
         'enquiries' => ['Customers → Enquiries', EnquiryResource::class],
-        'shop_slider' => ['Customers → Shop slider', ShopSlideResource::class],
         'feed_products' => ['Feed → Products', FeedProducts::class],
         'brands' => ['Feed → Brands', BrandResource::class],
         'locations' => ['Feed → Locations', LocationResource::class],
@@ -44,6 +43,7 @@ final class AdminAccess
         'api_fields' => ['API → API fields', ApiFields::class],
         'api_logs' => ['System → API logs', ApiRequestLogResource::class],
         'activity_log' => ['System → Activity log', ActivityResource::class],
+        'shop_slider' => ['System → Shop slider', ShopSlideResource::class], // site-wide: the same banners for every customer
     ];
 
     public static function permission(string $section): string

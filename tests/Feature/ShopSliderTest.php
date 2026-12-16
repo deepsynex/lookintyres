@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Shop slider (Admin → Customers → Shop slider): slides in the shop_slides table with a picture per
+| Shop slider (Admin → System → Shop slider): slides in the shop_slides table with a picture per
 | screen size, HTML text over the picture, and a text position. The customer Shop shows the enabled ones.
 */
 

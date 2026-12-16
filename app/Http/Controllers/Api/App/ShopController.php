@@ -41,7 +41,7 @@ class ShopController extends AppController
         ]);
     }
 
-    /** The Shop banners (Admin → Customers → Shop slider): a picture per screen size and the text over it. */
+    /** The Shop banners (Admin → System → Shop slider): a picture per screen size and the text over it. */
     public function slider(): JsonResponse
     {
         $slides = ShopSlide::active()->map(fn (ShopSlide $s) => [

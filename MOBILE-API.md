@@ -194,7 +194,7 @@ The cards count every order of the company except cancelled ones.
 
 ### GET `/slider`
 
-The banners set in Admin → Customers → Shop slider, in play order.
+The banners set in Admin → System → Shop slider, in play order.
 
 ```json
 {
