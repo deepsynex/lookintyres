@@ -1,19 +1,151 @@
-/* Tailwind CSS v4 for the app's own (non-Filament) pages: error / maintenance pages (PLAN §15). */
-@import 'tailwindcss';
+/*
+ * The ONE stylesheet of the whole app (Tailwind CSS v4): admin + customer portal (Filament's theme),
+ * the public website, the API docs and the error pages. Styling is Tailwind classes in the markup;
+ * this file loads Tailwind + Filament, names the design tokens and holds the website's icon font.
+ * Loaded by: both panels (viteTheme), site/layout, errors/layout and the Scribe docs theme.
+ */
+@import '../../vendor/filament/filament/resources/css/theme.css';
+@plugin '@tailwindcss/typography'; /* long text in the API docs (prose) */
 
-@source '../views/errors/**/*.blade.php';
+/* Tailwind generates every class used anywhere in the app's PHP, views and scripts (npm run dev: on save) */
+@source '../../app/**/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+/*
+ * Fonts: Filament's theme builds font-sans / font-mono from --font-family / --font-family-mono. The panels
+ * set them in <head>; the website, docs and error pages set them with a class on <html>
+ * ([--font-family:Outfit] ...). Dark mode is the .dark class on <html> (Filament's rule): the docs and
+ * error pages add it from the device setting with a one-line script in <head>.
+ */
+
+/* Tables on phones / tablets: the first columns stay columns (3 on phones, 5 on tablets), the other fields
+   fold under the row as label: value lines; a + / − on the row's first field opens / folds them (data-open,
+   set by the click script in AppServiceProvider). Variants only, no rules: the Tailwind classes that use
+   them are in AppServiceProvider (Table::configureUsing).
+   rt-nK: a table with exactly K columns; rt-nKup: K or more. rt-col-K: the K-th column (header + cell).
+   rt-main-K: the first K columns; rt-more-K: the fields after them. rt-head-K: a row's first field when
+   it has more than K (on phones the row's action buttons count: they fold under the row too). */
+/* Screens at least / less than 860 px high (see the table height classes in AppServiceProvider). */
+@custom-variant tall (@media (min-height: 860px));
+@custom-variant short (@media (max-height: 859.98px));
+
+@custom-variant rt-table (& .fi-ta-table-stacked-on-mobile);
+@custom-variant rt-n1 (& .fi-ta-table-stacked-on-mobile:not(:has(> thead th:nth-child(2 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n2 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(2 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n3 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n3up (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(3 of [class*='fi-ta-header-cell-'])));
+@custom-variant rt-n4 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-'])):not(:has(> thead th:nth-child(5 of [class*='fi-ta-header-cell-']))));
+@custom-variant rt-n5up (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(5 of [class*='fi-ta-header-cell-'])));
+@custom-variant rt-section (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody));
+@custom-variant rt-thead (& .fi-ta-table-stacked-on-mobile > thead);
+@custom-variant rt-tbody (& .fi-ta-table-stacked-on-mobile > tbody);
+@custom-variant rt-tr (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr);
+@custom-variant rt-sort-row (& .fi-ta-table-stacked-on-mobile > thead > .fi-ta-table-stacked-header-row);
+@custom-variant rt-head-row (& .fi-ta-table-stacked-on-mobile > thead > tr:has(> [class*='fi-ta-header-cell-']));
+@custom-variant rt-row (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row);
+@custom-variant rt-select (& .fi-ta-table-stacked-on-mobile > :is(thead, tbody) > tr:not(.fi-ta-table-stacked-header-row) > .fi-ta-selection-cell);
+@custom-variant rt-col-1 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(1 of [class*='fi-ta-header-cell-']), td:nth-child(1 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-2 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(2 of [class*='fi-ta-header-cell-']), td:nth-child(2 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-3 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(3 of [class*='fi-ta-header-cell-']), td:nth-child(3 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-4 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(4 of [class*='fi-ta-header-cell-']), td:nth-child(4 of [class*='fi-ta-cell-'])));
+@custom-variant rt-col-5 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(5 of [class*='fi-ta-header-cell-']), td:nth-child(5 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-3 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(-n + 3 of [class*='fi-ta-header-cell-']), td:nth-child(-n + 3 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-5 (& .fi-ta-table-stacked-on-mobile > * > tr > :is(th:nth-child(-n + 5 of [class*='fi-ta-header-cell-']), td:nth-child(-n + 5 of [class*='fi-ta-cell-'])));
+@custom-variant rt-main-label-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:nth-child(-n + 3 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-main-label-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:nth-child(-n + 5 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-th-more-3 (& .fi-ta-table-stacked-on-mobile > thead > tr > th:nth-child(n + 4 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-more-5 (& .fi-ta-table-stacked-on-mobile > thead > tr > th:nth-child(n + 6 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-actions (& .fi-ta-table-stacked-on-mobile > thead > tr:not(.fi-ta-table-stacked-header-row) > th:not([class*='fi-ta-header-cell-'], .fi-ta-selection-cell));
+@custom-variant rt-th-head-3 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(4 of [class*='fi-ta-header-cell-']), > tbody > .fi-ta-row > td > .fi-ta-actions > *) > thead > tr > th:nth-child(1 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-th-head-5 (& .fi-ta-table-stacked-on-mobile:has(> thead th:nth-child(6 of [class*='fi-ta-header-cell-'])) > thead > tr > th:nth-child(1 of [class*='fi-ta-header-cell-']));
+@custom-variant rt-head-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:has(> td:nth-child(4 of [class*='fi-ta-cell-']), > td > .fi-ta-actions > *) > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-head-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:has(> td:nth-child(6 of [class*='fi-ta-cell-'])) > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-head (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(1 of [class*='fi-ta-cell-']));
+@custom-variant rt-more-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:nth-child(n + 4 of [class*='fi-ta-cell-']));
+@custom-variant rt-more-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:nth-child(n + 6 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']));
+@custom-variant rt-open-more-label-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-open-more-label-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']) > .fi-ta-cell-label);
+@custom-variant rt-open-more-content-3 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 4 of [class*='fi-ta-cell-']) > .fi-ta-cell-content);
+@custom-variant rt-open-more-content-5 (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:nth-child(n + 6 of [class*='fi-ta-cell-']) > .fi-ta-cell-content);
+@custom-variant rt-actions (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-closed (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:not([data-open]) > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-open (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row[data-open] > td:has(> .fi-ta-actions));
+@custom-variant rt-actions-box (& .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > td > .fi-ta-actions);
 
 @theme {
-    --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
     --font-heading: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+    --font-outfit: 'Outfit', ui-sans-serif, system-ui, sans-serif; /* the customer login / register pages (website look inside a panel page) */
 
-    /* Look In Tyres brand palette (token names kept) */
-    --color-navy: #050b20;   /* primary text and headings */
-    --color-blue: #3b3b3b;   /* secondary dark grey */
-    --color-orange: #df0024; /* brand red */
-    --color-ink: #1a1a1a;    /* dark section backgrounds */
-    --color-tint: #cdcdcd;   /* light grey */
-    --color-paper: #ffffff;  /* main background */
-    --color-body: #3b3b3b;   /* body text */
+    /* Look In Tyres brand palette (token names kept). */
+    /* Panels, API docs and error pages */
+    --color-klever-navy: #050b20;   /* very dark navy: primary text and headings */
+    --color-klever-blue: #3b3b3b;   /* secondary dark grey */
+    --color-klever-orange: #df0024; /* brand red */
+    --color-klever-dark: #1a1a1a;   /* dark backgrounds */
+    --color-klever-tint: #cdcdcd;   /* light grey */
+    --color-klever-bg: #ffffff;     /* main background */
+    --color-klever-text: #050b20;   /* primary text */
+    --color-blue: #3b3b3b;          /* secondary dark grey (docs, error pages) */
+    --color-tint: #cdcdcd;          /* light grey (docs, error pages) */
+    --color-paper: #ffffff;         /* main background (docs, error pages) */
+
+    /* Website ("orange" = the brand accent = brand red) */
+    --color-orange: #df0024;      /* brand red */
+    --color-orange-dark: #b0001d; /* brand red, pressed */
+    --color-yellow: #ffff00;      /* brand yellow (on dark backgrounds only) */
+    --color-navy: #1a1a1a;        /* dark section backgrounds */
+    --color-navy-light: #3b3b3b;  /* secondary dark grey */
+    --color-navy-deep: #000000;
+    --color-footer: #1a1a1a;
+    --color-abyss: #000000;
+    --color-ink: #050b20;         /* primary text and headings */
+    --color-body: #3b3b3b;        /* body text */
+    --color-mist: #cdcdcd;        /* light grey panels */
 }
 
+/*
+ * Icons: Flaticon UIcons (regular rounded). The footer credit was removed at the owner's request: the free
+ * Flaticon licence asks for a "Uicons by Flaticon" credit unless a Premium plan covers it. Only the glyphs used on the site are kept (resources/fonts/…-site.woff2, 2.7 KB),
+ * cut from @flaticon/flaticon-uicons 3.3.1 (devDependency); brand icons from its brands font (…brands-site.woff2).
+ * To add an icon: add its class + code below (from node_modules/@flaticon/flaticon-uicons/css/regular/rounded.css
+ * or css/brands/all.css) and rebuild the subset.
+ * Use (on an <i> element): <i class="fi fi-rr-tire" aria-hidden="true"></i> — size and colour come from text-* classes.
+ */
+@font-face {
+    font-family: 'uicons-brands-site';
+    src: url('../fonts/uicons-brands-site.woff2') format('woff2');
+    font-display: block;
+}
+@font-face {
+    font-family: 'uicons-site';
+    src: url('../fonts/uicons-regular-rounded-site.woff2') format('woff2');
+    font-display: block;
+}
+/* :where(i).fi, not .fi (same weight as before, so the brand icon rules below still win): Filament puts the class "fi" on <html> of the panel pages */
+:where(i).fi { display: inline-flex; line-height: 1; }
+:where(i).fi::before { font-family: 'uicons-site'; font-style: normal; font-weight: 400; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-tire::before { content: "\fdb6"; }
+.fi-rr-tags::before { content: "\fd51"; }
+.fi-rr-shipping-fast::before { content: "\fbeb"; }
+.fi-rr-laptop-mobile::before { content: "\f86d"; }
+.fi-rr-award::before { content: "\f1df"; }
+.fi-rr-megaphone::before { content: "\f917"; }
+.fi-rr-shield-check::before { content: "\fbdb"; }
+.fi-rr-ship-side::before { content: "\fbe9"; }
+.fi-rr-check-circle::before { content: "\f3c4"; }
+.fi-rr-phone-call::before { content: "\fa61"; }
+.fi-rr-envelope::before { content: "\f5de"; }
+.fi-rr-arrow-up-right::before { content: "\f1b4"; }
+.fi-rr-marker::before { content: "\f8fd"; }
+.fi-rr-paper-plane::before { content: "\f9f7"; }
+.fi-rr-user::before { content: "\fea0"; }
+.fi-rr-comment-alt::before { content: "\f4a1"; }
+.fi-brands-whatsapp::before, .fi-brands-facebook::before, .fi-brands-twitter::before, .fi-brands-instagram::before, .fi-brands-linkedin::before { font-family: 'uicons-brands-site'; }
+.fi-brands-whatsapp::before { content: "\f1d2"; }
+.fi-brands-facebook::before { content: "\f14f"; }
+.fi-brands-twitter::before { content: "\f1c1"; }
+.fi-brands-instagram::before { content: "\f16e"; }
+.fi-brands-linkedin::before { content: "\f17b"; }

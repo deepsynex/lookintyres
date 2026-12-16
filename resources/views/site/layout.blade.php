@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="[--font-family:Outfit] scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @vite(['resources/css/app.css', 'resources/js/landing.js'])
 </head>
 <body class="bg-white font-sans text-body antialiased">
 @include('site.partials.header')

@@ -601,15 +601,7 @@ Listed: 292 files tracked in git (generated from `git ls-files`). Not listed: `v
 
 | File | Description |
 |---|---|
-| `app.css` | Styles for the error pages |
-| `docs.css` | Styles for the API docs (Tailwind, brand colours) |
-| `landing.css` | Website styles: Tailwind + brand colour tokens |
-
-### `resources/css/filament/admin/`
-
-| File | Description |
-|---|---|
-| `theme.css` | Theme for both panels (brand colours, profile boxes, upload pairs) |
+| `app.css` | The one stylesheet of the whole app: panels (Filament theme), website, API docs and error pages (Tailwind, brand colour tokens, website icon font) |
 
 ### `resources/docs/`
 

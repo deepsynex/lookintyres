@@ -41,7 +41,8 @@ function registration(array $override = []): array
 
 it('shows Login on /login and the registration form on its own /register page, both in the website frame', function () {
     $login = $this->get('/login')->assertOk();
-    expect($login->getContent())->toMatch('#landing[^"]*\.css#'); // website stylesheet (built file or dev server)
+    expect($login->getContent())->toMatch('#app[^"]*\.css#') // the one stylesheet of the app (built file or dev server)
+        ->not->toMatch('#landing[^"]*\.css#');
     $login
         ->assertSee('Dealer <span class="text-yellow">Portal</span>', false)
         ->assertSee('Login')->assertSee('Forgot password?')->assertSee('href="'.url('/register').'"', false)
@@ -49,7 +50,7 @@ it('shows Login on /login and the registration form on its own /register page, b
         ->assertSee('Quick Links'); // website footer
 
     $register = $this->get('/register')->assertOk();
-    expect($register->getContent())->toMatch('#landing[^"]*\.css#');
+    expect($register->getContent())->toMatch('#app[^"]*\.css#');
     $register
         ->assertSee('Register')->assertSee('href="'.url('/login').'"', false)
         ->assertSee('Trade License Number')->assertSee('VAT Number')->assertSee('Whatsapp Number')->assertSee('Private seller')

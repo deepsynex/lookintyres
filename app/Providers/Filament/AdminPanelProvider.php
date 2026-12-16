@@ -52,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Neutral,
             ])
             ->font('Work Sans', provider: GoogleFontProvider::class)
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->viteTheme('resources/css/app.css')
             ->maxContentWidth(Width::Full) // tables use the whole screen instead of scrolling sideways
             ->topNavigation() // menu in the header bar (groups open as dropdowns); phones keep the slide-out menu
             ->databaseNotifications()

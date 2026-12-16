@@ -17,7 +17,7 @@
                 @component('scribe::components.badges.auth', ['authenticated' => $endpoint->isAuthed()])@endcomponent
                 @component('scribe::components.badges.deprecated', ['deprecated' => $endpoint->metadata->deprecated])@endcomponent
             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">{{ $endpoint->name() }}</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">{{ $endpoint->name() }}</h2>
 
             @foreach($endpoint->httpMethods as $method)
                 <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
@@ -42,7 +42,7 @@
                 @if($tryOut)
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-{{ $id }}" onclick="tryItOut('{{ $id }}');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">{{ u::trans("scribe::try_it_out.open") }}</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">{{ u::trans("scribe::try_it_out.open") }}</button>
                         <button type="submit" id="btn-executetryout-{{ $id }}" hidden
                                 data-initial-text="{{ u::trans("scribe::try_it_out.send") }}"
                                 data-loading-text="{{ u::trans("scribe::try_it_out.loading") }}"
@@ -109,7 +109,7 @@
         </div>
 
         {{-- Right: dark code panel --}}
-        <div id="code-{{ $id }}" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-{{ $id }}" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-{{ $id }}">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">

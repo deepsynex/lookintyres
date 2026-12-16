@@ -3,14 +3,15 @@
     $languages = array_values(array_map(fn ($l) => $l, $metadata['example_languages'] ?? []));
 @endphp
 {{--
-    Klever API docs theme — Tailwind CSS v4 (resources/css/docs.css + resources/js/docs.js).
+    Klever API docs theme — Tailwind CSS v4 (resources/css/app.css + resources/js/docs.js).
     This view is rendered by `php artisan scribe:generate`; lines written as @@… / @{{ … }} below
     are emitted as Blade into resources/views/scribe/index.blade.php and run on every request.
 --}}
 <!doctype html>
-<html lang="en" class="h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto">
+<html lang="en" class="[--font-family:Work_Sans] [--font-family-mono:JetBrains_Mono] h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{!! $metadata['title'] !!} · Documentation</title>
     <meta name="description" content="Look In Tyres API: tyre catalogue, prices and stock.">
@@ -18,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    @@vite(['resources/css/docs.css', 'resources/js/docs.js'])
+    @@vite(['resources/css/app.css', 'resources/js/docs.js'])
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 @if($tryItOut['enabled'] ?? true)
@@ -54,14 +55,14 @@
         </div>
 
         <nav class="ml-auto flex items-center gap-1 text-sm font-medium">
-            <span class="hidden rounded-full bg-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-navy md:inline dark:bg-white/10 dark:text-sky-200">v@{{ config('api.contract_version') }}</span>
+            <span class="hidden rounded-full bg-klever-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-klever-navy md:inline dark:bg-white/10 dark:text-sky-200">v@{{ config('api.contract_version') }}</span>
             @if($metadata['postman_collection_url'])
-                <a href="{!! $metadata['postman_collection_url'] !!}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
+                <a href="{!! $metadata['postman_collection_url'] !!}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
             @endif
             @if($metadata['openapi_spec_url'])
-                <a href="{!! $metadata['openapi_spec_url'] !!}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
+                <a href="{!! $metadata['openapi_spec_url'] !!}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
             @endif
-            <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
+            <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
             <a href="/" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
         </nav>
     </div>
@@ -72,7 +73,7 @@
 <main class="px-4 pb-24 pt-8 lg:pl-80 lg:pr-8">
     <div class="mx-auto max-w-6xl">
         {{-- Hero --}}
-        <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-blue to-ink px-6 py-10 text-white shadow-lg sm:px-10">
+        <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-klever-navy via-blue to-klever-dark px-6 py-10 text-white shadow-lg sm:px-10">
             <p class="text-sm font-semibold uppercase tracking-widest text-tint">Look In Tyres · API reference</p>
             <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">{!! $metadata['title'] !!}</h1>
             <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>

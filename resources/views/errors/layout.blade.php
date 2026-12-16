@@ -1,8 +1,9 @@
 {{-- Klever error / maintenance page (Tailwind, resources/css/app.css). API routes return JSON errors instead. --}}
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en" class="[--font-family:Work_Sans] h-full">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('code') · @yield('title') · Look In Tyres</title>
     <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
@@ -12,13 +13,13 @@
         @vite('resources/css/app.css')
     @endif
 </head>
-<body class="flex h-full flex-col bg-gradient-to-br from-navy via-blue to-ink font-sans text-body antialiased">
+<body class="flex h-full flex-col bg-gradient-to-br from-klever-navy via-blue to-klever-dark font-sans text-body antialiased">
     <main class="flex flex-1 items-center justify-center px-4 py-16">
         <div class="w-full max-w-lg rounded-3xl bg-white p-8 text-center shadow-2xl ring-1 ring-black/5 sm:p-10 dark:bg-slate-900 dark:text-slate-300">
             <img src="/images/logo.png" alt="Look In Tyres" class="mx-auto h-12 w-auto dark:[filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
 
             <p class="mt-8 font-heading text-6xl font-bold tracking-tight text-orange">@yield('code')</p>
-            <h1 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">@yield('title')</h1>
+            <h1 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">@yield('title')</h1>
             <p class="mt-3 text-slate-600 dark:text-slate-400">@yield('message')</p>
 
             <div class="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">

@@ -1,9 +1,9 @@
 {{-- Customer portal /login and /register (App\Portal\Auth\DealerLogin, DealerRegister) inside the website frame: Filament's base page
-     (its styles, scripts, notifications) + the website header, a hero and the website footer. The website
-     stylesheet is added to <head> by a render hook scoped to DealerLogin (PortalPanelProvider). --}}
+     (its styles, scripts, notifications) + the website header, a hero and the website footer. The website's
+     font is added to <head> by a render hook scoped to DealerLogin (PortalPanelProvider); the stylesheet is the same one. --}}
 @php($livewire ??= null)
 @php($isRegister = $livewire instanceof \App\Portal\Auth\DealerRegister)
-<x-filament-panels::layout.base :livewire="$livewire" class="site-auth w-full bg-white font-sans text-body antialiased">
+<x-filament-panels::layout.base :livewire="$livewire" class="site-auth w-full bg-white font-outfit leading-none text-body antialiased">
     <div class="w-full min-h-screen bg-white">
     @include('site.partials.header', ['active' => $isRegister ? 'register' : 'login'])
 

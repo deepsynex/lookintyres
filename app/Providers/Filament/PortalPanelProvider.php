@@ -22,7 +22,6 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
@@ -56,7 +55,7 @@ class PortalPanelProvider extends PanelProvider
                 'gray' => Color::Neutral,
             ])
             ->font('Work Sans', provider: GoogleFontProvider::class)
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->viteTheme('resources/css/app.css')
             ->maxContentWidth(Width::Full) // tables use the whole screen instead of scrolling sideways
             ->topNavigation() // menu in the header bar; phones keep the slide-out menu
             ->globalSearch(false) // no search box in the header
@@ -77,8 +76,8 @@ class PortalPanelProvider extends PanelProvider
                     ->visible(fn () => Portal::apiEnabled()), // API docs: only with API access
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&display=swap">')
-            // the customer login page is shown in the website frame: website stylesheet + fonts there only
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">'.app(Vite::class)(['resources/css/landing.css'])->toHtml()), scopes: [DealerLogin::class, DealerRegister::class])
+            // the customer login page is shown in the website frame: the website's font there only (the stylesheet is the same one: resources/css/app.css)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">'), scopes: [DealerLogin::class, DealerRegister::class])
             // ...and always in light mode (the website has no dark design): keep Filament's `dark` class off
             ->renderHook(PanelsRenderHook::BODY_START, fn () => new HtmlString('<script>(()=>{const h=document.documentElement,f=()=>h.classList.contains("dark")&&h.classList.remove("dark");f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]});})()</script>'), scopes: [DealerLogin::class, DealerRegister::class])
             // cart icon + count in the top bar, next to the user menu

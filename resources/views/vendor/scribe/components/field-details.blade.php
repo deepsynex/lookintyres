@@ -13,7 +13,7 @@
 @endphp
 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">{{ $name }}</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">{{ $name }}</code>
         @if($type)<span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">{{ $type }}</span>@endif
         @if($isInput && $required)<span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>@endif
         @if($isInput && ! $required)<span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>@endif

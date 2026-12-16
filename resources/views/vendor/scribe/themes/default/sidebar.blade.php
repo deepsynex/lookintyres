@@ -2,7 +2,7 @@
 <div id="docs-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" hidden></div>
 
 <aside id="docs-sidebar"
-       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-ink text-tint transition-transform duration-200 lg:translate-x-0">
+       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-klever-dark text-tint transition-transform duration-200 lg:translate-x-0">
     <div class="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-5">
         <img src="/images/logo.png" alt="Look In Tyres" class="h-9 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
         <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange">API docs</span>

@@ -132,7 +132,7 @@ class AppServiceProvider extends ServiceProvider
                 // + the checkbox); the other fields fold under the row as label: value lines. A round
                 // + / − on the row's first field opens / folds them (folded by default; the click handler is the BODY_END script
                 // below). The table is a CSS grid and its rows are subgrids, so the columns line up like a real table.
-                // rt-* are Tailwind variants from the panel theme (resources/css/filament/admin/theme.css)
+                // rt-* are Tailwind variants from the panel theme (resources/css/app.css)
                 'max-lg:rt-table:grid max-lg:rt-n1:grid-cols-[min-content_auto_max-content] max-lg:rt-n2:grid-cols-[min-content_repeat(2,auto)_max-content]',
                 'max-sm:rt-n3up:grid-cols-[min-content_repeat(3,auto)_max-content] sm:max-lg:rt-n3:grid-cols-[min-content_repeat(3,auto)_max-content]',
                 'sm:max-lg:rt-n4:grid-cols-[min-content_repeat(4,auto)_max-content] sm:max-lg:rt-n5up:grid-cols-[min-content_repeat(5,auto)_max-content]',

@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en" class="h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto">
+<html lang="en" class="[--font-family:Work_Sans] [--font-family-mono:JetBrains_Mono] h-full scroll-smooth scroll-pt-20 motion-reduce:scroll-auto">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Look In Tyres API · Documentation</title>
     <meta name="description" content="Look In Tyres API: tyre catalogue, prices and stock.">
@@ -9,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/docs.css', 'resources/js/docs.js'])
+    @vite(['resources/css/app.css', 'resources/js/docs.js'])
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
     <script>
@@ -42,10 +43,10 @@
         </div>
 
         <nav class="ml-auto flex items-center gap-1 text-sm font-medium">
-            <span class="hidden rounded-full bg-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-navy md:inline dark:bg-white/10 dark:text-sky-200">v{{ config('api.contract_version') }}</span>
-                            <a href="{{ route("scribe.postman") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
-                                        <a href="{{ route("scribe.openapi") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
-                        <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
+            <span class="hidden rounded-full bg-klever-navy/10 px-2.5 py-1 font-mono text-xs font-semibold text-klever-navy md:inline dark:bg-white/10 dark:text-sky-200">v{{ config('api.contract_version') }}</span>
+                            <a href="{{ route("scribe.postman") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Postman</a>
+                                        <a href="{{ route("scribe.openapi") }}" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">OpenAPI</a>
+                        <a href="#api-changelog" class="hidden rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-klever-navy md:block dark:text-slate-300 dark:hover:bg-white/10">Changelog</a>
             <a href="/" class="rounded-lg bg-orange px-3.5 py-2 text-white shadow-sm hover:bg-orange/90">Customer portal</a>
         </nav>
     </div>
@@ -54,7 +55,7 @@
 <div id="docs-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" hidden></div>
 
 <aside id="docs-sidebar"
-       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-ink text-tint transition-transform duration-200 lg:translate-x-0">
+       class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-klever-dark text-tint transition-transform duration-200 lg:translate-x-0">
     <div class="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-5">
         <img src="/images/logo.png" alt="Look In Tyres" class="h-9 w-auto [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]">
         <span class="rounded-md bg-orange/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-orange">API docs</span>
@@ -243,7 +244,7 @@
 <main class="px-4 pb-24 pt-8 lg:pl-80 lg:pr-8">
     <div class="mx-auto max-w-6xl">
         
-        <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-blue to-ink px-6 py-10 text-white shadow-lg sm:px-10">
+        <div class="mb-10 overflow-hidden rounded-3xl bg-gradient-to-br from-klever-navy via-blue to-klever-dark px-6 py-10 text-white shadow-lg sm:px-10">
             <p class="text-sm font-semibold uppercase tracking-widest text-tint">Look In Tyres · API reference</p>
             <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl">Look In Tyres API</h1>
             <p class="mt-3 max-w-2xl text-tint">Tyre catalogue, prices and stock — refreshed about every 30 minutes. Read-only, JSON, <code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-white">GET</code> only.</p>
@@ -466,7 +467,7 @@ the current file matches nothing.</p>
         </article>
 
         <section class="mt-16">
-        <h1 id="products" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products</h1>
+        <h1 id="products" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Products</h1>
                     <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Tyre catalogue from the item feed. Every item is returned <strong>exactly as in the product JSON file</strong>: all keys,
 with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRND</code>, <code>WPRICE</code>, …) and values.</p></div>
         
@@ -480,7 +481,7 @@ with their original names (<code>ITCODE</code>, <code>ITDESC</code>, <code>ITBRN
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List products</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">List products</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -503,7 +504,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-products" onclick="tryItOut('GETapi-v1-products');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-products" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -516,7 +517,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -527,7 +528,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -538,7 +539,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -554,7 +555,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[brand]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
@@ -566,7 +567,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[year]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
@@ -578,7 +579,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[price][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
@@ -590,7 +591,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[price][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
@@ -602,7 +603,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[in_stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
@@ -621,7 +622,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[stock]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
@@ -633,7 +634,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[size]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
@@ -645,7 +646,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
@@ -657,7 +658,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">search</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
@@ -669,7 +670,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">sort</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
@@ -681,7 +682,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">fields</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
@@ -693,7 +694,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
@@ -705,7 +706,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
@@ -722,7 +723,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     </div>
 
         
-        <div id="code-GETapi-v1-products" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-products" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-products">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -928,7 +929,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">GET api/v1/products/download</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">GET api/v1/products/download</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -947,7 +948,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-products-download" onclick="tryItOut('GETapi-v1-products-download');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-products-download" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -960,7 +961,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -971,7 +972,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -982,7 +983,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -1000,7 +1001,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-products-download" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-products-download" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-products-download">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -1094,7 +1095,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Get one product</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Get one product</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -1114,7 +1115,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-products--itemCode-" onclick="tryItOut('GETapi-v1-products--itemCode-');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-products--itemCode-" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -1127,7 +1128,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -1138,7 +1139,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -1149,7 +1150,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -1164,7 +1165,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">itemCode</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
@@ -1175,7 +1176,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
@@ -1193,7 +1194,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-products--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-products--itemCode-" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-products--itemCode-">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -1308,7 +1309,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="stock" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock</h1>
+        <h1 id="stock" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Stock</h1>
                     <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Stock rows exactly as in the stock JSON file (all keys, original names and values). Includes items that have no product (we send what is in the feed).
 Negative quantities are sent as they are.</p></div>
         
@@ -1322,7 +1323,7 @@ Negative quantities are sent as they are.</p></div>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List stock rows</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">List stock rows</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -1341,7 +1342,7 @@ Negative quantities are sent as they are.</p></div>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-stock" onclick="tryItOut('GETapi-v1-stock');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-stock" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -1354,7 +1355,7 @@ Negative quantities are sent as they are.</p></div>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -1365,7 +1366,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -1376,7 +1377,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -1392,7 +1393,7 @@ Negative quantities are sent as they are.</p></div>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[item_code]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
@@ -1404,7 +1405,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
@@ -1416,7 +1417,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[quantity][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
@@ -1428,7 +1429,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[quantity][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
@@ -1440,7 +1441,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
@@ -1452,7 +1453,7 @@ Negative quantities are sent as they are.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
@@ -1469,7 +1470,7 @@ Negative quantities are sent as they are.</p></div>
                     </div>
 
         
-        <div id="code-GETapi-v1-stock" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-stock" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-stock">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -3527,7 +3528,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Stock for one item</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Stock for one item</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -3546,7 +3547,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-stock--itemCode-" onclick="tryItOut('GETapi-v1-stock--itemCode-');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-stock--itemCode-" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -3559,7 +3560,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -3570,7 +3571,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -3581,7 +3582,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -3596,7 +3597,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">itemCode</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
@@ -3607,7 +3608,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
@@ -3625,7 +3626,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-stock--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-stock--itemCode-" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-stock--itemCode-">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -3740,7 +3741,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="filters" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Filters</h1>
+        <h1 id="filters" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Filters</h1>
         
         <div class="mt-6 space-y-8">
                                                                 <section id="filters-GETapi-v1-filters"
@@ -3752,7 +3753,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List filter options</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">List filter options</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -3774,7 +3775,7 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-filters" onclick="tryItOut('GETapi-v1-filters');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-filters" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -3787,7 +3788,7 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -3798,7 +3799,7 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -3809,7 +3810,7 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -3827,7 +3828,7 @@ Do the actual filtering on <code>GET /products</code>.</p></div>
                     </div>
 
         
-        <div id="code-GETapi-v1-filters" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-filters" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-filters">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -7089,7 +7090,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="account" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Account</h1>
+        <h1 id="account" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Account</h1>
         
         <div class="mt-6 space-y-8">
                                                                 <section id="account-GETapi-v1-me"
@@ -7101,7 +7102,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Account info</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Account info</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -7121,7 +7122,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-me" onclick="tryItOut('GETapi-v1-me');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-me" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -7134,7 +7135,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -7145,7 +7146,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7156,7 +7157,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7174,7 +7175,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-me" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-me" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-me">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -7456,7 +7457,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Your usage</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Your usage</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -7476,7 +7477,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-me-usage" onclick="tryItOut('GETapi-v1-me-usage');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-me-usage" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -7489,7 +7490,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -7500,7 +7501,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7511,7 +7512,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7527,7 +7528,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">from</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">from</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date Start date (YYYY-MM-DD). Defaults to 30 days ago.</p></div>
@@ -7539,7 +7540,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">to</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">to</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>date End date (YYYY-MM-DD). Defaults to today.</p></div>
@@ -7556,7 +7557,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-me-usage" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-me-usage" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-me-usage">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -7694,7 +7695,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Feed status</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Feed status</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -7714,7 +7715,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-feed-status" onclick="tryItOut('GETapi-v1-feed-status');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-feed-status" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -7727,7 +7728,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -7738,7 +7739,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7749,7 +7750,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7767,7 +7768,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-feed-status" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-feed-status" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-feed-status">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -7898,7 +7899,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">API changelog</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">API changelog</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -7918,7 +7919,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-changelog" onclick="tryItOut('GETapi-v1-changelog');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-changelog" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -7931,7 +7932,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -7942,7 +7943,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7953,7 +7954,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -7971,7 +7972,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-changelog" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-changelog" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-changelog">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -8118,7 +8119,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="health" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Health</h1>
+        <h1 id="health" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Health</h1>
         
         <div class="mt-6 space-y-8">
                                                                 <section id="health-GETapi-v1-health"
@@ -8130,7 +8131,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">public</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Health check</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Health check</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -8150,7 +8151,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v1-health" onclick="tryItOut('GETapi-v1-health');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v1-health" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -8163,7 +8164,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8174,7 +8175,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8192,7 +8193,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v1-health" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v1-health" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v1-health">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -8309,7 +8310,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="products-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Products (v2)</h1>
+        <h1 id="products-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Products (v2)</h1>
                     <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>, "above 2014"). Every v1 filter
 works, incl. <code>filter[year]=2016-2020</code> and the stock filters <code>filter[in_stock]=1</code> and <code>filter[stock]</code> (e.g. <code>filter[stock][gte]=10</code>, <code>filter[stock]=10-20</code>).</p></div>
         
@@ -8323,7 +8324,7 @@ works, incl. <code>filter[year]=2016-2020</code> and the stock filters <code>fil
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List products</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">List products</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -8346,7 +8347,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v2-products" onclick="tryItOut('GETapi-v2-products');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v2-products" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -8359,7 +8360,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -8370,7 +8371,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8381,7 +8382,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8397,7 +8398,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[brand]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[brand]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Brand code(s), exactly as in the feed.</p></div>
@@ -8409,7 +8410,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[year]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[year]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Year (ITSCAT): one year, or a range from-to. Also filter[year][between]=2014,2016, filter[year][gte]=2020.</p></div>
@@ -8421,7 +8422,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][gte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[price][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum price (AED).</p></div>
@@ -8433,7 +8434,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[price][lte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[price][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum price (AED).</p></div>
@@ -8445,7 +8446,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[in_stock]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[in_stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">boolean</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only items with total_stock &gt; 0.</p></div>
@@ -8464,7 +8465,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[stock]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[stock]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Stock quantity (<code>total_stock</code>): one number (<code>filter[stock]=10</code>), a range <code>from-to</code> (<code>filter[stock]=10-20</code>), or <code>filter[stock][gte]=50</code> / <code>filter[stock][lte]=5</code>. With <code>filter[warehouse]</code> only those warehouses are counted.</p></div>
@@ -8476,7 +8477,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[size]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[size]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Size shortcut: matches width/ratio/diameter or the description.</p></div>
@@ -8488,7 +8489,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Only stock in these warehouses (total_stock recalculated).</p></div>
@@ -8500,7 +8501,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">search</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">search</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>All words must match description, code, brand or category.</p></div>
@@ -8512,7 +8513,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">sort</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">sort</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Comma separated, <code>-</code> = descending.</p></div>
@@ -8524,7 +8525,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">fields</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">fields</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Return only these JSON keys (exact names).</p></div>
@@ -8536,7 +8537,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
@@ -8548,7 +8549,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Items per page, max 500.</p></div>
@@ -8565,7 +8566,7 @@ Specials: <code>filter[in_stock]=1</code>, <code>filter[stock][gte]=4</code>, <c
                     </div>
 
         
-        <div id="code-GETapi-v2-products" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v2-products" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v2-products">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -8771,7 +8772,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">GET api/v2/products/download</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">GET api/v2/products/download</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -8790,7 +8791,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v2-products-download" onclick="tryItOut('GETapi-v2-products-download');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v2-products-download" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -8803,7 +8804,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -8814,7 +8815,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8825,7 +8826,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8843,7 +8844,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v2-products-download" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v2-products-download" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v2-products-download">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -8937,7 +8938,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Get one product</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Get one product</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -8957,7 +8958,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v2-products--itemCode-" onclick="tryItOut('GETapi-v2-products--itemCode-');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v2-products--itemCode-" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -8970,7 +8971,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -8981,7 +8982,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -8992,7 +8993,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -9007,7 +9008,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">itemCode</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
@@ -9018,7 +9019,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
@@ -9036,7 +9037,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v2-products--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v2-products--itemCode-" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v2-products--itemCode-">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -9151,7 +9152,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </div>
     </section>
     <section class="mt-16">
-        <h1 id="stock-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-navy dark:text-white">Stock (v2)</h1>
+        <h1 id="stock-v2" class="scroll-mt-24 font-heading text-3xl font-bold tracking-tight text-klever-navy dark:text-white">Stock (v2)</h1>
                     <div class="{{ \App\Support\DocsStyle::PROSE }} mt-3 text-slate-600 dark:text-slate-400"><p>Same as v1, but only stock rows of products from <strong>2015 onward</strong> (year = <code>ITSCAT</code>).</p></div>
         
         <div class="mt-6 space-y-8">
@@ -9164,7 +9165,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">List stock rows</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">List stock rows</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -9183,7 +9184,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v2-stock" onclick="tryItOut('GETapi-v2-stock');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v2-stock" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -9196,7 +9197,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -9207,7 +9208,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -9218,7 +9219,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -9234,7 +9235,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[item_code]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[item_code]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more item codes.</p></div>
@@ -9246,7 +9247,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[warehouse]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[warehouse]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>One or more warehouses (001–007).</p></div>
@@ -9258,7 +9259,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][gte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[quantity][gte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Minimum quantity.</p></div>
@@ -9270,7 +9271,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">filter[quantity][lte]</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">filter[quantity][lte]</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">number</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Maximum quantity.</p></div>
@@ -9282,7 +9283,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Page number.</p></div>
@@ -9294,7 +9295,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">per_page</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">per_page</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">integer</span>                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">optional</span>            </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>Rows per page, max 500.</p></div>
@@ -9311,7 +9312,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v2-stock" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v2-stock" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v2-stock">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">
@@ -11369,7 +11370,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-orange/10 text-orange ring-orange/30">X-API-Key required</span>
                             </div>
-            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-navy dark:text-white">Stock for one item</h2>
+            <h2 class="mt-3 font-heading text-2xl font-semibold tracking-tight text-klever-navy dark:text-white">Stock for one item</h2>
 
                             <div class="mt-3 flex items-center gap-2 overflow-x-auto rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-white/5 dark:ring-white/10">
                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300">GET</span>
@@ -11388,7 +11389,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-tryout-GETapi-v2-stock--itemCode-" onclick="tryItOut('GETapi-v2-stock--itemCode-');"
-                                class="rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
+                                class="rounded-lg bg-klever-navy px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue">Try it out ⚡</button>
                         <button type="submit" id="btn-executetryout-GETapi-v2-stock--itemCode-" hidden
                                 data-initial-text="Send Request 💥"
                                 data-loading-text="⏱ Sending..."
@@ -11401,7 +11402,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">X-API-Key</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">X-API-Key</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">{YOUR_API_KEY}</code></p>
@@ -11412,7 +11413,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Content-Type</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Content-Type</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -11423,7 +11424,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                                                 <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">Accept</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">Accept</code>
                 <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">application/json</code></p>
@@ -11438,7 +11439,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <div class="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-white/5 dark:border-white/5">
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">itemCode</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">itemCode</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Example: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-700 dark:bg-white/10 dark:text-slate-200">/^^</code></p>
@@ -11449,7 +11450,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                                                     <div class="py-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <code class="font-mono text-sm font-semibold text-navy dark:text-sky-200">item_code</code>
+        <code class="font-mono text-sm font-semibold text-klever-navy dark:text-sky-200">item_code</code>
         <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-white/10 dark:text-slate-300">string</span>        <span class="text-[11px] font-semibold uppercase tracking-wide text-orange">required</span>                    </div>
 
             <div class="{{ \App\Support\DocsStyle::PROSE }} mt-1 text-sm text-slate-600 dark:text-slate-400 [&_p]:my-0"><p>The item code.</p></div>
@@ -11467,7 +11468,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
 
         
-        <div id="code-GETapi-v2-stock--itemCode-" class="min-w-0 space-y-5 bg-ink p-5 sm:p-6 lg:rounded-none">
+        <div id="code-GETapi-v2-stock--itemCode-" class="min-w-0 space-y-5 bg-klever-dark p-5 sm:p-6 lg:rounded-none">
             <div id="example-requests-GETapi-v2-stock--itemCode-">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex gap-1 overflow-x-auto rounded-lg bg-black/25 p-1" role="tablist">

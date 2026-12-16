@@ -25,7 +25,7 @@ app/Feed/            snapshot builder, repository, filter engine (ProductQuery),
 app/Http/            API v1 controllers + middleware (key, IP, abuse guard, logging, deprecation)
 app/Filament/        admin panel (resources, feed browser, dashboard, settings)
 app/Portal/          customer portal (second Filament panel, guard "company")
-resources/css/filament/admin/theme.css   Klever Tailwind theme (both panels)
+resources/css/app.css                    The one Tailwind stylesheet (panels, website, docs, error pages)
 ```
 
 ## Local setup (≈ 10 minutes)

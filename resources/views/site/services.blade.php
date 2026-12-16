@@ -26,7 +26,7 @@
     $glass = 'rounded-3xl border border-white/80 bg-white/60 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.12),0_4px_12px_rgb(0_0_0/0.05),inset_0_1px_0_rgb(255_255_255/0.9)] ring-1 ring-black/5 backdrop-blur-xl';
 @endphp
 
-{{-- Icons: Flaticon UIcons (resources/css/landing.css). --}}
+{{-- Icons: Flaticon UIcons (resources/css/app.css). --}}
 @php
     $icons = [
         'tyre' => 'fi-rr-tire', 'tag' => 'fi-rr-tags', 'truck' => 'fi-rr-shipping-fast', 'portal' => 'fi-rr-laptop-mobile',
