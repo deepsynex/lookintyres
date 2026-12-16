@@ -12,6 +12,7 @@ use App\Filament\Resources\Enquiries\EnquiryResource;
 use App\Filament\Resources\FeedBuilds\FeedBuildResource;
 use App\Filament\Resources\Locations\LocationResource;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\ShopSlides\ShopSlideResource;
 use App\Filament\Resources\StockReservations\StockReservationResource;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
@@ -35,6 +36,7 @@ final class AdminAccess
         'orders' => ['Customers → Orders', OrderResource::class],
         'stock_reservations' => ['Customers → Stock reservations', StockReservationResource::class],
         'enquiries' => ['Customers → Enquiries', EnquiryResource::class],
+        'shop_slider' => ['Customers → Shop slider', ShopSlideResource::class],
         'feed_products' => ['Feed → Products', FeedProducts::class],
         'brands' => ['Feed → Brands', BrandResource::class],
         'locations' => ['Feed → Locations', LocationResource::class],

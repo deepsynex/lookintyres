@@ -11,6 +11,11 @@
         </div>
     @endif
 
+    {{-- page-specific views above the table, e.g. the Shop's banner slider --}}
+    @foreach (method_exists($this, 'headerViews') ? $this->headerViews() : [] as $headerView)
+        @include($headerView)
+    @endforeach
+
     {{ $this->table }}
 
     {{-- page-specific extras, e.g. the Shop's "Added to cart" pop-up --}}

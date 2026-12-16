@@ -51,6 +51,18 @@ class ProductBrowser extends Page implements HasTable
     /** The item just added to the cart (shown in the "Added to cart" pop-up). */
     public ?string $addedName = null;
 
+    /** No heading on the page: the banner slider is the first thing on it (the browser tab still says Shop). */
+    public function getHeading(): string
+    {
+        return '';
+    }
+
+    /** @return list<string> views shown above the table: the brand banner slider */
+    public function headerViews(): array
+    {
+        return ['portal.partials.shop-slider'];
+    }
+
     /** @return list<string> views added to the page (inside its root) */
     public function extraViews(): array
     {

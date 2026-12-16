@@ -31,3 +31,6 @@ Thumbs.db
 
 # Scribe working cache contains the auth key used for example calls
 /.scribe/
+
+# Shop slider pictures uploaded in the admin
+/public/images/shop-slider/uploads

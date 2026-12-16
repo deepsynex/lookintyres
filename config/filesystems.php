@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // Shop slider banners (Admin → Customers → Shop slider): inside public/, so no storage link is needed
+        'shop_slider' => [
+            'driver' => 'local',
+            'root' => public_path('images/shop-slider'),
+            'url' => '/images/shop-slider',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
