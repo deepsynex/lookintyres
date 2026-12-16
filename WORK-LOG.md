@@ -5,6 +5,56 @@ committed, answered, or verified on the server. Times marked ~ are estimates.
 
 ---
 
+## Wednesday 16 December 2026
+
+| # | Task | Start | End | Time taken | Status |
+|---|------|-------|-----|-----------|--------|
+| 1 | Shop slider managed in the admin (Customers → Shop slider): `shop_slides` table, picture per screen size (desktop, tablet, mobile), text over the picture from a text editor, text position and colour, on / off, drag to reorder; the 9 current slides loaded | — | — | — | Done locally (upload waiting for OK) |
+| 2 | Live check: "Refused to apply style ... landing-CaWZHbpZ.css": `app`, `docs` and `landing` CSS files are missing on the server (404); the other 6 build files are there. The owner uploaded the 3 files by hand; all 3 checked (200, same checksum) | — | — | — | Live |
+| 3 | One stylesheet for the whole app: `app`, `docs`, `landing` and the panel theme merged into `resources/css/app.css` (docs and error pages use `klever-navy` / `klever-dark`; fonts set on `<html>`; dark mode by the `.dark` class); login, admin login and 404 pages checked pixel by pixel against live | — | — | — | Done locally (upload waiting for OK) |
+| 4 | Mobile app API (`/api/app/v1`): token login, profile, home, Shop banners, Shop list with filters, cart, checkout, orders and cancel, with the same rules as the customer portal; doc `MOBILE-API.md` in the project root | — | — | — | Done locally (upload waiting for OK) |
+
+---
+
+## Monday 14 December 2026
+
+| # | Task | Start | End | Time taken | Status |
+|---|------|-------|-----|-----------|--------|
+| 1 | Admin + portal tables on phones and tablets: rows stack, extra columns fold under the row; spare space removed; filter button moved; header menu centred | 11:02 | ~11:23 | ~21 min | Live |
+| 2 | API fields page comment removed; "API logs" moved to the System menu; no sideways scroll in tables | 11:23 | ~11:42 | ~19 min | Live |
+| 3 | Responsive check of 44 pages at 16 screen sizes (1920×1080 to 360×800) and fixes for every broken page | 11:42 | ~12:46 | ~1 h 4 min | Live |
+| 4 | View pages on phones: value shown right after its label (all view pages, phones only) | 12:54 | ~14:23 | ~35 min of work (two rounds to agree the layout) | Live |
+| 5 | Question: why is the site under so much load? Live measured at about 1.5 s per page; the load was the local checks | ~14:23 | ~14:30 | ~7 min | Answered |
+| 6 | Feed builds on phones: an unfolded row no longer squeezes the columns | 14:31 | ~14:45 | ~14 min | Live |
+| 7 | Other project (pitstoparabia, local only): mobile-tyre-fitting page now shows the content saved in the admin | 15:02 | ~15:20 | ~18 min | Local only, decision open |
+| 8 | Admin dashboard: Stock on hold, Scheduler / Last build and Database size / API log rows sections switched off | 15:22 | ~15:30 | ~8 min | Live |
+| 9 | Shop: Order Qty starts at 4 (not a limit; max qty per store unchanged) | 15:24 | ~15:35 | ~11 min | Live |
+| 10 | Register form and My Profile: certificate upload sits under its number field | 16:00 | ~16:16 | ~16 min | Live |
+| 11 | Admin dashboard: "Export report" button hidden | 17:03 | ~17:10 | ~7 min | Live |
+| 12 | Order placed email to the customer with the admins on BCC; addresses from `.env` (`ORDER_MAIL_BCC`, `ORDER_MAIL_TO`) | 17:18 | ~17:35 | ~17 min | Live |
+| 13 | Email to the customer when an admin changes the order status | 17:18 | ~17:35 | with #12 | Live |
+| 14 | Order placed email shows the order status | 17:41 | ~17:42 | ~1 min | Live |
+| 15 | Commit of the day's work (3 commits on `main`) and check that the server matches them (32 files) | 17:42 | ~17:50 | ~8 min | Done |
+| 16 | Email to the admins when a customer cancels an order, with the reason | 17:50 | ~18:00 | ~10 min | Live, not committed |
+| 17 | Local and live `.env` compared key by key (no secrets shown) | 18:14 | ~18:15 | ~1 min | Answered |
+| 18 | API follows each company's stock locations and max qty per store (API version 1.2.0) | 18:15 | ~18:40 | ~25 min | Live, not committed |
+| 19 | API max qty corrected to the Shop's rule: typed max, or 100 per store when the box is empty | 18:47 | ~19:08 | ~21 min | Live, not committed |
+| 20 | This work log | 19:10 | ~19:15 | ~5 min | Done |
+
+**Uploads:** 9 uploads to the server during the day, every file checked on the server afterwards. After each one the website, login, admin login and health URLs answered normally.
+
+**Tests run:** full suite passed after the last change (457 tests).
+
+**Open points:**
+- Items 16, 18 and 19 are on the server but not committed to git yet.
+- No real order email has been seen on the live server yet; a test order (place, change status, cancel) would confirm delivery.
+- The API limits were checked by tests only; no real call was made on live (no live API key).
+- The public `/docs` page is not rebuilt, so its changelog still shows 1.1.1.
+- Live `.env`: `MAIL_FROM_NAME` is "Klever Item API" (local: "look in Tyres"); `ORDER_MAIL_BCC` / `ORDER_MAIL_TO` are not set, so admin copies go to `TO_MAIL` and `MAIL_CC`.
+- Item 7: keep the admin content, copy the old design into it, or undo.
+
+---
+
 ## Saturday 12 December 2026
 
 | # | Task | Start | End | Time taken | Status |

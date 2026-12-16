@@ -12,7 +12,7 @@
 
 return [
 
-    'contract_version' => '1.1.1',
+    'contract_version' => '1.2.0',
 
     'product_version' => env('APP_RELEASE', '1.0.0'),
     'build_date' => env('APP_BUILD_DATE'),
@@ -36,6 +36,12 @@ return [
     'geoip_asn_database' => storage_path('app/private/geoip/asn.mmdb'),
 
     'currency' => 'AED',
+
+    // Mobile app API (/api/app/v1). token_days: a login token stops working after this many days;
+    // 0 = it works until the user logs out or changes the password. .env APP_TOKEN_DAYS.
+    'app' => [
+        'token_days' => (int) env('APP_TOKEN_DAYS', 0),
+    ],
 
     // Admin → System → Console (artisan commands from the browser, Super Admin only). .env ADMIN_CONSOLE=false hides it.
     'admin_console' => (bool) env('ADMIN_CONSOLE', true),

@@ -41,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return $isApi($request) ? ApiError::response($request, 'NOT_FOUND', 'Not found.', 404) : null;
         });
         $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) use ($isApi) {
-            return $isApi($request) ? ApiError::response($request, 'METHOD_NOT_ALLOWED', 'The API is read-only: use GET.', 405) : null;
+            return $isApi($request) ? ApiError::response($request, 'METHOD_NOT_ALLOWED', $request->is('api/app/*') ? 'This method is not allowed on this endpoint.' : 'The API is read-only: use GET.', 405) : null;
         });
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($isApi) {
             return $isApi($request) ? ApiError::response($request, 'HTTP_'.$e->getStatusCode(), $e->getMessage() ?: 'Request failed.', $e->getStatusCode()) : null;
